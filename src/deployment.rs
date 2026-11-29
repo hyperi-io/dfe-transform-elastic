@@ -340,18 +340,17 @@ fn capabilities() -> Vec<Capability> {
                     .description("Which compiled transform to apply, e.g. filebeat.okta.default."),
             )
             .field(
-                FieldSpec::enumeration(
-                    "source.envelope",
-                    ["auto", "beats", "receiver", "syslog", "fetcher"],
-                )
-                .default_value("auto")
-                .description(
-                    "How the payload is wrapped on the way in. `auto` reads it off each \
+                // The schema lists no `syslog`: it parses as an alias of `receiver`.
+                FieldSpec::enumeration("source.envelope", ["auto", "beats", "receiver", "fetcher"])
+                    .schema_path("source.envelope")
+                    .default_value("auto")
+                    .description(
+                        "How the payload is wrapped on the way in. `auto` reads it off each \
                      event; `receiver` (spelled `syslog` before it grew the other \
                      transports) reads dfe-receiver's output and applies only to device \
                      sources; `fetcher` reads dfe-fetcher's and applies only to sources \
                      Elastic pulls from an API.",
-                ),
+                    ),
             )
             .children(sources),
         Capability::source("kafka")
@@ -401,6 +400,7 @@ fn capabilities() -> Vec<Capability> {
                         "custom",
                     ],
                 )
+                .schema_path("geoip.provider")
                 .default_value("db_ip_lite")
                 .description(
                     "Where the databases come from. Only db_ip_lite and max_mind_geo_lite2 \
@@ -617,11 +617,15 @@ mod tests {
     /// catalogue offers a value that fails at startup.
     #[test]
     fn every_enumerated_envelope_parses() {
-        for name in ["auto", "beats", "receiver", "syslog", "fetcher"] {
+        for name in ["auto", "beats", "receiver", "fetcher"] {
             let parsed: crate::envelope::EnvelopeSetting =
                 serde_json::from_value(serde_json::json!(name)).expect("an offered value parses");
             let _ = parsed.pinned();
         }
+        // The old spelling is no longer offered and still parses.
+        let old: crate::envelope::EnvelopeSetting =
+            serde_json::from_value(serde_json::json!("syslog")).expect("syslog parses");
+        assert_eq!(old, crate::envelope::EnvelopeSetting::Receiver);
     }
 
     /// KEDA stays on with CPU as its only trigger: raw consumer lag rises when a
