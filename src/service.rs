@@ -124,8 +124,8 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
         let transport = transport_defaults();
         check_credentials(&transport)?;
         // scalo's own floor: SASL PLAIN over a plaintext transport is refused
-        // in every environment, and in production so are `ssl_skip_verify` and
-        // an unencrypted protocol without `allow_insecure_transport`. The dev
+        // in every environment, and in production so are a certificate check
+        // turned off in `librdkafka_overrides` and an unencrypted protocol without `allow_insecure_transport`. The dev
         // escape hatch is `APP_ENV`, which decides the profile everywhere else.
         transport
             .validate(scalo::env::is_production())
@@ -1591,7 +1591,11 @@ mod tests {
         fn production_refuses_an_insecure_transport() {
             let skip_verify = KafkaConfig {
                 security_protocol: "ssl".into(),
-                ssl_skip_verify: true,
+                librdkafka_overrides: [(
+                    "enable.ssl.certificate.verification".to_string(),
+                    "false".to_string(),
+                )]
+                .into(),
                 ..KafkaConfig::default()
             };
             assert!(skip_verify.validate(false).is_ok());

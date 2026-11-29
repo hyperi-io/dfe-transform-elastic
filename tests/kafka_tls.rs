@@ -52,7 +52,6 @@ fn client_config(broker: &TlsBroker, group: &str, topics: Vec<String>) -> KafkaC
             ca_paths: vec![broker.pki.file("ca.crt").into()],
             ..Default::default()
         },
-        ssl_skip_verify: false,
         ..KafkaConfig::devtest()
     }
 }

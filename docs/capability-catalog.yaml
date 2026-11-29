@@ -20,8 +20,8 @@
     - auto
     - beats
     - receiver
-    - syslog
     - fetcher
+    schema_path: source.envelope
   children:
   - kind: service
     name: filebeat.1password_audit_events.default
@@ -4442,6 +4442,7 @@
     - ip_info_lite
     - sapics
     - custom
+    schema_path: geoip.provider
   - name: geoip.city_db_path
     type: string
     required: false

@@ -82,7 +82,6 @@ dlq:
     enabled: true
     path: /var/spool/scalo/dlq
     rotation: hourly
-    max_age_days: 30
     compress_rotated:
       codec: gzip
     naming: stamped
