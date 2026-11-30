@@ -1,10 +1,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 # Copyright (c) 2026 HYPERI PTY LIMITED
 #
-# The source catalogue: CONTRIBUTING.md, "The catalogue and the detect tables".
-
-# Bump on a renamed or removed per-source key, never for a new source or key.
-catalogue_version: 1
+# Every source this service transforms: CONTRIBUTING.md, "The catalogue and the detect tables".
 
 sources:
   # Every aws input is a PULL -- aws-s3, aws-cloudwatch, aws/metrics,
