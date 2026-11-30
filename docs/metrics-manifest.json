@@ -428,6 +428,17 @@
       "group": "platform"
     },
     {
+      "name": "transport_filter_evaluations_total",
+      "type": "counter",
+      "description": "Filter rules run against records, by direction and tier",
+      "unit": "",
+      "labels": [
+        "direction",
+        "tier"
+      ],
+      "group": "platform"
+    },
+    {
       "name": "transport_filter_msgpack_bypass_total",
       "type": "counter",
       "description": "MsgPack records the filters could not read, by direction",
