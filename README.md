@@ -50,8 +50,6 @@ Each transformed event goes out as a separate record, because dfe-loader parses 
 
 Each side takes a `transport`: `bus` (Kafka, the default) or `direct` (a scalo Push listener in, a gRPC push out).
 
-The source catalogue, `sources.yaml`, is compiled into the binary and `dfe-transform-elastic emit-catalogue` prints it, so a deployment takes the catalogue from the image it runs.
-
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md): the parts, how data flows and why. Its Components table links each part's page.
