@@ -141,7 +141,7 @@ impl Pattern {
             Engine::Fast(re) => re.replace_all(text, bounded.as_ref()),
             Engine::Backtracking(m) => {
                 let rep = m.replacement(bounded.as_bytes(), ReplaceSyntax::Rust);
-                utf8(m.replace_all(text.as_bytes(), &rep), text)
+                m.replace_all_str(text, &rep)
             }
         }
     }
@@ -170,7 +170,7 @@ impl Pattern {
                 &other
             }
         };
-        utf8(java.matcher.replace_all(text.as_bytes(), rep), text)
+        java.matcher.replace_all_str(text, rep)
     }
 
     /// The pattern built with every Java reading grippo has.
@@ -302,20 +302,6 @@ impl Pattern {
             Engine::Fast(re) => re.is_match(text),
             Engine::Backtracking(m) => m.is_match(text.as_bytes()),
         }
-    }
-}
-
-/// grippo's byte output as text, borrowing `text` when nothing was replaced.
-///
-/// Only a `(?-u)` pattern can cut a character in two, and the lossy read
-/// writes that as U+FFFD.
-fn utf8<'t>(out: Cow<'t, [u8]>, text: &'t str) -> Cow<'t, str> {
-    match out {
-        Cow::Borrowed(_) => Cow::Borrowed(text),
-        Cow::Owned(bytes) => Cow::Owned(
-            String::from_utf8(bytes)
-                .unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned()),
-        ),
     }
 }
 
