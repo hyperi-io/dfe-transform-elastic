@@ -375,6 +375,14 @@
       "group": "platform"
     },
     {
+      "name": "strmatch_regex_fallback_total",
+      "type": "counter",
+      "description": "Matches that fell back to the regex engine",
+      "unit": "",
+      "labels": [],
+      "group": "platform"
+    },
+    {
       "name": "tls_handshakes_total",
       "type": "counter",
       "description": "Completed server TLS handshakes, by protocol and key exchange",
