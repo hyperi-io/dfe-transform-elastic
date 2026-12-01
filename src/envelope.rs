@@ -1115,13 +1115,21 @@ fn strip_syslog_header(line: &str) -> Option<&str> {
     (!body.is_empty()).then_some(body)
 }
 
-/// Bytes taken by a leading `<1-3 digits>`, or zero.
+/// Bytes taken by a leading `<PRI>`, or zero.
+///
+/// RFC 5424 bounds PRI at 191 (facility 23, severity 7), and Beats' syslog
+/// reader rejects a line above it, so `<999>` is not a PRI here either.
 fn pri_len(b: &[u8]) -> usize {
     if b.first() != Some(&b'<') {
         return 0;
     }
     let digits = b[1..].iter().take_while(|d| d.is_ascii_digit()).count();
-    if (1..=3).contains(&digits) && b.get(1 + digits) == Some(&b'>') {
+    let in_range = b
+        .get(1..=digits)
+        .and_then(|d| std::str::from_utf8(d).ok())
+        .and_then(|d| d.parse::<u16>().ok())
+        .is_some_and(|pri| pri <= 191);
+    if (1..=3).contains(&digits) && in_range && b.get(1 + digits) == Some(&b'>') {
         digits + 2
     } else {
         0
@@ -1873,6 +1881,21 @@ mod tests {
             (
                 "garbage leaves message unset",
                 Some("<165>a full line"),
+                None,
+            ),
+            (
+                "the highest PRI the RFC allows",
+                Some("<191>Oct 26 16:27:11 fw01 sshd: top pri"),
+                Some("top pri"),
+            ),
+            (
+                "a PRI above 191 is not a PRI",
+                Some("<192>Oct 26 16:27:11 fw01 sshd: high pri"),
+                None,
+            ),
+            (
+                "nor is a three-digit one far above it",
+                Some("<999>Oct 26 16:27:11 fw01 sshd: high pri"),
                 None,
             ),
             (
