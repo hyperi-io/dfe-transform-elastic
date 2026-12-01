@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::sync::{OnceLock, RwLock};
 
 use regex::Regex;
-use scalo::grippo::strmatch::{ReplaceSyntax, StrMatcher};
+use scalo::grippo::strmatch::{ReplaceSyntax, Replacement, StrMatcher};
 
 /// Every distinct plain-regex pattern compiled so far.
 static PLAIN: RwLock<Option<HashMap<String, &'static Pattern>>> = RwLock::new(None);
@@ -49,7 +49,14 @@ pub struct Pattern {
     engine: Engine,
     /// The pattern as Java's regex reads it, for `gsub`. Built on first use,
     /// and `None` when grippo can't read it that way.
-    java: OnceLock<Option<StrMatcher>>,
+    java: OnceLock<Option<JavaGsub>>,
+}
+
+/// A pattern built for `gsub`, and the first replacement it was given.
+struct JavaGsub {
+    matcher: StrMatcher,
+    /// Read once, because a call site passes the same replacement every time.
+    replacement: OnceLock<(Box<str>, Replacement)>,
 }
 
 /// The engine a [`Pattern`] compiled on.
@@ -151,12 +158,23 @@ impl Pattern {
         let Some(java) = self.java.get_or_init(|| self.java_matcher()) else {
             return self.replace_all(text, replacement);
         };
-        let rep = java.replacement(replacement, ReplaceSyntax::Java);
-        utf8(java.replace_all(text.as_bytes(), &rep), text)
+        let read = |text: &str| java.matcher.replacement(text, ReplaceSyntax::Java);
+        let other;
+        let rep = match java
+            .replacement
+            .get_or_init(|| (replacement.into(), read(replacement)))
+        {
+            (first, rep) if **first == *replacement => rep,
+            _ => {
+                other = read(replacement);
+                &other
+            }
+        };
+        utf8(java.matcher.replace_all(text.as_bytes(), rep), text)
     }
 
     /// The pattern built with every Java reading grippo has.
-    fn java_matcher(&self) -> Option<StrMatcher> {
+    fn java_matcher(&self) -> Option<JavaGsub> {
         let source = match &self.engine {
             Engine::Fast(re) => re.as_str(),
             Engine::Backtracking(m) => m.pattern(),
@@ -176,6 +194,10 @@ impl Pattern {
                 );
             })
             .ok()
+            .map(|matcher| JavaGsub {
+                matcher,
+                replacement: OnceLock::new(),
+            })
     }
 
     /// The replacement as Rust's engine has to read it to mean what Java's
@@ -404,6 +426,12 @@ mod tests {
                 "{pattern} / {replacement} / {input:?}"
             );
         }
+
+        // Two call sites sharing a pattern with different replacements.
+        let shared = Pattern::compile("(a)", "(a)");
+        assert_eq!(shared.replace_all_java("a", "$1_x"), "a_x");
+        assert_eq!(shared.replace_all_java("a", "<$1>"), "<a>");
+        assert_eq!(shared.replace_all_java("a", "$1_x"), "a_x");
     }
 
     /// The backtracking tier answers what fancy-regex did for each lookaround
