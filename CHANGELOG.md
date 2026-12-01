@@ -3,6 +3,16 @@
 Rendered by CI and committed back at the end of a release -- do not edit by
 hand. Release notes also appear on the GitHub Releases page, one per tag.
 
+## [1.1.36](https://github.com/hyperi-io/dfe-transform-elastic/compare/v1.1.35...v1.1.36) (2026-12-01)
+
+### What's Changed
+* fix(tests): cite the rewritten codegen commit by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/220
+* fix: drop a stale scanner ignore and fix comments by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/221
+* fix(docs): set the house diagram frontmatter and name caption elements by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/222
+* fix: rebuild on scalo 2.14.48 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/223
+* fix: drop emit-catalogue and the catalogue release asset by @kazmosahebi in https://github.com/hyperi-io/dfe-transform-elastic/pull/226
+* fix: rebuild on scalo 2.14.52 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/227
+
 ## [1.1.35](https://github.com/hyperi-io/dfe-transform-elastic/compare/v1.1.34...v1.1.35) (2026-11-28)
 
 
