@@ -57,7 +57,7 @@ config:
 ---
 flowchart TB
     accTitle: L4 Detail -- Grok dispatch
-    accDescr: A grok call site checks whether its pattern is one of the native whole-pattern forms. If so it runs a dfe-parse parser or a newline scan, otherwise the compiled regex. Both return the captured fields.
+    accDescr: A grok call site checks whether its pattern is one of the native whole-pattern forms. If so it runs a native scanner or a newline scan, otherwise the compiled regex. Both return the captured fields.
 
     subgraph IN["Call"]
         direction LR
@@ -67,7 +67,7 @@ flowchart TB
     subgraph D["Dispatch"]
         direction LR
         form{"<b>Native<br/>form?</b>"}
-        native("<b>dfe-parse or<br/>newline scan</b>")
+        native("<b>Native scanner or<br/>newline scan</b>")
         regex("<b>Compiled regex</b>")
         form -->|yes| native
         form -->|no| regex
@@ -102,15 +102,15 @@ flowchart TB
 
 | Pattern | Path | Native against regex |
 |---|---|---|
-| `^%{IPV4:f}$` | `dfe_parse::ip::parse_ipv4` | 29 ns against 214 ns |
-| `^%{IPV4:a}:%{PORT:p}$` | the two chained | 47 ns against 208 ns |
-| `%{GREEDYDATA:f}`, anchored or not | `split_once('\n')` | 11 ns against 1,098 ns |
+| `^%{IPV4:f}$` | grippo's `IPV4` field scanner and its octet range check | `native_vs_regex/ipv4` |
+| `^%{IPV4:a}:%{PORT:p}$` | the scanner, then `dfe_parse::numeric::parse_nonneg_int` | `native_vs_regex/ip_port` |
+| `%{GREEDYDATA:f}`, anchored or not | `split_once('\n')` | `grok_first_line` |
 
-The timings come from `cargo bench -p dfe-runtime --bench grok`. The third form reaches no parser: `line_anchored` makes it `(?m)^.*$` because joni anchors to lines, so it captures the first line and the native form is a newline scan. Count the sites from the generated tree (`cached_grok!` and `cached_grok_mapped!`) rather than from a figure written here.
+The timings come from `cargo bench -p dfe-runtime --bench grok`. The address forms read as Elasticsearch's grok does: each octet 255 or less, leading zeros allowed, so `01.2.3.4` matches and `999.1.1.1` doesn't. The third form reaches no parser: `line_anchored` makes it `(?m)^.*$` because joni anchors to lines, so it captures the first line and the native form is a newline scan. Count the sites from the generated tree (`cached_grok!` and `cached_grok_mapped!`) rather than from a figure written here.
 
 `^%{DATA:f}$` is excluded although it reads the same: `%{DATA}` is the lazy `.*?`, and on a `\r\n` line ending greedy keeps the `\r` in the capture where lazy stops before it. Every dispatched form has an equivalence test running both paths over the same inputs, because the native path is an optimisation over the regex and never a replacement for it.
 
-`dfe-parse` holds more than the dispatch uses. Layer 1 is native parsers for 15 common grok patterns, in `ip.rs`, `network.rs`, `numeric.rs`, `string.rs` and `timestamp.rs`:
+`dfe-parse` holds more than the dispatch uses, which is its port parser alone. Layer 1 is native parsers for 15 common grok patterns, in `ip.rs`, `network.rs`, `numeric.rs`, `string.rs` and `timestamp.rs`:
 
 | Grok pattern | Rust parser | Technique |
 |---|---|---|
@@ -167,22 +167,22 @@ Every processor the transforms use, and the code the generator emits for it.
 | `dot_expander` | Simple | `dot_expand(event, path, field)` |
 | `fail` | Simple | Returns a `TransformError` with the message |
 | `terminate` | Simple | Stops the pipeline and keeps the document |
-| `urldecode` | Simple | `url_decode`, form-encoded so `+` is a space |
+| `urldecode` | Simple | `url_decode`, grippo's `percent::decode` read as `URLDecoder`: `+` is a space and bytes that aren't UTF-8 become U+FFFD |
 | `sort` | Simple | `sort_values`, an error on anything with no natural order |
 | `html_strip` | Simple | `html_strip` |
-| `grok` | Medium | `cached_grok!`, one compiled pattern per call site, on `regex` or `fancy-regex` |
+| `grok` | Medium | `cached_grok!`, one compiled pattern per call site, on `regex` or grippo's backtracking tier |
 | `dissect` | Medium | Tokenizer-based split |
 | `json` | Medium | `codegen_api::parse_json_str`, on `serde_json` |
 | `kv` | Medium | Key-value split with configurable delimiters |
 | `csv` | Medium | The `csv` crate, with the processor's separator and quote |
 | `foreach` | Medium | Each element bound to `_ingest._value`, the inner processor run, the list rebuilt |
 | `date` | Medium | `parse_date_out` against the formats the processor names |
-| `gsub` | Medium | A cached regex `replace_all` |
+| `gsub` | Medium | `gsub_field`, the cached pattern read as Java's regex reads it on grippo's strmatch |
 | `script` (Painless) | Complex | A matched runner, or counted and skipped. See below |
 | `geoip` | Complex | `enrichment::geoip` |
 | `user_agent` | Complex | `enrichment::user_agent` |
 | `community_id` | Complex | `enrichment::community_id` |
-| `registered_domain` | Complex | `codegen_api::registered_domain_lookup`, a `psl` lookup against Mozilla's Public Suffix List |
+| `registered_domain` | Complex | `codegen_api::registered_domain_lookup`, grippo's `domain::split` against Mozilla's Public Suffix List |
 | `network_direction` | Complex | CIDR-based internal and external classification |
 | `fingerprint` | Complex | `fingerprint_default` (SHA-1, base64, NUL before each value), or `fingerprint_with` for a `salt` and SHA-256, SHA-512 or MurmurHash3. Any other method fails |
 | `pipeline` (nested) | Complex | Inlined into the caller, not a call. `rg -l "Begin nested pipeline"` lists the modules |

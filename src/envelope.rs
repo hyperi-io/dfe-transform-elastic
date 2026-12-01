@@ -30,8 +30,12 @@
 //! no marker at all.
 
 use std::borrow::Cow;
+use std::sync::LazyLock;
 
 use dfe_runtime::{Event, syslog_pri};
+use scalo::grippo::time::{
+    RenderFormat, StrptimeDialect, TimeDefaults, TimeFormat, parse_stamp, render_into,
+};
 use serde_json::{Map, Value, json};
 
 use crate::registry::{Framing, Intake};
@@ -1329,8 +1333,9 @@ fn reconstruct(event: &Event) -> String {
     line.push_str(&syslog_pri::compose(facility, severity).to_string());
     line.push('>');
 
-    if let Some(ts) = event.get_str("timestamp").and_then(rfc3164_timestamp) {
-        line.push_str(&ts);
+    if let Some(ts) = event.get_str("timestamp")
+        && push_rfc3164_timestamp(&mut line, ts)
+    {
         line.push(' ');
     }
 
@@ -1363,11 +1368,33 @@ fn reconstruct(event: &Event) -> String {
     line
 }
 
-/// RFC 3339 from the receiver to the `MMM dd HH:mm:ss` the vendor groks match.
-fn rfc3164_timestamp(rfc3339: &str) -> Option<String> {
-    chrono::DateTime::parse_from_rfc3339(rfc3339)
-        .ok()
-        .map(|dt| dt.format("%b %e %H:%M:%S").to_string())
+/// The `MMM dd HH:mm:ss` the vendor groks match.
+static RFC3164_STAMP: LazyLock<Option<RenderFormat>> =
+    LazyLock::new(|| RenderFormat::strftime(StrptimeDialect::Jiff, "%b %e %H:%M:%S").ok());
+
+/// A stamp with no offset is UTC, as Elasticsearch's `date` processor reads it.
+static STAMP_DEFAULTS: LazyLock<TimeDefaults> = LazyLock::new(TimeDefaults::default);
+
+/// Append the receiver's ISO 8601 stamp to `line` as `MMM dd HH:mm:ss`, at the
+/// stamp's own offset, and say whether it did.
+///
+/// It reads what Elasticsearch's ISO8601 parser takes: no offset, `+1000`,
+/// `+10`, a comma fraction and no seconds all parse, and a leap second `:60`
+/// doesn't.
+fn push_rfc3164_timestamp(line: &mut String, iso: &str) -> bool {
+    let Some(format) = RFC3164_STAMP.as_ref() else {
+        return false;
+    };
+    let Ok(stamp) = parse_stamp(&TimeFormat::Iso8601, iso.as_bytes(), &STAMP_DEFAULTS) else {
+        return false;
+    };
+    let start = line.len();
+    let zone = stamp.zone_or(&STAMP_DEFAULTS.zone);
+    if render_into(stamp.timestamp, format, &zone, line).is_err() {
+        line.truncate(start);
+        return false;
+    }
+    true
 }
 
 /// The receiver's field names against the ECS ones they belong under.
@@ -2539,6 +2566,34 @@ mod tests {
             payload.pointer("/agent/type").and_then(Value::as_str),
             Some("provider-agent")
         );
+    }
+
+    /// Whether the first six rows parse is Elasticsearch 9.2.2's ISO8601
+    /// answer from `_ingest/pipeline/_simulate`. The text is written at the
+    /// stamp's own offset, so `+1000` keeps its wall time.
+    #[test]
+    fn the_stamp_parses_where_elasticsearch_parses_it() {
+        for (iso, written) in [
+            ("2026-11-30T10:00:00", Some("Nov 30 10:00:00")),
+            ("2026-11-30T10:00:00,5Z", Some("Nov 30 10:00:00")),
+            ("2026-11-30T10:00:00+1000", Some("Nov 30 10:00:00")),
+            ("2026-11-30T10:00:00+10", Some("Nov 30 10:00:00")),
+            ("2026-11-30T10:00Z", Some("Nov 30 10:00:00")),
+            ("2026-12-31T23:59:60Z", None),
+            ("2026-11-30T10:00:00+10:00", Some("Nov 30 10:00:00")),
+            ("2026-11-03T01:02:03+00:00", Some("Nov  3 01:02:03")),
+            ("2026-02-30T10:00:00Z", None),
+            ("garbage", None),
+        ] {
+            let mut line = String::from("<165>");
+            let pushed = push_rfc3164_timestamp(&mut line, iso);
+            assert_eq!(pushed, written.is_some(), "{iso}");
+            assert_eq!(
+                line.strip_prefix("<165>").filter(|s| !s.is_empty()),
+                written,
+                "{iso}"
+            );
+        }
     }
 
     #[test]

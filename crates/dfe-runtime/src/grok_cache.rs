@@ -20,14 +20,16 @@
 
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::sync::RwLock;
+use std::sync::{LazyLock, RwLock};
 
 use regex::Regex;
+use scalo::grippo::field::{self as scanner, Scan};
+use scalo::grippo::strmatch::StrMatcher;
 
 // The regex dispatch moved to `dfe-core` so the Painless matchers could reach a
 // cached regex without depending on grok compilation, which needs the pattern
 // registry and the capture-type rules here. Re-exported at the original path.
-pub use dfe_core::regex_cache::{Pattern, regex};
+pub use dfe_core::regex_cache::{Engine, Pattern, regex};
 
 /// The compiled form of a grok pattern literal, looked up once per CALL SITE.
 ///
@@ -63,10 +65,10 @@ macro_rules! cached_grok_mapped {
 
 /// A grok pattern whose whole pattern a native parser can handle.
 ///
-/// Even against an already-compiled regex, `dfe-parse` is roughly 4-5x faster
-/// on these -- 79.7ns to 16.3ns for a bare address, 77.2ns to 18.4ns for an
-/// address and port. That margin is why the native path exists; it is not
-/// worth the divergence for patterns where the margin is not there.
+/// Even against an already-compiled regex, a byte scan is several times faster
+/// on these (`benches/grok.rs`, `native_vs_regex`). That margin is why the
+/// native path exists; it is not worth the divergence for patterns where the
+/// margin is not there.
 ///
 /// Only whole-pattern matches qualify. A pattern with literal text around the
 /// captures stays on the regex path, because the regex engine is genuinely
@@ -182,9 +184,9 @@ pub fn grok_mapped(pattern: &str, extra: &[(&str, &str)]) -> &'static CompiledGr
     let expanded = to_rust_dialect(&expanded);
 
     let regex = Pattern::compile(&expanded, pattern);
-    let never_empty = match &regex {
-        Pattern::Fast(_) => std::collections::HashSet::new(),
-        Pattern::Backtracking(_) => never_empty_captures(&expanded),
+    let never_empty = match regex.engine() {
+        Engine::Fast(_) => std::collections::HashSet::new(),
+        Engine::Backtracking(_) => never_empty_captures(&expanded),
     };
     let repeated = repeated_destinations(&field_map);
     let compiled: &'static CompiledGrok = Box::leak(Box::new(CompiledGrok {
@@ -260,6 +262,8 @@ fn native_form(pattern: &str) -> Option<Native> {
     }
 
     let body = pattern.strip_prefix('^')?.strip_suffix('$')?;
+    // Both address forms need grippo's scanner, and stay on the regex without it.
+    IPV4.as_ref()?;
 
     // `^%{DATA:field}$` is NOT this form, though it reads like it. `%{DATA}`
     // is the lazy `.*?`, and on a `\r\n` line ending the two disagree: greedy
@@ -286,6 +290,30 @@ fn native_form(pattern: &str) -> Option<Native> {
             || port_spec.ends_with(":float}")
             || port_spec.ends_with(":double}"),
     })
+}
+
+/// grippo's `IPV4` scanner and the octet range check its validator adds.
+struct Ipv4Scan {
+    scan: fn(&[u8], usize) -> Scan,
+    in_range: fn(&[u8]) -> bool,
+}
+
+static IPV4: LazyLock<Option<Ipv4Scan>> = LazyLock::new(|| {
+    Some(Ipv4Scan {
+        scan: scanner::field("IPV4")?.scan,
+        in_range: scanner::validator("IPV4")?,
+    })
+});
+
+/// Where the dotted quad that starts `input` ends, read as Elasticsearch's
+/// grok reads `%{IPV4}`: up to three digits an octet, leading zeros allowed,
+/// and each octet 255 or less.
+fn ipv4_prefix(input: &str) -> Option<usize> {
+    let ipv4 = IPV4.as_ref()?;
+    let Scan::Match(end) = (ipv4.scan)(input.as_bytes(), 0) else {
+        return None;
+    };
+    (ipv4.in_range)(input.as_bytes().get(..end)?).then_some(end)
 }
 
 /// The field name in `%{TYPE:field}`, when `text` is exactly that and nothing
@@ -330,8 +358,8 @@ impl CompiledGrok {
         // names each destination once, which is all but a handful.
         let mut collected: Vec<(&str, serde_json::Value)> = Vec::new();
 
-        match &self.regex {
-            Pattern::Fast(re) => {
+        match self.regex.engine() {
+            Engine::Fast(re) => {
                 let Some(caps) = re.captures(input) else {
                     return Ok(false);
                 };
@@ -341,25 +369,26 @@ impl CompiledGrok {
                     }
                 }
             }
-            Pattern::Backtracking(re) => {
-                // A backtracking match can fail outright -- a step limit, say.
-                // That is the same answer for the caller as no match.
-                let Ok(Some(caps)) = re.captures(input) else {
+            Engine::Backtracking(matcher) => {
+                // A search past the backtracking step limit is no match too.
+                let Some(caps) = matcher.captures(input.as_bytes()) else {
                     return Ok(false);
                 };
-                for name in re.capture_names().flatten() {
-                    if let Some(m) = caps.name(name) {
-                        // The backtracking engine reports a group that never
-                        // participated as an empty match, where Elasticsearch's
-                        // grok and the fast engine report nothing at all. Only a
-                        // capture that cannot match empty is corrected, so a
-                        // `%{DATA:x}` that genuinely matched nothing still
-                        // writes the empty string Elasticsearch writes.
-                        if m.as_str().is_empty() && self.never_empty.contains(name) {
-                            continue;
-                        }
-                        self.write_capture(name, m.as_str(), event, &mut collected)?;
+                for name in matcher.group_names().flatten() {
+                    let Some(value) = caps.name(name).and_then(|m| input.get(m.start..m.end))
+                    else {
+                        continue;
+                    };
+                    // The backtracking engine reports a group that never
+                    // participated as an empty match, where Elasticsearch's
+                    // grok and the fast engine report nothing at all. Only a
+                    // capture that cannot match empty is corrected, so a
+                    // `%{DATA:x}` that genuinely matched nothing still
+                    // writes the empty string Elasticsearch writes.
+                    if value.is_empty() && self.never_empty.contains(name) {
+                        continue;
                     }
+                    self.write_capture(name, value, event, &mut collected)?;
                 }
             }
         }
@@ -404,9 +433,9 @@ impl CompiledGrok {
     /// the one that can say WHERE.
     #[must_use]
     pub fn match_start(&self, input: &str) -> Option<usize> {
-        match &self.regex {
-            Pattern::Fast(re) => re.find(input).map(|m| m.start()),
-            Pattern::Backtracking(re) => re.find(input).ok().flatten().map(|m| m.start()),
+        match self.regex.engine() {
+            Engine::Fast(re) => re.find(input).map(|m| m.start()),
+            Engine::Backtracking(matcher) => matcher.find(input.as_bytes()).map(|m| m.start),
         }
     }
 
@@ -477,11 +506,11 @@ impl CompiledGrok {
                 event.set(field, first)?;
                 Ok(true)
             }
-            Native::Ipv4 { field } => match dfe_parse::ip::parse_ipv4(input) {
-                // Anchored: a trailing remainder means the whole input was not
-                // an address, which is what `^...$` demands.
-                Ok(("", addr)) => {
-                    event.set(field, addr)?;
+            // Anchored: a trailing remainder means the whole input was not an
+            // address, which is what `^...$` demands.
+            Native::Ipv4 { field } => match ipv4_prefix(input) {
+                Some(end) if end == input.len() => {
+                    event.set(field, input)?;
                     Ok(true)
                 }
                 _ => Ok(false),
@@ -491,9 +520,10 @@ impl CompiledGrok {
                 port,
                 port_numeric,
             } => {
-                let Ok((rest, parsed_addr)) = dfe_parse::ip::parse_ipv4(input) else {
+                let Some(end) = ipv4_prefix(input) else {
                     return Ok(false);
                 };
+                let (parsed_addr, rest) = input.split_at(end);
                 let Some(rest) = rest.strip_prefix(':') else {
                     return Ok(false);
                 };
@@ -593,12 +623,12 @@ pub fn extract_first_match_traced(
 /// The names of the captures in `expanded` whose body cannot match the empty
 /// string.
 ///
-/// `fancy_regex`'s `optimize_nested_repeats` folds an optional group over a
-/// one-or-more body -- `(?P<x>\w+)?` -- into `(?P<x>\w*)`, which matches the
-/// same text and captures differently: the group now PARTICIPATES with a
-/// zero-width match where Elasticsearch's grok leaves it unset. Reading a body
-/// that cannot match empty is how a zero-width report is recognised as that
-/// fold rather than a real capture.
+/// The backtracking tier runs on fancy-regex, whose `optimize_nested_repeats`
+/// folds an optional group over a one-or-more body -- `(?P<x>\w+)?` -- into
+/// `(?P<x>\w*)`, which matches the same text and captures differently: the
+/// group now PARTICIPATES with a zero-width match where Elasticsearch's grok
+/// leaves it unset. Reading a body that cannot match empty is how a zero-width
+/// report is recognised as that fold rather than a real capture.
 ///
 /// Conservative by construction: a body that will not compile on its own -- a
 /// backreference to a group outside it, say -- is treated as able to match
@@ -617,10 +647,10 @@ fn can_match_empty(body: &str) -> bool {
     if let Ok(re) = Regex::new(&anchored) {
         return re.is_match("");
     }
-    match fancy_regex::Regex::new(&anchored) {
-        Ok(re) => re.is_match("").unwrap_or(true),
-        Err(_) => true,
-    }
+    StrMatcher::builder()
+        .backtracking(true)
+        .build(&anchored)
+        .map_or(true, |matcher| matcher.is_match(b""))
 }
 
 /// Every `(?P<name>body)` and `(?<name>body)` in a regex, name and body apart.
@@ -934,8 +964,9 @@ mod tests {
 
     /// A capture that did not participate writes nothing, on either engine.
     ///
-    /// `fancy_regex` folds `(?P<x>\w+)?` into `(?P<x>\w*)`, which reports a
-    /// zero-width match where Elasticsearch's grok leaves the field unset --
+    /// fancy-regex, under the backtracking tier, folds `(?P<x>\w+)?` into
+    /// `(?P<x>\w*)`, which reports a zero-width match where Elasticsearch's
+    /// grok leaves the field unset --
     /// three of pfsense's filterlog fields are optional and usually empty.
     /// `%{BASE16NUM}`'s look-behind is what puts this pattern on that engine.
     #[test]
@@ -1625,8 +1656,13 @@ mod tests {
             .expect("native extraction");
 
         // The same work with the native path forced off.
+        let expanded = compiled
+            .regex
+            .fast()
+            .expect("every native form compiles on the fast engine")
+            .as_str();
         let regex_only = CompiledGrok {
-            regex: compiled.regex.clone(),
+            regex: Pattern::compile(expanded, pattern),
             field_map: compiled.field_map.clone(),
             capture_types: compiled.capture_types.clone(),
             native: None,
@@ -1722,6 +1758,8 @@ mod tests {
             " 192.168.1.1",
             "192.168.1.1 ",
             "::1",
+            "01.2.3.4",
+            "001.002.003.004",
         ] {
             assert_paths_agree("^%{IPV4:source.ip}$", input);
         }
@@ -1741,8 +1779,40 @@ mod tests {
             "10.0.0.7:443:8080",
             "host:443",
             "",
+            "010.000.000.007:443",
         ] {
             assert_paths_agree("^%{IPV4:_temp.src_ip}:%{PORT:sport}$", input);
+        }
+    }
+
+    /// `^%{IPV4:x}$` against Elasticsearch 9.2.2's grok, from
+    /// `_ingest/pipeline/_simulate`: each octet is range-checked to 255 and
+    /// may carry leading zeros.
+    #[test]
+    fn the_native_address_matches_what_elasticsearch_matches() {
+        let compiled = grok("^%{IPV4:x}$");
+        for (input, elastic) in [
+            ("999.1.1.1", None),
+            ("256.0.0.1", None),
+            ("01.2.3.4", Some("01.2.3.4")),
+            ("001.002.003.004", Some("001.002.003.004")),
+            ("0.0.0.0", Some("0.0.0.0")),
+            ("255.255.255.255", Some("255.255.255.255")),
+            ("1.2.3", None),
+            ("1.2.3.4.5", None),
+            ("1.2.3.4x", None),
+            ("1..2.3", None),
+            ("10.0.0.7:443", None),
+            (" 1.2.3.4", None),
+            ("1.2.3.4 ", None),
+            ("", None),
+        ] {
+            let mut event = crate::Event::new(serde_json::json!({}));
+            let matched = compiled
+                .extract_into(input, &mut event)
+                .expect("extraction");
+            assert_eq!(matched, elastic.is_some(), "{input:?}");
+            assert_eq!(event.get_str("x"), elastic, "{input:?}");
         }
     }
 
@@ -1750,14 +1820,14 @@ mod tests {
     ///
     /// Our grok expansions do not range-check: `%{IPV4}` is `\d{1,3}` per
     /// octet and `%{PORT}` is bare digits, so both accept values that are not
-    /// valid. `dfe-parse` validates. Elastic's own patterns validate too, so
-    /// the native path is the more faithful of the two -- but it is still a
-    /// behaviour change, and the fixture match rates are what show it is safe.
+    /// valid. The native path validates, as Elastic's own patterns do.
     #[test]
     fn the_native_path_rejects_values_the_loose_regex_accepts() {
         for (pattern, input) in [
             ("^%{IPV4:source.ip}$", "192.168.1.256"),
+            ("^%{IPV4:source.ip}$", "999.1.1.1"),
             ("^%{IPV4:_temp.src_ip}:%{PORT:sport}$", "10.0.0.7:65536"),
+            ("^%{IPV4:_temp.src_ip}:%{PORT:sport}$", "256.0.0.1:80"),
         ] {
             let compiled = grok(pattern);
             let mut event = crate::Event::new(serde_json::json!({}));

@@ -711,7 +711,6 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "criterion",
- "fancy-regex",
  "indexmap",
  "regex",
  "scalo",
@@ -756,10 +755,8 @@ dependencies = [
  "dfe-core",
  "dfe-painless",
  "dfe-parse",
- "fancy-regex",
  "maxminddb",
  "parking_lot 0.13.0",
- "psl",
  "regex",
  "scalo",
  "serde",
@@ -1448,12 +1445,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c62271c82330a6e8dc1c721e72bedfc9f59b789b30d9968caedbfc520dcff1bb"
 dependencies = [
  "aho-corasick",
- "encoding_rs",
+ "fancy-regex",
  "hmac",
  "iban_validate",
+ "jiff",
  "memchr",
  "metrics",
- "quick-xml",
+ "psl",
  "regex-automata",
  "regex-syntax",
  "schemars",
@@ -3549,9 +3547,9 @@ dependencies = [
 
 [[package]]
 name = "scalo"
-version = "2.14.57"
+version = "2.14.59"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "26262a1f28b3204587f608f3f5b7a54376f74ce49d417383e0eddc542db843ca"
+checksum = "a0ec025ecf7b18d413eea9459450c21f7dab8bf08ff53bb3b632c50ed915a526"
 dependencies = [
  "arc-swap",
  "axum",

@@ -267,7 +267,7 @@ The service and `dfe-transforms` depend on `dfe-runtime` directly as well, and `
 
 The generated transforms reach the Painless matchers through `dfe-runtime`, which re-exports the moved modules at their old `painless_*` paths. Code written against these crates names the crate that holds the code.
 
-`grok_cache` sends two whole-pattern IPv4 forms to `dfe-parse` and answers a lone `%{GREEDYDATA}` with a newline scan. Every other pattern runs on its compiled regex ([docs/parsers.md](docs/parsers.md)). The third-party libraries are in [Key dependencies](docs/performance.md#key-dependencies).
+`grok_cache` sends two whole-pattern IPv4 forms to grippo's `IPV4` scanner and answers a lone `%{GREEDYDATA}` with a newline scan. Every other pattern runs on its compiled regex ([docs/parsers.md](docs/parsers.md)). The third-party libraries are in [Key dependencies](docs/performance.md#key-dependencies).
 
 `src/` resolves the configured source name to one compiled transform and runs it over every batch on the scalo runtime, over the bus (Kafka) or the direct (gRPC push) transport.
 
