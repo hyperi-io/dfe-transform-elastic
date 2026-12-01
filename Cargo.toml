@@ -176,7 +176,7 @@ dfe-transforms-trellix-zoom = { path = "crates/dfe-transforms-trellix-zoom" }
 dfe-transforms-zscaler = { path = "crates/dfe-transforms-zscaler" }
 
 # crates.io, never a path dependency. The floor moves with `release.helm.library` in .hyperi-ci.yaml.
-scalo = { version = ">=2.14.48, <3", features = [
+scalo = { version = ">=2.14.57, <3", features = [
     "cli-service",
     "config",
     "config-schema",
@@ -185,10 +185,14 @@ scalo = { version = ">=2.14.48, <3", features = [
     "dlq",
     "geoip-download",
     "governor",
+    # `scalo::grippo`, for the syslog facility and severity tables `parse-stock` builds in.
+    "grippo",
     "http-server",
     "logger",
     "memory",
     "metrics",
+    # grippo's stock parsers, syslog among them.
+    "parse-stock",
     "scaling",
     "service-metrics",
     # The transport types the config and loop name, whichever transport is compiled in.

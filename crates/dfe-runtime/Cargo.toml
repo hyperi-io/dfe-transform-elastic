@@ -62,3 +62,8 @@ harness = false
 [[bench]]
 name = "geoip"
 harness = false
+
+# One `convert` processor call, per target type.
+[[bench]]
+name = "convert"
+harness = false
