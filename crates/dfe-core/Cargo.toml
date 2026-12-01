@@ -28,6 +28,7 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 regex = { workspace = true }
 fancy-regex = { workspace = true }
+scalo = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }

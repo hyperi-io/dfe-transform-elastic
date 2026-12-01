@@ -10,43 +10,9 @@
 //! Names match `syslog_loose`'s `as_str`, which is what dfe-receiver puts on
 //! the wire.
 
-/// Facility names, indexed by their RFC 5424 code.
-pub const FACILITIES: [&str; 24] = [
-    "kern", "user", "mail", "daemon", "auth", "syslog", "lpr", "news", "uucp", "cron", "authpriv",
-    "ftp", "ntp", "audit", "alert", "clockd", "local0", "local1", "local2", "local3", "local4",
-    "local5", "local6", "local7",
-];
-
-/// Severity names, indexed by their RFC 5424 code.
-pub const SEVERITIES: [&str; 8] = [
-    "emerg", "alert", "crit", "err", "warning", "notice", "info", "debug",
-];
-
-/// Facility code for a name.
-#[must_use]
-pub fn facility_code(name: &str) -> Option<u8> {
-    #[allow(clippy::cast_possible_truncation)]
-    FACILITIES.iter().position(|f| *f == name).map(|i| i as u8)
-}
-
-/// Severity code for a name.
-#[must_use]
-pub fn severity_code(name: &str) -> Option<u8> {
-    #[allow(clippy::cast_possible_truncation)]
-    SEVERITIES.iter().position(|s| *s == name).map(|i| i as u8)
-}
-
-/// Facility name for a code.
-#[must_use]
-pub fn facility_name(code: u8) -> Option<&'static str> {
-    FACILITIES.get(code as usize).copied()
-}
-
-/// Severity name for a code.
-#[must_use]
-pub fn severity_name(code: u8) -> Option<&'static str> {
-    SEVERITIES.get(code as usize).copied()
-}
+pub use scalo::grippo::format::syslog::{
+    FACILITIES, SEVERITIES, facility_code, facility_name, severity_code, severity_name,
+};
 
 /// Split a PRI into its facility and severity codes.
 #[must_use]
@@ -65,6 +31,35 @@ pub const fn compose(facility: u8, severity: u8) -> u16 {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
+
+    /// The pre-swap tables, kept as the oracle grippo's are held to.
+    #[test]
+    fn the_tables_match_the_pre_swap_ones() {
+        const OLD_FACILITIES: [&str; 24] = [
+            "kern", "user", "mail", "daemon", "auth", "syslog", "lpr", "news", "uucp", "cron",
+            "authpriv", "ftp", "ntp", "audit", "alert", "clockd", "local0", "local1", "local2",
+            "local3", "local4", "local5", "local6", "local7",
+        ];
+        const OLD_SEVERITIES: [&str; 8] = [
+            "emerg", "alert", "crit", "err", "warning", "notice", "info", "debug",
+        ];
+        assert_eq!(FACILITIES, OLD_FACILITIES);
+        assert_eq!(SEVERITIES, OLD_SEVERITIES);
+        for code in 0..=u8::MAX {
+            assert_eq!(
+                facility_name(code),
+                OLD_FACILITIES.get(usize::from(code)).copied()
+            );
+            assert_eq!(
+                severity_name(code),
+                OLD_SEVERITIES.get(usize::from(code)).copied()
+            );
+        }
+        for name in ["", "Kern", "local8", "warn", "error"] {
+            assert_eq!(facility_code(name), None, "{name}");
+            assert_eq!(severity_code(name), None, "{name}");
+        }
+    }
 
     #[test]
     fn names_and_codes_round_trip() {
