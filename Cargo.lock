@@ -1443,9 +1443,9 @@ dependencies = [
 
 [[package]]
 name = "grippo"
-version = "0.2.1"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c62271c82330a6e8dc1c721e72bedfc9f59b789b30d9968caedbfc520dcff1bb"
+checksum = "77edb14be0f9235a55ce8c0e65b3013bcd733bab811cf4f4e840d9486b56446c"
 dependencies = [
  "aho-corasick",
  "encoding_rs",
@@ -3549,9 +3549,9 @@ dependencies = [
 
 [[package]]
 name = "scalo"
-version = "2.14.57"
+version = "2.14.63"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "26262a1f28b3204587f608f3f5b7a54376f74ce49d417383e0eddc542db843ca"
+checksum = "1511eb1fcddf5cde31eedbd73c44841bace98abc537ce809adda4568fc4623e0"
 dependencies = [
  "arc-swap",
  "axum",
