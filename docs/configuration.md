@@ -14,7 +14,7 @@ The flat, single-underscore env form is applied to the loaded configuration on b
     DFE_TRANSFORM_ELASTIC_SOURCE_BATCH_SIZE=5000
     DFE_TRANSFORM_ELASTIC_SINK_TOPIC=out
 
-It covers every `source.*` and `sink.*` field. `geoip` is scalo's type, so it takes no flat form and is set from the file or the cascade. scalo's double-underscore form is a cascade key, and a `--config` deployment reads `source.*` and `sink.*` from the file, so that form never reaches them.
+It covers every `source.*` and `sink.*` field but `source.conf` and the two TLS sections. `geoip` is scalo's type, so it takes no flat form and is set from the file or the cascade. scalo's double-underscore form is a cascade key, and a `--config` deployment reads `source.*` and `sink.*` from the file, so that form never reaches them.
 
 ## `transport` selects the bus or a direct push, per side
 
@@ -28,7 +28,25 @@ On `direct` the service binds a scalo Push listener on `source.listen` (default 
 
 Every `source` and `sink` key may be left out. `source.name`, `source.topics`, `source.group_id`, `source.brokers` and `sink.topic` then default to empty, and an instance with no source name idles, as does a bus instance with no topics. Once the configuration names work, startup rejects a bus source with no brokers or group. On `direct` the brokers and group may stay empty, and empty topics do not idle, because the listener is the work. In a DFE deployment the slim and mesh profiles run both sides on `direct`, and single and scale run on `bus`.
 
-`sink.topic` is required on both transports once the configuration names work. On `direct` it is the routing key every push has, and dfe-loader routes a record with no `_source` on that key, so a push without one lands under the loader's `default_topic`. The listener speaks plaintext gRPC with no authentication, and the push to the endpoint is unencrypted. Both belong behind the mesh route dfe-infra provisions, never on an interface reachable from outside the cluster.
+`sink.topic` is required on both transports once the configuration names work. On `direct` it is the routing key every push has, and dfe-loader routes a record with no `_source` on that key, so a push without one lands under the loader's `default_topic`.
+
+`source.listen_tls` serves the listener over TLS. It is scalo's server `tls` section, with `profile`, `cert_file`, `key_file`, `ca_files` and `client_auth`. `sink.endpoint_tls` is scalo's client `tls` section for an `https://` `sink.endpoint`, with `profile`, `trust`, `ca_paths` and `server_name`. Both are in scalo-rs `docs/api/tls.md`, and both are set from the file, with no flat env form. A section beside an `http://` endpoint stops startup.
+
+    source:
+      transport: direct
+      listen_tls:
+        profile: cnsa2
+        cert_file: /etc/tls/tls.crt
+        key_file: /etc/tls/tls.key
+    sink:
+      transport: direct
+      endpoint: https://dfe-loader:6000
+      endpoint_tls:
+        profile: cnsa2
+        trust: bundle
+        ca_paths: /etc/tls/ca.crt
+
+Without them the listener speaks plaintext gRPC with no authentication, and an `http://` endpoint is unencrypted. Both then belong behind the mesh route dfe-infra provisions, never on an interface reachable from outside the cluster.
 
 ## Agentless mode serves one syslog stream of many device types
 

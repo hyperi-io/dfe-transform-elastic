@@ -248,11 +248,18 @@ pub struct SourceConfig {
     pub transport: Transport,
 
     /// Address the Push listener binds on the direct transport, ignored on the
-    /// bus. The listener speaks plaintext gRPC with no authentication of its
-    /// own, so it belongs behind the mesh route dfe-infra provisions and never
-    /// on an interface reachable from outside the cluster.
+    /// bus. Without `listen_tls` the listener speaks plaintext gRPC with no
+    /// authentication of its own, so it belongs behind the mesh route dfe-infra
+    /// provisions and never on an interface reachable from outside the cluster.
     #[serde(default = "default_listen")]
     pub listen: String,
+
+    /// TLS for `listen`: scalo's server `tls` section, with its profile,
+    /// certificate, key, client CAs and `client_auth`. Unset, the listener
+    /// serves plaintext.
+    #[cfg(feature = "grpc")]
+    #[serde(default)]
+    pub listen_tls: Option<scalo::tls::ServerTlsConfig>,
 
     /// Which producer wrapped the payload. The transform is the same for all
     /// of them; only the unwrapping differs.
@@ -338,9 +345,17 @@ pub struct SinkConfig {
     pub transport: Transport,
 
     /// Downstream Push listener on the direct transport, ignored on the bus.
-    /// Reached in the clear, so it too stays inside the mesh.
+    /// An `http://` endpoint is reached in the clear, so it stays inside the
+    /// mesh. An `https://` one runs TLS.
     #[serde(default = "default_endpoint")]
     pub endpoint: String,
+
+    /// Client TLS for an `https://` `endpoint`: scalo's client `tls` section.
+    /// An `https://` endpoint with none takes scalo's defaults, and a section
+    /// beside an `http://` endpoint is refused at startup.
+    #[cfg(feature = "grpc")]
+    #[serde(default)]
+    pub endpoint_tls: Option<scalo::tls::ClientTlsConfig>,
 
     /// Broker list. Defaults to the source brokers when unset.
     #[serde(default)]
@@ -369,6 +384,8 @@ impl Default for SourceConfig {
             detect: DetectConfig::default(),
             transport: Transport::default(),
             listen: default_listen(),
+            #[cfg(feature = "grpc")]
+            listen_tls: None,
             envelope: crate::envelope::EnvelopeSetting::default(),
             topics: Vec::new(),
             batch_size: default_batch_size(),
@@ -388,6 +405,8 @@ impl Default for SinkConfig {
             topic: String::new(),
             transport: Transport::default(),
             endpoint: default_endpoint(),
+            #[cfg(feature = "grpc")]
+            endpoint_tls: None,
             brokers: None,
             max_message_bytes: default_max_message_bytes(),
         }
@@ -481,6 +500,8 @@ fn valid() -> Config {
             detect: DetectConfig::default(),
             transport: Transport::Bus,
             listen: default_listen(),
+            #[cfg(feature = "grpc")]
+            listen_tls: None,
             envelope: crate::envelope::EnvelopeSetting::Beats,
             topics: vec!["in".into()],
             batch_size: 100,
@@ -494,6 +515,8 @@ fn valid() -> Config {
             topic: "out".into(),
             transport: Transport::Bus,
             endpoint: default_endpoint(),
+            #[cfg(feature = "grpc")]
+            endpoint_tls: None,
             brokers: None,
             max_message_bytes: default_max_message_bytes(),
         },

@@ -372,7 +372,10 @@ fn source_transport(config: &Config) -> crate::Result<TransportConfig> {
         #[cfg(feature = "grpc")]
         Transport::Direct => Ok(TransportConfig {
             transport_type: TransportType::Grpc,
-            grpc: Some(GrpcConfig::server(&config.source.listen)),
+            grpc: Some(GrpcConfig {
+                listen_tls: config.source.listen_tls.clone(),
+                ..GrpcConfig::server(&config.source.listen)
+            }),
             ..TransportConfig::default()
         }),
         #[cfg(feature = "kafka")]
@@ -393,8 +396,11 @@ fn sink_transport(config: &Config) -> crate::Result<TransportConfig> {
     match config.sink.transport {
         #[cfg(feature = "grpc")]
         Transport::Direct => {
-            let mut grpc = GrpcConfig::client(&config.sink.endpoint);
-            grpc.send_timeout_ms = next_hop_send_timeout_ms();
+            let grpc = GrpcConfig {
+                send_timeout_ms: next_hop_send_timeout_ms(),
+                tls: config.sink.endpoint_tls.clone(),
+                ..GrpcConfig::client(&config.sink.endpoint)
+            };
             Ok(TransportConfig {
                 transport_type: TransportType::Grpc,
                 grpc: Some(grpc),
@@ -1373,6 +1379,8 @@ mod tests {
                 detect: crate::config::DetectConfig::default(),
                 transport: crate::config::Transport::Bus,
                 listen: String::new(),
+                #[cfg(feature = "grpc")]
+                listen_tls: None,
                 envelope: crate::envelope::EnvelopeSetting::Auto,
                 topics: vec!["in".into()],
                 batch_size: 100,
@@ -1386,6 +1394,8 @@ mod tests {
                 topic: "out".into(),
                 transport: crate::config::Transport::Bus,
                 endpoint: String::new(),
+                #[cfg(feature = "grpc")]
+                endpoint_tls: None,
                 brokers: Some(vec!["other:9092".into()]),
                 max_message_bytes: crate::config::default_max_message_bytes(),
             },
@@ -1952,6 +1962,59 @@ mod tests {
             u128::from(grpc.send_timeout_ms) < push_max_hold().as_millis(),
             "a send outlasting the hold lands after its push was answered"
         );
+    }
+
+    /// `source.listen_tls` and `sink.endpoint_tls` from the config file reach
+    /// scalo's listener and client configs, and neither is set by default.
+    #[cfg(feature = "grpc")]
+    #[test]
+    fn grpc_tls_sections_reach_the_transport_configs() {
+        use scalo::tls::{ClientTlsConfig, CryptoProfile, ServerTlsConfig, TrustChoice};
+
+        let yaml = "source:\n  name: filebeat.okta.default\n  transport: direct\n  \
+                    listen: 0.0.0.0:6000\n  listen_tls:\n    profile: cnsa2\n    \
+                    cert_file: /etc/tls/tls.crt\n    key_file: /etc/tls/tls.key\n\
+                    sink:\n  topic: okta_load\n  transport: direct\n  \
+                    endpoint: https://dfe-loader:6000\n  endpoint_tls:\n    profile: cnsa2\n    \
+                    trust: bundle\n    ca_paths: /etc/tls/ca.crt\n";
+        let c: Config =
+            scalo::yaml::from_str(yaml, "config.yaml", scalo::yaml::Profile::Config).unwrap();
+
+        let listener = source_transport(&c).unwrap().grpc.unwrap();
+        assert_eq!(listener.listen.as_deref(), Some("0.0.0.0:6000"));
+        assert_eq!(
+            listener.listen_tls,
+            Some(ServerTlsConfig {
+                profile: CryptoProfile::Cnsa2,
+                ..ServerTlsConfig::from_files("/etc/tls/tls.crt", "/etc/tls/tls.key")
+            })
+        );
+
+        let sink = sink_transport(&c).unwrap().grpc.unwrap();
+        assert_eq!(sink.endpoint.as_deref(), Some("https://dfe-loader:6000"));
+        assert_eq!(sink.send_timeout_ms, next_hop_send_timeout_ms());
+        assert_eq!(
+            sink.tls,
+            Some(ClientTlsConfig {
+                profile: CryptoProfile::Cnsa2,
+                trust: TrustChoice::Bundle,
+                ca_paths: vec!["/etc/tls/ca.crt".into()],
+                ..ClientTlsConfig::default()
+            })
+        );
+
+        let mut plaintext = config();
+        plaintext.source.transport = crate::config::Transport::Direct;
+        plaintext.sink.transport = crate::config::Transport::Direct;
+        assert_eq!(
+            source_transport(&plaintext)
+                .unwrap()
+                .grpc
+                .unwrap()
+                .listen_tls,
+            None
+        );
+        assert_eq!(sink_transport(&plaintext).unwrap().grpc.unwrap().tls, None);
     }
 
     /// A gRPC `send_batch` block is ONE RPC message against scalo's 16 MiB

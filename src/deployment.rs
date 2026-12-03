@@ -173,6 +173,9 @@ fn shipped_config() -> Config {
             // (issue #19).
             transport: Transport::Bus,
             listen: "0.0.0.0:6000".into(),
+            // The deployment sets the listener's TLS section and its profile.
+            #[cfg(feature = "grpc")]
+            listen_tls: None,
             // `auto` reads the family off each event, which is what the code
             // defaults to. Naming one instead pins it: `receiver` reads
             // dfe-receiver's output and `fetcher` dfe-fetcher's. Which a source
@@ -200,6 +203,8 @@ fn shipped_config() -> Config {
             // `bus` produces to `topic`; `direct` pushes to `endpoint`.
             transport: Transport::Bus,
             endpoint: "http://dfe-loader:6000".into(),
+            #[cfg(feature = "grpc")]
+            endpoint_tls: None,
             brokers: Some(vec!["kafka:9092".into()]),
             // The DFE record cap. An event over it is dropped and counted.
             max_message_bytes: crate::config::default_max_message_bytes(),

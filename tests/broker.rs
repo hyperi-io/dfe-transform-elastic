@@ -58,6 +58,8 @@ fn config_sized(
             detect: dfe_transform_elastic::config::DetectConfig::default(),
             transport: dfe_transform_elastic::config::Transport::Bus,
             listen: String::new(),
+            #[cfg(feature = "grpc")]
+            listen_tls: None,
             envelope: EnvelopeSetting::Auto,
             topics: vec![source_topic.to_string()],
             batch_size,
@@ -71,6 +73,8 @@ fn config_sized(
             topic: sink_topic.to_string(),
             transport: dfe_transform_elastic::config::Transport::Bus,
             endpoint: String::new(),
+            #[cfg(feature = "grpc")]
+            endpoint_tls: None,
             brokers: Some(brokers),
             max_message_bytes: dfe_transform_elastic::config::default_max_message_bytes(),
         },
