@@ -86,3 +86,4 @@ dlq:
       codec: gzip
     naming: stamped
     durable: false
+kafka: {}

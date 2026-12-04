@@ -127,6 +127,26 @@ pub struct Config {
     /// counted on `pipeline_dead_letters_dropped_total`.
     #[serde(default)]
     pub dlq: scalo::dlq::DlqConfig,
+
+    /// The Kafka client settings the file may carry. Absent, the TLS settings
+    /// come from the environment, as they always have.
+    #[cfg(feature = "kafka")]
+    #[serde(default)]
+    pub kafka: KafkaSection,
+}
+
+/// The `kafka` section: the client TLS settings the file may carry.
+///
+/// The broker list, the wire protocol and the SASL credentials stay in the
+/// environment. When `tls` is set it replaces the TLS settings the environment
+/// gave, whole, so the section names every setting the client needs.
+#[cfg(feature = "kafka")]
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct KafkaSection {
+    /// scalo's client TLS section: `profile`, `trust`, `ca_paths`,
+    /// `client_cert_path` and `client_key_path`.
+    pub tls: Option<scalo::tls_config::ClientTlsConfig>,
 }
 
 /// The directory the downloader writes the databases to, on the `geoip` volume
@@ -522,6 +542,8 @@ fn valid() -> Config {
         },
         geoip: default_geoip(),
         dlq: scalo::dlq::DlqConfig::default(),
+        #[cfg(feature = "kafka")]
+        kafka: KafkaSection::default(),
     }
 }
 

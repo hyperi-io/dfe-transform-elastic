@@ -216,6 +216,8 @@ fn shipped_config() -> Config {
         geoip: default_geoip(),
         // A file DLQ on the writable volume the contract declares for it.
         dlq: scalo::dlq::DlqConfig::default(),
+        #[cfg(feature = "kafka")]
+        kafka: crate::config::KafkaSection::default(),
     }
 }
 

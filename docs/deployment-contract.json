@@ -113,7 +113,8 @@
         "naming": "stamped",
         "durable": false
       }
-    }
+    },
+    "kafka": {}
   },
   "depends_on": [
     "kafka"
@@ -239,6 +240,13 @@
             "file_mode": null,
             "dir_mode": null
           }
+        }
+      },
+      "kafka": {
+        "description": "The Kafka client settings the file may carry. Absent, the TLS settings\ncome from the environment, as they always have.",
+        "$ref": "#/$defs/KafkaSection",
+        "default": {
+          "tls": null
         }
       }
     },
@@ -1130,6 +1138,25 @@
         "description": "Unix permission mode in octal, such as \"0600\". Ignored on Windows.",
         "type": "string",
         "pattern": "^(0o)?[0-7]{1,4}$"
+      },
+      "KafkaSection": {
+        "description": "The `kafka` section: the client TLS settings the file may carry.\n\nThe broker list, the wire protocol and the SASL credentials stay in the\nenvironment. When `tls` is set it replaces the TLS settings the environment\ngave, whole, so the section names every setting the client needs.",
+        "type": "object",
+        "properties": {
+          "tls": {
+            "description": "scalo's client TLS section: `profile`, `trust`, `ca_paths`,\n`client_cert_path` and `client_key_path`.",
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ClientTlsConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "additionalProperties": false
       }
     }
   },
