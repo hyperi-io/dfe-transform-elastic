@@ -385,7 +385,7 @@
     {
       "name": "tls_handshakes_total",
       "type": "counter",
-      "description": "Completed server TLS handshakes, by protocol and key exchange",
+      "description": "Completed server TLS handshakes, by protocol and key exchange (mlkem1024, post_quantum or classical)",
       "unit": "",
       "labels": [
         "protocol",
