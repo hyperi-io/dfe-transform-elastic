@@ -121,7 +121,7 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
     // sides are direct.
     #[cfg(feature = "kafka")]
     if !config.source.transport.is_direct() || !config.sink.transport.is_direct() {
-        let transport = transport_defaults();
+        let transport = transport_defaults(&config);
         check_credentials(&transport)?;
         // scalo's own floor: SASL PLAIN over a plaintext transport is refused
         // in every environment, and in production so are a certificate check
@@ -1138,14 +1138,21 @@ fn push_scaling_signals(scaling: Option<&ScalingSignals>, consumer: &AnyReceiver
 
 /// The transport settings that do not come from this service's own config.
 ///
-/// Credentials, the wire protocol and the TLS material are read from the
-/// environment, because that is where the deployment puts them: the contract
-/// projects `KAFKA_SASL_USERNAME` and `KAFKA_SASL_PASSWORD` from a secret, and
-/// a secret must not be readable in a `ConfigMap`. `from_env` takes the service
-/// prefix first and falls back to the bare `KAFKA_*` names the chart mounts.
+/// Credentials and the wire protocol are read from the environment, because
+/// that is where the deployment puts them: the contract projects
+/// `KAFKA_SASL_USERNAME` and `KAFKA_SASL_PASSWORD` from a secret, and a secret
+/// must not be readable in a `ConfigMap`. `from_env` takes the service prefix
+/// first and falls back to the bare `KAFKA_*` names the chart mounts.
+///
+/// The TLS section is the environment's unless the file's `kafka.tls` sets it,
+/// in which case the file's section replaces it whole.
 #[cfg(feature = "kafka")]
-fn transport_defaults() -> KafkaConfig {
-    KafkaConfig::from_env(crate::config::ENV_PREFIX)
+fn transport_defaults(config: &Config) -> KafkaConfig {
+    let mut kafka = KafkaConfig::from_env(crate::config::ENV_PREFIX);
+    if let Some(tls) = &config.kafka.tls {
+        kafka.tls = tls.clone();
+    }
+    kafka
 }
 
 /// Refuse a credential the transport would not actually send.
@@ -1198,7 +1205,7 @@ fn consumer_config(config: &Config) -> KafkaConfig {
     // One partition must not be able to fill the whole fetch on its own.
     let partition_bytes = fetch_bytes / 4;
 
-    let defaults = transport_defaults();
+    let defaults = transport_defaults(config);
     // Sizing sets `fetch.max.bytes` unconditionally, so its 50 MiB default
     // must be replaced here.
     let mut sizing = defaults.sizing.clone();
@@ -1221,7 +1228,7 @@ fn producer_config(config: &Config) -> KafkaConfig {
     let producer = KafkaConfig {
         brokers: config.sink_brokers().to_vec(),
         client_id: "dfe-transform-elastic-producer".to_string(),
-        ..transport_defaults()
+        ..transport_defaults(config)
     };
     let holds = config.source.transport.is_direct() && config.source.acknowledgements.enabled;
     cap_delivery_timeout(pin_record_ceiling(producer), holds)
@@ -1391,6 +1398,8 @@ mod tests {
             },
             geoip: scalo::geoip_download::GeoIpConfig::default(),
             dlq: scalo::dlq::DlqConfig::default(),
+            #[cfg(feature = "kafka")]
+            kafka: crate::config::KafkaSection::default(),
         }
     }
 
@@ -1625,6 +1634,50 @@ mod tests {
                 Some(&(32 * 1024 * 1024).to_string()),
                 "the sizing map is what reaches librdkafka"
             );
+        }
+
+        /// `kafka.tls` in the file reaches the client config of both sides,
+        /// with its trust and its CA files intact.
+        #[test]
+        fn the_file_tls_section_reaches_both_kafka_clients() {
+            let file: Config = scalo::yaml::from_str(
+                "kafka:\n  tls:\n    trust: bundle\n    ca_paths: /etc/tls/ca.pem\n    \
+                 client_cert_path: /etc/tls/client.crt\n    client_key_path: /etc/tls/client.key\n",
+                "config.yaml",
+                scalo::yaml::Profile::Config,
+            )
+            .expect("a kafka.tls section parses");
+
+            let expected_ca: Vec<std::path::PathBuf> = vec!["/etc/tls/ca.pem".into()];
+            for kc in [consumer_config(&file), producer_config(&file)] {
+                assert_eq!(
+                    kc.tls.trust,
+                    scalo::tls_config::TrustChoice::Bundle,
+                    "trust must reach the client"
+                );
+                assert_eq!(kc.tls.ca_paths, expected_ca);
+                assert_eq!(kc.tls.client_cert_path, Some("/etc/tls/client.crt".into()));
+                assert_eq!(kc.tls.client_key_path, Some("/etc/tls/client.key".into()));
+            }
+        }
+
+        /// The section refuses a key it does not declare, so a flat `ssl_*` key
+        /// or a misplaced one fails the load rather than being ignored.
+        #[test]
+        fn a_removed_or_unknown_kafka_key_fails_the_load() {
+            let removed = scalo::yaml::from_str::<Config>(
+                "kafka:\n  tls:\n    ssl_ca_location: /etc/tls/ca.pem\n",
+                "config.yaml",
+                scalo::yaml::Profile::Config,
+            );
+            assert!(removed.is_err(), "ssl_ca_location under tls must fail");
+
+            let unknown = scalo::yaml::from_str::<Config>(
+                "kafka:\n  brokers: [kafka:9093]\n",
+                "config.yaml",
+                scalo::yaml::Profile::Config,
+            );
+            assert!(unknown.is_err(), "brokers is not a kafka section key here");
         }
     }
 

@@ -156,6 +156,8 @@ fn direct_config(listen: &str, endpoint: &str) -> Config {
         },
         geoip: scalo::geoip_download::GeoIpConfig::default(),
         dlq: scalo::dlq::DlqConfig::default(),
+        #[cfg(feature = "kafka")]
+        kafka: dfe_transform_elastic::config::KafkaSection::default(),
     }
 }
 
