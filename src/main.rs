@@ -25,7 +25,10 @@ async fn main() {
         std::process::exit(code);
     }
 
+<<<<<<< HEAD
     // Boxed because clippy's large_futures rejects this future at 16480 bytes.
+=======
+>>>>>>> origin/main
     if let Err(e) = Box::pin(scalo::cli::run_app(app)).await {
         eprintln!("fatal: {e}");
         std::process::exit(1);
