@@ -4,7 +4,7 @@
 
 # x86_64: AVX2, BMI1/2, FMA -- Haswell and later.
 [target.x86_64-unknown-linux-gnu]
-rustflags = ["-C", "target-cpu=x86-64-v3"]
+rustflags = ["-C", "target-cpu=x86-64-v3", "-C", "target-feature=+pclmulqdq"]
 
 # mold: a PGO build overflows AArch64's direct branch range under bfd, and lld is not on the runners (hyperi-io/hyperi-ci#142).
 [target.aarch64-unknown-linux-gnu]
