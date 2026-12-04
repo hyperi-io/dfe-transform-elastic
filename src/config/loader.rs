@@ -3,9 +3,9 @@
 
 //! Reading the configuration: an explicit file, or scalo's cascade.
 //!
-//! An explicit file is read straight into [`Config`] and also handed to scalo's
-//! cascade as its settings layer, so the sections scalo resolves for itself
-//! apply from that file too.
+//! An explicit file is scalo's cascade's settings layer, so the sections scalo
+//! resolves for itself apply from it, and [`Config`] is read from a cascade over
+//! it, so nested env reaches its fields too.
 
 use scalo::config::flat_env::{
     ApplyFlatEnv, flat_env_bool, flat_env_list, flat_env_parsed, flat_env_string,
@@ -72,6 +72,21 @@ fn ignored_keys(unknown_keys: &[String]) -> Vec<&str> {
         .collect()
 }
 
+/// The cascade's options: a named file is its settings layer, and then the
+/// standard locations are not searched, as scalo's own `--config` handling does.
+fn cascade_options(config_path: Option<&str>) -> ConfigOptions {
+    ConfigOptions {
+        env_prefix: ENV_PREFIX.to_string(),
+        load_dotenv: true,
+        config_paths: config_path
+            .map(std::path::PathBuf::from)
+            .into_iter()
+            .collect(),
+        search_standard_paths: config_path.is_none(),
+        ..Default::default()
+    }
+}
+
 impl Config {
     /// Load from an explicit path, or from scalo's config cascade.
     ///
@@ -85,40 +100,34 @@ impl Config {
         // than an error if nothing set it up. An explicit file is its settings
         // layer, so a scalo section written in it applies. Installing twice is
         // a no-op, not a failure -- the cascade is a process-wide `OnceLock`.
-        match config::setup(ConfigOptions {
-            env_prefix: ENV_PREFIX.to_string(),
-            load_dotenv: true,
-            config_paths: config_path
-                .map(std::path::PathBuf::from)
-                .into_iter()
-                .collect(),
-            ..Default::default()
-        }) {
+        match config::setup(cascade_options(config_path)) {
             Ok(()) | Err(config::ConfigError::AlreadyInitialised) => {}
             Err(e) => {
                 return Err(crate::Error::Config(format!("cascade setup failed: {e}")));
             }
         }
 
-        // An explicit file is read into `Config` here, as well as being a layer
-        // of the cascade above.
         let mut config: Self = if let Some(path) = config_path {
             let text = std::fs::read_to_string(path).map_err(|e| {
                 crate::Error::Config(format!("config file not found at '{path}': {e}"))
             })?;
+            // The file parse gives located errors and the unread keys.
             let loaded =
                 scalo::yaml::from_str_reporting::<Self>(&text, path, scalo::yaml::Profile::Config)
                     .map_err(|e| crate::Error::Config(format!("invalid config: {e}")))?;
             warn_ignored_keys(path, &loaded.unknown_keys);
-            loaded.value
+            // A cascade per call, as the global one keeps the first file a process loaded.
+            config::Config::new(cascade_options(config_path))
+                .map_err(|e| crate::Error::Config(format!("invalid config: {e}")))?
+                .unmarshal()
+                .map_err(|e| crate::Error::Config(format!("invalid config: {e}")))?
         } else {
             config::get()
                 .unmarshal()
                 .map_err(|e| crate::Error::Config(format!("cascade unmarshal failed: {e}")))?
         };
 
-        // Applied on BOTH branches, which is the point: the flat form is the
-        // only override that reaches a `--config` deployment.
+        // Applied on both branches, so the flat form keeps working beside nested env.
         config.apply_flat_env(ENV_PREFIX);
 
         Ok(config)
@@ -127,10 +136,8 @@ impl Config {
 
 /// Flat, single-underscore env overrides -- `DFE_TRANSFORM_ELASTIC_SOURCE_TOPICS`.
 ///
-/// This is the override that reaches the fields of [`Config`] in a `--config`
-/// deployment, whatever the file says. scalo's own double-underscore form
-/// (`DFE_TRANSFORM_ELASTIC_SCALING__ENABLED`) is a cascade key and reaches only
-/// the sections scalo resolves.
+/// It beats the file and the cascade's double-underscore form
+/// (`DFE_TRANSFORM_ELASTIC_SOURCE__TOPICS`), which reaches [`Config`] too.
 ///
 /// `geoip` takes none: it is scalo's type and this is scalo's trait, so the
 /// orphan rule puts it out of reach. It stays settable from the file and the
@@ -268,6 +275,45 @@ mod tests {
         let path = dir.path().join("config.yaml");
         std::fs::write(&path, body).expect("write config");
         Config::load(Some(path.to_str().expect("utf-8 path")))
+    }
+
+    /// A nested env var reaches its field beside a `--config` file, over what
+    /// the file sets and where the file sets nothing.
+    ///
+    /// This crate forbids the unsafe `set_var`, so the variables are set on a
+    /// child run of this same test.
+    #[test]
+    fn nested_env_reaches_a_field_under_a_config_file() {
+        const PROBE: &str = "TRANSFORM_ELASTIC_NESTED_ENV_PROBE";
+        if let Ok(path) = std::env::var(PROBE) {
+            let loaded = Config::load(Some(&path)).expect("the file loads");
+            assert_eq!(loaded.source.group_id, "from-env");
+            assert_eq!(loaded.sink.endpoint, "http://env:6000");
+            assert_eq!(loaded.source.name, "filebeat.okta.default");
+            return;
+        }
+
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("config.yaml");
+        std::fs::write(&path, FILE_BASE).expect("write config");
+        let test = concat!(
+            module_path!(),
+            "::nested_env_reaches_a_field_under_a_config_file"
+        );
+        let name = test.split_once("::").map_or(test, |(_, name)| name);
+        let out = std::process::Command::new(std::env::current_exe().expect("test binary path"))
+            .args([name, "--exact", "--nocapture"])
+            .env(PROBE, &path)
+            .env("DFE_TRANSFORM_ELASTIC_SOURCE__GROUP_ID", "from-env")
+            .env("DFE_TRANSFORM_ELASTIC_SINK__ENDPOINT", "http://env:6000")
+            .output()
+            .expect("the test binary runs");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            out.status.success() && stdout.contains("1 passed"),
+            "{stdout}{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 
     /// A scalo section in a `--config` file loads and leaves what the file
