@@ -25,6 +25,8 @@ testutil = []
 codegen = ["dfe-painless/codegen"]
 
 [dependencies]
+# The swappable holder behind the global GeoIP databases: a lookup is one lock-free load.
+arc-swap = ">=1.9.5, <2"
 dfe-core = { workspace = true }
 dfe-painless = { workspace = true }
 dfe-parse = { workspace = true }

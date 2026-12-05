@@ -7,7 +7,13 @@
 //! path for every network-device source. An [LRU cache](super::geoip_cache)
 //! fronts the MMDB readers.
 //!
-//! Databases are resolved once, lazily, from:
+//! The readers and their cache sit in one [`GlobalGeoIp`] behind an
+//! [`ArcSwap`], so a lookup is one lock-free load and [`set_databases`] can
+//! replace the lot while transforms run. A lookup already running finishes on
+//! the databases it started with.
+//!
+//! Databases load lazily on the first lookup, and again on each
+//! [`set_databases`], from:
 //! 1. Paths [`set_databases`] was given, which is where the service puts what
 //!    `scalo::geoip_download` provisioned
 //! 2. `GEOIP_CITY_DB` / `GEOIP_ASN_DB` (explicit paths)
@@ -32,28 +38,57 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
+use arc_swap::{ArcSwap, Guard};
 use tracing::{debug, info, warn};
 
 use super::geoip::GeoIpEnrichment;
 use super::geoip_cache::{Cache, Database, Fields, Stats, no_fields};
 
-/// Global enrichers -- one per database type.
+/// Global enrichers -- one per database type, and the cache in front of them.
+///
+/// The cache belongs here, not beside the holder: a result cached against one
+/// set of databases must not be served from the next.
 struct GlobalGeoIp {
     city: Option<GeoIpEnrichment>,
     asn: Option<GeoIpEnrichment>,
     cache: Cache,
 }
 
-static GLOBAL_GEOIP: OnceLock<GlobalGeoIp> = OnceLock::new();
+impl GlobalGeoIp {
+    /// No database, so every lookup is empty.
+    fn empty() -> Self {
+        Self {
+            city: None,
+            asn: None,
+            cache: Cache::default(),
+        }
+    }
 
-/// Set by [`disable`] before the first lookup, read by [`init_global`].
+    fn is_loaded(&self) -> bool {
+        self.city.is_some() || self.asn.is_some()
+    }
+}
+
+/// The databases in effect, created on first use and replaced by [`publish`].
+static GLOBAL_GEOIP: OnceLock<ArcSwap<GlobalGeoIp>> = OnceLock::new();
+
+/// Set by [`disable`], read by [`load_databases`].
 static DISABLED: AtomicBool = AtomicBool::new(false);
 
-/// Databases the service provisioned, set by [`set_databases`].
-///
-/// A `OnceLock` rather than a lock: it is written once at startup and read
-/// once inside [`init_global`], so nothing on the lookup path touches it.
-static PROVISIONED: OnceLock<(Option<PathBuf>, Option<PathBuf>)> = OnceLock::new();
+/// The databases in effect, loading them on first use.
+fn current() -> Guard<Arc<GlobalGeoIp>> {
+    GLOBAL_GEOIP
+        .get_or_init(|| ArcSwap::from_pointee(init_global()))
+        .load()
+}
+
+/// Serve every lookup that starts after this from `global`.
+fn publish(global: GlobalGeoIp) {
+    let global = Arc::new(global);
+    GLOBAL_GEOIP
+        .get_or_init(|| ArcSwap::new(Arc::clone(&global)))
+        .store(global);
+}
 
 /// Load no database, whatever is on disk.
 ///
@@ -65,28 +100,43 @@ static PROVISIONED: OnceLock<(Option<PathBuf>, Option<PathBuf>)> = OnceLock::new
 /// does not have makes that rename land on an occupied target, fail the
 /// document, and skip the twenty-nine removes behind it.
 ///
-/// Returns false if a lookup has already forced initialisation, in which case
-/// this had no effect -- call it before any transform runs.
+/// Takes effect at any time: it replaces databases already loaded, and the
+/// cache with them. Returns whether it unloaded a database that was serving
+/// lookups, which says that events before this call may carry geo fields.
 pub fn disable() -> bool {
-    DISABLED.store(true, Ordering::Relaxed);
-    GLOBAL_GEOIP.get().is_none()
+    DISABLED.store(true, Ordering::Release);
+    let was_serving = GLOBAL_GEOIP
+        .get()
+        .is_some_and(|holder| holder.load().is_loaded());
+    publish(GlobalGeoIp::empty());
+    was_serving
 }
 
-/// Name the databases to load, before the first lookup.
+/// Serve lookups from the named databases from now on.
 ///
 /// This crate does not provision: `scalo::geoip_download` resolves, freshness-
 /// checks and downloads the MMDB files, and the service hands the resulting
-/// paths here. Keeping the download out of this crate is what stops a unit
-/// test or a corpus run reaching the network -- neither calls this, so both
-/// still resolve from `testdata/geoip` through the search below.
+/// paths here once they land. Keeping the download out of this crate is what
+/// stops a unit test or a corpus run reaching the network -- neither calls
+/// this, so both still resolve from `testdata/geoip` through the search below.
 ///
 /// Either path may be `None`: a provider that publishes only ASN leaves city
 /// unresolved, and that kind falls back to the search rather than to nothing.
 ///
-/// Returns false if the paths were already set or a lookup has already forced
-/// initialisation, in which case this had no effect.
+/// The databases and the cache are replaced whole, so a result cached before
+/// the swap, empty or not, is never served after it. After [`disable`] nothing
+/// is replaced.
+///
+/// Returns whether any database is now serving lookups: false after
+/// [`disable`], or when no named or searched file could be opened.
 pub fn set_databases(city: Option<PathBuf>, asn: Option<PathBuf>) -> bool {
-    PROVISIONED.set((city, asn)).is_ok() && GLOBAL_GEOIP.get().is_none()
+    if DISABLED.load(Ordering::Acquire) {
+        return false;
+    }
+    let global = load_databases(city, asn);
+    let loaded = global.is_loaded();
+    publish(global);
+    loaded
 }
 
 /// Whether any database loaded.
@@ -95,41 +145,45 @@ pub fn set_databases(city: Option<PathBuf>, asn: Option<PathBuf>) -> bool {
 /// startup rather than discovering empty geo fields in production.
 #[must_use]
 pub fn enabled() -> bool {
-    let global = GLOBAL_GEOIP.get_or_init(init_global);
-    global.city.is_some() || global.asn.is_some()
+    current().is_loaded()
 }
 
-/// Cache hits, misses and size.
+/// Cache hits, misses and size, for the databases now in effect.
+///
+/// The counters restart from zero when [`set_databases`] or [`disable`]
+/// replaces them.
 #[must_use]
 pub fn cache_stats() -> Stats {
-    GLOBAL_GEOIP.get_or_init(init_global).cache.stats()
+    current().cache.stats()
 }
 
 /// Initialise the global `GeoIP` enricher.
 ///
-/// Called lazily on first `geoip_lookup()`. Takes what [`set_databases`]
-/// provisioned and searches the standard locations for whatever it did not
-/// name. Non-fatal: if no databases found, lookups return empty results
-/// instead of errors.
+/// Called lazily on first `geoip_lookup()`, with nothing named, so every
+/// database comes from the standard locations.
 fn init_global() -> GlobalGeoIp {
-    if DISABLED.load(Ordering::Relaxed) {
-        debug!("GeoIP enrichment disabled by request");
-        return GlobalGeoIp {
-            city: None,
-            asn: None,
-            cache: Cache::default(),
-        };
-    }
-    let (city_provisioned, asn_provisioned) = PROVISIONED.get().cloned().unwrap_or_default();
+    load_databases(None, None)
+}
 
-    let city_path = city_provisioned.or_else(|| {
+/// Open the named databases, searching the standard locations for whichever
+/// kind is `None`.
+///
+/// Non-fatal: if no databases found, lookups return empty results instead of
+/// errors.
+fn load_databases(city_named: Option<PathBuf>, asn_named: Option<PathBuf>) -> GlobalGeoIp {
+    if DISABLED.load(Ordering::Acquire) {
+        debug!("GeoIP enrichment disabled by request");
+        return GlobalGeoIp::empty();
+    }
+
+    let city_path = city_named.or_else(|| {
         find_db(
             "GEOIP_CITY_DB",
             &["dbip-city-lite.mmdb", "GeoLite2-City.mmdb"],
         )
     });
-    let asn_path = asn_provisioned
-        .or_else(|| find_db("GEOIP_ASN_DB", &["dbip-asn-lite.mmdb", "GeoLite2-ASN.mmdb"]));
+    let asn_path =
+        asn_named.or_else(|| find_db("GEOIP_ASN_DB", &["dbip-asn-lite.mmdb", "GeoLite2-ASN.mmdb"]));
 
     let city = city_path.and_then(|p| {
         info!(path = %p.display(), "loading GeoIP City database");
@@ -216,7 +270,9 @@ fn find_db(env_var: &str, filenames: &[&str]) -> Option<PathBuf> {
 /// processor and several call it four or more times per event, so a hit is a
 /// refcount bump rather than nine allocations.
 pub fn geoip_lookup(db_name: &str, ip: &str) -> Fields {
-    let global = GLOBAL_GEOIP.get_or_init(init_global);
+    // One snapshot for the whole lookup: the cache and the readers it fronts
+    // must come from the same databases even if a swap lands midway.
+    let global = current();
 
     // Parse FIRST. `ip` is whatever the vendor put in the field, and an
     // unparseable value has no data in any database -- caching it would let a
@@ -300,7 +356,9 @@ pub(crate) fn test_guard() -> std::sync::MutexGuard<'static, ()> {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
+    use super::super::geoip_fixture as fixture;
     use super::*;
+    use serde_json::json;
 
     fn addr(ip: &str) -> IpAddr {
         ip.parse().unwrap_or_else(|e| panic!("{ip} parses: {e}"))
@@ -437,24 +495,112 @@ mod tests {
         assert_eq!(after.misses, before.misses);
     }
 
-    /// The paths are set ONCE, so a later call cannot swap the database out
-    /// from under a reader that has already mapped the file.
+    /// Puts the global back as a fresh process finds it, whatever a test did.
+    ///
+    /// Declared after the `serialised()` guard, so it drops first.
+    struct Restore;
+
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            DISABLED.store(false, Ordering::Release);
+            publish(init_global());
+        }
+    }
+
+    fn country() -> Option<serde_json::Value> {
+        geoip_lookup("geoip_city", fixture::ADDRESS)
+            .get("country_iso_code")
+            .cloned()
+    }
+
+    /// The service consumes before the download lands, so a lookup starts with
+    /// no database. The swap must carry the databases AND a fresh cache: the
+    /// empty answer cached before it would otherwise outlive the download.
     #[test]
-    fn provisioned_paths_are_set_once() {
+    fn a_lookup_is_empty_before_set_databases_and_enriched_after() {
         let _guard = serialised();
-        // Neither kind is named, so every lookup still resolves through the
-        // search. This asserts the arity, not a path.
-        let _ = set_databases(None, None);
-        assert!(
-            !set_databases(Some(PathBuf::from("/nonexistent.mmdb")), None),
-            "a second set must not take effect"
-        );
+        let _restore = Restore;
+        let dir = tempfile::tempdir().unwrap();
+        publish(GlobalGeoIp::empty());
+
+        assert!(geoip_lookup("geoip_city", fixture::ADDRESS).is_empty());
+        assert_eq!(cache_stats().size, 1, "the empty answer is cached");
+
+        let city = fixture::city_db(dir.path(), "city.mmdb", "AU");
+        let asn = fixture::asn_db(dir.path(), "asn.mmdb");
+        assert!(set_databases(Some(city), Some(asn)));
+        assert_eq!(cache_stats().size, 0, "the swap drops what was cached");
+
+        let city_fields = geoip_lookup("geoip_city", fixture::ADDRESS);
+        assert_eq!(city_fields.get("country_iso_code"), Some(&json!("AU")));
+        assert_eq!(city_fields.get("city_name"), Some(&json!("Testville")));
+        let asn_fields = geoip_lookup("geoip_asn", fixture::ADDRESS);
+        assert_eq!(asn_fields.get("asn"), Some(&json!(64500)));
+    }
+
+    /// A later set swaps the databases again, and the answer the first one
+    /// cached is not served from the second.
+    #[test]
+    fn a_second_set_replaces_the_first() {
+        let _guard = serialised();
+        let _restore = Restore;
+        let dir = tempfile::tempdir().unwrap();
+        publish(GlobalGeoIp::empty());
+
+        let au = fixture::city_db(dir.path(), "au.mmdb", "AU");
+        assert!(set_databases(Some(au), None));
+        assert_eq!(country(), Some(json!("AU")));
+
+        let nz = fixture::city_db(dir.path(), "nz.mmdb", "NZ");
+        assert!(set_databases(Some(nz), None));
+        assert_eq!(country(), Some(json!("NZ")));
+    }
+
+    /// `geoip.enabled: false` outranks a database that was already serving and
+    /// one that lands afterwards.
+    #[test]
+    fn a_disabled_global_stays_empty() {
+        let _guard = serialised();
+        let _restore = Restore;
+        let dir = tempfile::tempdir().unwrap();
+        let city = fixture::city_db(dir.path(), "city.mmdb", "AU");
+        publish(GlobalGeoIp::empty());
+        assert!(set_databases(Some(city.clone()), None));
+        assert_eq!(country(), Some(json!("AU")));
+
+        assert!(disable(), "a serving database was unloaded");
+        assert_eq!(country(), None);
+        assert!(!enabled());
+        assert!(!disable(), "nothing was left to unload");
+
+        assert!(!set_databases(Some(city), None));
+        assert_eq!(country(), None);
+    }
+
+    /// A file that will not open leaves that kind empty and does not fall back
+    /// to the search, which is what an unprovisioned kind does.
+    #[test]
+    fn an_unreadable_database_leaves_its_kind_empty() {
+        let _guard = serialised();
+        let _restore = Restore;
+        let dir = tempfile::tempdir().unwrap();
+        let missing = || Some(PathBuf::from("/nonexistent.mmdb"));
+        publish(GlobalGeoIp::empty());
+
+        assert!(!set_databases(missing(), missing()), "nothing loaded");
+        assert_eq!(country(), None);
+
+        let asn = Some(fixture::asn_db(dir.path(), "asn.mmdb"));
+        assert!(set_databases(missing(), asn), "the ASN database loaded");
+        assert_eq!(country(), None);
+        let asn_fields = geoip_lookup("geoip_asn", fixture::ADDRESS);
+        assert_eq!(asn_fields.get("asn"), Some(&json!(64500)));
     }
 
     #[test]
     fn db_auto_detection() {
         // Force init and check if databases were found
-        let global = GLOBAL_GEOIP.get_or_init(init_global);
+        let global = current();
         eprintln!(
             "City DB loaded: {}, ASN DB loaded: {}",
             global.city.is_some(),

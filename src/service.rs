@@ -132,7 +132,9 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
             .map_err(crate::Error::Config)?;
     }
 
-    provision_geoip(&config.geoip).await;
+    // Beside the loop, so a slow download delays enrichment and never consumption.
+    let geoip = config.geoip.clone();
+    let provisioning = tokio::spawn(async move { provision_geoip(&geoip).await });
 
     // Its own token, so the drain outlives the loop's and takes the dead
     // letters of the blocks drained at shutdown.
@@ -172,6 +174,7 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
         scaling.as_ref(),
     )
     .await;
+    provisioning.abort();
     if let Err(e) = dlq.shutdown().await {
         tracing::error!(error = %e, "the DLQ drain did not stop cleanly");
     }
@@ -453,8 +456,10 @@ fn log_effective_scaling(pressure: Option<&scalo::scaling::ScalingPressure>) {
     );
 }
 
-/// Get the MMDB databases onto disk before the first batch reaches a geoip
-/// processor.
+/// Get the MMDB databases onto disk and into the lookup engine.
+///
+/// [`run`] spawns this beside the batch loop, so geo fields are empty, or come
+/// from a database already on a search path, until the paths land.
 ///
 /// Provisioning is scalo's (`geoip_download`): it resolves the provider's file
 /// names, keeps a local copy inside `max_age_days`, downloads a replacement
@@ -472,10 +477,8 @@ fn log_effective_scaling(pressure: Option<&scalo::scaling::ScalingPressure>) {
 /// still enrich.
 pub async fn provision_geoip(config: &scalo::geoip_download::GeoIpConfig) {
     if !config.enabled {
-        if !dfe_runtime::enrichment::geoip_global::disable() {
-            tracing::warn!(
-                "GeoIP databases were already resolved; geoip.enabled: false came too late"
-            );
+        if dfe_runtime::enrichment::geoip_global::disable() {
+            tracing::info!("geoip.enabled: false unloaded databases found on a search path");
         }
         tracing::info!("GeoIP enrichment disabled by geoip.enabled: false");
         return;
@@ -495,10 +498,20 @@ pub async fn provision_geoip(config: &scalo::geoip_download::GeoIpConfig) {
         "GeoIP databases provisioned"
     );
 
-    // False means a lookup already forced the readers open, which cannot
-    // happen here: nothing has consumed a batch yet.
-    if !dfe_runtime::enrichment::geoip_global::set_databases(paths.city, paths.asn) {
-        tracing::warn!("GeoIP databases were already resolved; the provisioned paths are unused");
+    // Opening reads the whole file, so it stays off the async workers.
+    let (city, asn) = (paths.city, paths.asn);
+    let loaded = tokio::task::spawn_blocking(move || {
+        dfe_runtime::enrichment::geoip_global::set_databases(city, asn)
+    })
+    .await;
+    match loaded {
+        Ok(true) => tracing::info!("GeoIP databases in effect; lookups enrich from here"),
+        Ok(false) => {
+            tracing::warn!("no provisioned GeoIP database could be loaded; geo fields stay empty");
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "loading the GeoIP databases failed; geo fields stay empty");
+        }
     }
 }
 
@@ -571,13 +584,14 @@ pub async fn run_loop<S: TransportSender>(
 
     // 14 of the source pipelines carry a geoip processor, so a deployment
     // that mounted no database gets empty geo fields rather than an error.
+    // Provisioning runs beside the loop, so a fresh pod starts without one.
     if dfe_runtime::enrichment::geoip_global::enabled() {
         tracing::info!("GeoIP enrichment active");
     } else {
-        tracing::warn!(
-            "no GeoIP database found -- geo fields will be empty. Check \
-             `geoip.enabled` and `geoip.auto_download`, or mount the files \
-             yourself and name them in `geoip.city_db_path` / `geoip.asn_db_path`"
+        tracing::info!(
+            "no GeoIP database loaded yet -- geo fields are empty until provisioning \
+             lands. Check `geoip.enabled` and `geoip.auto_download`, or mount the \
+             files yourself and name them in `geoip.city_db_path` / `geoip.asn_db_path`"
         );
     }
 
