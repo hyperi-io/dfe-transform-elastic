@@ -3,7 +3,7 @@
 
 //! `geoip.enabled: false` loads no database, even one sitting where the lookup
 //! engine searches. Its own process, because the lookup engine's state is
-//! process-wide and set once.
+//! process-wide.
 
 #![cfg(any(feature = "kafka", feature = "grpc"))]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
