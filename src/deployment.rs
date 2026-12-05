@@ -287,7 +287,7 @@ pub fn default_config_yaml() -> String {
 # is waited out, not crashed on. `false` acknowledges at receipt instead, and a
 # crash then loses what was in flight.
 #
-# `geoip` provisions the MMDB databases at startup and refreshes them when the
+# `geoip` provisions the MMDB databases alongside ingest and refreshes them when the
 # local copy passes `max_age_days`. Mount `data_dir` on a volume that survives
 # a restart, or each new pod downloads again. To supply the files yourself, set
 # `geoip.city_db_path` and `geoip.asn_db_path`; to run without enrichment, set
