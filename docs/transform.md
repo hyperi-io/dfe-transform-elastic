@@ -80,7 +80,7 @@ flowchart TB
         end
         subgraph HELP["Calls on"]
             direction LR
-            grok("<b>Grok and parsers</b><br/><span>regex or native scanners</span>")
+            grok("<b>Grok and parsers</b><br/><span>grippo grok</span>")
             painless("<b>Painless matchers</b><br/><span>dfe-painless</span>")
             enrich("<b>Enrichers</b><br/><span>three runtime enrichers</span>")
             grok ~~~ painless ~~~ enrich
@@ -319,7 +319,7 @@ Most Elastic pipelines declare a pipeline-level `on_failure` that sets `event.ki
 
 ## Related
 
-- [parsers.md](parsers.md), the grok dispatch, every processor the transforms use and the Painless coverage
+- [parsers.md](parsers.md), how grok runs, every processor the transforms use and the Painless coverage
 - [enrichment.md](enrichment.md), GeoIP, user agent and community ID
 - [parity.md](parity.md), what the transform does in place of Elastic's ingest pipeline
 - [performance.md](performance.md), the benchmarks and the libraries

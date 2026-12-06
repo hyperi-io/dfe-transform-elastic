@@ -47,8 +47,6 @@ csv = { workspace = true }
 criterion = { workspace = true }
 # `codegen` lets `painless_binding` ask a plan whether it could be emitted directly.
 dfe-runtime = { workspace = true, features = ["testutil", "codegen"] }
-# `grok_compiles` tries both engines the runtime dispatches over.
-fancy-regex = { workspace = true }
 rayon = { workspace = true }
 # `dynamic_fields` patterns are Go regexp, so the linear-time engine matches them.
 regex = { workspace = true }

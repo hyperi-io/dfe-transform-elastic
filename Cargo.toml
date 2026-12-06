@@ -183,13 +183,14 @@ scalo = { git = "https://github.com/hyperi-io/scalo-rs", rev = "0e15a94fee8574e1
     "dlq",
     "geoip-download",
     "governor",
-    # `scalo::grippo`: `convert`, `registered_domain`, the syslog tables and the
-    # grok field scanners, lookaround, the envelope's stamp and `urldecode`.
+    # `scalo::grippo`: `convert`, `registered_domain`, the syslog tables, grok
+    # with its stock library, lookaround, the envelope's stamp and `urldecode`.
     "grippo-convert",
     "grippo-domain",
     "grippo-field",
     "grippo-format-syslog",
     "grippo-backtracking",
+    "grippo-grok",
     "grippo-time",
     "grippo-uri",
     "http-server",
@@ -241,9 +242,6 @@ syslog_loose = ">=0.23.0, <0.24"
 parking_lot = ">=0.13.0, <0.14"
 
 regex = ">=1.13.1"
-
-# Test only: `grok_compiles` checks a pattern on the backtracking engine itself. Bounded because 0.x minors break.
-fancy-regex = ">=0.20.0, <0.21"
 
 # chrono-tz has the IANA database chrono lacks, for a zone's offset at the event.
 chrono = { version = ">=0.4.45, <0.5", features = ["serde"] }

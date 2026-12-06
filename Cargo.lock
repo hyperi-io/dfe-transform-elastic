@@ -807,7 +807,6 @@ dependencies = [
  "dfe-transforms-sysdig-traefik",
  "dfe-transforms-trellix-zoom",
  "dfe-transforms-zscaler",
- "fancy-regex",
  "rayon",
  "regex",
  "scalo 0.0.0",
@@ -1629,6 +1628,7 @@ version = "0.1.0"
 source = "git+https://github.com/hyperi-io/grippo-rs?rev=4e91bc28#4e91bc28c45cb15a418e0ef84bcc2a51ad967dac"
 dependencies = [
  "grippo-formats",
+ "grippo-grok",
  "grippo-parser",
  "serde",
  "serde_json",

@@ -1,6 +1,6 @@
 # Performance
 
-What the hot path is built from: SIMD byte search, borrowed values, reused buffers, the release profile and the libraries underneath, plus where the benchmarks live. The parts are in [architecture.md](architecture.md), and the grok dispatch and its timings are [parsers.md](parsers.md).
+What the hot path is built from: SIMD byte search, borrowed values, reused buffers, the release profile and the libraries underneath, plus where the benchmarks live. The parts are in [architecture.md](architecture.md), and how grok runs is [parsers.md](parsers.md).
 
 `memchr` counts a batch's lines in `src/pipeline.rs`, and `aho-corasick` finds every agentless marker in one pass over the line. Both dispatch on the CPU features the build targets in `.cargo/config.toml`:
 
@@ -36,8 +36,8 @@ The libraries the hot path is built on. `Cargo.toml` has the version ranges and 
 | `scalo` | Config, logging, metrics, Kafka and gRPC transport, deployment, memory guard, scaling and DLQ: the service's runtime. Its `yaml` support parses the config on serde-saphyr |
 | `memchr` | SIMD byte search (`src/pipeline.rs`, `src/detect/verify.rs`) |
 | `aho-corasick` | The agentless marker scan (`src/detect/`) |
-| `regex` | Grok-derived pattern matching |
-| `scalo::grippo` | The backtracking fallback for the patterns `regex` rejects by design, lookaround and backreferences, reached only when `regex` fails to compile. Also `gsub`'s Java regex reading, `convert`, `urldecode`, `registered_domain` on the compiled-in Public Suffix List, the grok `IPV4` and `PORT` scanners, the syslog tables and the envelope's RFC 3164 stamp |
+| `regex` | The user agent rules, the dfe-painless script matchers, and `cached_regex!` patterns grippo's Java dialect rejects |
+| `scalo::grippo` | The backtracking fallback for the patterns `regex` rejects by design, lookaround and backreferences, reached only when `regex` fails to compile. Also `gsub`'s Java regex reading, `convert`, `urldecode`, `registered_domain` on the compiled-in Public Suffix List, grok with its stock pattern library, the syslog tables and the envelope's RFC 3164 stamp |
 | `parking_lot` | The lock in front of the GeoIP cache, taken per event across one transform thread per partition |
 | `chrono` | Timestamp handling |
 | `maxminddb` | GeoIP lookups, memory-mapped |
