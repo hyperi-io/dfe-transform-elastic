@@ -5,30 +5,25 @@
 //!
 //! Agentless mode serves one dfe-receiver stream that carries many device
 //! types, so each event is matched against the marker table in `markers`
-//! and the winner's transform runs. One Aho-Corasick pass over the line finds
-//! every literal at once. No regex runs and nothing is allocated per event.
+//! and the winner's transform runs. grippo's `SignatureSet` finds every
+//! literal in one overlapping pass over the line. No regex runs.
 //!
-//! Cost: 2,080 ns an event (481K events a second on one core) over 20,000
-//! compat-corpus events of 718 bytes on average, measured on desktop-derek (AMD
-//! EPYC 7302) with the bench profile. It is the overlapping DFA walk over every
-//! byte, because more than 100 patterns rule out aho-corasick's Teddy prefilter,
-//! and not the hit count (`%` hits 0.20 a line and `]: ` 0.17). Re-derive with
-//! `cargo bench --bench detect`.
+//! Re-derive the cost with `cargo bench --bench detect`.
 
 mod labels;
 mod markers;
 mod signatures;
 mod verify;
 
-use std::collections::HashMap;
+use std::cell::RefCell;
 use std::sync::LazyLock;
 
-use aho_corasick::{AhoCorasick, AhoCorasickKind, MatchKind};
 use dfe_runtime::event::Event;
+use scalo::grippo::strmatch::{self, SignatureScratch, SignatureSet};
 use serde_json::Value;
 
 pub use labels::label;
-use markers::{CEF, MAX_EVERY, SIGNATURES};
+use markers::{CEF, SIGNATURES};
 use signatures::Signature;
 
 /// The text of one event a marker may appear in.
@@ -76,34 +71,19 @@ fn rank(source: &str) -> usize {
     detectable().binary_search(&source).unwrap_or_default()
 }
 
-/// One literal as the automaton reports it: which marker slots it counts toward.
-struct Pattern {
-    entries: Box<[Entry]>,
-    /// Length of `CEF:` or `LEEF:` when this literal opens a header, else 0.
-    header: u8,
+thread_local! {
+    /// The set's per-line scratch, reused across events on this thread.
+    static SCRATCH: RefCell<Option<SignatureScratch>> = const { RefCell::new(None) };
 }
 
-/// A literal's part in one signature.
-struct Entry {
-    slot: u16,
-    /// The bit this literal sets, for a signature that needs every literal.
-    key: u8,
-}
-
-/// A retained signature and what it needs to fire.
-struct Slot {
-    sig: &'static Signature,
-    /// Index into the per-line scratch, for a signature that needs every literal.
-    every: usize,
-    /// The bits set when every literal has appeared.
-    full: u8,
-}
+/// The opener of a CEF or LEEF header, and its length.
+const HEADERS: [(&[u8], usize); 2] = [(b"CEF:", 4), (b"LEEF:", 5)];
 
 /// The marker table, built once from the candidates.
 pub struct Detector {
-    ac: AhoCorasick,
-    patterns: Vec<Pattern>,
-    slots: Vec<Slot>,
+    set: SignatureSet,
+    /// The retained signatures, in the set's order.
+    slots: Vec<&'static Signature>,
     /// Position in [`detectable`] of each slot's source, then of each retained CEF entry's.
     ranks: Vec<usize>,
     cef: Vec<&'static signatures::CefMarker>,
@@ -123,62 +103,42 @@ impl Detector {
             return Err(DetectError::UnknownCandidate(bad.clone()));
         }
         let keep = |source: &str| candidates.is_empty() || candidates.iter().any(|c| c == source);
+        let failed = |e: strmatch::SignatureError| DetectError::Build(e.to_string());
 
-        let mut slots = Vec::new();
-        let mut ranks = Vec::new();
-        let mut ids: HashMap<&'static str, usize> = HashMap::new();
-        let mut patterns: Vec<(&'static str, Vec<Entry>, u8)> = Vec::new();
-        let mut every = 0;
-        for sig in SIGNATURES.iter().filter(|s| keep(s.source)) {
-            let slot = u16::try_from(slots.len()).unwrap_or(u16::MAX);
-            let full = if sig.all {
-                u8::try_from((1u16 << sig.markers.len()) - 1).unwrap_or(u8::MAX)
-            } else {
-                0
-            };
-            slots.push(Slot { sig, every, full });
-            every += usize::from(sig.all);
-            ranks.push(rank(sig.source));
-            for (key, literal) in sig.markers.iter().enumerate() {
-                let id = *ids.entry(literal).or_insert_with(|| {
-                    patterns.push((literal, Vec::new(), 0));
-                    patterns.len() - 1
-                });
-                patterns[id].1.push(Entry {
-                    slot,
-                    key: if sig.all { 1 << key } else { 0 },
-                });
-            }
-        }
-        debug_assert!(every <= MAX_EVERY);
-
+        let slots: Vec<&'static Signature> = SIGNATURES.iter().filter(|s| keep(s.source)).collect();
         let cef: Vec<_> = CEF.iter().filter(|c| keep(c.source)).collect();
+        let mut ranks: Vec<usize> = slots.iter().map(|s| rank(s.source)).collect();
         ranks.extend(cef.iter().map(|c| rank(c.source)));
-        if !cef.is_empty() {
-            for (literal, len) in [("CEF:", 4), ("LEEF:", 5)] {
-                let id = *ids.entry(literal).or_insert_with(|| {
-                    patterns.push((literal, Vec::new(), 0));
-                    patterns.len() - 1
-                });
-                patterns[id].2 = len;
-            }
-        }
 
-        let ac = AhoCorasick::builder()
-            .match_kind(MatchKind::Standard)
-            .kind(Some(AhoCorasickKind::DFA))
-            .build(patterns.iter().map(|(literal, _, _)| *literal))
-            .map_err(|e| DetectError::Build(e.to_string()))?;
-        let patterns = patterns
-            .into_iter()
-            .map(|(_, entries, header)| Pattern {
-                entries: entries.into(),
-                header,
-            })
-            .collect();
+        let mut built = Vec::with_capacity(slots.len() + 1);
+        for sig in &slots {
+            let builder = strmatch::Signature::builder().priority(sig.priority);
+            let builder = if sig.all {
+                builder.all_of(sig.markers)
+            } else {
+                // Every hit is checked, so a marker fires only where its check holds.
+                let builder = builder.any_of(sig.markers).verify_cap(None);
+                if let Some(verify) = sig.verify {
+                    builder.verify(verify)
+                } else {
+                    builder
+                }
+            };
+            built.push(builder.build().map_err(failed)?);
+        }
+        // Each CEF or LEEF opener, for the vendor and product read after it.
+        if !cef.is_empty() {
+            built.push(
+                strmatch::Signature::builder()
+                    .any_of(HEADERS.map(|(opener, _)| opener))
+                    .every_hit(true)
+                    .build()
+                    .map_err(failed)?,
+            );
+        }
+        let set = SignatureSet::new(&built).map_err(failed)?;
         Ok(Self {
-            ac,
-            patterns,
+            set,
             slots,
             ranks,
             cef,
@@ -191,37 +151,28 @@ impl Detector {
     /// The highest priority wins, and the earlier table entry wins a tie.
     #[must_use]
     pub fn detect(&self, h: &Haystacks<'_>) -> Option<usize> {
-        let mut seen = [0u8; MAX_EVERY];
         let mut best: Option<(u8, usize)> = None;
         let mut offer = |priority: u8, index: usize| {
             if best.is_none_or(|(p, i)| priority > p || (priority == p && index < i)) {
                 best = Some((priority, index));
             }
         };
-
-        for hay in [h.body, h.head] {
-            if hay.is_empty() {
-                continue;
-            }
-            for hit in self.ac.find_overlapping_iter(hay) {
-                let pattern = &self.patterns[hit.pattern().as_usize()];
-                for e in &pattern.entries {
-                    let slot = &self.slots[usize::from(e.slot)];
-                    let fires = if slot.sig.all {
-                        seen[slot.every] |= e.key;
-                        seen[slot.every] == slot.full
-                    } else {
-                        slot.sig.verify.is_none_or(|v| v(hay, hit.start()))
-                    };
-                    if fires {
-                        offer(slot.sig.priority, usize::from(e.slot));
-                    }
+        let spans = [h.body, h.head];
+        SCRATCH.with_borrow_mut(|scratch| {
+            let scratch = scratch.get_or_insert_with(|| self.set.scratch());
+            self.set.for_each_match_spans(&spans, scratch, |m| {
+                if let Some(sig) = self.slots.get(m.index) {
+                    offer(sig.priority, m.index);
+                } else {
+                    let span = spans[m.span];
+                    let len = HEADERS
+                        .iter()
+                        .find(|(opener, _)| span[m.at..].starts_with(opener))
+                        .map_or(0, |(_, len)| *len);
+                    self.header(span, m.at + len, &mut offer);
                 }
-                if pattern.header != 0 {
-                    self.header(hay, hit.start() + usize::from(pattern.header), &mut offer);
-                }
-            }
-        }
+            });
+        });
         best.map(|(_, index)| self.ranks[index])
     }
 
@@ -452,14 +403,27 @@ mod tests {
         }
     }
 
+    /// A key-set entry holds no more literals than a grippo signature takes.
     #[test]
-    fn the_every_table_fits_its_scratch() {
-        let every = SIGNATURES.iter().filter(|s| s.all).count();
+    fn every_key_set_fits_a_signature() {
         assert!(
-            every <= MAX_EVERY,
-            "{every} key-set entries against {MAX_EVERY}"
+            SIGNATURES
+                .iter()
+                .all(|s| !s.all || s.markers.len() <= strmatch::MAX_ALL_OF)
         );
-        assert!(SIGNATURES.iter().all(|s| !s.all || s.markers.len() <= 8));
-        assert!(SIGNATURES.len() < usize::from(u16::MAX));
+        assert!(Detector::new(&[]).is_ok());
+    }
+
+    /// A marker whose check refuses its first hits still fires on a later one
+    /// it accepts, however many come before it.
+    #[test]
+    fn a_checked_marker_reads_every_hit() {
+        let d = detector(&[]);
+        let refused = "100% sure ".repeat(12);
+        let line = format!("{refused}Jan 1 00:00:00 r: %SYS-5-CONFIG_I: Configured");
+        assert_eq!(
+            d.detect(&body(&line)).map(|i| detectable()[i]),
+            Some("filebeat.cisco_ios.default")
+        );
     }
 }

@@ -38,7 +38,6 @@ tracing = { workspace = true }
 clap = { workspace = true }
 bytes = { workspace = true }
 memchr = { workspace = true }
-aho-corasick = { workspace = true }
 metrics = { workspace = true }
 schemars = { workspace = true }
 chrono = { workspace = true }
@@ -232,8 +231,6 @@ serde = { version = ">=1.0.229", features = ["derive"] }
 serde_json = { version = ">=1.0.154", features = ["preserve_order", "float_roundtrip"] }
 
 memchr = ">=2.8.3"
-
-aho-corasick = ">=1.1.5"
 
 # Test only: dfe-receiver's syslog parser.
 syslog_loose = ">=0.23.0, <0.24"
