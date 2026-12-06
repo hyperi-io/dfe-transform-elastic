@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 
 use scalo::grippo::convert::{self, Width};
 use scalo::grippo::domain::{self, Case, SuffixKind};
-use scalo::grippo::uri::percent;
+use scalo::grippo::uri::{extension, java, percent};
 use serde_json::{Map, Value};
 
 use crate::enrichment::user_agent;
@@ -2374,125 +2374,6 @@ pub fn resolve_path<'t>(event: &Event, template: &'t str) -> Option<std::borrow:
     Some(std::borrow::Cow::Owned(resolved))
 }
 
-/// The pieces of a URI reference, borrowed from the string they came from.
-struct UriRef<'a> {
-    scheme: Option<&'a str>,
-    user_info: Option<&'a str>,
-    host: Option<&'a str>,
-    port: Option<&'a str>,
-    path: &'a str,
-    query: Option<&'a str>,
-    fragment: Option<&'a str>,
-}
-
-/// Split a URI reference into its parts, per RFC 3986's generic syntax.
-///
-/// A relative reference is the case that matters and the one a URL crate will
-/// not take: fortinet's `url` field is a bare path far more often than a whole
-/// URL, and rejecting those loses `url.path` on every one of them.
-fn split_uri(uri: &str) -> UriRef<'_> {
-    let (rest, fragment) = match uri.split_once('#') {
-        Some((before, after)) => (before, Some(after)),
-        None => (uri, None),
-    };
-    let (rest, query) = match rest.split_once('?') {
-        Some((before, after)) => (before, Some(after)),
-        None => (rest, None),
-    };
-
-    // A scheme runs to the first `:`, but only when nothing before it could
-    // make that colon part of a path or an authority instead.
-    let (rest, scheme) = match rest.find(':') {
-        Some(colon) if is_scheme(&rest[..colon]) => (&rest[colon + 1..], Some(&rest[..colon])),
-        _ => (rest, None),
-    };
-
-    let Some(after_slashes) = rest.strip_prefix("//") else {
-        return UriRef {
-            scheme,
-            user_info: None,
-            host: None,
-            port: None,
-            path: rest,
-            query,
-            fragment,
-        };
-    };
-
-    let end = after_slashes.find('/').unwrap_or(after_slashes.len());
-    let (authority, path) = after_slashes.split_at(end);
-
-    let (user_info, host_port) = match authority.rsplit_once('@') {
-        Some((user, host)) => (Some(user), host),
-        None => (None, authority),
-    };
-
-    // Only a colon after the closing bracket separates an IPv6 host from its
-    // port -- the address is full of them.
-    let colon = match host_port.rfind(']') {
-        Some(bracket) => host_port[bracket..].find(':').map(|at| bracket + at),
-        None => host_port.rfind(':'),
-    };
-    let (host, port) = match colon {
-        Some(at) => (&host_port[..at], Some(&host_port[at + 1..])),
-        None => (host_port, None),
-    };
-
-    UriRef {
-        scheme,
-        user_info,
-        host: Some(host),
-        port,
-        path,
-        query,
-        fragment,
-    }
-}
-
-/// Whether `candidate` is a scheme: `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`.
-fn is_scheme(candidate: &str) -> bool {
-    let mut chars = candidate.chars();
-    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
-        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
-}
-
-/// Percent-decode a string the way `java.net.URI` does: `%XX` only, no `+`
-/// handling, and `None` on a malformed escape or invalid UTF-8 -- the cases
-/// where Java rejects the whole URI.
-fn percent_decode_strict(text: &str) -> Option<String> {
-    if !text.contains('%') {
-        return None;
-    }
-    let bytes = text.as_bytes();
-    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%' {
-            let hex = text.get(i + 1..i + 3)?;
-            out.push(u8::from_str_radix(hex, 16).ok()?);
-            i += 3;
-        } else {
-            out.push(bytes[i]);
-            i += 1;
-        }
-    }
-    String::from_utf8(out).ok()
-}
-
-/// The extension of a path, or `None` when its last segment has no dot.
-///
-/// Elasticsearch takes the extension from the segment after the LAST `/` and
-/// gives a path with no slash at all none -- `elastic/elasticsearch#105689`, and
-/// the corpus agrees: `/api/v2/cmdb/log.fortianalyzer/setting` and the bare
-/// `subdomain.domain.tld` both come back without one, `/virus/eicar.com` gives
-/// `com`, and `/config/` gives none.
-fn path_extension(path: &str) -> Option<&str> {
-    let segment = &path[path.rfind('/')?..];
-    let dot = segment.rfind('.')?;
-    let extension = &segment[dot + 1..];
-    (!extension.is_empty()).then_some(extension)
-}
-
 /// Write one `kv` pair, APPENDING where the field already holds something.
 ///
 /// Elastic's processor asks `hasField` first and appends when it does, so a key
@@ -2580,266 +2461,12 @@ pub fn gsub_field(
     event.set(target, replaced)
 }
 
-/// Whether `java.net.URI` accepts every character of `text`.
-///
-/// Its legal set is RFC 2396's unreserved, reserved and escaped, widened to any
-/// non-ASCII character that is neither a control nor a space. So a raw space, a
-/// control character, one of the excluded ASCII punctuation marks, or a `%` not
-/// followed by two hex digits throws `URISyntaxException` -- which is where
-/// Elasticsearch drops to the `java.net.URL` fallback below.
-///
-/// The PATH is narrower than the rest and has to be checked separately: Java's
-/// `L_PATH` is `pchar` plus `;` and `/`, so it carries no bracket, where the
-/// query's `L_URIC` admits one through `reserved`.
-fn java_uri_legal(text: &str, uri: &UriRef<'_>) -> bool {
-    if !java_scheme_prefix_legal(text) || !java_authority_legal(uri) {
-        return false;
-    }
-    let bytes = text.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        let b = bytes[i];
-        if !b.is_ascii() {
-            // A multi-byte character: only the leading byte is inspected, and
-            // every non-ASCII scalar but a control or space char is legal.
-            i += 1;
-            continue;
-        }
-        if b == b'%' {
-            let hex = bytes.get(i + 1..i + 3);
-            if !hex.is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit)) {
-                return false;
-            }
-            i += 3;
-            continue;
-        }
-        if !(b.is_ascii_alphanumeric() || b"-_.!~*'();/?:@&=+$,[]#".contains(&b)) {
-            return false;
-        }
-        i += 1;
-    }
-    if uri.path.contains(['[', ']']) {
-        return false;
-    }
-    text.chars().all(|c| !c.is_control() && !is_space_char(c))
-}
-
-/// Whether the colon `java.net.URI` looks for first has a scheme name in front.
-///
-/// `URI$Parser.parse` scans for the first `:` that comes before any `/`, `?` or
-/// `#`, and once it finds one the text in front of it MUST be a scheme name --
-/// so a RELATIVE reference whose first path segment carries a colon throws
-/// rather than parsing as a path. `ti_threatq` ships `89.160.20.156:8080/maf.html`
-/// and Elasticsearch writes no `url.*` at all for it, which also leaves the
-/// source field standing where `remove_if_successful` would have taken it.
-fn java_scheme_prefix_legal(text: &str) -> bool {
-    let stop = text.find(['/', '?', '#']).unwrap_or(text.len());
-    match text[..stop].find(':') {
-        Some(0) => false,
-        Some(colon) => is_scheme(&text[..colon]),
-        None => true,
-    }
-}
-
-/// Whether the AUTHORITY holds a bracket Java will not read.
-///
-/// A bracket is legal there only as an IPv6 literal, which opens the host and
-/// closes it. Anywhere else the server parse fails on it AND `L_REG_NAME`
-/// refuses it, so neither reading is available and the whole URI throws --
-/// where we read the authority as written and gave `ti_misp` a `url.scheme` and
-/// `url.path` Elasticsearch has not got.
-fn java_authority_legal(uri: &UriRef<'_>) -> bool {
-    let bracketed = |part: &str| part.contains(['[', ']']);
-    if uri.user_info.is_some_and(bracketed) || uri.port.is_some_and(bracketed) {
-        return false;
-    }
-    match uri.host {
-        Some(host) if bracketed(host) => java_ipv6_reference(host),
-        _ => true,
-    }
-}
-
-/// Whether `host` is the bracketed IPv6 literal `java.net.URI` would read.
-///
-/// The brackets alone are not enough. `parseIPv6Reference` parses the ADDRESS
-/// inside them and throws where it is not one, and `L_REG_NAME` carries no
-/// bracket either -- so neither reading is left and the URI fails outright.
-/// `arista_ngfw`'s web filter logs `http://[81.2.69.142:80]/...`, which we read
-/// as a host and gave the source five `url.*` fields Elasticsearch has not got.
-fn java_ipv6_reference(host: &str) -> bool {
-    let Some(inner) = host.strip_prefix('[').and_then(|h| h.strip_suffix(']')) else {
-        return false;
-    };
-    // RFC 6874 spells a zone id after the address, and the address is what
-    // decides the form.
-    let address = inner.split_once('%').map_or(inner, |(head, _)| head);
-    address.parse::<std::net::Ipv6Addr>().is_ok()
-}
-
-/// The text `java.net.URL` parses, which is not the text it was given.
-///
-/// Its constructor walks the leading and trailing characters at or below a
-/// space off the spec before it looks at anything, so netskope's `https:// `
-/// reaches the parser as `https://` and reports an EMPTY host rather than a
-/// host of one space.
-fn java_url_spec(text: &str) -> &str {
-    text.trim_matches(|c: char| c <= ' ')
-}
-
-/// The scheme of a URI `java.net.URI` reads as OPAQUE, if it is one.
-///
-/// A scheme whose scheme-specific part does not start with `/` has no
-/// hierarchy at all: `getPath`, `getHost` and `getQuery` all answer null and
-/// the processor writes the scheme alone. `blob:chrome-extension://...` is one,
-/// and reading it as a path gave `google_workspace` a `url.path` and a
-/// `url.extension` Elasticsearch does not write. Only the fragment survives,
-/// because the parser cuts that off before the opaque part.
-fn java_opaque_scheme(text: &str) -> Option<&str> {
-    let stop = text.find(['/', '?', '#']).unwrap_or(text.len());
-    let colon = text[..stop].find(':')?;
-    let scheme = &text[..colon];
-    if !is_scheme(scheme) {
-        return None;
-    }
-    let part = &text[colon + 1..text.find('#').unwrap_or(text.len())];
-    // An empty scheme-specific part is `failExpecting`, not an opaque URI --
-    // the character check above has already refused the text by then.
-    (!part.is_empty() && !part.starts_with('/')).then_some(scheme)
-}
-
-/// Java's `Character.isSpaceChar`: the Unicode space separators.
-fn is_space_char(c: char) -> bool {
-    c == ' '
-        || c == '\u{a0}'
-        || c == '\u{1680}'
-        || ('\u{2000}'..='\u{200a}').contains(&c)
-        || matches!(
-            c,
-            '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}'
-        )
-}
-
-/// Whether `java.net.URI` would read this authority as SERVER-BASED, which is
-/// the only way `getHost` and `getPort` answer anything.
-///
-/// Java tries `[userinfo@]host[:port]` first, with `host` a hostname, an IPv4
-/// address or a bracketed IPv6 literal and `port` nothing but digits. Where
-/// that fails the authority is REGISTRY-BASED, and then `getHost` is null and
-/// `getPort` is -1 however much of it reads like a host -- so the processor
-/// writes neither part. A mongodb replica-set URI is the case in the corpus:
-/// `mongodb://mongo-1:27017,mongo-2:27018/` has an authority full of commas and
-/// colons, and Elasticsearch emits its scheme, path and query and no
-/// `url.domain` or `url.port` at all.
-///
-/// Both halves have to hold together. A legal host with an illegal port fails
-/// the server parse as a whole, so the host goes with it.
-fn java_server_authority(uri: &UriRef<'_>) -> bool {
-    let Some(host) = uri.host else {
-        return false;
-    };
-    if !uri
-        .port
-        .is_none_or(|port| port.bytes().all(|b| b.is_ascii_digit()))
-    {
-        return false;
-    }
-    if let Some(inner) = host.strip_prefix('[') {
-        // The address itself passed `java_uri_legal` already; what decides the
-        // form here is that the bracket closes the authority.
-        return inner.ends_with(']');
-    }
-    java_ipv4_address(host) || java_hostname(host)
-}
-
-/// Java's `parseIPv4Address`: four dotted groups of one to three digits, none
-/// above 255. Leading zeros are allowed, which is why this is not
-/// [`std::net::Ipv4Addr`]'s parse -- that rejects `010.1.1.1` and Java takes it.
-fn java_ipv4_address(host: &str) -> bool {
-    let mut groups = 0usize;
-    for group in host.split('.') {
-        groups += 1;
-        if group.is_empty() || group.len() > 3 || !group.bytes().all(|b| b.is_ascii_digit()) {
-            return false;
-        }
-        if group.parse::<u16>().is_ok_and(|octet| octet > 255) {
-            return false;
-        }
-    }
-    groups == 4
-}
-
-/// Java's `parseHostname`: dot-separated labels of alphanumerics that may carry
-/// an internal dash, with a trailing dot allowed, and -- where there is more
-/// than one label -- a last label starting with a letter.
-///
-/// That last rule is why `172.16.200.55` needs [`java_ipv4_address`]: as a
-/// hostname its final label is a number and Java refuses it.
-fn java_hostname(host: &str) -> bool {
-    // `foo.example.com.` is a legal fully qualified name, so one trailing dot
-    // comes off before the labels are walked. A lone `.` keeps it and fails on
-    // the empty label below.
-    let trimmed = host
-        .strip_suffix('.')
-        .filter(|head| !head.is_empty())
-        .unwrap_or(host);
-
-    let mut labels = 0usize;
-    let mut last = "";
-    for label in trimmed.split('.') {
-        let bytes = label.as_bytes();
-        if bytes.is_empty()
-            || !bytes
-                .iter()
-                .all(|b| b.is_ascii_alphanumeric() || *b == b'-')
-        {
-            return false;
-        }
-        if !bytes[0].is_ascii_alphanumeric() || !bytes[bytes.len() - 1].is_ascii_alphanumeric() {
-            return false;
-        }
-        labels += 1;
-        last = label;
-    }
-    // A single label needs no letter -- Java asks only of a QUALIFIED name's
-    // rightmost one, which is what keeps `1a.example` and refuses `a.1`.
-    labels == 1 || last.as_bytes()[0].is_ascii_alphabetic()
-}
-
-/// Whether `java.net.URL` -- what Elasticsearch falls back to when
-/// `java.net.URI` refuses the text -- would parse it.
-///
-/// It is far more forgiving about characters and far less about two things: it
-/// needs a protocol the JDK ships a handler for, and it runs the port through a
-/// bare `Integer.parseInt`, so a port like `80-` throws out of the constructor
-/// and the whole processor fails. Both together are why an ALB log's
-/// `http://host:80-/ ` yields NO `url.*` at all.
-fn java_url_parses(uri: &UriRef<'_>) -> bool {
-    let Some(scheme) = uri.scheme else {
-        return false;
-    };
-    if !matches!(
-        scheme.to_ascii_lowercase().as_str(),
-        "http" | "https" | "file" | "ftp" | "jar" | "mailto"
-    ) {
-        return false;
-    }
-    // The one character check it does make: a host opening with a bracket is
-    // run through `isIPv6LiteralAddress` and throws where it is not one.
-    if uri.host.is_some_and(|host| host.starts_with('['))
-        && !uri.host.is_some_and(java_ipv6_reference)
-    {
-        return false;
-    }
-    uri.port
-        .is_none_or(|port| port.is_empty() || port.bytes().all(|b| b.is_ascii_digit()))
-}
-
 /// Split `field` into ECS `url.*` components under `target`.
 ///
 /// Elastic's `uri_parts` processor. Returns whether anything was written, so
 /// the caller can run its `on_failure` block: a value that is not a string, an
 /// empty one, or one neither `java.net.URI` nor `java.net.URL` will parse,
-/// writes nothing.
+/// writes nothing. grippo's `uri::java` holds the two Java readings.
 ///
 /// # Errors
 ///
@@ -2854,106 +2481,43 @@ pub fn uri_parts(
     let Some(original) = event.get_string(field) else {
         return Ok(false);
     };
-    if original.is_empty() {
+    let Some(uri) = java::parts(&original) else {
         return Ok(false);
-    }
-
-    let uri = split_uri(&original);
-    let uri_legal = java_uri_legal(&original, &uri);
-    // The fallback reads a DIFFERENT text from the one `java.net.URI` refused,
-    // because `java.net.URL` trims the spec before it parses.
-    let uri = if uri_legal {
-        uri
-    } else {
-        split_uri(java_url_spec(&original))
     };
-    if !uri_legal && !java_url_parses(&uri) {
-        return Ok(false);
-    }
+    let text = |part: &str| Value::String(part.to_owned());
     let mut parts = serde_json::Map::new();
 
-    // An OPAQUE URI has no hierarchy for the processor to report, so the
-    // scheme and the fragment are the whole of it.
-    if let Some(scheme) = uri_legal.then(|| java_opaque_scheme(&original)).flatten() {
-        parts.insert("scheme".into(), Value::String(scheme.to_owned()));
-        if let Some(fragment) = uri.fragment {
-            parts.insert("fragment".into(), Value::String(fragment.to_owned()));
-        }
-        if keep_original {
-            parts.insert("original".into(), Value::String(original.clone()));
-        }
-        if remove_if_successful && field != target {
-            event.remove(field);
-        }
-        event.set(target, Value::Object(parts))?;
-        return Ok(true);
-    }
-
     if let Some(scheme) = uri.scheme {
-        parts.insert("scheme".into(), Value::String(scheme.to_owned()));
+        parts.insert("scheme".into(), text(scheme));
     }
     if let Some(user_info) = uri.user_info {
-        parts.insert("user_info".into(), Value::String(user_info.to_owned()));
-        match user_info.split_once(':') {
-            Some((username, password)) => {
-                parts.insert("username".into(), Value::String(username.to_owned()));
-                parts.insert("password".into(), Value::String(password.to_owned()));
-            }
-            None => {
-                parts.insert("username".into(), Value::String(user_info.to_owned()));
-            }
+        parts.insert("user_info".into(), text(user_info));
+        if let Some(username) = uri.username() {
+            parts.insert("username".into(), text(username));
+        }
+        if let Some(password) = uri.password() {
+            parts.insert("password".into(), text(password));
         }
     }
-    // Only a server-based authority has a host and a port to report. The URL
-    // fallback splits an authority by its own laxer rules, so this gates the
-    // `java.net.URI` path alone.
-    if !uri_legal || java_server_authority(&uri) {
-        if let Some(host) = uri.host.filter(|h| !h.is_empty()) {
-            parts.insert("domain".into(), Value::String(host.to_owned()));
-        }
-        // A port that is not a number is left out rather than stored as text:
-        // the ECS field is numeric and Elastic's processor drops it the same way.
-        if let Some(port) = uri.port.and_then(|p| p.parse::<u32>().ok()) {
-            parts.insert("port".into(), Value::Number(port.into()));
+    if let Some(host) = uri.host {
+        parts.insert("domain".into(), text(host));
+    }
+    if let Some(port) = uri.port {
+        parts.insert("port".into(), Value::Number(port.into()));
+    }
+    if let Some(path) = uri.decoded_path() {
+        // The extension comes off the decoded path, as Elasticsearch takes it from `getPath`.
+        let url_extension = extension(&path).map(text);
+        parts.insert("path".into(), Value::String(path.into_owned()));
+        if let Some(url_extension) = url_extension {
+            parts.insert("extension".into(), url_extension);
         }
     }
-    if uri.path.is_empty() {
-        // Elasticsearch's processor goes through java.net.URI, whose getPath
-        // returns the empty string for a URL with an authority and no path --
-        // and the processor writes it. Verbatim in the umbrella corpus.
-        if uri.host.is_some() {
-            parts.insert("path".into(), Value::String(String::new()));
-        }
-    } else {
-        // `getPath` DECODES percent escapes once, the way `getQuery` below
-        // does, so f5_bigip's asm alert reads `/admin/..%2F..%2F../file` as
-        // `/admin/../../file`. The URL fallback decodes nothing, so a text
-        // java.net.URI refused keeps its path as written.
-        let path = if uri_legal {
-            percent_decode_strict(uri.path).unwrap_or_else(|| uri.path.to_owned())
-        } else {
-            uri.path.to_owned()
-        };
-        let extension = path_extension(&path).map(str::to_owned);
-        parts.insert("path".into(), Value::String(path));
-        if let Some(extension) = extension {
-            parts.insert("extension".into(), Value::String(extension));
-        }
-    }
-    if let Some(query) = uri.query {
-        // java.net.URI's getQuery DECODES percent escapes once, and that is
-        // what Elasticsearch emits -- umbrella's double-encoded overwolf URLs
-        // carry the proof. The URL fallback decodes nothing, so a text java.net
-        // .URI refused keeps its query as written.
-        let decoded = if uri_legal {
-            percent_decode_strict(query).unwrap_or_else(|| query.to_owned())
-        } else {
-            query.to_owned()
-        };
-        parts.insert("query".into(), Value::String(decoded));
+    if let Some(query) = uri.decoded_query() {
+        parts.insert("query".into(), Value::String(query.into_owned()));
     }
     if let Some(fragment) = uri.fragment {
-        parts.insert("fragment".into(), Value::String(fragment.to_owned()));
+        parts.insert("fragment".into(), text(fragment));
     }
     if keep_original {
         parts.insert("original".into(), Value::String(original.clone()));
