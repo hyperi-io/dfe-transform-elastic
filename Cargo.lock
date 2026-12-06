@@ -735,17 +735,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dfe-parse"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "criterion",
- "memchr",
- "regex-automata",
- "thiserror",
-]
-
-[[package]]
 name = "dfe-runtime"
 version = "0.1.0"
 dependencies = [
@@ -755,7 +744,6 @@ dependencies = [
  "criterion",
  "dfe-core",
  "dfe-painless",
- "dfe-parse",
  "maxminddb",
  "parking_lot 0.13.0",
  "regex",

@@ -29,7 +29,6 @@ codegen = ["dfe-painless/codegen"]
 arc-swap = ">=1.9.5, <2"
 dfe-core = { workspace = true }
 dfe-painless = { workspace = true }
-dfe-parse = { workspace = true }
 scalo = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -4,7 +4,7 @@ Transform is the step in [dfe-transform-elastic](architecture.md) that runs a so
 
 | | |
 |---|---|
-| Repo | [hyperi-io/dfe-transform-elastic](https://github.com/hyperi-io/dfe-transform-elastic), `crates/dfe-transforms*`, `crates/dfe-runtime`, `crates/dfe-painless`, `crates/dfe-parse` and `src/registry.rs` |
+| Repo | [hyperi-io/dfe-transform-elastic](https://github.com/hyperi-io/dfe-transform-elastic), `crates/dfe-transforms*`, `crates/dfe-runtime`, `crates/dfe-painless` and `src/registry.rs` |
 | Image and chart | `ghcr.io/hyperi-io/dfe-transform-elastic`, and the thin chart each release assembles from `src/deployment.rs` |
 | Config reference | `source.name`, `source.mode` and `geoip` in [config.example.yaml](../config.example.yaml) |
 | Endpoints | None of its own |

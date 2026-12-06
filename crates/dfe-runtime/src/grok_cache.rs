@@ -262,8 +262,9 @@ fn native_form(pattern: &str) -> Option<Native> {
     }
 
     let body = pattern.strip_prefix('^')?.strip_suffix('$')?;
-    // Both address forms need grippo's scanner, and stay on the regex without it.
+    // Both address forms need grippo's scanners, and stay on the regex without them.
     IPV4.as_ref()?;
+    PORT.as_ref()?;
 
     // `^%{DATA:field}$` is NOT this form, though it reads like it. `%{DATA}`
     // is the lazy `.*?`, and on a `\r\n` line ending the two disagree: greedy
@@ -292,28 +293,48 @@ fn native_form(pattern: &str) -> Option<Native> {
     })
 }
 
-/// grippo's `IPV4` scanner and the octet range check its validator adds.
-struct Ipv4Scan {
+/// A grippo field scanner and the range check its validator adds.
+struct ValidatedScan {
     scan: fn(&[u8], usize) -> Scan,
     in_range: fn(&[u8]) -> bool,
 }
 
-static IPV4: LazyLock<Option<Ipv4Scan>> = LazyLock::new(|| {
-    Some(Ipv4Scan {
-        scan: scanner::field("IPV4")?.scan,
-        in_range: scanner::validator("IPV4")?,
-    })
-});
+impl ValidatedScan {
+    fn named(name: &str) -> Option<Self> {
+        Some(Self {
+            scan: scanner::field(name)?.scan,
+            in_range: scanner::validator(name)?,
+        })
+    }
 
-/// Where the dotted quad that starts `input` ends, read as Elasticsearch's
-/// grok reads `%{IPV4}`: up to three digits an octet, leading zeros allowed,
-/// and each octet 255 or less.
+    /// Where the field that starts `input` ends, when its value is in range.
+    fn prefix(&self, input: &str) -> Option<usize> {
+        let Scan::Match(end) = (self.scan)(input.as_bytes(), 0) else {
+            return None;
+        };
+        (self.in_range)(input.as_bytes().get(..end)?).then_some(end)
+    }
+}
+
+/// Elasticsearch's `%{IPV4}`: up to three digits an octet, leading zeros
+/// allowed, and each octet 255 or less.
+static IPV4: LazyLock<Option<ValidatedScan>> = LazyLock::new(|| ValidatedScan::named("IPV4"));
+
+/// `%{PORT}`'s digits, 65535 or less, leading zeros allowed.
+static PORT: LazyLock<Option<ValidatedScan>> = LazyLock::new(|| ValidatedScan::named("PORT"));
+
 fn ipv4_prefix(input: &str) -> Option<usize> {
-    let ipv4 = IPV4.as_ref()?;
-    let Scan::Match(end) = (ipv4.scan)(input.as_bytes(), 0) else {
+    IPV4.as_ref()?.prefix(input)
+}
+
+/// `input` as a port when it is `%{PORT}` and nothing else. Port 0 counts,
+/// because firewall logs write it for ICMP.
+fn whole_port(input: &str) -> Option<u16> {
+    let end = PORT.as_ref()?.prefix(input)?;
+    if end != input.len() {
         return None;
-    };
-    (ipv4.in_range)(input.as_bytes().get(..end)?).then_some(end)
+    }
+    input.parse().ok()
 }
 
 /// The field name in `%{TYPE:field}`, when `text` is exactly that and nothing
@@ -527,18 +548,12 @@ impl CompiledGrok {
                 let Some(rest) = rest.strip_prefix(':') else {
                     return Ok(false);
                 };
-                // Not `parse_port`, which rejects 0: firewall logs carry port
-                // 0 for ICMP, and failing here would lose the address too.
-                let Ok((tail, parsed_port)) = dfe_parse::numeric::parse_nonneg_int(rest) else {
+                let Some(parsed_port) = whole_port(rest) else {
                     return Ok(false);
                 };
-                if !tail.is_empty() || parsed_port > 65535 {
-                    return Ok(false);
-                }
                 event.set(addr, parsed_addr)?;
                 if *port_numeric {
-                    // Bounded above by the 65535 check, so this always fits.
-                    event.set(port, i64::try_from(parsed_port).unwrap_or_default())?;
+                    event.set(port, i64::from(parsed_port))?;
                 } else {
                     event.set(port, parsed_port.to_string())?;
                 }

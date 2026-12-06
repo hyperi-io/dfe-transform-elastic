@@ -150,9 +150,9 @@ Two traps worth knowing before you burn a run on them:
 
 ## Crates and modules
 
-The workspace holds five library crates, the generated transform crates, the PGO workload driver and the root service package.
+The workspace holds four library crates, the generated transform crates, the PGO workload driver and the root service package.
 
-Every generated transform crate builds on `dfe-runtime`, which builds on the three base crates.
+Every generated transform crate builds on `dfe-runtime`, which builds on the two base crates.
 
 ```mermaid
 ---
@@ -205,7 +205,7 @@ config:
 ---
 flowchart LR
     accTitle: L4 Detail -- Crate dependencies
-    accDescr: The service depends on dfe-transforms, which re-exports the generated transform crates. They depend on dfe-runtime, which depends on dfe-painless, dfe-parse and dfe-core.
+    accDescr: The service depends on dfe-transforms, which re-exports the generated transform crates. They depend on dfe-runtime, which depends on dfe-painless and dfe-core.
 
     subgraph ALL["Crate graph"]
         direction TB
@@ -224,15 +224,14 @@ flowchart LR
         subgraph base["Base crates"]
             direction LR
             painless("<b>dfe-painless</b>")
-            parse("<b>dfe-parse</b>")
             core("<b>dfe-core</b>")
-            painless ~~~ parse ~~~ core
+            painless ~~~ core
         end
         TOP --> MID
         MID --> base
     end
   class service xform
-  class transforms,generated,runtime,painless,parse,core part
+  class transforms,generated,runtime,painless,core part
   classDef ext fill:#F4F6F8,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:5 4,color:#0F172A
   classDef ingest fill:#FFFFFF,stroke:#0E8A7D,stroke-width:3px,color:#0F172A
   classDef xform fill:#FFFFFF,stroke:#7B4FB0,stroke-width:3px,color:#0F172A
@@ -262,12 +261,11 @@ The service and `dfe-transforms` depend on `dfe-runtime` directly as well, and `
 | `dfe-runtime` | Grok caching, enrichment, `codegen_api`, the `Transform` trait and the prelude |
 | `dfe-painless` | Painless matching: the `known_patterns` ladder, `plan`, `params`, `patterns.lock`, and `bespoke/`, one module per source of hand-written runners resolved by script hash ahead of every matcher |
 | `dfe-core` | `Event`, error types, date formats, syslog priority and the regex cache |
-| `dfe-parse` | Zero-copy parsers that replace grok and regex patterns |
 | `pgo-driver` | The PGO workload driver, built apart so the workload's build never rebuilds the transforms |
 
 The generated transforms reach the Painless matchers through `dfe-runtime`, which re-exports the moved modules at their old `painless_*` paths. Code written against these crates names the crate that holds the code.
 
-`grok_cache` sends two whole-pattern IPv4 forms to grippo's `IPV4` scanner and answers a lone `%{GREEDYDATA}` with a newline scan. Every other pattern runs on its compiled regex ([docs/parsers.md](docs/parsers.md)). The third-party libraries are in [Key dependencies](docs/performance.md#key-dependencies).
+`grok_cache` sends two whole-pattern IPv4 forms to grippo's `IPV4` and `PORT` scanners and answers a lone `%{GREEDYDATA}` with a newline scan. Every other pattern runs on its compiled regex ([docs/parsers.md](docs/parsers.md)). The third-party libraries are in [Key dependencies](docs/performance.md#key-dependencies).
 
 `src/` resolves the configured source name to one compiled transform and runs it over every batch on the scalo runtime, over the bus (Kafka) or the direct (gRPC push) transport.
 

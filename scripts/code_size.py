@@ -27,7 +27,6 @@ GENERATED = ROOT / "crates/dfe-transforms/src"
 HAND = [
     "crates/dfe-core/src",
     "crates/dfe-painless/src",
-    "crates/dfe-parse/src",
     "crates/dfe-runtime/src",
     "src",
 ]

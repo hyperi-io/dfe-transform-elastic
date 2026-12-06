@@ -103,7 +103,6 @@ missing_panics_doc = "allow"
 members = [
     "crates/dfe-core",
     "crates/dfe-painless",
-    "crates/dfe-parse",
     "crates/dfe-runtime",
     "crates/dfe-transforms",
     "crates/dfe-transforms-1password-authentik",
@@ -156,7 +155,6 @@ rust-version = "1.100"
 [workspace.dependencies]
 dfe-core = { path = "crates/dfe-core" }
 dfe-painless = { path = "crates/dfe-painless" }
-dfe-parse = { path = "crates/dfe-parse" }
 dfe-runtime = { path = "crates/dfe-runtime" }
 dfe-transforms = { path = "crates/dfe-transforms" }
 dfe-transforms-1password-authentik = { path = "crates/dfe-transforms-1password-authentik" }
@@ -242,7 +240,6 @@ syslog_loose = ">=0.23.0, <0.24"
 # std's RwLock poisons and is slower uncontended, and the GeoIP cache takes this per event.
 parking_lot = ">=0.13.0, <0.14"
 
-regex-automata = ">=0.4.18, <0.5"
 regex = ">=1.13.1"
 
 # Test only: `grok_compiles` checks a pattern on the backtracking engine itself. Bounded because 0.x minors break.

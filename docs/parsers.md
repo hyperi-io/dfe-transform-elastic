@@ -1,6 +1,6 @@
 # Parsers and processors
 
-Grok runs on compiled regex at almost every call site. Three whole-pattern forms take a native path instead, and the composite builder and DFA fallback in `dfe-parse` are built but not called by any transform. This page covers that dispatch, every ingest processor the transforms use, and how far the Painless matchers reach. The step these run in is [Transform](transform.md), and the libraries are [performance.md](performance.md).
+Grok runs on compiled regex at almost every call site. Three whole-pattern forms take a native path on grippo's field scanners instead. This page covers that dispatch, every ingest processor the transforms use, and how far the Painless matchers reach. The step these run in is [Transform](transform.md), and the libraries are [performance.md](performance.md).
 
 `grok_cache::native_form` recognises whole-pattern forms and rejects a near-miss rather than guessing at one: a pattern with literal text around its captures stays on the regex.
 
@@ -103,53 +103,12 @@ flowchart TB
 | Pattern | Path | Native against regex |
 |---|---|---|
 | `^%{IPV4:f}$` | grippo's `IPV4` field scanner and its octet range check | `native_vs_regex/ipv4` |
-| `^%{IPV4:a}:%{PORT:p}$` | the scanner, then `dfe_parse::numeric::parse_nonneg_int` | `native_vs_regex/ip_port` |
+| `^%{IPV4:a}:%{PORT:p}$` | the same, then grippo's `PORT` scanner and its 65535 check | `native_vs_regex/ip_port` |
 | `%{GREEDYDATA:f}`, anchored or not | `split_once('\n')` | `grok_first_line` |
 
 The timings come from `cargo bench -p dfe-runtime --bench grok`. The address forms read as Elasticsearch's grok does: each octet 255 or less, leading zeros allowed, so `01.2.3.4` matches and `999.1.1.1` doesn't. The third form reaches no parser: `line_anchored` makes it `(?m)^.*$` because joni anchors to lines, so it captures the first line and the native form is a newline scan. Count the sites from the generated tree (`cached_grok!` and `cached_grok_mapped!`) rather than from a figure written here.
 
 `^%{DATA:f}$` is excluded although it reads the same: `%{DATA}` is the lazy `.*?`, and on a `\r\n` line ending greedy keeps the `\r` in the capture where lazy stops before it. Every dispatched form has an equivalence test running both paths over the same inputs, because the native path is an optimisation over the regex and never a replacement for it.
-
-`dfe-parse` holds more than the dispatch uses, which is its port parser alone. Layer 1 is native parsers for 15 common grok patterns, in `ip.rs`, `network.rs`, `numeric.rs`, `string.rs` and `timestamp.rs`:
-
-| Grok pattern | Rust parser | Technique |
-|---|---|---|
-| `%{IPV4}` | `parse_ipv4()` | Octet validation, direct byte scan |
-| `%{IPV6}` | `parse_ipv6()` | Colon-group parser |
-| `%{IPORHOST}` | `parse_ip_or_host()` | Try IP first, fall back to hostname |
-| `%{INT}` | `parse_int::<T>()` | Direct digit scan, generic over type |
-| `%{NUMBER}` | `parse_number()` | Integer or float with optional exponent |
-| `%{WORD}` | `take_word()` | Byte-level alphanumeric scan |
-| `%{GREEDYDATA}` | `take_greedy()` | Returns the remaining slice |
-| `%{TIMESTAMP_ISO8601}` | `parse_iso8601()` | Fixed-position field extraction |
-| `%{SYSLOGTIMESTAMP}` | `parse_syslog_timestamp()` | Month lookup table and digit parse |
-| `%{LOGLEVEL}` | `parse_loglevel()` | Case-insensitive keyword match |
-| `%{QUOTEDSTRING}` | `take_quoted()` | memchr for the quote, handles escapes |
-| `%{HOSTNAME}` | `parse_hostname()` | Label-dot-label (RFC 1123) |
-| `%{MAC}` | `parse_mac()` | Fixed 6-group hex parse |
-| `%{URI}` | `parse_uri()` | scheme://authority/path?query#fragment |
-| `%{UUID}` | `parse_uuid()` | Fixed 8-4-4-4-12 hex pattern |
-
-Every parser takes `&str` and returns `ParseResult<'_, T>`, the remaining input and the parsed value, following the winnow and nom convention:
-
-```rust
-pub type ParseResult<'a, T> = Result<(&'a str, T), ParseError>;
-```
-
-Layer 2, `composite.rs`, chains Layer 1 parsers with literal separators. Layer 3, `dfa.rs`, wraps `regex_automata::meta::Regex` and returns named captures. Both are built and tested in `dfe-parse`, and no transform calls either.
-
-```rust
-// Grok: %{IPORHOST:source_ip}:%{INT:source_port} -> %{IPORHOST:dest_ip}:%{INT:dest_port}
-let parser = CompositeParser::builder()
-    .capture("source_ip", parse_ip_or_host)
-    .literal(":")
-    .capture("source_port", parse_int::<u16>)
-    .literal(" -> ")
-    .capture("dest_ip", parse_ip_or_host)
-    .literal(":")
-    .capture("dest_port", parse_int::<u16>)
-    .build();
-```
 
 ## Processor taxonomy
 

@@ -69,9 +69,7 @@ fn attribute() -> Option<String> {
         // name is not at the start -- matching on `starts_with` found nothing
         // at all once the optimiser had inlined the free functions into it.
         .find(|symbol| {
-            (symbol.contains("dfe_runtime")
-                || symbol.contains("dfe_transforms")
-                || symbol.contains("dfe_parse"))
+            (symbol.contains("dfe_runtime") || symbol.contains("dfe_transforms"))
                 && !symbol.contains("allocations")
         })
         // The generic instantiation tail (`::h9f3a...`) is noise.
