@@ -39,8 +39,7 @@ The libraries the hot path is built on. `Cargo.toml` has the version ranges and 
 | `aho-corasick` | The agentless marker scan (`src/detect/`) |
 | `regex-automata` | The Layer 3 parser in `crates/dfe-parse/src/dfa.rs` |
 | `regex` | Grok-derived pattern matching |
-| `fancy-regex` | Backtracking fallback for the patterns `regex` rejects by design, lookaround and backreferences. Reached when `regex` fails to compile, so the hot path is unchanged |
-| `psl` | Mozilla's Public Suffix List, compiled in, for `registered_domain` |
+| `scalo::grippo` | The backtracking fallback for the patterns `regex` rejects by design, lookaround and backreferences, reached only when `regex` fails to compile. Also `gsub`'s Java regex reading, `convert`, `urldecode`, `registered_domain` on the compiled-in Public Suffix List, the grok `IPV4` scanner, the syslog tables and the envelope's RFC 3164 stamp |
 | `parking_lot` | The lock in front of the GeoIP cache, taken per event across one transform thread per partition |
 | `chrono` | Timestamp handling |
 | `maxminddb` | GeoIP lookups, memory-mapped |

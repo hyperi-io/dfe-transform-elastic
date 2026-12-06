@@ -10,6 +10,9 @@
 
 use std::sync::LazyLock;
 
+use scalo::grippo::convert::{self, Width};
+use scalo::grippo::domain::{self, Case, SuffixKind};
+use scalo::grippo::uri::percent;
 use serde_json::{Map, Value};
 
 use crate::enrichment::user_agent;
@@ -61,8 +64,13 @@ pub fn community_id_v1(
 ///
 /// A PRIVATE entry of THREE labels or more is the registered domain itself, so
 /// `ec2-instance-connect.us-east-1.amazonaws.com` registers
-/// `us-east-1.amazonaws.com` under `amazonaws.com`. A two-label private entry
-/// lands on the same split either way, so it is left to the ICANN path.
+/// `us-east-1.amazonaws.com` under `amazonaws.com`. Any other private entry
+/// splits at the name's last label, as does a name that is a private entry
+/// itself.
+///
+/// A name that is an ICANN suffix itself, `com` or `co.uk`, has that suffix as
+/// its top-level domain and nothing registered, which is what Elasticsearch
+/// writes. A name ending in a dot gets NOTHING, as it does there.
 ///
 /// An unlisted top-level domain gets NOTHING. Elasticsearch's processor is a
 /// list lookup and a name off the list has no answer, so `domain.tld` has no
@@ -76,55 +84,40 @@ pub fn community_id_v1(
 /// name gets none: the registered domain came off the lowercase list and does
 /// not end the original text. `B.ROOT-SERVERS.NET` registers with no
 /// subdomain, which is what Elasticsearch writes.
-pub fn registered_domain_lookup(domain: &str) -> Option<RegisteredDomainResult> {
-    let original = domain;
-    let lowered;
-    let domain = if domain.bytes().any(|b| b.is_ascii_uppercase()) {
-        lowered = domain.to_ascii_lowercase();
-        lowered.as_str()
-    } else {
-        domain
+pub fn registered_domain_lookup(name: &str) -> Option<RegisteredDomainResult> {
+    if name.ends_with('.') {
+        return None;
+    }
+    let split = domain::split(name, Case::Fold)?;
+    let suffix = split.suffix.to_ascii_lowercase();
+    let (registered, top_level) = match (split.kind, split.registrable) {
+        (SuffixKind::Icann, Some(registrable)) => (registrable.to_ascii_lowercase(), suffix),
+        (SuffixKind::Icann, None) => {
+            return Some(RegisteredDomainResult {
+                registered_domain: None,
+                top_level_domain: suffix,
+                subdomain: None,
+            });
+        }
+        (SuffixKind::Private, Some(_)) if suffix.matches('.').count() >= 2 => {
+            let top_level = suffix.split_once('.')?.1.to_string();
+            (suffix, top_level)
+        }
+        (SuffixKind::Private, _) => {
+            let lowered = name.to_ascii_lowercase();
+            let (head, last) = lowered.rsplit_once('.')?;
+            let label = head.rsplit_once('.').map_or(head, |(_, label)| label);
+            if label.is_empty() {
+                return None;
+            }
+            (format!("{label}.{last}"), last.to_string())
+        }
+        _ => return None,
     };
-
-    // The LAST label decides whether the name has a top-level domain at all,
-    // and a name with no dot has none.
-    let (_, last_label) = domain.rsplit_once('.')?;
-    if !psl::suffix(last_label.as_bytes()).is_some_and(|suffix| suffix.is_known()) {
-        return None;
-    }
-
-    let listed = psl::suffix(domain.as_bytes())
-        .and_then(|suffix| Some((std::str::from_utf8(suffix.as_bytes()).ok()?, suffix.typ()?)))
-        .filter(|(suffix, _)| suffix.len() < domain.len());
-
-    if let Some((private, _)) =
-        listed.filter(|(suffix, typ)| *typ == psl::Type::Private && suffix.split('.').count() > 2)
-        && let Some((_, tld)) = private.split_once('.')
-    {
-        return Some(RegisteredDomainResult {
-            registered_domain: Some(private.to_string()),
-            top_level_domain: tld.to_string(),
-            subdomain: subdomain_of(original, private),
-        });
-    }
-
-    let icann = listed
-        .filter(|(_, typ)| *typ == psl::Type::Icann)
-        .map(|(suffix, _)| suffix);
-
-    // Everything the suffix does not cover, split at its last label.
-    let suffix = icann.unwrap_or(last_label);
-    let head = &domain[..domain.len() - suffix.len() - 1];
-    let label = head.rsplit_once('.').map_or(head, |(_, label)| label);
-    if label.is_empty() {
-        return None;
-    }
-
-    let registered = format!("{label}.{suffix}");
     Some(RegisteredDomainResult {
-        subdomain: subdomain_of(original, &registered),
+        subdomain: subdomain_of(name, &registered),
         registered_domain: Some(registered),
-        top_level_domain: suffix.to_string(),
+        top_level_domain: top_level,
     })
 }
 
@@ -692,29 +685,23 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
 
     let cannot = |target: &str| format!("cannot convert '{value}' to {target}");
     match kind {
+        // Elastic throws on `0x-1F` and `0x+1F`, and so does `parse_int`.
         "integer" | "long" => match value {
-            Value::String(s) => {
-                let s = s.trim();
-                let parsed = s.strip_prefix("0x").map_or_else(
-                    || s.parse::<i64>().ok(),
-                    |hex| i64::from_str_radix(hex, 16).ok(),
-                );
-                parsed.map(Value::from).ok_or_else(|| cannot("integer"))
-            }
+            Value::String(s) => convert::parse_int(s)
+                .map(Value::from)
+                .map_err(|_| cannot("integer")),
             Value::Number(n) => {
                 if let Some(whole) = n.as_i64() {
                     return Ok(Value::from(whole));
                 }
                 // `Long.parseLong` THROWS on a magnitude `i64` cannot hold,
                 // where an `as` cast saturates and invents a value the engine
-                // never wrote.
-                let real = n.as_f64().ok_or_else(|| cannot("integer"))?;
-                #[allow(clippy::cast_possible_truncation)]
-                let narrowed = real as i64;
-                if narrowed == i64::MAX || narrowed == i64::MIN {
-                    return Err(cannot("integer"));
-                }
-                Ok(Value::from(narrowed))
+                // never wrote. It throws at -2^63 too, which `truncate` takes.
+                n.as_f64()
+                    .and_then(|real| convert::truncate(real).ok())
+                    .filter(|&whole| whole != i64::MIN)
+                    .map(Value::from)
+                    .ok_or_else(|| cannot("integer"))
             }
             // A BOOLEAN is not a number to this processor. Elastic parses the
             // value's `toString()`, so `false` reaches `Long.parseLong` as the
@@ -728,26 +715,21 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
         // 64-bit one, so a rate converted as `float` keeps only the digits a
         // single carries. The route is the shortest decimal that names the
         // f32; widening the f32 back to binary lands further out than the
-        // input was.
+        // input was. Text rounds to the f32 once, as `Float.parseFloat` does.
         "float" | "double" => {
-            let narrow = kind == "float";
-            let widened = |f: f64| {
-                if narrow {
-                    #[allow(clippy::cast_possible_truncation)]
-                    let single = f as f32;
-                    single.to_string().parse::<f64>().unwrap_or(f)
-                } else {
-                    f
-                }
+            let width = if kind == "float" {
+                Width::Single
+            } else {
+                Width::Double
             };
             match value {
-                Value::String(s) => s
-                    .trim()
-                    .parse::<f64>()
-                    .ok()
-                    .map(|f| Value::from(widened(f)))
-                    .ok_or_else(|| cannot("float")),
-                Value::Number(n) => Ok(Value::from(widened(n.as_f64().unwrap_or(0.0)))),
+                Value::String(s) => convert::parse_float(s, width)
+                    .map(Value::from)
+                    .map_err(|_| cannot("float")),
+                Value::Number(n) => Ok(Value::from(convert::narrow(
+                    n.as_f64().unwrap_or(0.0),
+                    width,
+                ))),
                 // `Float.parseFloat("false")` throws for the same reason the
                 // integer arm's does.
                 _ => Err(cannot("float")),
@@ -764,14 +746,16 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
         // throws on anything else.
         "boolean" => match value {
             Value::Bool(_) => Ok(value.clone()),
-            Value::String(s) if s.eq_ignore_ascii_case("true") => Ok(Value::from(true)),
-            Value::String(s) if s.eq_ignore_ascii_case("false") => Ok(Value::from(false)),
+            Value::String(s) => convert::parse_bool(s)
+                .map(Value::from)
+                .map_err(|_| cannot("boolean")),
             _ => Err(cannot("boolean")),
         },
-        "ip" => match value.as_str() {
-            Some(s) if s.trim().parse::<std::net::IpAddr>().is_ok() => Ok(Value::from(s.trim())),
-            _ => Err(cannot("IP")),
-        },
+        "ip" => value
+            .as_str()
+            .and_then(|s| convert::parse_ip(s).ok())
+            .map(|ip| Value::from(ip.text))
+            .ok_or_else(|| cannot("IP")),
         other => Err(format!("unknown convert type '{other}'")),
     }
 }
@@ -1005,36 +989,13 @@ pub fn sort_values(value: &Value, descending: bool) -> Option<Vec<Value>> {
 /// the `application/x-www-form-urlencoded` reading rather than the RFC 3986
 /// one: `+` becomes a SPACE. Zscaler's rule labels arrive that way.
 ///
-/// Returns `None` on a malformed escape -- a `%` with fewer than two hex
-/// digits after it -- which is where Java throws and the processor's
-/// `on_failure` runs. Borrows when there is nothing to decode.
+/// Returns `None` on a malformed escape -- a `%` without two hex digits after
+/// it, `%+5` included -- which is where Java throws and the processor's
+/// `on_failure` runs. Bytes that aren't UTF-8 decode to U+FFFD, as Java's do.
+/// Borrows when there is nothing to decode.
 #[must_use]
 pub fn url_decode(text: &str) -> Option<std::borrow::Cow<'_, str>> {
-    if !text.contains('%') && !text.contains('+') {
-        return Some(std::borrow::Cow::Borrowed(text));
-    }
-
-    let bytes = text.as_bytes();
-    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'+' => {
-                out.push(b' ');
-                i += 1;
-            }
-            b'%' => {
-                let hex = text.get(i + 1..i + 3)?;
-                out.push(u8::from_str_radix(hex, 16).ok()?);
-                i += 3;
-            }
-            byte => {
-                out.push(byte);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8(out).ok().map(std::borrow::Cow::Owned)
+    percent::decode(text, percent::Mode::FORM).ok()
 }
 
 /// Join an array's elements into one separated string, the way Elastic's
@@ -1609,7 +1570,7 @@ const IPV6: &str = r"((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]
 ///
 /// The guards themselves are spelt as word boundaries. Lookaround is what
 /// Elastic writes and what this cannot afford -- `Pattern::compile` falls back
-/// to `fancy-regex` for it, the way `BASE16NUM` below does, and that engine
+/// to grippo's fancy-regex tier for it, the way `BASE16NUM` below does, and that engine
 /// measures 55x slower than `regex` on a line the pattern does not match, with
 /// `%{IP}` and `%{IPORHOST}` spelt across most of the generated tree. A `\b`
 /// either end rejects the same starts and ends the lookaround does: without
@@ -1700,7 +1661,7 @@ fn grok_pattern_regex(name: &str) -> &'static str {
         // `dst 175.16.199.1/10872.` and the port capture took the full stop
         // with it, where the pattern's own `[.]?` is what reads it.
         // Elastic's leading `(?<![0-9.+-])` is deliberately left out --
-        // `Pattern::compile` drops to `fancy_regex` for lookaround, measured
+        // `Pattern::compile` drops to fancy-regex for lookaround, measured
         // 55x slower on a line the pattern does not match, and `%{NUMBER}` is
         // spelt across most of the generated tree.
         "NUMBER" | "BASE10NUM" => r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)",
@@ -2596,6 +2557,9 @@ pub fn map_strings(
 
 /// Elastic's `gsub` processor: replace every match in `field` into `target`.
 ///
+/// The pattern and replacement read as Java's `Matcher.replaceAll` reads
+/// them ([`crate::grok_cache::Pattern::replace_all_java`]).
+///
 /// A LIST is rewritten element by element, which is what Elasticsearch's own
 /// processor does and what a string-only reader skipped: mimecast APPENDS the
 /// sender address, so the field it then scrubs `<>` out of is a one-element
@@ -2611,7 +2575,8 @@ pub fn gsub_field(
     pattern: &crate::grok_cache::Pattern,
     replacement: &str,
 ) -> Result<()> {
-    let rewrite = |text: &str| Value::String(pattern.replace_all(text, replacement).into_owned());
+    let rewrite =
+        |text: &str| Value::String(pattern.replace_all_java(text, replacement).into_owned());
     let replaced = match event.get(field) {
         Some(Value::String(text)) => rewrite(text),
         Some(Value::Array(items)) => Value::Array(
@@ -3423,6 +3388,31 @@ mod tests {
         assert_eq!(uk.registered_domain.as_deref(), Some("example.co.uk"));
         assert_eq!(uk.top_level_domain, "co.uk");
         assert_eq!(uk.subdomain.as_deref(), Some("a"));
+    }
+
+    /// Against Elasticsearch 9.2.2's `registered_domain`, from
+    /// `_ingest/pipeline/_simulate`: a bare public suffix is the top-level
+    /// domain with nothing registered, and a trailing dot writes nothing.
+    #[test]
+    fn a_bare_suffix_and_a_trailing_dot_match_elasticsearch() {
+        for (name, top_level) in [("co.uk", "co.uk"), ("com", "com"), ("CO.UK", "co.uk")] {
+            let result = registered_domain_lookup(name).expect("a listed suffix");
+            assert_eq!(result.top_level_domain, top_level, "{name}");
+            assert_eq!(result.registered_domain, None, "{name}");
+            assert_eq!(result.subdomain, None, "{name}");
+        }
+        for name in ["example.com.", ".", "co.uk."] {
+            assert!(registered_domain_lookup(name).is_none(), "{name}");
+        }
+    }
+
+    /// A name that is a private entry itself splits at its last label.
+    #[test]
+    fn a_bare_private_suffix_splits_at_its_last_label() {
+        let result = registered_domain_lookup("s3.amazonaws.com").expect("listed");
+        assert_eq!(result.registered_domain.as_deref(), Some("amazonaws.com"));
+        assert_eq!(result.top_level_domain, "com");
+        assert_eq!(result.subdomain.as_deref(), Some("s3"));
     }
 
     #[test]
@@ -4644,6 +4634,52 @@ mod tests {
         assert_eq!(convert_value(&json!(2.7), "long").unwrap(), json!(2));
     }
 
+    /// Elasticsearch 9.2.2's `convert` answers, from
+    /// `_ingest/pipeline/_simulate`. `None` is a row it throws on.
+    #[test]
+    fn convert_writes_what_elasticsearch_writes() {
+        let rows: [(Value, &str, Option<Value>); 4] = [
+            (json!("0x-1F"), "long", None),
+            (json!("0x+1F"), "long", None),
+            (json!(-9.223_372_036_854_776e18), "long", None),
+            (
+                json!("1.000000059604644775390625000000000001"),
+                "float",
+                Some(json!(1.000_000_1)),
+            ),
+        ];
+        for (value, kind, elastic) in rows {
+            assert_eq!(
+                convert_value(&value, kind).ok(),
+                elastic,
+                "{value} as {kind}"
+            );
+        }
+    }
+
+    // --- url_decode ---
+
+    /// `URLDecoder`'s reading. `%FF` and `%+5` are Elasticsearch 9.2.2's
+    /// answers from `_ingest/pipeline/_simulate`, and `None` is a row that
+    /// throws.
+    #[test]
+    fn url_decode_reads_as_url_decoder_does() {
+        for (text, elastic) in [
+            ("%FF", Some("\u{FFFD}")),
+            ("%+5", None),
+            ("a+b", Some("a b")),
+            ("a%20b", Some("a b")),
+            ("%C3%A9", Some("\u{e9}")),
+            ("%2B+%2b", Some("+ +")),
+            ("100%", None),
+            ("%zz", None),
+            ("a%2", None),
+            ("abc", Some("abc")),
+        ] {
+            assert_eq!(url_decode(text).as_deref(), elastic, "{text}");
+        }
+    }
+
     // --- ip_in_networks ---
 
     /// Every named range the processor takes, plus a CIDR block and the bare
@@ -4806,8 +4842,8 @@ mod tests {
         ];
         for (name, grok, groups) in rows {
             let (regex, _, _) = super::grok_to_regex_typed(grok);
-            let compiled = fancy_regex::Regex::new(&regex).expect("compiles");
-            assert_eq!(compiled.captures_len(), *groups, "{name}: {regex}");
+            let compiled = crate::grok_cache::Pattern::compile(&regex, grok);
+            assert_eq!(compiled.capture_names().len(), *groups, "{name}: {regex}");
         }
         let (regex, _, _) = super::grok_to_regex_typed("(x)%{NUMBER}/%{WORD}");
         let caps = regex::Regex::new(&regex)

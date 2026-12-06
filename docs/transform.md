@@ -80,7 +80,7 @@ flowchart TB
         end
         subgraph HELP["Calls on"]
             direction LR
-            grok("<b>Grok and parsers</b><br/><span>regex or dfe-parse</span>")
+            grok("<b>Grok and parsers</b><br/><span>regex or native scanners</span>")
             painless("<b>Painless matchers</b><br/><span>dfe-painless</span>")
             enrich("<b>Enrichers</b><br/><span>three runtime enrichers</span>")
             grok ~~~ painless ~~~ enrich

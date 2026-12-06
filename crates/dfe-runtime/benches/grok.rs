@@ -4,7 +4,7 @@
 //! What a grok call site costs, native path against the compiled regex.
 //!
 //! Lives here rather than in `dfe-transforms` because it needs only
-//! `grok_cache` and `dfe-parse`. Benching it there meant an `opt-level=3`,
+//! `grok_cache` and grippo's scanners. Benching it there meant an `opt-level=3`,
 //! `codegen-units=1` build of a crate that holds one module per data stream,
 //! which takes long enough that the measurement stopped being taken.
 //!
@@ -17,6 +17,7 @@
 use std::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
+use scalo::grippo::field::{Scan, field, validator};
 
 /// A typical syslog body: one line, no newline in it.
 const LINE: &str = "Feb 11 13:12:45 fw01 kernel: a fairly typical syslog body with some detail";
@@ -28,7 +29,7 @@ const MULTI: &str = "first line of a stack trace\n  at frame one\n  at frame two
 const ADDRESS: &str = "192.168.1.100";
 const PAIR: &str = "10.0.0.7:443";
 
-/// Does `dfe-parse` actually beat a COMPILED regex?
+/// Does a native scan actually beat a COMPILED regex?
 ///
 /// The design rests on "grok/regex is the #1 hot-path bottleneck, replace it
 /// with native parsers". That was written when every regex was rebuilt per
@@ -48,8 +49,14 @@ fn native_vs_regex(c: &mut Criterion) {
         b.iter(|| black_box(re.captures(black_box(ADDRESS))));
     });
 
+    let ipv4 = field("IPV4").expect("grippo scans IPV4");
+    let in_range = validator("IPV4").expect("grippo range-checks IPV4");
+
     group.bench_function("ipv4/native", |b| {
-        b.iter(|| black_box(dfe_parse::ip::parse_ipv4(black_box(ADDRESS))));
+        b.iter(|| {
+            let hay = black_box(ADDRESS).as_bytes();
+            black_box(matches!((ipv4.scan)(hay, 0), Scan::Match(end) if end == hay.len() && in_range(hay)))
+        });
     });
 
     group.bench_function("ip_port/regex", |b| {
@@ -61,14 +68,37 @@ fn native_vs_regex(c: &mut Criterion) {
     group.bench_function("ip_port/native", |b| {
         b.iter(|| {
             // The composite the grok expresses: address, literal colon, port.
-            let parsed = dfe_parse::ip::parse_ipv4(black_box(PAIR)).and_then(|(rest, ip)| {
-                let rest = rest.strip_prefix(':').unwrap_or(rest);
-                dfe_parse::numeric::parse_port(rest).map(|(tail, port)| (tail, ip, port))
-            });
+            let hay = black_box(PAIR).as_bytes();
+            let parsed = match (ipv4.scan)(hay, 0) {
+                Scan::Match(end) if in_range(&hay[..end]) => hay[end..]
+                    .strip_prefix(b":")
+                    .and_then(|port| std::str::from_utf8(port).ok()?.parse::<u16>().ok()),
+                _ => None,
+            };
             black_box(parsed)
         });
     });
 
+    group.finish();
+}
+
+/// The two whole-pattern address forms end to end, through the dispatch a call
+/// site takes, including the `Event::set` it pays.
+fn address_extract(c: &mut Criterion) {
+    let mut group = c.benchmark_group("grok_address_extract");
+    for (name, pattern, input) in [
+        ("ipv4", "^%{IPV4:source.ip}$", ADDRESS),
+        ("ip_port", "^%{IPV4:_temp.src_ip}:%{PORT:sport}$", PAIR),
+    ] {
+        let compiled = dfe_runtime::grok_cache::grok(pattern);
+        group.bench_function(name, |b| {
+            b.iter(|| {
+                let mut event = dfe_runtime::Event::new(serde_json::json!({}));
+                let _ = compiled.extract_into(black_box(input), &mut event);
+                black_box(event)
+            });
+        });
+    }
     group.finish();
 }
 
@@ -116,6 +146,33 @@ fn first_line(c: &mut Criterion) {
         });
     });
 
+    group.finish();
+}
+
+/// One `gsub` processor call, on the linear engine and on the backtracking one.
+fn gsub(c: &mut Criterion) {
+    let mut group = c.benchmark_group("gsub");
+    for (name, pattern, replacement, input) in [
+        ("strip_brackets", "[<>]", "", "<alice@example.com>"),
+        ("trailing_digits", r"\d+$", "X", "connection 12345"),
+        ("mac_lookaround", "(..)(?!$)", "$1:", "001122aabbcc"),
+    ] {
+        let compiled = dfe_runtime::grok_cache::regex(pattern);
+        let event = dfe_runtime::Event::new(serde_json::json!({ "f": input }));
+        group.bench_function(name, |b| {
+            b.iter(|| {
+                let mut event = event.clone();
+                let _ = dfe_runtime::codegen_api::gsub_field(
+                    &mut event,
+                    "f",
+                    "f",
+                    compiled,
+                    black_box(replacement),
+                );
+                black_box(event)
+            });
+        });
+    }
     group.finish();
 }
 
@@ -191,6 +248,8 @@ fn ipv4_boundaries(c: &mut Criterion) {
 criterion_group!(
     benches,
     native_vs_regex,
+    address_extract,
+    gsub,
     first_line,
     word_boundaries,
     ipv4_boundaries
