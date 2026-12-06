@@ -1809,19 +1809,6 @@ pub fn is_known_grok_pattern(name: &str) -> bool {
     grok_pattern_regex(name) != ".+?"
 }
 
-/// Check whether an IP address is in a private/internal range.
-///
-/// Recognises RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16),
-/// loopback (127.0.0.0/8), and link-local (169.254.0.0/16).
-pub fn is_internal_ip(ip: &str) -> bool {
-    use std::net::IpAddr;
-    match ip.parse::<IpAddr>() {
-        Ok(IpAddr::V4(v4)) => v4.is_private() || v4.is_loopback() || v4.is_link_local(),
-        Ok(IpAddr::V6(v6)) => v6.is_loopback(),
-        Err(_) => false,
-    }
-}
-
 #[cfg(test)]
 mod unicode_class_tests {
     /// The brace of `\p{L}` belongs to the escape, not to a repetition.
@@ -4261,51 +4248,6 @@ mod tests {
         assert_eq!(event.get_str("url.extension"), Some("txt"));
     }
 
-    // --- is_internal_ip ---
-
-    #[test]
-    fn internal_ip_rfc1918_class_a() {
-        assert!(is_internal_ip("10.0.0.1"));
-        assert!(is_internal_ip("10.255.255.255"));
-    }
-
-    #[test]
-    fn internal_ip_rfc1918_class_b() {
-        assert!(is_internal_ip("172.16.0.1"));
-        assert!(is_internal_ip("172.31.255.255"));
-        assert!(!is_internal_ip("172.32.0.1"));
-    }
-
-    #[test]
-    fn internal_ip_rfc1918_class_c() {
-        assert!(is_internal_ip("192.168.0.1"));
-        assert!(is_internal_ip("192.168.255.255"));
-    }
-
-    #[test]
-    fn internal_ip_loopback() {
-        assert!(is_internal_ip("127.0.0.1"));
-        assert!(is_internal_ip("::1"));
-    }
-
-    #[test]
-    fn internal_ip_link_local() {
-        assert!(is_internal_ip("169.254.0.1"));
-    }
-
-    #[test]
-    fn internal_ip_public() {
-        assert!(!is_internal_ip("8.8.8.8"));
-        assert!(!is_internal_ip("175.16.199.1"));
-        assert!(!is_internal_ip("1.1.1.1"));
-    }
-
-    #[test]
-    fn internal_ip_invalid() {
-        assert!(!is_internal_ip("not-an-ip"));
-        assert!(!is_internal_ip(""));
-    }
-
     // --- registered_domain_lookup ---
 
     #[test]
@@ -4466,16 +4408,6 @@ mod tests {
     }
 
     // --- Boundary value tests ---
-
-    #[test]
-    fn internal_ip_boundary_first_last() {
-        assert!(is_internal_ip("10.0.0.0"));
-        assert!(is_internal_ip("10.255.255.255"));
-        assert!(is_internal_ip("192.168.0.0"));
-        assert!(is_internal_ip("192.168.255.255"));
-        assert!(!is_internal_ip("0.0.0.0")); // not private
-        assert!(!is_internal_ip("255.255.255.255")); // broadcast
-    }
 
     #[test]
     fn community_id_boundary_ips() {
