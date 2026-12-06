@@ -186,7 +186,7 @@ pub fn grok_mapped(pattern: &str, extra: &[(&str, &str)]) -> &'static CompiledGr
     let regex = Pattern::compile(&expanded, pattern);
     let never_empty = match regex.engine() {
         Engine::Fast(_) => std::collections::HashSet::new(),
-        Engine::Backtracking(_) => never_empty_captures(&expanded),
+        Engine::Grippo(_) => never_empty_captures(&expanded),
     };
     let repeated = repeated_destinations(&field_map);
     let compiled: &'static CompiledGrok = Box::leak(Box::new(CompiledGrok {
@@ -390,7 +390,7 @@ impl CompiledGrok {
                     }
                 }
             }
-            Engine::Backtracking(matcher) => {
+            Engine::Grippo(matcher) => {
                 // A search past the backtracking step limit is no match too.
                 let Some(caps) = matcher.captures(input.as_bytes()) else {
                     return Ok(false);
@@ -456,7 +456,7 @@ impl CompiledGrok {
     pub fn match_start(&self, input: &str) -> Option<usize> {
         match self.regex.engine() {
             Engine::Fast(re) => re.find(input).map(|m| m.start()),
-            Engine::Backtracking(matcher) => matcher.find(input.as_bytes()).map(|m| m.start),
+            Engine::Grippo(matcher) => matcher.find(input.as_bytes()).map(|m| m.start),
         }
     }
 

@@ -14,10 +14,16 @@ use std::collections::HashMap;
 use std::sync::{OnceLock, RwLock};
 
 use regex::Regex;
-use scalo::grippo::strmatch::{ReplaceSyntax, Replacement, StrMatcher};
+use scalo::grippo::strmatch::{Dialect, ReplaceSyntax, Replacement, StrMatcher};
 
-/// Every distinct plain-regex pattern compiled so far.
-static PLAIN: RwLock<Option<HashMap<String, &'static Pattern>>> = RwLock::new(None);
+/// A distinct pattern's compiled form, keyed by the pattern text.
+type Cache = RwLock<Option<HashMap<String, &'static Pattern>>>;
+
+/// Every distinct Java-written pattern compiled so far.
+static JAVA: Cache = RwLock::new(None);
+
+/// Every distinct Rust-written pattern compiled so far.
+static RUST: Cache = RwLock::new(None);
 
 /// Matches nothing, ever: one character that is both non-whitespace and
 /// non-non-whitespace. `$^` looks like it should work and does not -- both
@@ -38,13 +44,26 @@ macro_rules! cached_regex {
     }};
 }
 
+/// [`cached_regex!`] over [`fn@rust_regex`], for a pattern written in the
+/// `regex` crate's syntax rather than taken from a pipeline.
+#[macro_export]
+macro_rules! cached_rust_regex {
+    ($pattern:literal $(,)?) => {{
+        static SITE: ::std::sync::OnceLock<&'static $crate::regex_cache::Pattern> =
+            ::std::sync::OnceLock::new();
+        *SITE.get_or_init(|| $crate::regex_cache::rust_regex($pattern))
+    }};
+}
+
 /// A compiled pattern, on whichever engine can express it.
 ///
-/// `regex` refuses lookaround by design, and the vendor pipelines use it --
-/// cisco nexus formats a MAC with `(..)(?!$)`, azure excludes a literal with
-/// `((?!AUTHORIZATIONRULES).)*`. Those used to compile to nothing and match
-/// nothing, silently. grippo's backtracking tier is the fallback ONLY: it is
-/// reached when `regex` rejects the pattern, so nothing on the hot path changes.
+/// A pipeline's pattern is Java's, so [`Pattern::compile_java`] reads it with
+/// grippo's Java dialect. A Rust-written pattern, and a Java one using what
+/// that dialect refuses (`(?m)`, `(?x)`, `(?P<`, a scoped `(?i)`), runs on
+/// `regex`. `regex` refuses lookaround by design, and the vendor pipelines use
+/// it -- cisco nexus formats a MAC with `(..)(?!$)`, azure excludes a literal
+/// with `((?!AUTHORIZATIONRULES).)*` -- so grippo's backtracking tier takes
+/// what `regex` rejects.
 pub struct Pattern {
     engine: Engine,
     /// The pattern as Java's regex reads it, for `gsub`. Built on first use,
@@ -61,13 +80,36 @@ struct JavaGsub {
 
 /// The engine a [`Pattern`] compiled on.
 pub enum Engine {
-    /// The linear-time engine, which is every pattern that compiles on it.
+    /// The `regex` crate, for a Rust-written pattern that compiles on it.
     Fast(Regex),
-    /// grippo's backtracking tier, for lookaround and backreferences.
-    Backtracking(StrMatcher),
+    /// grippo: a pattern in its Java dialect, or the backtracking tier for
+    /// lookaround and backreferences.
+    Grippo(StrMatcher),
 }
 
 impl Pattern {
+    /// Compile a pipeline's pattern as Java's regex reads it, falling back to
+    /// [`Self::compile`] for what grippo's Java dialect refuses.
+    #[must_use]
+    pub fn compile_java(pattern: &str) -> Self {
+        match StrMatcher::builder()
+            .dialect(Dialect::Java)
+            .backtracking(true)
+            .build(pattern)
+        {
+            Ok(matcher) => Self {
+                engine: Engine::Grippo(matcher),
+                java: OnceLock::new(),
+            },
+            Err(_) => Self::compile(pattern, pattern),
+        }
+    }
+
+    /// Whether grippo reads the pattern in its Java dialect.
+    fn is_java(&self) -> bool {
+        matches!(&self.engine, Engine::Grippo(m) if m.dialect() == Dialect::Java)
+    }
+
     /// Compile on the fast engine, falling back to the backtracking one.
     ///
     /// `source` is what the author wrote -- the grok, or the pattern itself --
@@ -78,7 +120,7 @@ impl Pattern {
         let engine = match Regex::new(expanded) {
             Ok(re) => Engine::Fast(re),
             Err(fast_err) => match StrMatcher::builder().backtracking(true).build(expanded) {
-                Ok(matcher) => Engine::Backtracking(matcher),
+                Ok(matcher) => Engine::Grippo(matcher),
                 Err(slow_err) => {
                     tracing::error!(
                         source = source,
@@ -113,7 +155,7 @@ impl Pattern {
     pub fn fast(&self) -> Option<&Regex> {
         match &self.engine {
             Engine::Fast(re) => Some(re),
-            Engine::Backtracking(_) => None,
+            Engine::Grippo(_) => None,
         }
     }
 
@@ -122,7 +164,7 @@ impl Pattern {
     pub fn capture_names(&self) -> Vec<Option<&str>> {
         match &self.engine {
             Engine::Fast(re) => re.capture_names().collect(),
-            Engine::Backtracking(m) => m.group_names().collect(),
+            Engine::Grippo(m) => m.group_names().collect(),
         }
     }
 
@@ -136,10 +178,16 @@ impl Pattern {
     /// dropped the sign off every offset it normalised.
     #[must_use]
     pub fn replace_all<'t>(&self, text: &'t str, replacement: &str) -> Cow<'t, str> {
+        if let Engine::Grippo(m) = &self.engine
+            && self.is_java()
+        {
+            let rep = m.replacement(replacement.as_bytes(), ReplaceSyntax::Java);
+            return m.replace_all_str(text, &rep);
+        }
         let bounded = self.bind_replacement(replacement);
         match &self.engine {
             Engine::Fast(re) => re.replace_all(text, bounded.as_ref()),
-            Engine::Backtracking(m) => {
+            Engine::Grippo(m) => {
                 let rep = m.replacement(bounded.as_bytes(), ReplaceSyntax::Rust);
                 m.replace_all_str(text, &rep)
             }
@@ -155,6 +203,9 @@ impl Pattern {
     /// can't read that way keeps [`Self::replace_all`]'s reading.
     #[must_use]
     pub fn replace_all_java<'t>(&self, text: &'t str, replacement: &str) -> Cow<'t, str> {
+        if self.is_java() {
+            return self.replace_all(text, replacement);
+        }
         let Some(java) = self.java.get_or_init(|| self.java_matcher()) else {
             return self.replace_all(text, replacement);
         };
@@ -177,7 +228,7 @@ impl Pattern {
     fn java_matcher(&self) -> Option<JavaGsub> {
         let source = match &self.engine {
             Engine::Fast(re) => re.as_str(),
-            Engine::Backtracking(m) => m.pattern(),
+            Engine::Grippo(m) => m.pattern(),
         };
         StrMatcher::builder()
             .ascii_classes(true)
@@ -288,7 +339,7 @@ impl Pattern {
     pub fn splitn(&self, text: &str, limit: usize) -> Vec<String> {
         match &self.engine {
             Engine::Fast(re) => re.splitn(text, limit).map(str::to_string).collect(),
-            Engine::Backtracking(m) => m
+            Engine::Grippo(m) => m
                 .splitn(text.as_bytes(), limit)
                 .map(|piece| String::from_utf8_lossy(piece).into_owned())
                 .collect(),
@@ -300,18 +351,29 @@ impl Pattern {
     pub fn is_match(&self, text: &str) -> bool {
         match &self.engine {
             Engine::Fast(re) => re.is_match(text),
-            Engine::Backtracking(m) => m.is_match(text.as_bytes()),
+            Engine::Grippo(m) => m.is_match(text.as_bytes()),
         }
     }
 }
 
-/// A plain regex literal, compiled once per distinct pattern.
+/// A pipeline's regex literal, read as Java's regex reads it and compiled
+/// once per distinct pattern.
 ///
-/// For the hand-written patterns that are not grok. Prefer a `str` operation
-/// where one exists -- splitting on a character does not need a regex engine.
+/// Prefer a `str` operation where one exists -- splitting on a character does
+/// not need a regex engine.
 #[must_use]
 pub fn regex(pattern: &str) -> &'static Pattern {
-    if let Some(hit) = PLAIN
+    cached(&JAVA, pattern, Pattern::compile_java)
+}
+
+/// A Rust-written regex literal, compiled once per distinct pattern.
+#[must_use]
+pub fn rust_regex(pattern: &str) -> &'static Pattern {
+    cached(&RUST, pattern, |text| Pattern::compile(text, text))
+}
+
+fn cached(cache: &'static Cache, pattern: &str, compile: fn(&str) -> Pattern) -> &'static Pattern {
+    if let Some(hit) = cache
         .read()
         .ok()
         .and_then(|g| g.as_ref().and_then(|map| map.get(pattern)).copied())
@@ -324,9 +386,9 @@ pub fn regex(pattern: &str) -> &'static Pattern {
     // distinct patterns times the threads that race them during warm-up, and
     // never on the steady-state path -- holding the lock across a compile would
     // park every transform thread instead.
-    let compiled: &'static Pattern = Box::leak(Box::new(Pattern::compile(pattern, pattern)));
+    let compiled: &'static Pattern = Box::leak(Box::new(compile(pattern)));
 
-    if let Ok(mut guard) = PLAIN.write() {
+    if let Ok(mut guard) = cache.write() {
         return guard
             .get_or_insert_with(HashMap::new)
             .entry(pattern.to_string())
@@ -425,7 +487,7 @@ mod tests {
     #[test]
     fn lookaround_runs_on_the_backtracking_tier() {
         let mac = Pattern::compile("(..)(?!$)", "(..)(?!$)");
-        assert!(matches!(mac.engine(), Engine::Backtracking(_)));
+        assert!(matches!(mac.engine(), Engine::Grippo(_)));
         assert!(mac.fast().is_none());
         assert_eq!(mac.replace_all("aabbcc", "$1:"), "aa:bb:cc");
         assert!(mac.is_match("abc"));
@@ -446,6 +508,33 @@ mod tests {
         let backref = Pattern::compile(r"(?P<w>\w)\k<w>", r"(?P<w>\w)\k<w>");
         assert_eq!(backref.capture_names(), [None, Some("w")]);
         assert_eq!(backref.replace_all("aabc", "<$w>"), "<a>bc");
+    }
+
+    /// A pipeline's pattern reads as Java's, and what grippo's Java dialect
+    /// refuses falls back to the `regex` crate.
+    #[test]
+    fn a_pipeline_pattern_reads_as_java() {
+        let space = regex(r"\s+");
+        assert!(space.is_java());
+        assert_eq!(space.split("a\u{a0}b c"), ["a\u{a0}b", "c"]);
+
+        let end = regex(r"\d+$");
+        assert_eq!(end.replace_all("12\n", "X"), "X\n");
+        assert_eq!(end.replace_all("-5:00", "$0"), "-5:00");
+
+        let groups = regex(r"([+-])(\d):(\d\d)");
+        assert_eq!(groups.replace_all("-5:00", "$10$2:$3"), "-05:00");
+        assert_eq!(groups.replace_all("-5:00", r"\$1"), "$1");
+
+        let lookaround = regex("(..)(?!$)");
+        assert_eq!(lookaround.replace_all("aabbcc", "$1:"), "aa:bb:cc");
+
+        for refused in ["(?P<w>a)", "(?m)^a$", "(?x) a"] {
+            let pattern = regex(refused);
+            assert!(!pattern.is_java(), "{refused}");
+            assert!(pattern.fast().is_some(), "{refused}");
+        }
+        assert!(rust_regex(r"\s+").fast().is_some());
     }
 
     /// A replacement with neither an escape nor an ambiguous group reference

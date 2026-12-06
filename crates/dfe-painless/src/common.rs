@@ -6196,7 +6196,7 @@ fn parse_parameters_into_map(script: &str) -> Option<ParametersIntoMap> {
     let lowercase = script.contains(&format!("{var}.{name_key}.toLowerCase()"));
 
     // Every write, in order: the target map and the value key it reads.
-    let re = dfe_core::cached_regex!(
+    let re = dfe_core::cached_rust_regex!(
         r"ctx\.([A-Za-z0-9_.]+)\[[A-Za-z0-9_]+\]\s*=\s*[A-Za-z0-9_]+\.([A-Za-z0-9_]+)"
     )
     .fast()?;
@@ -7607,7 +7607,7 @@ pub fn mailto_uri_fields(event: &mut Event, pattern: &MailtoUriFields) -> bool {
     // `fast()` because both patterns are plain: no lookaround, so neither
     // falls through to the backtracking engine, which exposes no captures.
     let Some(query) =
-        dfe_core::cached_regex!(r"(?:\?|&)(?P<name>from|subject|attachment)=(?P<value>[^&]+)")
+        dfe_core::cached_rust_regex!(r"(?:\?|&)(?P<name>from|subject|attachment)=(?P<value>[^&]+)")
             .fast()
     else {
         return false;
@@ -7620,7 +7620,7 @@ pub fn mailto_uri_fields(event: &mut Event, pattern: &MailtoUriFields) -> bool {
     };
 
     // Only the bracketed addresses: the display name around them is not one.
-    let Some(bracketed) = dfe_core::cached_regex!(
+    let Some(bracketed) = dfe_core::cached_rust_regex!(
         r"<\s*([A-Za-z0-9.!#$%&'*+/?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\s*>"
     )
     .fast() else {
@@ -11782,7 +11782,7 @@ impl SnakeCaseListElements {
 /// `common_tests.rs` holds the two together.
 fn regex_snake_key(key: &str) -> String {
     // `${1}` rather than `$1`: `$1_` would parse as a capture NAMED `1_`.
-    dfe_core::cached_regex!("_?([a-z])([A-Z]+)")
+    dfe_core::cached_rust_regex!("_?([a-z])([A-Z]+)")
         .replace_all(key, "${1}_${2}")
         .to_lowercase()
 }
@@ -27934,7 +27934,7 @@ fn snake_case_target(script: &str) -> Option<String> {
     // the script's own order does.
     // The target may be spelled with a quoted subscript --
     // `ctx.cloudflare_logpush['workers_trace']` -- so the path accepts one.
-    let re = dfe_core::cached_regex!(
+    let re = dfe_core::cached_rust_regex!(
         r#"ctx\.([A-Za-z0-9_.?\[\]'"]+?)\s*(?:=\s*|\.putAll\(\s*)([A-Za-z0-9_]+)\(\s*ctx\."#
     )
     .fast()?;

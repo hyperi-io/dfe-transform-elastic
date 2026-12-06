@@ -120,7 +120,7 @@ Every processor the transforms use, and the code the generator emits for it.
 | `uppercase`, `lowercase`, `trim` | Simple | Read the string, write it back changed |
 | `convert` | Simple | `convert_value` to string, integer, long, float, double, boolean or ip |
 | `drop` | Simple | Returns `TransformResult::Drop` |
-| `split` | Simple | Splits a string into an array |
+| `split` | Simple | Splits a string into an array. A `cached_regex!` separator reads as Java's regex reads it, on grippo's strmatch |
 | `join` | Simple | `join_values(value, sep)`, `None` on a non-array |
 | `uri_parts` | Simple | Scheme, host, port, path and query components |
 | `dot_expander` | Simple | `dot_expand(event, path, field)` |
