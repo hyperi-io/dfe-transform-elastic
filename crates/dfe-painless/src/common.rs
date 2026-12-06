@@ -10,6 +10,7 @@
 
 use std::borrow::Cow;
 
+use scalo::grippo::time::{self, EpochUnit, TimeDefaults, TimeFormat};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
@@ -11259,33 +11260,28 @@ pub fn extract_process_fields(
 
 /// Convert an epoch timestamp to ISO8601 string and set on event.
 ///
-/// Auto-detects epoch precision by magnitude (ported from dfe-loader):
-/// - > 1e18 -> nanoseconds
-/// - > 1e15 -> microseconds
-/// - > 1e12 -> milliseconds
-/// - else   -> seconds
+/// grippo's `Epoch(Auto)` sizes the unit by the count: seconds up to 10^12,
+/// then milliseconds, microseconds and nanoseconds. An 18-digit count, zero,
+/// a negative count or text that isn't a decimal count writes nothing.
 pub fn epoch_to_timestamp(event: &mut Event, source_field: &str, target_field: &str) -> Result<()> {
-    let epoch = match event.get(source_field) {
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(0.0),
-        Some(Value::String(s)) => s.parse::<f64>().unwrap_or(0.0),
+    let text = match event.get(source_field) {
+        Some(Value::Number(n)) => n.to_string(),
+        Some(Value::String(s)) => s.clone(),
         _ => return Ok(()),
     };
-
-    if epoch <= 0.0 {
+    let Ok(stamp) = time::parse(
+        &TimeFormat::Epoch(EpochUnit::Auto),
+        text.as_bytes(),
+        &TimeDefaults::default(),
+    ) else {
+        return Ok(());
+    };
+    if stamp.timestamp.as_nanosecond() <= 0 {
         return Ok(());
     }
+    let nanos = u32::try_from(stamp.timestamp.subsec_nanosecond()).unwrap_or_default();
 
-    let (secs, nanos) = if epoch > 1e18 {
-        ((epoch / 1e9) as i64, ((epoch % 1e9) as u32))
-    } else if epoch > 1e15 {
-        ((epoch / 1e6) as i64, (((epoch % 1e6) * 1000.0) as u32))
-    } else if epoch > 1e12 {
-        ((epoch / 1e3) as i64, (((epoch % 1e3) * 1_000_000.0) as u32))
-    } else {
-        (epoch as i64, ((epoch.fract() * 1e9) as u32))
-    };
-
-    if let Some(dt) = chrono::DateTime::from_timestamp(secs, nanos) {
+    if let Some(dt) = chrono::DateTime::from_timestamp(stamp.timestamp.as_second(), nanos) {
         // Use millisecond precision format matching Elastic convention
         event.set(
             target_field,
@@ -11294,6 +11290,42 @@ pub fn epoch_to_timestamp(event: &mut Event, source_field: &str, target_field: &
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod epoch_tests {
+    use super::*;
+
+    /// Each unit `Auto` reads, and the counts that write nothing.
+    #[test]
+    fn epoch_to_timestamp_sizes_the_unit_by_the_count() {
+        for (value, want) in [
+            (json!(1_700_000_000), Some("2023-11-14T22:13:20.000Z")),
+            (json!("1700000000.5"), Some("2023-11-14T22:13:20.500Z")),
+            (
+                json!(1_700_000_000_123_i64),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (
+                json!(1_700_000_000_123_456_i64),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (
+                json!("1700000000123456789"),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (json!("170000000012345678"), None),
+            (json!(0), None),
+            (json!(-5), None),
+            (json!("soon"), None),
+            (json!(true), None),
+        ] {
+            let mut event = Event::new(json!({ "t": value }));
+            epoch_to_timestamp(&mut event, "t", "out").unwrap();
+            assert_eq!(event.get_str("out"), want, "{value}");
+        }
+    }
 }
 
 /// Whether the script assigns `ctx.network` itself, rather than only a member
