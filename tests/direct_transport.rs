@@ -139,6 +139,7 @@ fn direct_config(listen: &str, endpoint: &str) -> Config {
             transport: Transport::Direct,
             listen: listen.into(),
             listen_tls: None,
+            allow_insecure_transport: false,
             envelope: EnvelopeSetting::Auto,
             topics: Vec::new(),
             batch_size: 16,

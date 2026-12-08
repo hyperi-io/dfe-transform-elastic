@@ -135,7 +135,8 @@ pub struct Config {
     pub kafka: KafkaSection,
 }
 
-/// The `kafka` section: the client TLS settings the file may carry.
+/// The `kafka` section: the client TLS settings and the plaintext opt-in the
+/// file may carry.
 ///
 /// The broker list, the wire protocol and the SASL credentials stay in the
 /// environment. When `tls` is set it replaces the TLS settings the environment
@@ -147,6 +148,11 @@ pub struct KafkaSection {
     /// scalo's client TLS section: `profile`, `trust`, `ca_paths`,
     /// `client_cert_path` and `client_key_path`.
     pub tls: Option<scalo::tls_config::ClientTlsConfig>,
+
+    /// Let production run the Kafka clients over `plaintext` or
+    /// `sasl_plaintext`, for in-cluster traffic a mesh already encrypts.
+    /// Default `false`. SASL PLAIN still needs TLS.
+    pub allow_insecure_transport: bool,
 }
 
 /// The directory the downloader writes the databases to, on the `geoip` volume
@@ -281,6 +287,12 @@ pub struct SourceConfig {
     #[serde(default)]
     pub listen_tls: Option<scalo::tls::ServerTlsConfig>,
 
+    /// Let production bind `listen` off loopback with no `listen_tls`, for
+    /// in-cluster traffic a mesh already encrypts. Default `false`.
+    #[cfg(feature = "grpc")]
+    #[serde(default)]
+    pub allow_insecure_transport: bool,
+
     /// Which producer wrapped the payload. The transform is the same for all
     /// of them; only the unwrapping differs.
     ///
@@ -406,6 +418,8 @@ impl Default for SourceConfig {
             listen: default_listen(),
             #[cfg(feature = "grpc")]
             listen_tls: None,
+            #[cfg(feature = "grpc")]
+            allow_insecure_transport: false,
             envelope: crate::envelope::EnvelopeSetting::default(),
             topics: Vec::new(),
             batch_size: default_batch_size(),
@@ -522,6 +536,8 @@ fn valid() -> Config {
             listen: default_listen(),
             #[cfg(feature = "grpc")]
             listen_tls: None,
+            #[cfg(feature = "grpc")]
+            allow_insecure_transport: false,
             envelope: crate::envelope::EnvelopeSetting::Beats,
             topics: vec!["in".into()],
             batch_size: 100,

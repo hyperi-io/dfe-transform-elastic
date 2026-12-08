@@ -377,6 +377,7 @@ fn source_transport(config: &Config) -> crate::Result<TransportConfig> {
             transport_type: TransportType::Grpc,
             grpc: Some(GrpcConfig {
                 listen_tls: config.source.listen_tls.clone(),
+                allow_insecure_transport: config.source.allow_insecure_transport,
                 ..GrpcConfig::server(&config.source.listen)
             }),
             ..TransportConfig::default()
@@ -1165,13 +1166,15 @@ fn push_scaling_signals(scaling: Option<&ScalingSignals>, consumer: &AnyReceiver
 /// first and falls back to the bare `KAFKA_*` names the chart mounts.
 ///
 /// The TLS section is the environment's unless the file's `kafka.tls` sets it,
-/// in which case the file's section replaces it whole.
+/// in which case the file's section replaces it whole. The plaintext opt-in is
+/// always the file's `kafka.allow_insecure_transport`.
 #[cfg(feature = "kafka")]
 fn transport_defaults(config: &Config) -> KafkaConfig {
     let mut kafka = KafkaConfig::from_env(crate::config::ENV_PREFIX);
     if let Some(tls) = &config.kafka.tls {
         kafka.tls = tls.clone();
     }
+    kafka.allow_insecure_transport = config.kafka.allow_insecure_transport;
     kafka
 }
 
@@ -1402,6 +1405,8 @@ mod tests {
                 listen: String::new(),
                 #[cfg(feature = "grpc")]
                 listen_tls: None,
+                #[cfg(feature = "grpc")]
+                allow_insecure_transport: false,
                 envelope: crate::envelope::EnvelopeSetting::Auto,
                 topics: vec!["in".into()],
                 batch_size: 100,
@@ -1607,16 +1612,20 @@ mod tests {
         /// a plaintext transport is refused whatever the environment.
         #[test]
         fn plain_over_a_plaintext_transport_is_refused_in_every_environment() {
-            let kafka = KafkaConfig {
-                security_protocol: "sasl_plaintext".into(),
-                sasl_mechanism: Some("PLAIN".into()),
-                sasl_username: Some("svc".into()),
-                sasl_password: Some("hunter2".into()),
-                ..KafkaConfig::default()
-            };
-            // The pairing passes our own check, which is why scalo's is also called.
-            assert!(check_credentials(&kafka).is_ok());
-            assert!(kafka.validate(false).is_err());
+            for allow_insecure_transport in [false, true] {
+                let kafka = KafkaConfig {
+                    security_protocol: "sasl_plaintext".into(),
+                    sasl_mechanism: Some("PLAIN".into()),
+                    sasl_username: Some("svc".into()),
+                    sasl_password: Some("hunter2".into()),
+                    allow_insecure_transport,
+                    ..KafkaConfig::default()
+                };
+                // The pairing passes our own check, which is why scalo's is also called.
+                assert!(check_credentials(&kafka).is_ok());
+                assert!(kafka.validate(false).is_err());
+                assert!(kafka.validate(true).is_err());
+            }
         }
 
         /// Verification-skipping TLS and an unencrypted protocol are dev-only.
@@ -1636,7 +1645,31 @@ mod tests {
 
             let plaintext = KafkaConfig::default();
             assert!(plaintext.validate(false).is_ok());
-            assert!(plaintext.validate(true).is_err());
+            let error = plaintext
+                .validate(true)
+                .expect_err("production refuses plaintext");
+            assert!(error.contains("allow_insecure_transport"), "{error}");
+        }
+
+        /// `kafka.allow_insecure_transport` reaches the startup check and both
+        /// clients, so production then starts over plaintext.
+        #[test]
+        fn the_kafka_opt_in_lets_production_start_over_plaintext() {
+            let file: Config = scalo::yaml::from_str(
+                "kafka:\n  allow_insecure_transport: true\n",
+                "config.yaml",
+                scalo::yaml::Profile::Config,
+            )
+            .expect("the opt-in parses");
+            for kc in [
+                transport_defaults(&file),
+                consumer_config(&file),
+                producer_config(&file),
+            ] {
+                assert!(kc.allow_insecure_transport);
+                assert!(kc.validate(true).is_ok());
+            }
+            assert!(!transport_defaults(&config()).allow_insecure_transport);
         }
 
         /// The inbound byte ceiling has to reach librdkafka, or `batch_size` is
@@ -2082,6 +2115,53 @@ mod tests {
             None
         );
         assert_eq!(sink_transport(&plaintext).unwrap().grpc.unwrap().tls, None);
+    }
+
+    /// In production a plaintext listener off loopback binds only with
+    /// `source.allow_insecure_transport`. This crate forbids the unsafe
+    /// `set_var`, so `APP_ENV` is set on a child run of this same test.
+    #[cfg(feature = "grpc")]
+    #[tokio::test]
+    async fn a_production_plaintext_listener_binds_only_with_the_opt_in() {
+        const PROBE: &str = "TRANSFORM_ELASTIC_PRODUCTION_LISTENER_PROBE";
+        if std::env::var_os(PROBE).is_some() {
+            let guard = Arc::new(scalo::MemoryGuard::new(scalo::MemoryGuardConfig::default()));
+            let mut c = config();
+            c.source.transport = crate::config::Transport::Direct;
+            c.source.listen = "0.0.0.0:0".into();
+            let error = build_receiver(&c, None, &guard)
+                .await
+                .err()
+                .expect("production refuses a plaintext listener off loopback")
+                .to_string();
+            assert!(error.contains("allow_insecure_transport"), "{error}");
+
+            c.source.allow_insecure_transport = true;
+            let _listener = build_receiver(&c, None, &guard)
+                .await
+                .expect("the opt-in binds");
+            return;
+        }
+
+        let test = concat!(
+            module_path!(),
+            "::a_production_plaintext_listener_binds_only_with_the_opt_in"
+        );
+        let name = test.split_once("::").map_or(test, |(_, name)| name);
+        let out = std::process::Command::new(std::env::current_exe().expect("test binary path"))
+            .args([name, "--exact", "--nocapture"])
+            .env(PROBE, "1")
+            .env("APP_ENV", "production")
+            .env_remove("ENVIRONMENT")
+            .env_remove("ENV")
+            .output()
+            .expect("the test binary runs");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            out.status.success() && stdout.contains("1 passed"),
+            "{stdout}{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 
     /// A gRPC `send_batch` block is ONE RPC message against scalo's 16 MiB
