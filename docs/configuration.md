@@ -48,6 +48,8 @@ Every `source` and `sink` key may be left out. `source.name`, `source.topics`, `
 
 Without them the listener speaks plaintext gRPC with no authentication, and an `http://` endpoint is unencrypted. Both then belong behind the mesh route dfe-infra provisions, never on an interface reachable from outside the cluster.
 
+In production (`APP_ENV=production`) a listener off loopback with no `source.listen_tls` stops startup unless `source.allow_insecure_transport` is `true` (default `false`, flat env `DFE_TRANSFORM_ELASTIC_SOURCE_ALLOW_INSECURE_TRANSPORT`). On the bus, a `plaintext` or `sasl_plaintext` Kafka protocol stops startup unless `kafka.allow_insecure_transport` is `true` (default `false`, flat env `DFE_TRANSFORM_ELASTIC_KAFKA_ALLOW_INSECURE_TRANSPORT`). Set either only for in-cluster traffic a mesh already encrypts. SASL PLAIN needs TLS in every environment.
+
 ## Agentless mode serves one syslog stream of many device types
 
 `source.mode: agentless` reads the source off each event instead of from `source.name`, so one pod can consume a dfe-receiver syslog topic with firewalls, switches and proxies on it together. Each event is matched against a table of markers (literals, key sets and CEF `Device Vendor` and `Device Product` pairs), the winner's transform runs, and the output is stamped `_source` with that source's dfe-schemas catalogue label, which dfe-loader routes on. The markers are each source's `catalogue.detect` block in dfe-schemas, compiled into `src/detect/markers.rs` from the release `scripts/dfe-schemas.toml` pins. `source.name` must stay empty, and `source.envelope` must be `auto` or `receiver`.

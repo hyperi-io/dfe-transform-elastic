@@ -22,6 +22,7 @@ properties:
       transport: bus
       listen: 0.0.0.0:6000
       listen_tls: null
+      allow_insecure_transport: false
       envelope: auto
       topics: []
       batch_size: 20000
@@ -100,6 +101,7 @@ properties:
     $ref: "#/$defs/KafkaSection"
     default:
       tls: null
+      allow_insecure_transport: false
 $defs:
   SourceConfig:
     description: Inbound configuration.
@@ -148,6 +150,12 @@ $defs:
         - $ref: "#/$defs/ServerTlsConfig"
         - type: "null"
         default: null
+      allow_insecure_transport:
+        description: |-
+          Let production bind `listen` off loopback with no `listen_tls`, for
+          in-cluster traffic a mesh already encrypts. Default `false`.
+        type: boolean
+        default: false
       envelope:
         description: |-
           Which producer wrapped the payload. The transform is the same for all
@@ -981,7 +989,8 @@ $defs:
     pattern: ^(0o)?[0-7]{1,4}$
   KafkaSection:
     description: |-
-      The `kafka` section: the client TLS settings the file may carry.
+      The `kafka` section: the client TLS settings and the plaintext opt-in the
+      file may carry.
 
       The broker list, the wire protocol and the SASL credentials stay in the
       environment. When `tls` is set it replaces the TLS settings the environment
@@ -996,4 +1005,11 @@ $defs:
         - $ref: "#/$defs/ClientTlsConfig"
         - type: "null"
         default: null
+      allow_insecure_transport:
+        description: |-
+          Let production run the Kafka clients over `plaintext` or
+          `sasl_plaintext`, for in-cluster traffic a mesh already encrypts.
+          Default `false`. SASL PLAIN still needs TLS.
+        type: boolean
+        default: false
     additionalProperties: false

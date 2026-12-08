@@ -63,6 +63,7 @@
       },
       "transport": "bus",
       "listen": "0.0.0.0:6000",
+      "allow_insecure_transport": false,
       "envelope": "auto",
       "topics": [
         "raw_events"
@@ -114,7 +115,9 @@
         "durable": false
       }
     },
-    "kafka": {}
+    "kafka": {
+      "allow_insecure_transport": false
+    }
   },
   "depends_on": [
     "kafka"
@@ -173,6 +176,7 @@
           "transport": "bus",
           "listen": "0.0.0.0:6000",
           "listen_tls": null,
+          "allow_insecure_transport": false,
           "envelope": "auto",
           "topics": [],
           "batch_size": 20000,
@@ -246,7 +250,8 @@
         "description": "The Kafka client settings the file may carry. Absent, the TLS settings\ncome from the environment, as they always have.",
         "$ref": "#/$defs/KafkaSection",
         "default": {
-          "tls": null
+          "tls": null,
+          "allow_insecure_transport": false
         }
       }
     },
@@ -295,6 +300,11 @@
               }
             ],
             "default": null
+          },
+          "allow_insecure_transport": {
+            "description": "Let production bind `listen` off loopback with no `listen_tls`, for\nin-cluster traffic a mesh already encrypts. Default `false`.",
+            "type": "boolean",
+            "default": false
           },
           "envelope": {
             "description": "Which producer wrapped the payload. The transform is the same for all\nof them; only the unwrapping differs.\n\nDefaults to `auto`, which reads it off each event. Naming a family\ninstead pins it, and validation then rejects one the source cannot\nactually arrive in.",
@@ -1140,7 +1150,7 @@
         "pattern": "^(0o)?[0-7]{1,4}$"
       },
       "KafkaSection": {
-        "description": "The `kafka` section: the client TLS settings the file may carry.\n\nThe broker list, the wire protocol and the SASL credentials stay in the\nenvironment. When `tls` is set it replaces the TLS settings the environment\ngave, whole, so the section names every setting the client needs.",
+        "description": "The `kafka` section: the client TLS settings and the plaintext opt-in the\nfile may carry.\n\nThe broker list, the wire protocol and the SASL credentials stay in the\nenvironment. When `tls` is set it replaces the TLS settings the environment\ngave, whole, so the section names every setting the client needs.",
         "type": "object",
         "properties": {
           "tls": {
@@ -1154,6 +1164,11 @@
               }
             ],
             "default": null
+          },
+          "allow_insecure_transport": {
+            "description": "Let production run the Kafka clients over `plaintext` or\n`sasl_plaintext`, for in-cluster traffic a mesh already encrypts.\nDefault `false`. SASL PLAIN still needs TLS.",
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false

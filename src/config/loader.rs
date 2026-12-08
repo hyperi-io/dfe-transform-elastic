@@ -146,6 +146,10 @@ impl ApplyFlatEnv for Config {
     fn apply_flat_env(&mut self, prefix: &str) {
         self.source.apply_flat_env(&format!("{prefix}_SOURCE"));
         self.sink.apply_flat_env(&format!("{prefix}_SINK"));
+        #[cfg(feature = "kafka")]
+        if let Some(allow) = flat_env_bool(prefix, "KAFKA_ALLOW_INSECURE_TRANSPORT") {
+            self.kafka.allow_insecure_transport = allow;
+        }
     }
 }
 
@@ -205,6 +209,10 @@ impl ApplyFlatEnv for SourceConfig {
         }
         if let Some(listen) = flat_env_string(prefix, "LISTEN") {
             self.listen = listen;
+        }
+        #[cfg(feature = "grpc")]
+        if let Some(allow) = flat_env_bool(prefix, "ALLOW_INSECURE_TRANSPORT") {
+            self.allow_insecure_transport = allow;
         }
         // An unknown name keeps the configured envelope rather than failing the
         // load, because detection is the default and still works.
@@ -306,6 +314,52 @@ mod tests {
             .env(PROBE, &path)
             .env("DFE_TRANSFORM_ELASTIC_SOURCE__GROUP_ID", "from-env")
             .env("DFE_TRANSFORM_ELASTIC_SINK__ENDPOINT", "http://env:6000")
+            .output()
+            .expect("the test binary runs");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            out.status.success() && stdout.contains("1 passed"),
+            "{stdout}{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    /// Both plaintext opt-ins reach a `--config` deployment from their flat env
+    /// names, set on a child run as above.
+    #[cfg(all(feature = "grpc", feature = "kafka"))]
+    #[test]
+    fn the_plaintext_opt_ins_reach_the_config_from_the_env() {
+        const PROBE: &str = "TRANSFORM_ELASTIC_OPT_IN_ENV_PROBE";
+        if let Ok(path) = std::env::var(PROBE) {
+            let loaded = Config::load(Some(&path)).expect("the file loads");
+            assert!(loaded.source.allow_insecure_transport);
+            assert!(loaded.kafka.allow_insecure_transport);
+            return;
+        }
+
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("config.yaml");
+        std::fs::write(&path, FILE_BASE).expect("write config");
+        let unset = Config::load(Some(path.to_str().expect("utf-8 path"))).expect("the file loads");
+        assert!(!unset.source.allow_insecure_transport);
+        assert!(!unset.kafka.allow_insecure_transport);
+
+        let test = concat!(
+            module_path!(),
+            "::the_plaintext_opt_ins_reach_the_config_from_the_env"
+        );
+        let name = test.split_once("::").map_or(test, |(_, name)| name);
+        let out = std::process::Command::new(std::env::current_exe().expect("test binary path"))
+            .args([name, "--exact", "--nocapture"])
+            .env(PROBE, &path)
+            .env(
+                "DFE_TRANSFORM_ELASTIC_SOURCE_ALLOW_INSECURE_TRANSPORT",
+                "true",
+            )
+            .env(
+                "DFE_TRANSFORM_ELASTIC_KAFKA_ALLOW_INSECURE_TRANSPORT",
+                "true",
+            )
             .output()
             .expect("the test binary runs");
         let stdout = String::from_utf8_lossy(&out.stdout);

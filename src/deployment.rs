@@ -176,6 +176,9 @@ fn shipped_config() -> Config {
             // The deployment sets the listener's TLS section and its profile.
             #[cfg(feature = "grpc")]
             listen_tls: None,
+            // Production rejects a plaintext listener off loopback unless set.
+            #[cfg(feature = "grpc")]
+            allow_insecure_transport: false,
             // `auto` reads the family off each event, which is what the code
             // defaults to. Naming one instead pins it: `receiver` reads
             // dfe-receiver's output and `fetcher` dfe-fetcher's. Which a source

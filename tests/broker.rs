@@ -60,6 +60,8 @@ fn config_sized(
             listen: String::new(),
             #[cfg(feature = "grpc")]
             listen_tls: None,
+            #[cfg(feature = "grpc")]
+            allow_insecure_transport: false,
             envelope: EnvelopeSetting::Auto,
             topics: vec![source_topic.to_string()],
             batch_size,

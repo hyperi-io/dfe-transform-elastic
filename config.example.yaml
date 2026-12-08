@@ -46,6 +46,7 @@ source:
     candidates: []
   transport: bus
   listen: 0.0.0.0:6000
+  allow_insecure_transport: false
   envelope: auto
   topics:
   - raw_events
@@ -86,4 +87,5 @@ dlq:
       codec: gzip
     naming: stamped
     durable: false
-kafka: {}
+kafka:
+  allow_insecure_transport: false
