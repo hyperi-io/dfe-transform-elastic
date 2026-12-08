@@ -30,6 +30,8 @@ allow = [
     "Unicode-3.0",
     # webpki-root-certs via scalo: the Mozilla root CA store as data.
     "CDLA-Permissive-2.0",
+    # xxhash-rust via grippo.
+    "BSL-1.0",
 ]
 confidence-threshold = 0.8
 
