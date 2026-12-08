@@ -216,11 +216,11 @@ schemars = { version = ">=1.2.3, <2", default-features = false, features = [
 tokio = { version = ">=1.54.1", features = ["full"] }
 tokio-util = ">=0.7.20, <0.8"
 
-bytes = ">=1.12.1, <2"
+bytes = ">=1.12.2, <2"
 
-tikv-jemallocator = ">=0.7.0, <0.8"
+tikv-jemallocator = ">=0.8.0, <0.9"
 
-clap = { version = ">=4.6.7", features = ["derive"] }
+clap = { version = ">=4.6.10", features = ["derive"] }
 
 # Dev-dependency of dfe-runtime's json_parse bench: docs/architecture.md#event-model.
 simd-json = { version = ">=0.19.0, <0.20", features = ["known-key"] }
@@ -228,7 +228,7 @@ serde = { version = ">=1.0.229", features = ["derive"] }
 # preserve_order keeps Elasticsearch's document key order. float_roundtrip parses floats as Java does.
 serde_json = { version = ">=1.0.157", features = ["preserve_order", "float_roundtrip"] }
 
-memchr = ">=2.8.3"
+memchr = ">=2.8.4"
 
 aho-corasick = ">=1.1.5"
 
@@ -238,21 +238,21 @@ syslog_loose = ">=0.23.0, <0.24"
 # std's RwLock poisons and is slower uncontended, and the GeoIP cache takes this per event.
 parking_lot = ">=0.13.0, <0.14"
 
-regex-automata = ">=0.4.18, <0.5"
-regex = ">=1.13.1"
+regex-automata = ">=0.4.19, <0.5"
+regex = ">=1.13.2"
 
 # Fallback for the lookaround `regex` rejects. Bounded because 0.x minors break.
-fancy-regex = ">=0.20.0, <0.21"
+fancy-regex = ">=0.21.0, <0.22"
 
 # Elasticsearch's registered_domain is a Public Suffix List lookup.
-psl = ">=2.1.248"
+psl = ">=2.1.275"
 
 # chrono-tz has the IANA database chrono lacks, for a zone's offset at the event.
 chrono = { version = ">=0.4.45, <0.5", features = ["serde"] }
 chrono-tz = { version = ">=0.10.4, <0.11" }
 
 # Bounded because 0.x minors break.
-maxminddb = { version = ">=0.32.0, <0.33", features = ["mmap"] }
+maxminddb = { version = ">=0.33.0, <0.34", features = ["mmap"] }
 
 thiserror = ">=2.0.21"
 
@@ -260,7 +260,7 @@ tracing = ">=0.1.44, <0.2"
 
 # Bounded because 0.x minors break.
 sha1 = ">=0.11.0, <0.12"
-sha2 = ">=0.11.1, <0.12"
+sha2 = ">=0.11.3, <0.12"
 base64 = ">=0.23.1, <0.24"
 
 csv = ">=1.4.0"
