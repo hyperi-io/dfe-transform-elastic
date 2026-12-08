@@ -6,15 +6,15 @@ Where the values come from, which env spelling reaches a `--config` file, how th
 
 `Config::load` reads the configuration once and hands it to the batch loop by reference, so every value needs a restart to change. The broker connections, the resolved transform, the GeoIP databases and the metrics labels are fixed at startup.
 
-The two ways in are not equivalent. With no `--config` the scalo cascade applies: `defaults`, `settings` and `settings.<env>` files, `.yaml` or `.yml`, searched in `./`, `./config/` and `/config/`, then the `DFE_TRANSFORM_ELASTIC_*` environment. `~/.config/dfe-transform-elastic/` is searched when `APP_NAME=dfe-transform-elastic` is set. With `--config`, which is what the container passes, `Config::load` reads the named file into `Config` and hands it to scalo's cascade as its settings layer, so the scalo sections written in it apply. Kafka credentials come from `KAFKA_*` either way.
+The two ways in read different files. With no `--config` the scalo cascade applies: `defaults`, `settings` and `settings.<env>` files, `.yaml` or `.yml`, searched in `./`, `./config/` and `/config/`, then the `DFE_TRANSFORM_ELASTIC_*` environment. `~/.config/dfe-transform-elastic/` is searched when `APP_NAME=dfe-transform-elastic` is set. With `--config`, which is what the container passes, the named file is the cascade's only settings layer, so the scalo sections written in it apply and the environment still overrides it. Kafka credentials come from `KAFKA_*` either way.
 
-The flat, single-underscore env form is applied to the loaded configuration on both paths, so it is the form that works against a `--config` deployment:
+Two env forms override the file on both paths. scalo's double-underscore form is a cascade key, the field's path such as `DFE_TRANSFORM_ELASTIC_SOURCE__GROUP_ID`. The flat, single-underscore form is applied after the cascade, so it wins:
 
     DFE_TRANSFORM_ELASTIC_SOURCE_TOPICS=a,b
     DFE_TRANSFORM_ELASTIC_SOURCE_BATCH_SIZE=5000
     DFE_TRANSFORM_ELASTIC_SINK_TOPIC=out
 
-It covers every `source.*` and `sink.*` field but `source.conf` and the two TLS sections. `geoip` is scalo's type, so it takes no flat form and is set from the file or the cascade. scalo's double-underscore form is a cascade key, and a `--config` deployment reads `source.*` and `sink.*` from the file, so that form never reaches them.
+The flat form covers every `source.*` and `sink.*` field but `source.conf` and the two TLS sections. `geoip` is scalo's type, so it takes no flat form. Those take the double-underscore form or the file.
 
 ## `transport` selects the bus or a direct push, per side
 
