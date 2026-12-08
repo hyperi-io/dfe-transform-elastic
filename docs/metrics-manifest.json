@@ -385,11 +385,23 @@
     {
       "name": "tls_handshakes_total",
       "type": "counter",
-      "description": "Completed server TLS handshakes, by protocol and key exchange (mlkem1024, post_quantum or classical)",
+      "description": "Completed server TLS handshakes, by protocol, key exchange (mlkem1024, post_quantum or classical) and TLS exception (its name, or none)",
       "unit": "",
       "labels": [
         "protocol",
-        "key_exchange"
+        "key_exchange",
+        "exception"
+      ],
+      "group": "platform"
+    },
+    {
+      "name": "tls_client_handshakes_total",
+      "type": "counter",
+      "description": "Full client TLS handshakes whose server signature verified, by protocol and TLS exception (its name, or none). A resumed session is not counted",
+      "unit": "",
+      "labels": [
+        "protocol",
+        "exception"
       ],
       "group": "platform"
     },
@@ -416,7 +428,7 @@
     {
       "name": "tls_tls12_handshakes_total",
       "type": "counter",
-      "description": "TLS 1.2 handshakes under a pinned profile, by role and profile",
+      "description": "TLS 1.2 handshakes, which only a TLS exception allows, by role and profile",
       "unit": "",
       "labels": [
         "role",
@@ -508,6 +520,16 @@
       "description": "Time one Kafka poll took",
       "unit": "seconds",
       "labels": [],
+      "group": "platform"
+    },
+    {
+      "name": "kafka_tls_floor",
+      "type": "gauge",
+      "description": "1 on the state of the OpenSSL TLS floor file Kafka clients run on: written, operator, unset or failed",
+      "unit": "",
+      "labels": [
+        "state"
+      ],
       "group": "platform"
     },
     {

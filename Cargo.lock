@@ -791,6 +791,7 @@ dependencies = [
  "serde",
  "serde_json",
  "syslog_loose",
+ "temp-env",
  "tempfile",
  "thiserror",
  "tikv-jemallocator",
@@ -1265,6 +1266,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 
 [[package]]
+name = "futures"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3"
+dependencies = [
+ "futures-channel",
+ "futures-core",
+ "futures-executor",
+ "futures-io",
+ "futures-sink",
+ "futures-task",
+ "futures-util",
+]
+
+[[package]]
 name = "futures-channel"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1332,6 +1348,7 @@ version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"
 dependencies = [
+ "futures-channel",
  "futures-core",
  "futures-io",
  "futures-macro",
@@ -3555,9 +3572,9 @@ dependencies = [
 
 [[package]]
 name = "scalo"
-version = "2.14.68"
+version = "2.14.73"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cc3dbad5ed67067f723b85647afa868237e603fa09dc38e5f2d59cbf1e12ba8"
+checksum = "12691383d399ed9b575049fde9588cc6bee2f1da7fcae3432d935f31e793d944"
 dependencies = [
  "arc-swap",
  "axum",
@@ -3574,6 +3591,7 @@ dependencies = [
  "governor",
  "grippo",
  "http",
+ "httpdate",
  "hyper-util",
  "jiff",
  "libc",
@@ -3598,6 +3616,7 @@ dependencies = [
  "rdkafka",
  "reqwest",
  "rmpv",
+ "rustix",
  "rustls",
  "rustls-native-certs",
  "rustls-pki-types",
@@ -3630,6 +3649,7 @@ dependencies = [
  "uuid",
  "windows",
  "windows-registry",
+ "zeroize",
  "zstd",
 ]
 
@@ -4118,6 +4138,16 @@ dependencies = [
  "filetime",
  "libc",
  "xattr",
+]
+
+[[package]]
+name = "temp-env"
+version = "0.3.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "96374855068f47402c3121c6eed88d29cb1de8f3ab27090e273e420bdabcf050"
+dependencies = [
+ "futures",
+ "parking_lot 0.12.5",
 ]
 
 [[package]]

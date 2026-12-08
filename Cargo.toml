@@ -57,6 +57,7 @@ scalo = { workspace = true, features = [
     "transport-kafka-test-support",
 ] }
 tempfile = { workspace = true }
+temp-env = { workspace = true }
 criterion = { workspace = true }
 # The parser dfe-receiver runs, so the detector is scored on what it delivers.
 syslog_loose = { workspace = true }
@@ -176,7 +177,7 @@ dfe-transforms-trellix-zoom = { path = "crates/dfe-transforms-trellix-zoom" }
 dfe-transforms-zscaler = { path = "crates/dfe-transforms-zscaler" }
 
 # crates.io, never a path dependency. The floor moves with `release.helm.library` in .hyperi-ci.yaml.
-scalo = { version = ">=2.14.57, <3", features = [
+scalo = { version = ">=2.14.73, <3", features = [
     "cli-service",
     "config",
     "config-schema",
@@ -266,6 +267,8 @@ csv = ">=1.4.0"
 
 criterion = { version = ">=0.8.2, <0.9", features = ["html_reports"] }
 tempfile = ">=3.27.0, <4"
+# Test only: env is process-wide, so a test scopes OPENSSL_CONF to its own clients.
+temp-env = { version = ">=0.3.6, <0.4", features = ["async_closure"] }
 
 # Test only. The shipped path runs one transform thread per block.
 rayon = ">=1.12.0, <2"

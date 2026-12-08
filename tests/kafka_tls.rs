@@ -78,12 +78,24 @@ async fn events_flow_over_sasl_ssl_with_the_ca_from_ssl_cert_file() {
     let broker = TlsBroker::start(&SUITE, "kafka-tls-ssl-cert-file")
         .await
         .expect("TLS broker");
+    let floor = tempfile::tempdir().expect("floor dir");
+    // scalo refuses a Kafka TLS client without the OpenSSL floor file the image names.
+    temp_env::async_with_vars(
+        [("OPENSSL_CONF", Some(floor.path().join("openssl.cnf")))],
+        events_flow(&broker),
+    )
+    .await;
+}
+
+/// An event seeded on the source topic reaches the sink topic through the
+/// service binary, every hop on `broker`'s `SASL_SSL` listener.
+async fn events_flow(broker: &TlsBroker) {
     let id = std::process::id();
     let (source, sink) = (format!("tls-src-{id}"), format!("tls-sink-{id}"));
 
     // A producer no longer creates its topic, so the service's sink and the
     // test's seed have their topics before either writes.
-    KafkaAdmin::new(&client_config(&broker, "tls-admin", Vec::new()))
+    KafkaAdmin::new(&client_config(broker, "tls-admin", Vec::new()))
         .expect("an admin client for the SASL_SSL listener")
         .create_topics(&[(&source, 1, 1), (&sink, 1, 1)])
         .await
@@ -119,14 +131,15 @@ async fn events_flow_over_sasl_ssl_with_the_ca_from_ssl_cert_file() {
             .env("KAFKA_SASL_PASSWORD", scram_password())
             .env("KAFKA_SSL_SKIP_VERIFY", "false")
             .env("SSL_CERT_FILE", broker.pki.file("ca.crt"))
+            .env("OPENSSL_CONF", dir.path().join("openssl.cnf"))
             .stdout(Stdio::null())
             .stderr(log)
             .spawn()
             .expect("the service binary starts"),
     );
 
-    let producer = client(&broker, &format!("tls-producer-{id}"), Vec::new()).await;
-    let consumer = client(&broker, &format!("tls-verify-{id}"), vec![sink]).await;
+    let producer = client(broker, &format!("tls-producer-{id}"), Vec::new()).await;
+    let consumer = client(broker, &format!("tls-verify-{id}"), vec![sink]).await;
     let event = serde_json::json!({ "message": r#"{"uuid":"over-sasl-ssl"}"# }).to_string();
 
     let deadline = tokio::time::Instant::now() + Duration::from_secs(90);
