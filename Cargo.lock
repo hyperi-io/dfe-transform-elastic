@@ -4105,11 +4105,11 @@ dependencies = [
 
 [[package]]
 name = "syslog_loose"
-version = "0.23.0"
+version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ddbead3f86a91bd8c9b559ce0c5b0cbf03e774ffb7f8511eaf78375cc4a7837"
+checksum = "993ccd5a381e51e1e4970e286875899ed7f2e32529afa44c93b144e919742780"
 dependencies = [
- "chrono",
+ "jiff",
  "nom",
 ]
 

@@ -233,7 +233,7 @@ memchr = ">=2.8.4"
 aho-corasick = ">=1.1.5"
 
 # Test only: dfe-receiver's syslog parser.
-syslog_loose = ">=0.23.0, <0.24"
+syslog_loose = ">=0.24.0, <0.25"
 
 # std's RwLock poisons and is slower uncontended, and the GeoIP cache takes this per event.
 parking_lot = ">=0.13.0, <0.14"
