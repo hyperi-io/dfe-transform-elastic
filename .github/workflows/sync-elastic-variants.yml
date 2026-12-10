@@ -30,8 +30,7 @@ concurrency:
 jobs:
   push-to-dfe-schemas:
     name: Open or update the dfe-schemas sync PR
-    # The native runner's python3 has PyYAML, which scripts/sources.py needs.
-    runs-on: ${{ vars.GH_RUNNER_PYTHON || 'ubuntu-latest' }}
+    runs-on: ${{ fromJSON(vars.HYPERCI_RUNNERS)[github.event.repository.visibility == 'public' && 'public' || 'private']['linux-x64'].light }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,8 +38,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # GitHub's runner image has no PyYAML, which scripts/sources.py imports.
       - name: Generate the variant registry
-        run: python3 scripts/emit_variants.py > "$RUNNER_TEMP/elastic-variants.yaml"
+        run: uv run --no-project --with pyyaml==6.0.4 python3 scripts/emit_variants.py > "$RUNNER_TEMP/elastic-variants.yaml"
 
       - name: Resolve the dfe-schemas repo
         id: target
