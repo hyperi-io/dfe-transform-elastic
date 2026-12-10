@@ -174,7 +174,7 @@ dfe-transforms-trellix-zoom = { path = "crates/dfe-transforms-trellix-zoom" }
 dfe-transforms-zscaler = { path = "crates/dfe-transforms-zscaler" }
 
 # crates.io, never a path dependency. The floor moves with `release.helm.library` in .hyperi-ci.yaml.
-scalo = { version = ">=2.14.74, <3", features = [
+scalo = { version = ">=2.14.79, <3", features = [
     "cli-service",
     "config",
     "config-schema",
@@ -208,7 +208,7 @@ scalo = { version = ">=2.14.74, <3", features = [
 ] }
 
 # The handle types MetricsManager returns. scalo re-exports the manager, not this crate.
-metrics = ">=0.24.6, <0.25"
+metrics = ">=0.25.1, <0.26"
 
 # Same range as scalo's, so cargo unifies to one schemars.
 schemars = { version = ">=1.2.3, <2", default-features = false, features = [
