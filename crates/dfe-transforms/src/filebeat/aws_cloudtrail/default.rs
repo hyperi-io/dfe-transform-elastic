@@ -291,25 +291,9 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(input) = event.get_string("_tmp.session_name") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_tmp.session_name_prefix", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{_tmp.session_name_prefix}@%{}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "_tmp.session_name".into(),
                             message: "dissect pattern did not match".into(),
@@ -958,26 +942,9 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("json.tlsDetails.tlsVersion") {
                     if let Some(input) = event.get_string("json.tlsDetails.tlsVersion") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("v") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("tls.version_protocol", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("v") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("tls.version", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{tls.version_protocol}v%{tls.version}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "json.tlsDetails.tlsVersion".into(),
                                 message: "dissect pattern did not match".into(),

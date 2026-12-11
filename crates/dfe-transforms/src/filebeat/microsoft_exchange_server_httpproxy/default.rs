@@ -38,410 +38,387 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("event.original") {
                     if let Some(csv_str) = event.get_string("event.original") {
-                        let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                        let mut rdr = csv::ReaderBuilder::new()
-                            .delimiter(b',')
-                            .quote(b'\"')
-                            .has_headers(false)
-                            .from_reader(csv_str.as_bytes());
-                        if let Some(Ok(record)) = rdr.records().next() {
-                            if let Some(val) = record.get(0) {
-                                if !val.is_empty() {
-                                    event.set("@timestamp", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(1) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.requestid", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(2) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.majorversion", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(3) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.minorversion", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(4) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.buildversion", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(5) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.revisionversion", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(6) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.clientrequestid", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(7) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.protocol", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(8) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.urlhost", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(9) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.urlstem", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(10) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.protocolaction", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(11) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.authenticationtype", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(12) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.isauthenticated", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(13) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.authenticateduser", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(14) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.organization", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(15) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.anchormailbox", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(16) {
-                                if !val.is_empty() {
-                                    event.set("user_agent.original", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(17) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.clientipaddress", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(18) {
-                                if !val.is_empty() {
-                                    event.set("observer.hostname", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(19) {
-                                if !val.is_empty() {
-                                    event.set("http.response.status_code", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(20) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.backendstatus", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(21) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.errorcode", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(22) {
-                                if !val.is_empty() {
-                                    event.set("http.request.method", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(23) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.proxyaction", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(24) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.targetserver", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(25) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.targetserverversion", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(26) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.routingtype", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(27) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.routinghint", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(28) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.backendcookie", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(29) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.serverlocatorhost", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(30) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.serverlocatorlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(31) {
-                                if !val.is_empty() {
-                                    event.set("http.request.bytes", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(32) {
-                                if !val.is_empty() {
-                                    event.set("http.response.bytes", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(33) {
-                                if !val.is_empty() {
-                                    event
-                                        .set("microsoft.exchange.targetoutstandingrequests", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(34) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.authmoduleperfcontext", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(35) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.httppipelinelatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(36) {
-                                if !val.is_empty() {
-                                    event.set(
-                                        "microsoft.exchange.calculatetargetbackendlatency",
-                                        val,
-                                    )?;
-                                }
-                            }
-                            if let Some(val) = record.get(37) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.glslatencybreakup", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(38) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.totalglslatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(39) {
-                                if !val.is_empty() {
-                                    event.set(
-                                        "microsoft.exchange.accountforestlatencybreakup",
-                                        val,
-                                    )?;
-                                }
-                            }
-                            if let Some(val) = record.get(40) {
-                                if !val.is_empty() {
-                                    event
-                                        .set("microsoft.exchange.totalaccountforestlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(41) {
-                                if !val.is_empty() {
-                                    event.set(
-                                        "microsoft.exchange.resourceforestlatencybreakup",
-                                        val,
-                                    )?;
-                                }
-                            }
-                            if let Some(val) = record.get(42) {
-                                if !val.is_empty() {
-                                    event.set(
-                                        "microsoft.exchange.totalresourceforestlatency",
-                                        val,
-                                    )?;
-                                }
-                            }
-                            if let Some(val) = record.get(43) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.adlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(44) {
-                                if !val.is_empty() {
-                                    event
-                                        .set("microsoft.exchange.sharedcachelatencybreakup", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(45) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.totalsharedcachelatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(46) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.activitycontextlifetime", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(47) {
-                                if !val.is_empty() {
-                                    event.set(
-                                        "microsoft.exchange.moduletohandlerswitchinglatency",
-                                        val,
-                                    )?;
-                                }
-                            }
-                            if let Some(val) = record.get(48) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.clientreqstreamlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(49) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.backendreqinitlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(50) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.backendreqstreamlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(51) {
-                                if !val.is_empty() {
-                                    event
-                                        .set("microsoft.exchange.backendprocessinglatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(52) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.backendrespinitlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(53) {
-                                if !val.is_empty() {
-                                    event
-                                        .set("microsoft.exchange.backendrespstreamlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(54) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.clientrespstreamlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(55) {
-                                if !val.is_empty() {
-                                    event
-                                        .set("microsoft.exchange.kerberosauthheaderlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(56) {
-                                if !val.is_empty() {
-                                    event
-                                        .set("microsoft.exchange.handlercompletionlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(57) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.requesthandlerlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(58) {
-                                if !val.is_empty() {
-                                    event.set(
-                                        "microsoft.exchange.handlertomoduleswitchinglatency",
-                                        val,
-                                    )?;
-                                }
-                            }
-                            if let Some(val) = record.get(59) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.proxytime", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(60) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.corelatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(61) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.routinglatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(62) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.httpproxyoverhead", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(63) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.totalrequesttime", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(64) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.routerefresherlatency", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(65) {
-                                if !val.is_empty() {
-                                    event.set("url.query", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(66) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.backendgenericinfo", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(67) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.genericinfo", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(68) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.genericerrors", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(69) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.edgetraceid", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(70) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.databaseguid", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(71) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.useradobjectguid", val)?;
-                                }
-                            }
-                            if let Some(val) = record.get(72) {
-                                if !val.is_empty() {
-                                    event.set(
-                                        "microsoft.exchange.partitionendpointlookuplatency",
-                                        val,
-                                    )?;
-                                }
-                            }
-                            if let Some(val) = record.get(73) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.routingstatus", val)?;
-                                }
+                        let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                        let record = cached_csv!(',', '"').first_record(&csv_str);
+                        if let Some(val) = record.get(0) {
+                            if !val.is_empty() {
+                                event.set("@timestamp", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(1) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.requestid", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(2) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.majorversion", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(3) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.minorversion", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(4) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.buildversion", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(5) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.revisionversion", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(6) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.clientrequestid", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(7) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.protocol", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(8) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.urlhost", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(9) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.urlstem", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(10) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.protocolaction", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(11) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.authenticationtype", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(12) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.isauthenticated", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(13) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.authenticateduser", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(14) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.organization", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(15) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.anchormailbox", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(16) {
+                            if !val.is_empty() {
+                                event.set("user_agent.original", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(17) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.clientipaddress", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(18) {
+                            if !val.is_empty() {
+                                event.set("observer.hostname", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(19) {
+                            if !val.is_empty() {
+                                event.set("http.response.status_code", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(20) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendstatus", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(21) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.errorcode", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(22) {
+                            if !val.is_empty() {
+                                event.set("http.request.method", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(23) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.proxyaction", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(24) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.targetserver", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(25) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.targetserverversion", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(26) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.routingtype", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(27) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.routinghint", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(28) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendcookie", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(29) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.serverlocatorhost", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(30) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.serverlocatorlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(31) {
+                            if !val.is_empty() {
+                                event.set("http.request.bytes", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(32) {
+                            if !val.is_empty() {
+                                event.set("http.response.bytes", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(33) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.targetoutstandingrequests", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(34) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.authmoduleperfcontext", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(35) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.httppipelinelatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(36) {
+                            if !val.is_empty() {
+                                event
+                                    .set("microsoft.exchange.calculatetargetbackendlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(37) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.glslatencybreakup", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(38) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.totalglslatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(39) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.accountforestlatencybreakup", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(40) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.totalaccountforestlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(41) {
+                            if !val.is_empty() {
+                                event
+                                    .set("microsoft.exchange.resourceforestlatencybreakup", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(42) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.totalresourceforestlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(43) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.adlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(44) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.sharedcachelatencybreakup", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(45) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.totalsharedcachelatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(46) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.activitycontextlifetime", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(47) {
+                            if !val.is_empty() {
+                                event.set(
+                                    "microsoft.exchange.moduletohandlerswitchinglatency",
+                                    val,
+                                )?;
+                            }
+                        }
+                        if let Some(val) = record.get(48) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.clientreqstreamlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(49) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendreqinitlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(50) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendreqstreamlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(51) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendprocessinglatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(52) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendrespinitlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(53) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendrespstreamlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(54) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.clientrespstreamlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(55) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.kerberosauthheaderlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(56) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.handlercompletionlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(57) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.requesthandlerlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(58) {
+                            if !val.is_empty() {
+                                event.set(
+                                    "microsoft.exchange.handlertomoduleswitchinglatency",
+                                    val,
+                                )?;
+                            }
+                        }
+                        if let Some(val) = record.get(59) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.proxytime", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(60) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.corelatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(61) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.routinglatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(62) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.httpproxyoverhead", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(63) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.totalrequesttime", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(64) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.routerefresherlatency", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(65) {
+                            if !val.is_empty() {
+                                event.set("url.query", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(66) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.backendgenericinfo", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(67) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.genericinfo", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(68) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.genericerrors", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(69) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.edgetraceid", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(70) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.databaseguid", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(71) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.useradobjectguid", val)?;
+                            }
+                        }
+                        if let Some(val) = record.get(72) {
+                            if !val.is_empty() {
+                                event.set(
+                                    "microsoft.exchange.partitionendpointlookuplatency",
+                                    val,
+                                )?;
+                            }
+                        }
+                        if let Some(val) = record.get(73) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.routingstatus", val)?;
                             }
                         }
                     }

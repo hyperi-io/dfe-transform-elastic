@@ -70,29 +70,9 @@ impl Transform for Login {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("fortinet.firewall.userfrom") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("JSON(") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(")") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("source.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(")") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("JSON(%{source.ip})%{}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "fortinet.firewall.userfrom".into(),
                                 message: "dissect pattern did not match".into(),
@@ -141,21 +121,9 @@ impl Transform for Login {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("fortinet.firewall.desc") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("User login/logout ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("event.outcome", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("User login/logout %{event.outcome}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "fortinet.firewall.desc".into(),
                                 message: "dissect pattern did not match".into(),
@@ -204,53 +172,12 @@ impl Transform for Login {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("Login from ssh: ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" for ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("event.outcome", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" for ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" from ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" from ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" port ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("source.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" port ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("source.port", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "message".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("Login from ssh: %{event.outcome} for %{user.name} from %{source.ip} port %{source.port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
                     }
                     Ok(())
                 })() {
@@ -297,65 +224,12 @@ impl Transform for Login {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_tmp.user.roles", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" login ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" login ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" from ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("event.outcome", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" from ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("(") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("(") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(") ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("source.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(") ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "message".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{_tmp.user.roles} %{user.name} login %{event.outcome} from %{}(%{source.ip}) %{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
                     }
                     Ok(())
                 })() {

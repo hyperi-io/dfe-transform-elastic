@@ -35,48 +35,11 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("json.perfdata") {
                     if let Some(input) = event.get_string("json.perfdata") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("rta=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("ms") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("json.rta", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("ms") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("pl=") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("json.temp1", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("pl=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("%") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("json.pl", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("%") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("json.temp2", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!(
+                            "rta=%{json.rta}ms%{json.temp1}pl=%{json.pl}%%{json.temp2}",
+                            ""
+                        )
+                        .extract_into(&input, event)?;
                     }
                 }
                 Ok(())
@@ -86,48 +49,7 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("json.perfdata") {
                     if let Some(input) = event.get_string("json.perfdata") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("time=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("s") else {
-                                break 'dissect false;
-                            };
-                            captured
-                                .push(("nagios_xi.host.performance_data.time", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("s") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("size=") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("size=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("B") else {
-                                break 'dissect false;
-                            };
-                            captured
-                                .push(("nagios_xi.host.performance_data.size", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("B") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("time=%{nagios_xi.host.performance_data.time}s%{}size=%{nagios_xi.host.performance_data.size}B%{}", "").extract_into(&input, event)?;
                     }
                 }
                 Ok(())

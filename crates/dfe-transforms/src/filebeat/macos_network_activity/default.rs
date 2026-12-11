@@ -654,40 +654,12 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("macos.event.message.ecn_in_out_miss") {
                     if let Some(input) = event.get_string("macos.event.message.ecn_in_out_miss") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("macos.event.message.ecn_in", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("macos.event.message.ecn_out", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("macos.event.message.ecn_miss", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "macos.event.message.ecn_in_out_miss".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{macos.event.message.ecn_in}/%{macos.event.message.ecn_out}/%{macos.event.message.ecn_miss}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "macos.event.message.ecn_in_out_miss".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
                     }
                 }
                 Ok(())
@@ -869,26 +841,12 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("macos.event.message.rd_t_in_out") {
                     if let Some(input) = event.get_string("macos.event.message.rd_t_in_out") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("macos.event.message.rd_t_in", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("macos.event.message.rd_t_out", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "%{macos.event.message.rd_t_in}/%{macos.event.message.rd_t_out}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "macos.event.message.rd_t_in_out".into(),
                                 message: "dissect pattern did not match".into(),
@@ -1025,40 +983,12 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("macos.event.message.tfo_in_out_miss") {
                     if let Some(input) = event.get_string("macos.event.message.tfo_in_out_miss") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("macos.event.message.tfo_in", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("macos.event.message.tfo_out", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("macos.event.message.tfo_miss", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "macos.event.message.tfo_in_out_miss".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{macos.event.message.tfo_in}/%{macos.event.message.tfo_out}/%{macos.event.message.tfo_miss}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "macos.event.message.tfo_in_out_miss".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
                     }
                 }
                 Ok(())
@@ -1240,26 +1170,12 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("macos.event.message.wr_t_in_out") {
                     if let Some(input) = event.get_string("macos.event.message.wr_t_in_out") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("macos.event.message.wr_t_in", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("macos.event.message.wr_t_out", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "%{macos.event.message.wr_t_in}/%{macos.event.message.wr_t_out}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "macos.event.message.wr_t_in_out".into(),
                                 message: "dissect pattern did not match".into(),
@@ -1396,34 +1312,12 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("macos.event.message.accurate_ecn") {
                     if let Some(input) = event.get_string("macos.event.message.accurate_ecn") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push((
-                                "macos.event.message.accurate_ecn_client",
-                                &remaining[..pos],
-                            ));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("macos.event.message.accurate_ecn_server", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "macos.event.message.accurate_ecn".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{macos.event.message.accurate_ecn_client}/%{macos.event.message.accurate_ecn_server}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "macos.event.message.accurate_ecn".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
                     }
                 }
                 Ok(())

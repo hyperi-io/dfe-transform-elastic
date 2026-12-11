@@ -1537,26 +1537,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(input) = event.get_string("user.email") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("@") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("@") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.domain", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{user.name}@%{user.domain}", "").extract_into(&input, event)? {
                 return Err(TransformError::ParseError {
                     path: "user.email".into(),
                     message: "dissect pattern did not match".into(),
@@ -2785,26 +2766,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     event.set("_ingest._value", item)?;
                     if event.has_value("_ingest._value.target") {
                         if let Some(input) = event.get_string("_ingest._value.target") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find("/") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("_ingest._value.target_ip", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("/") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("_ingest._value.target_subnet_mask", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            } else {
+                            if !cached_dissect!(
+                                "%{_ingest._value.target_ip}/%{_ingest._value.target_subnet_mask}",
+                                ""
+                            )
+                            .extract_into(&input, event)?
+                            {
                                 return Err(TransformError::ParseError {
                                     path: "_ingest._value.target".into(),
                                     message: "dissect pattern did not match".into(),
@@ -3847,11 +3814,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("axonius.compute.is_managed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -3902,6 +3864,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("axonius.compute.is_network_infra_device") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -6479,11 +6446,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("axonius.compute.qualys_agent_vulns")
@@ -6587,6 +6549,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("axonius.compute.qualys_agent_vulns")
@@ -8955,11 +8922,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("axonius.compute.software_cves")
@@ -9074,6 +9036,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("axonius.compute.software_cves")

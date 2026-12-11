@@ -701,32 +701,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(input) =
                     event.get_string("okta.debug_context.debug_data.flattened.behaviors")
                 {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("{") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("}") else {
-                            break 'dissect false;
-                        };
-                        captured.push((
-                            "okta.debug_context.debug_data.flattened.behaviors",
-                            &remaining[..pos],
-                        ));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("}") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!(
+                        "{%{okta.debug_context.debug_data.flattened.behaviors}}%{}",
+                        ""
+                    )
+                    .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -792,32 +771,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(input) =
                     event.get_string("okta.debug_context.debug_data.flattened.risk")
                 {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("{") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("}") else {
-                            break 'dissect false;
-                        };
-                        captured.push((
-                            "okta.debug_context.debug_data.flattened.risk",
-                            &remaining[..pos],
-                        ));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("}") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("{%{okta.debug_context.debug_data.flattened.risk}}%{}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -1223,30 +1178,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("okta.debug_context.debug_data.behaviors") {
                 if let Some(input) = event.get_string("okta.debug_context.debug_data.behaviors") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("{") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("}") else {
-                            break 'dissect false;
-                        };
-                        captured
-                            .push(("okta.debug_context.debug_data.behaviors", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("}") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("{%{okta.debug_context.debug_data.behaviors}}%{}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -1305,29 +1238,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("okta.debug_context.debug_data.risk") {
                 if let Some(input) = event.get_string("okta.debug_context.debug_data.risk") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("{") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("}") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("okta.debug_context.debug_data.risk", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("}") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("{%{okta.debug_context.debug_data.risk}}%{}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -2237,11 +2149,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("destination.ip") {
         if let Some(ip_str) = event.get_string("destination.ip") {
             let ip_str = ip_str.to_string();
@@ -2324,6 +2231,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         event.remove("_conf");

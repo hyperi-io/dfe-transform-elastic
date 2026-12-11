@@ -165,369 +165,363 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     event.remove("timestamp");
 
     if let Some(csv_str) = event.get_string("message") {
-        let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-        let mut rdr = csv::ReaderBuilder::new()
-            .delimiter(b',')
-            .quote(b'\"')
-            .has_headers(false)
-            .from_reader(csv_str.as_bytes());
-        if let Some(Ok(record)) = rdr.records().next() {
-            if let Some(val) = record.get(0) {
-                if !val.is_empty() {
-                    event.set("_csv_array.00", val)?;
-                } else {
-                    event.set("_csv_array.00", "")?;
-                }
+        let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+        let record = cached_csv!(',', '"').first_record(&csv_str);
+        if let Some(val) = record.get(0) {
+            if !val.is_empty() {
+                event.set("_csv_array.00", val)?;
+            } else {
+                event.set("_csv_array.00", "")?;
             }
-            if let Some(val) = record.get(1) {
-                if !val.is_empty() {
-                    event.set("_csv_array.01", val)?;
-                } else {
-                    event.set("_csv_array.01", "")?;
-                }
+        }
+        if let Some(val) = record.get(1) {
+            if !val.is_empty() {
+                event.set("_csv_array.01", val)?;
+            } else {
+                event.set("_csv_array.01", "")?;
             }
-            if let Some(val) = record.get(2) {
-                if !val.is_empty() {
-                    event.set("_csv_array.02", val)?;
-                } else {
-                    event.set("_csv_array.02", "")?;
-                }
+        }
+        if let Some(val) = record.get(2) {
+            if !val.is_empty() {
+                event.set("_csv_array.02", val)?;
+            } else {
+                event.set("_csv_array.02", "")?;
             }
-            if let Some(val) = record.get(3) {
-                if !val.is_empty() {
-                    event.set("_csv_array.03", val)?;
-                } else {
-                    event.set("_csv_array.03", "")?;
-                }
+        }
+        if let Some(val) = record.get(3) {
+            if !val.is_empty() {
+                event.set("_csv_array.03", val)?;
+            } else {
+                event.set("_csv_array.03", "")?;
             }
-            if let Some(val) = record.get(4) {
-                if !val.is_empty() {
-                    event.set("_csv_array.04", val)?;
-                } else {
-                    event.set("_csv_array.04", "")?;
-                }
+        }
+        if let Some(val) = record.get(4) {
+            if !val.is_empty() {
+                event.set("_csv_array.04", val)?;
+            } else {
+                event.set("_csv_array.04", "")?;
             }
-            if let Some(val) = record.get(5) {
-                if !val.is_empty() {
-                    event.set("_csv_array.05", val)?;
-                } else {
-                    event.set("_csv_array.05", "")?;
-                }
+        }
+        if let Some(val) = record.get(5) {
+            if !val.is_empty() {
+                event.set("_csv_array.05", val)?;
+            } else {
+                event.set("_csv_array.05", "")?;
             }
-            if let Some(val) = record.get(6) {
-                if !val.is_empty() {
-                    event.set("_csv_array.06", val)?;
-                } else {
-                    event.set("_csv_array.06", "")?;
-                }
+        }
+        if let Some(val) = record.get(6) {
+            if !val.is_empty() {
+                event.set("_csv_array.06", val)?;
+            } else {
+                event.set("_csv_array.06", "")?;
             }
-            if let Some(val) = record.get(7) {
-                if !val.is_empty() {
-                    event.set("_csv_array.07", val)?;
-                } else {
-                    event.set("_csv_array.07", "")?;
-                }
+        }
+        if let Some(val) = record.get(7) {
+            if !val.is_empty() {
+                event.set("_csv_array.07", val)?;
+            } else {
+                event.set("_csv_array.07", "")?;
             }
-            if let Some(val) = record.get(8) {
-                if !val.is_empty() {
-                    event.set("_csv_array.08", val)?;
-                } else {
-                    event.set("_csv_array.08", "")?;
-                }
+        }
+        if let Some(val) = record.get(8) {
+            if !val.is_empty() {
+                event.set("_csv_array.08", val)?;
+            } else {
+                event.set("_csv_array.08", "")?;
             }
-            if let Some(val) = record.get(9) {
-                if !val.is_empty() {
-                    event.set("_csv_array.09", val)?;
-                } else {
-                    event.set("_csv_array.09", "")?;
-                }
+        }
+        if let Some(val) = record.get(9) {
+            if !val.is_empty() {
+                event.set("_csv_array.09", val)?;
+            } else {
+                event.set("_csv_array.09", "")?;
             }
-            if let Some(val) = record.get(10) {
-                if !val.is_empty() {
-                    event.set("_csv_array.10", val)?;
-                } else {
-                    event.set("_csv_array.10", "")?;
-                }
+        }
+        if let Some(val) = record.get(10) {
+            if !val.is_empty() {
+                event.set("_csv_array.10", val)?;
+            } else {
+                event.set("_csv_array.10", "")?;
             }
-            if let Some(val) = record.get(11) {
-                if !val.is_empty() {
-                    event.set("_csv_array.11", val)?;
-                } else {
-                    event.set("_csv_array.11", "")?;
-                }
+        }
+        if let Some(val) = record.get(11) {
+            if !val.is_empty() {
+                event.set("_csv_array.11", val)?;
+            } else {
+                event.set("_csv_array.11", "")?;
             }
-            if let Some(val) = record.get(12) {
-                if !val.is_empty() {
-                    event.set("_csv_array.12", val)?;
-                } else {
-                    event.set("_csv_array.12", "")?;
-                }
+        }
+        if let Some(val) = record.get(12) {
+            if !val.is_empty() {
+                event.set("_csv_array.12", val)?;
+            } else {
+                event.set("_csv_array.12", "")?;
             }
-            if let Some(val) = record.get(13) {
-                if !val.is_empty() {
-                    event.set("_csv_array.13", val)?;
-                } else {
-                    event.set("_csv_array.13", "")?;
-                }
+        }
+        if let Some(val) = record.get(13) {
+            if !val.is_empty() {
+                event.set("_csv_array.13", val)?;
+            } else {
+                event.set("_csv_array.13", "")?;
             }
-            if let Some(val) = record.get(14) {
-                if !val.is_empty() {
-                    event.set("_csv_array.14", val)?;
-                } else {
-                    event.set("_csv_array.14", "")?;
-                }
+        }
+        if let Some(val) = record.get(14) {
+            if !val.is_empty() {
+                event.set("_csv_array.14", val)?;
+            } else {
+                event.set("_csv_array.14", "")?;
             }
-            if let Some(val) = record.get(15) {
-                if !val.is_empty() {
-                    event.set("_csv_array.15", val)?;
-                } else {
-                    event.set("_csv_array.15", "")?;
-                }
+        }
+        if let Some(val) = record.get(15) {
+            if !val.is_empty() {
+                event.set("_csv_array.15", val)?;
+            } else {
+                event.set("_csv_array.15", "")?;
             }
-            if let Some(val) = record.get(16) {
-                if !val.is_empty() {
-                    event.set("_csv_array.16", val)?;
-                } else {
-                    event.set("_csv_array.16", "")?;
-                }
+        }
+        if let Some(val) = record.get(16) {
+            if !val.is_empty() {
+                event.set("_csv_array.16", val)?;
+            } else {
+                event.set("_csv_array.16", "")?;
             }
-            if let Some(val) = record.get(17) {
-                if !val.is_empty() {
-                    event.set("_csv_array.17", val)?;
-                } else {
-                    event.set("_csv_array.17", "")?;
-                }
+        }
+        if let Some(val) = record.get(17) {
+            if !val.is_empty() {
+                event.set("_csv_array.17", val)?;
+            } else {
+                event.set("_csv_array.17", "")?;
             }
-            if let Some(val) = record.get(18) {
-                if !val.is_empty() {
-                    event.set("_csv_array.18", val)?;
-                } else {
-                    event.set("_csv_array.18", "")?;
-                }
+        }
+        if let Some(val) = record.get(18) {
+            if !val.is_empty() {
+                event.set("_csv_array.18", val)?;
+            } else {
+                event.set("_csv_array.18", "")?;
             }
-            if let Some(val) = record.get(19) {
-                if !val.is_empty() {
-                    event.set("_csv_array.19", val)?;
-                } else {
-                    event.set("_csv_array.19", "")?;
-                }
+        }
+        if let Some(val) = record.get(19) {
+            if !val.is_empty() {
+                event.set("_csv_array.19", val)?;
+            } else {
+                event.set("_csv_array.19", "")?;
             }
-            if let Some(val) = record.get(20) {
-                if !val.is_empty() {
-                    event.set("_csv_array.20", val)?;
-                } else {
-                    event.set("_csv_array.20", "")?;
-                }
+        }
+        if let Some(val) = record.get(20) {
+            if !val.is_empty() {
+                event.set("_csv_array.20", val)?;
+            } else {
+                event.set("_csv_array.20", "")?;
             }
-            if let Some(val) = record.get(21) {
-                if !val.is_empty() {
-                    event.set("_csv_array.21", val)?;
-                } else {
-                    event.set("_csv_array.21", "")?;
-                }
+        }
+        if let Some(val) = record.get(21) {
+            if !val.is_empty() {
+                event.set("_csv_array.21", val)?;
+            } else {
+                event.set("_csv_array.21", "")?;
             }
-            if let Some(val) = record.get(22) {
-                if !val.is_empty() {
-                    event.set("_csv_array.22", val)?;
-                } else {
-                    event.set("_csv_array.22", "")?;
-                }
+        }
+        if let Some(val) = record.get(22) {
+            if !val.is_empty() {
+                event.set("_csv_array.22", val)?;
+            } else {
+                event.set("_csv_array.22", "")?;
             }
-            if let Some(val) = record.get(23) {
-                if !val.is_empty() {
-                    event.set("_csv_array.23", val)?;
-                } else {
-                    event.set("_csv_array.23", "")?;
-                }
+        }
+        if let Some(val) = record.get(23) {
+            if !val.is_empty() {
+                event.set("_csv_array.23", val)?;
+            } else {
+                event.set("_csv_array.23", "")?;
             }
-            if let Some(val) = record.get(24) {
-                if !val.is_empty() {
-                    event.set("_csv_array.24", val)?;
-                } else {
-                    event.set("_csv_array.24", "")?;
-                }
+        }
+        if let Some(val) = record.get(24) {
+            if !val.is_empty() {
+                event.set("_csv_array.24", val)?;
+            } else {
+                event.set("_csv_array.24", "")?;
             }
-            if let Some(val) = record.get(25) {
-                if !val.is_empty() {
-                    event.set("_csv_array.25", val)?;
-                } else {
-                    event.set("_csv_array.25", "")?;
-                }
+        }
+        if let Some(val) = record.get(25) {
+            if !val.is_empty() {
+                event.set("_csv_array.25", val)?;
+            } else {
+                event.set("_csv_array.25", "")?;
             }
-            if let Some(val) = record.get(26) {
-                if !val.is_empty() {
-                    event.set("_csv_array.26", val)?;
-                } else {
-                    event.set("_csv_array.26", "")?;
-                }
+        }
+        if let Some(val) = record.get(26) {
+            if !val.is_empty() {
+                event.set("_csv_array.26", val)?;
+            } else {
+                event.set("_csv_array.26", "")?;
             }
-            if let Some(val) = record.get(27) {
-                if !val.is_empty() {
-                    event.set("_csv_array.27", val)?;
-                } else {
-                    event.set("_csv_array.27", "")?;
-                }
+        }
+        if let Some(val) = record.get(27) {
+            if !val.is_empty() {
+                event.set("_csv_array.27", val)?;
+            } else {
+                event.set("_csv_array.27", "")?;
             }
-            if let Some(val) = record.get(28) {
-                if !val.is_empty() {
-                    event.set("_csv_array.28", val)?;
-                } else {
-                    event.set("_csv_array.28", "")?;
-                }
+        }
+        if let Some(val) = record.get(28) {
+            if !val.is_empty() {
+                event.set("_csv_array.28", val)?;
+            } else {
+                event.set("_csv_array.28", "")?;
             }
-            if let Some(val) = record.get(29) {
-                if !val.is_empty() {
-                    event.set("_csv_array.29", val)?;
-                } else {
-                    event.set("_csv_array.29", "")?;
-                }
+        }
+        if let Some(val) = record.get(29) {
+            if !val.is_empty() {
+                event.set("_csv_array.29", val)?;
+            } else {
+                event.set("_csv_array.29", "")?;
             }
-            if let Some(val) = record.get(30) {
-                if !val.is_empty() {
-                    event.set("_csv_array.30", val)?;
-                } else {
-                    event.set("_csv_array.30", "")?;
-                }
+        }
+        if let Some(val) = record.get(30) {
+            if !val.is_empty() {
+                event.set("_csv_array.30", val)?;
+            } else {
+                event.set("_csv_array.30", "")?;
             }
-            if let Some(val) = record.get(31) {
-                if !val.is_empty() {
-                    event.set("_csv_array.31", val)?;
-                } else {
-                    event.set("_csv_array.31", "")?;
-                }
+        }
+        if let Some(val) = record.get(31) {
+            if !val.is_empty() {
+                event.set("_csv_array.31", val)?;
+            } else {
+                event.set("_csv_array.31", "")?;
             }
-            if let Some(val) = record.get(32) {
-                if !val.is_empty() {
-                    event.set("_csv_array.32", val)?;
-                } else {
-                    event.set("_csv_array.32", "")?;
-                }
+        }
+        if let Some(val) = record.get(32) {
+            if !val.is_empty() {
+                event.set("_csv_array.32", val)?;
+            } else {
+                event.set("_csv_array.32", "")?;
             }
-            if let Some(val) = record.get(33) {
-                if !val.is_empty() {
-                    event.set("_csv_array.33", val)?;
-                } else {
-                    event.set("_csv_array.33", "")?;
-                }
+        }
+        if let Some(val) = record.get(33) {
+            if !val.is_empty() {
+                event.set("_csv_array.33", val)?;
+            } else {
+                event.set("_csv_array.33", "")?;
             }
-            if let Some(val) = record.get(34) {
-                if !val.is_empty() {
-                    event.set("_csv_array.34", val)?;
-                } else {
-                    event.set("_csv_array.34", "")?;
-                }
+        }
+        if let Some(val) = record.get(34) {
+            if !val.is_empty() {
+                event.set("_csv_array.34", val)?;
+            } else {
+                event.set("_csv_array.34", "")?;
             }
-            if let Some(val) = record.get(35) {
-                if !val.is_empty() {
-                    event.set("_csv_array.35", val)?;
-                } else {
-                    event.set("_csv_array.35", "")?;
-                }
+        }
+        if let Some(val) = record.get(35) {
+            if !val.is_empty() {
+                event.set("_csv_array.35", val)?;
+            } else {
+                event.set("_csv_array.35", "")?;
             }
-            if let Some(val) = record.get(36) {
-                if !val.is_empty() {
-                    event.set("_csv_array.36", val)?;
-                } else {
-                    event.set("_csv_array.36", "")?;
-                }
+        }
+        if let Some(val) = record.get(36) {
+            if !val.is_empty() {
+                event.set("_csv_array.36", val)?;
+            } else {
+                event.set("_csv_array.36", "")?;
             }
-            if let Some(val) = record.get(37) {
-                if !val.is_empty() {
-                    event.set("_csv_array.37", val)?;
-                } else {
-                    event.set("_csv_array.37", "")?;
-                }
+        }
+        if let Some(val) = record.get(37) {
+            if !val.is_empty() {
+                event.set("_csv_array.37", val)?;
+            } else {
+                event.set("_csv_array.37", "")?;
             }
-            if let Some(val) = record.get(38) {
-                if !val.is_empty() {
-                    event.set("_csv_array.38", val)?;
-                } else {
-                    event.set("_csv_array.38", "")?;
-                }
+        }
+        if let Some(val) = record.get(38) {
+            if !val.is_empty() {
+                event.set("_csv_array.38", val)?;
+            } else {
+                event.set("_csv_array.38", "")?;
             }
-            if let Some(val) = record.get(39) {
-                if !val.is_empty() {
-                    event.set("_csv_array.39", val)?;
-                } else {
-                    event.set("_csv_array.39", "")?;
-                }
+        }
+        if let Some(val) = record.get(39) {
+            if !val.is_empty() {
+                event.set("_csv_array.39", val)?;
+            } else {
+                event.set("_csv_array.39", "")?;
             }
-            if let Some(val) = record.get(40) {
-                if !val.is_empty() {
-                    event.set("_csv_array.40", val)?;
-                } else {
-                    event.set("_csv_array.40", "")?;
-                }
+        }
+        if let Some(val) = record.get(40) {
+            if !val.is_empty() {
+                event.set("_csv_array.40", val)?;
+            } else {
+                event.set("_csv_array.40", "")?;
             }
-            if let Some(val) = record.get(41) {
-                if !val.is_empty() {
-                    event.set("_csv_array.41", val)?;
-                } else {
-                    event.set("_csv_array.41", "")?;
-                }
+        }
+        if let Some(val) = record.get(41) {
+            if !val.is_empty() {
+                event.set("_csv_array.41", val)?;
+            } else {
+                event.set("_csv_array.41", "")?;
             }
-            if let Some(val) = record.get(42) {
-                if !val.is_empty() {
-                    event.set("_csv_array.42", val)?;
-                } else {
-                    event.set("_csv_array.42", "")?;
-                }
+        }
+        if let Some(val) = record.get(42) {
+            if !val.is_empty() {
+                event.set("_csv_array.42", val)?;
+            } else {
+                event.set("_csv_array.42", "")?;
             }
-            if let Some(val) = record.get(43) {
-                if !val.is_empty() {
-                    event.set("_csv_array.43", val)?;
-                } else {
-                    event.set("_csv_array.43", "")?;
-                }
+        }
+        if let Some(val) = record.get(43) {
+            if !val.is_empty() {
+                event.set("_csv_array.43", val)?;
+            } else {
+                event.set("_csv_array.43", "")?;
             }
-            if let Some(val) = record.get(44) {
-                if !val.is_empty() {
-                    event.set("_csv_array.44", val)?;
-                } else {
-                    event.set("_csv_array.44", "")?;
-                }
+        }
+        if let Some(val) = record.get(44) {
+            if !val.is_empty() {
+                event.set("_csv_array.44", val)?;
+            } else {
+                event.set("_csv_array.44", "")?;
             }
-            if let Some(val) = record.get(45) {
-                if !val.is_empty() {
-                    event.set("_csv_array.45", val)?;
-                } else {
-                    event.set("_csv_array.45", "")?;
-                }
+        }
+        if let Some(val) = record.get(45) {
+            if !val.is_empty() {
+                event.set("_csv_array.45", val)?;
+            } else {
+                event.set("_csv_array.45", "")?;
             }
-            if let Some(val) = record.get(46) {
-                if !val.is_empty() {
-                    event.set("_csv_array.46", val)?;
-                } else {
-                    event.set("_csv_array.46", "")?;
-                }
+        }
+        if let Some(val) = record.get(46) {
+            if !val.is_empty() {
+                event.set("_csv_array.46", val)?;
+            } else {
+                event.set("_csv_array.46", "")?;
             }
-            if let Some(val) = record.get(47) {
-                if !val.is_empty() {
-                    event.set("_csv_array.47", val)?;
-                } else {
-                    event.set("_csv_array.47", "")?;
-                }
+        }
+        if let Some(val) = record.get(47) {
+            if !val.is_empty() {
+                event.set("_csv_array.47", val)?;
+            } else {
+                event.set("_csv_array.47", "")?;
             }
-            if let Some(val) = record.get(48) {
-                if !val.is_empty() {
-                    event.set("_csv_array.48", val)?;
-                } else {
-                    event.set("_csv_array.48", "")?;
-                }
+        }
+        if let Some(val) = record.get(48) {
+            if !val.is_empty() {
+                event.set("_csv_array.48", val)?;
+            } else {
+                event.set("_csv_array.48", "")?;
             }
-            if let Some(val) = record.get(49) {
-                if !val.is_empty() {
-                    event.set("_csv_array.49", val)?;
-                } else {
-                    event.set("_csv_array.49", "")?;
-                }
+        }
+        if let Some(val) = record.get(49) {
+            if !val.is_empty() {
+                event.set("_csv_array.49", val)?;
+            } else {
+                event.set("_csv_array.49", "")?;
             }
-            if let Some(val) = record.get(50) {
-                if !val.is_empty() {
-                    event.set("_csv_array.50", val)?;
-                } else {
-                    event.set("_csv_array.50", "")?;
-                }
+        }
+        if let Some(val) = record.get(50) {
+            if !val.is_empty() {
+                event.set("_csv_array.50", val)?;
+            } else {
+                event.set("_csv_array.50", "")?;
             }
         }
     }
@@ -658,25 +652,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if let Some(input) = event.get_string("symantec_endpoint.log.event_description") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" Caller MD5=") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Caller MD5=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("process.hash.md5", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            }
+            cached_dissect!("%{} Caller MD5=%{process.hash.md5}", "")
+                .extract_into(&input, event)?;
         }
         Ok(())
     })();
@@ -1923,11 +1900,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         Ok(())
     })();
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("source.geo") };
     if _cond {
         if event.has_value("source.ip") {
@@ -1964,6 +1936,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("destination.geo") };
     if _cond {
         if event.has_value("destination.ip") {

@@ -127,29 +127,7 @@ impl Transform for Default {
                     if let Some(input) =
                         event.get_string("aws.bedrock_agentcore.memory.memory_strategy_id")
                     {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("-") else {
-                                break 'dissect false;
-                            };
-                            captured.push((
-                                "aws.bedrock_agentcore.memory.memory_strategy",
-                                &remaining[..pos],
-                            ));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("-") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("_temp.strategy_suffix", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("%{aws.bedrock_agentcore.memory.memory_strategy}-%{_temp.strategy_suffix}", "").extract_into(&input, event)?;
                     }
                 }
                 Ok(())

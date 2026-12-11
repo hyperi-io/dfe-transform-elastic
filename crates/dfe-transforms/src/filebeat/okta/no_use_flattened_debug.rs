@@ -40,32 +40,8 @@ impl Transform for NoUseFlattenedDebug {
                 if event.has_value("okta.debug_context.debug_data.behaviors") {
                     if let Some(input) = event.get_string("okta.debug_context.debug_data.behaviors")
                     {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("{") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("}") else {
-                                break 'dissect false;
-                            };
-                            captured.push((
-                                "okta.debug_context.debug_data.behaviors",
-                                &remaining[..pos],
-                            ));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("}") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("{%{okta.debug_context.debug_data.behaviors}}%{}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())
@@ -129,30 +105,8 @@ impl Transform for NoUseFlattenedDebug {
             let _ = (|| -> Result<()> {
                 if event.has_value("okta.debug_context.debug_data.risk") {
                     if let Some(input) = event.get_string("okta.debug_context.debug_data.risk") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("{") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("}") else {
-                                break 'dissect false;
-                            };
-                            captured
-                                .push(("okta.debug_context.debug_data.risk", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("}") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("{%{okta.debug_context.debug_data.risk}}%{}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())

@@ -4660,21 +4660,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(input) =
                     event.get_string("google_scc.finding.resource.gcp_metadata.organization")
                 {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("organizations/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("cloud.account.id", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("organizations/%{cloud.account.id}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "google_scc.finding.resource.gcp_metadata.organization".into(),
                             message: "dissect pattern did not match".into(),
@@ -5173,30 +5161,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("google_scc.finding.parent") {
                 if let Some(input) = event.get_string("google_scc.finding.parent") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("organizations/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("/sources/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("organization.id", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("/sources/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("google_scc.finding.source_id", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!(
+                        "organizations/%{organization.id}/sources/%{google_scc.finding.source_id}",
+                        ""
+                    )
+                    .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "google_scc.finding.parent".into(),
                             message: "dissect pattern did not match".into(),

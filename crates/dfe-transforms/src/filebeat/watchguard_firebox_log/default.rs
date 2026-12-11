@@ -213,30 +213,7 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("msg_id=\"") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("\" ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("watchguard_firebox.log.msg_id", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("\" ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("watchguard_firebox.log.body", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("msg_id=\"%{watchguard_firebox.log.msg_id}\" %{watchguard_firebox.log.body}", "").extract_into(&input, event)?;
                     }
                     Ok(())
                 })();
@@ -332,34 +309,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(rest) =
-                                        remaining.strip_prefix("IPv4 source route attack from ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.source_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("IPv4 source route attack from %{watchguard_firebox.log.source_ip} detected.%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -384,60 +334,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(pos) = remaining.find(" against ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" against ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" from ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.destination_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" from ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" detected. ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.source_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" detected. ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.packets_count",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("%{} against %{watchguard_firebox.log.destination_ip} from %{watchguard_firebox.log.source_ip} detected. %{watchguard_firebox.log.packets_count} %{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -452,48 +349,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(pos) = remaining.find(" against ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" against ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" from ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.destination_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" from ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.source_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("%{} against %{watchguard_firebox.log.destination_ip} from %{watchguard_firebox.log.source_ip} detected.%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -508,33 +364,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(rest) = remaining.strip_prefix("DDOS against server ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.destination_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("DDOS against server %{watchguard_firebox.log.destination_ip} detected.%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -549,33 +379,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(rest) = remaining.strip_prefix("DDOS from client ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.source_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" detected.") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("DDOS from client %{watchguard_firebox.log.source_ip} detected.%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -590,78 +394,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(rest) = remaining.strip_prefix("Policy Name: ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" Source IP Address: ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.pcy_name",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" Source IP Address: ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" Source Port: ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.source_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" Source Port: ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" Destination IP Address: ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.source_port",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) =
-                                        remaining.strip_prefix(" Destination IP Address: ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" Destination Port: ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.destination_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" Destination Port: ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    captured.push((
-                                        "watchguard_firebox.log.destination_port",
-                                        remaining,
-                                    ));
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("Policy Name: %{watchguard_firebox.log.pcy_name} Source IP Address: %{watchguard_firebox.log.source_ip} Source Port: %{watchguard_firebox.log.source_port} Destination IP Address: %{watchguard_firebox.log.destination_ip} Destination Port: %{watchguard_firebox.log.destination_port}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -676,48 +409,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(rest) = remaining
-                                        .strip_prefix("The total number of current sessions (")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) =
-                                        remaining.find(") has reached the high water mark (")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.current_session",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining
-                                        .strip_prefix(") has reached the high water mark (")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(").") else {
-                                        break 'dissect false;
-                                    };
-                                    captured
-                                        .push(("watchguard_firebox.log.limit", &remaining[..pos]));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(").") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("The total number of current sessions (%{watchguard_firebox.log.current_session}) has reached the high water mark (%{watchguard_firebox.log.limit}).%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -732,48 +424,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(rest) =
-                                        remaining.strip_prefix("The number of connections (")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) =
-                                        remaining.find(") has reached the configured limit (")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.current_connection",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining
-                                        .strip_prefix(") has reached the configured limit (")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(").") else {
-                                        break 'dissect false;
-                                    };
-                                    captured
-                                        .push(("watchguard_firebox.log.limit", &remaining[..pos]));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(").") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("The number of connections (%{watchguard_firebox.log.current_connection}) has reached the configured limit (%{watchguard_firebox.log.limit}).%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -788,61 +439,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(pos) = remaining.find(" Traffic detected from ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) =
-                                        remaining.strip_prefix(" Traffic detected from ")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" to ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.source_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" on port ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.destination_ip",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" on port ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(".") else {
-                                        break 'dissect false;
-                                    };
-                                    captured
-                                        .push(("watchguard_firebox.log.port", &remaining[..pos]));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(".") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("%{} Traffic detected from %{watchguard_firebox.log.source_ip} to %{watchguard_firebox.log.destination_ip} on port %{watchguard_firebox.log.port}.%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -857,83 +454,7 @@ impl Transform for Default {
                         // ignore_failure: true
                         let _ = (|| -> Result<()> {
                             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(pos) = remaining.find(" tunnel '") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.tunnel_type",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" tunnel '") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find("' local ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.tunnel_name",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix("' local ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" remote ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured
-                                        .push(("watchguard_firebox.log.local", &remaining[..pos]));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" remote ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(" under gateway '") else {
-                                        break 'dissect false;
-                                    };
-                                    captured
-                                        .push(("watchguard_firebox.log.remote", &remaining[..pos]));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(" under gateway '")
-                                    else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find("' is ") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push((
-                                        "watchguard_firebox.log.gateway",
-                                        &remaining[..pos],
-                                    ));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix("' is ") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    let Some(pos) = remaining.find(".") else {
-                                        break 'dissect false;
-                                    };
-                                    captured
-                                        .push(("watchguard_firebox.log.status", &remaining[..pos]));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(".") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("%{watchguard_firebox.log.tunnel_type} tunnel '%{watchguard_firebox.log.tunnel_name}' local %{watchguard_firebox.log.local} remote %{watchguard_firebox.log.remote} under gateway '%{watchguard_firebox.log.gateway}' is %{watchguard_firebox.log.status}.%{}", "").extract_into(&input, event)?;
                             }
                             Ok(())
                         })();
@@ -1535,13 +1056,6 @@ impl Transform for Default {
                             return Ok(outcome);
                         }
                     }
-                    {
-                        let mut ran_to_end = false;
-                        let outcome = steps_3(event, &mut ran_to_end)?;
-                        if !ran_to_end {
-                            return Ok(outcome);
-                        }
-                    }
                     // End nested pipeline: "pipeline_event"
                     Ok(TransformResult::Continue)
                 })(event);
@@ -1590,21 +1104,14 @@ impl Transform for Default {
                     // Begin nested pipeline: "pipeline_diagnostic"
                     {
                         let mut ran_to_end = false;
+                        let outcome = steps_3(event, &mut ran_to_end)?;
+                        if !ran_to_end {
+                            return Ok(outcome);
+                        }
+                    }
+                    {
+                        let mut ran_to_end = false;
                         let outcome = steps_4(event, &mut ran_to_end)?;
-                        if !ran_to_end {
-                            return Ok(outcome);
-                        }
-                    }
-                    {
-                        let mut ran_to_end = false;
-                        let outcome = steps_5(event, &mut ran_to_end)?;
-                        if !ran_to_end {
-                            return Ok(outcome);
-                        }
-                    }
-                    {
-                        let mut ran_to_end = false;
-                        let outcome = steps_6(event, &mut ran_to_end)?;
                         if !ran_to_end {
                             return Ok(outcome);
                         }
@@ -1657,14 +1164,14 @@ impl Transform for Default {
                     // Begin nested pipeline: "pipeline_traffic"
                     {
                         let mut ran_to_end = false;
-                        let outcome = steps_7(event, &mut ran_to_end)?;
+                        let outcome = steps_5(event, &mut ran_to_end)?;
                         if !ran_to_end {
                             return Ok(outcome);
                         }
                     }
                     {
                         let mut ran_to_end = false;
-                        let outcome = steps_8(event, &mut ran_to_end)?;
+                        let outcome = steps_6(event, &mut ran_to_end)?;
                         if !ran_to_end {
                             return Ok(outcome);
                         }
@@ -1838,61 +1345,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.probe_method", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Load Balance Server ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reason", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", Load Balance Server ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" port ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" port ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.status", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{watchguard_firebox.log.probe_method} %{watchguard_firebox.log.reason}, Load Balance Server %{watchguard_firebox.log.ip_address} port %{watchguard_firebox.log.port} is %{watchguard_firebox.log.status}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -1905,52 +1358,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.probe_method", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Load Balance Server ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reason", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", Load Balance Server ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.status", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{watchguard_firebox.log.probe_method} %{watchguard_firebox.log.reason}, Load Balance Server %{watchguard_firebox.log.ip_address} is %{watchguard_firebox.log.status}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -1979,59 +1387,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("SD-WAN action ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.action_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" from interface ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.update", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" from interface ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.previous_interface",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.new_interface", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("SD-WAN action %{watchguard_firebox.log.action_name} %{watchguard_firebox.log.update} from interface %{watchguard_firebox.log.previous_interface} to %{watchguard_firebox.log.new_interface}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2044,38 +1400,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Temporarily blocking host ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" (reason = ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" (reason = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reason", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Temporarily blocking host %{watchguard_firebox.log.ip_address} (reason = %{watchguard_firebox.log.reason})%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2088,43 +1413,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining
-                        .strip_prefix("The Temporary Blocked Sites list is full (capacity=")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("). The oldest entry ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.blocked_site_limit",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("). The oldest entry ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" was removed.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" was removed.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("The Temporary Blocked Sites list is full (capacity=%{watchguard_firebox.log.blocked_site_limit}). The oldest entry %{watchguard_firebox.log.ip_address} was removed.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2137,112 +1426,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("APT threat notified. Details='Policy Name: ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Reason: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.policy_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Reason: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Task_UUID: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reason", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Task_UUID: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Source IP: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.task_uuid", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Source IP: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Source Port: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Source Port: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Destination IP: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Destination IP: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Destination Port: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Destination Port: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Proxy Type: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Proxy Type: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Proxy Host: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.proxy_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Proxy Host: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Path: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.proxy_host", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Path: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.path", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("APT threat notified. Details='Policy Name: %{watchguard_firebox.log.policy_name} Reason: %{watchguard_firebox.log.reason} Task_UUID: %{watchguard_firebox.log.task_uuid} Source IP: %{watchguard_firebox.log.source_ip} Source Port: %{watchguard_firebox.log.source_port} Destination IP: %{watchguard_firebox.log.destination_ip} Destination Port: %{watchguard_firebox.log.destination_port} Proxy Type: %{watchguard_firebox.log.proxy_type} Proxy Host: %{watchguard_firebox.log.proxy_host} Path: %{watchguard_firebox.log.path}'%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2255,130 +1439,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix(
-                        "APT safe result from file submission. Details='Policy Name: ",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Reason: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.policy_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Reason: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Message: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reason", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Message: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Task_UUID: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.message", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Task_UUID: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" MD5: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.task_uuid", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" MD5: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Source IP: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.md5", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Source IP: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Source Port: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Source Port: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Destination IP: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Destination IP: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Destination Port: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Destination Port: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Proxy Type: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Proxy Type: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Proxy Host: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.proxy_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Proxy Host: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Path: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.proxy_host", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Path: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.path", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("APT safe result from file submission. Details='Policy Name: %{watchguard_firebox.log.policy_name} Reason: %{watchguard_firebox.log.reason} Message: %{watchguard_firebox.log.message} Task_UUID: %{watchguard_firebox.log.task_uuid} MD5: %{watchguard_firebox.log.md5} Source IP: %{watchguard_firebox.log.source_ip} Source Port: %{watchguard_firebox.log.source_port} Destination IP: %{watchguard_firebox.log.destination_ip} Destination Port: %{watchguard_firebox.log.destination_port} Proxy Type: %{watchguard_firebox.log.proxy_type} Proxy Host: %{watchguard_firebox.log.proxy_host} Path: %{watchguard_firebox.log.path}'%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2391,29 +1452,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Ruleset '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' lookup failed") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ruleset_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' lookup failed") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Ruleset '%{watchguard_firebox.log.ruleset_name}' lookup failed%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2426,30 +1469,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cannot get the rule from ruleset '")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ruleset_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Cannot get the rule from ruleset '%{watchguard_firebox.log.ruleset_name}'%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2484,39 +1508,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" (") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.dev_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")] ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")] ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("_tmp_msg", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[%{watchguard_firebox.log.dev_name} (%{watchguard_firebox.log.interface_name})] %{_tmp_msg}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2529,31 +1521,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Enforced PPPoE static IP address: ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" is replaced with ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.negotiation_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" is replaced with ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.static_ip", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Enforced PPPoE static IP address: %{watchguard_firebox.log.negotiation_ip} is replaced with %{watchguard_firebox.log.static_ip}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2567,34 +1535,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(", from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.previous_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.new_ip", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{}, from %{watchguard_firebox.log.previous_ip} to %{watchguard_firebox.log.new_ip}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2608,36 +1549,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" IP address ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" IP address ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" did not change during cluster failover")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" did not change during cluster failover")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{} IP address %{watchguard_firebox.log.ip_address} did not change during cluster failover%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2650,59 +1562,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" (") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.physical_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")] PPPoE session[") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")] PPPoE session[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] is established, acquired IP address ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.session_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("] is established, acquired IP address ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", peer ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", peer ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.peer_address", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[%{watchguard_firebox.log.physical_name} (%{watchguard_firebox.log.interface_name})] PPPoE session[%{watchguard_firebox.log.session_id}] is established, acquired IP address %{watchguard_firebox.log.ip_address}, peer %{watchguard_firebox.log.peer_address}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2715,29 +1575,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Failed to add bridge ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" VLAN ID ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" VLAN ID ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.vlan_id", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Failed to add bridge %{} VLAN ID %{watchguard_firebox.log.vlan_id}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2750,59 +1592,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" (") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.physical_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")] PPPoE session[") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")] PPPoE session[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] is established, acquired IP address ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.session_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("] is established, acquired IP address ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", peer ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", peer ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.peer_address", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[%{watchguard_firebox.log.physical_name} (%{watchguard_firebox.log.interface_name})] PPPoE session[%{watchguard_firebox.log.session_id}] is established, acquired IP address %{watchguard_firebox.log.ip_address}, peer %{watchguard_firebox.log.peer_address}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2815,32 +1605,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("[Link Monitor] No response received on ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.target", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[Link Monitor] No response received on %{watchguard_firebox.log.interface_name} from %{watchguard_firebox.log.target}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2853,25 +1618,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" scan completed") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.scan_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" scan completed") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{watchguard_firebox.log.scan_type} scan completed%{}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2884,34 +1632,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" scan - ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.scan_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" scan - ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" started") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.scan_stage", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" started") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{watchguard_firebox.log.scan_type} scan - %{watchguard_firebox.log.scan_stage} started%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2924,89 +1645,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix(
-                        "[Cluster] Management interface setting is changed: interface from ",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.previous_interface",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", IPv4 address from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.new_interface", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", IPv4 address from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.previous_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", IPv4 mask from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.new_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", IPv4 mask from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.previous_mask", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", IPv6 CIDR from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.new_mask", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", IPv6 CIDR from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.previous_ipv6", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.new_ipv6", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[Cluster] Management interface setting is changed: interface from %{watchguard_firebox.log.previous_interface} to %{watchguard_firebox.log.new_interface}, IPv4 address from %{watchguard_firebox.log.previous_ip} to %{watchguard_firebox.log.new_ip}, IPv4 mask from %{watchguard_firebox.log.previous_mask} to %{watchguard_firebox.log.new_mask}, IPv6 CIDR from %{watchguard_firebox.log.previous_ipv6} to %{watchguard_firebox.log.new_ipv6}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3020,30 +1659,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Virtual Router with cluster ID ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.cluster_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Virtual Router with cluster ID %{watchguard_firebox.log.cluster_id} %{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3056,33 +1676,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster disabled. Nonmaster member ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" will be reset to factory-default settings.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" will be reset to factory-default settings.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Cluster disabled. Nonmaster member %{watchguard_firebox.log.member_id} will be reset to factory-default settings.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3095,25 +1689,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Non-master member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" will be reset to factory-default settings due to a critical cluster configuration change.") else { break 'dissect false };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" will be reset to factory-default settings due to a critical cluster configuration change.") else { break 'dissect false };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Non-master member %{watchguard_firebox.log.member_id} will be reset to factory-default settings due to a critical cluster configuration change.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3126,33 +1702,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster master ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find(" was unable to issue a device discovery message.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" was unable to issue a device discovery message.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Cluster master %{watchguard_firebox.log.master_id} was unable to issue a device discovery message.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3166,29 +1716,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Member %{watchguard_firebox.log.member_id} is %{}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3201,29 +1730,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster enabled on member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Cluster enabled on member %{watchguard_firebox.log.member_id}.%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3236,30 +1747,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster disabled on cluster master ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Cluster disabled on cluster master %{watchguard_firebox.log.master_id}.%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3272,33 +1764,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Non-master cluster member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(
-                        " was removed from cluster, and will be reset to factory-default settings.",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(
-                        " was removed from cluster, and will be reset to factory-default settings.",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Non-master cluster member %{watchguard_firebox.log.member_id} was removed from cluster, and will be reset to factory-default settings.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3311,30 +1777,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Failed to reset cluster member ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to factory-default settings.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to factory-default settings.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Failed to reset cluster member %{watchguard_firebox.log.member_id} to factory-default settings.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3347,41 +1790,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Master ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" detected loss of heartbeat from member ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" detected loss of heartbeat from member ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", cluster channel is up.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", cluster channel is up.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Master %{watchguard_firebox.log.master_id} detected loss of heartbeat from member %{watchguard_firebox.log.member_id}, cluster channel is up.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3394,41 +1803,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Master ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed over to member ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed over to member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", which has a greater Weighted Average Index.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(", which has a greater Weighted Average Index.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Master %{watchguard_firebox.log.master_id} failed over to member %{watchguard_firebox.log.member_id}, which has a greater Weighted Average Index.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3441,30 +1816,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" changed role to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" changed role to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.role", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Member %{watchguard_firebox.log.member_id} changed role to %{watchguard_firebox.log.role}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3477,38 +1829,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Monitored interface ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" link is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" link is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.link_state", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Monitored interface %{watchguard_firebox.log.interface_name} link is %{watchguard_firebox.log.link_state}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3537,32 +1858,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Master ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" initiated failover by administrator request.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" initiated failover by administrator request.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Master %{watchguard_firebox.log.master_id} initiated failover by administrator request.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3575,36 +1871,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Cannot initiate failover from master ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to member ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" due to higher Weighted Average Index on current master or backup master is unreachable.") else { break 'dissect false };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" due to higher Weighted Average Index on current master or backup master is unreachable.") else { break 'dissect false };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Cannot initiate failover from master %{watchguard_firebox.log.master_id} to member %{watchguard_firebox.log.member_id} due to higher Weighted Average Index on current master or backup master is unreachable.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3617,39 +1884,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster failover due to interface ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" link ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" link ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" event.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.link_state", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" event.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Cluster failover due to interface %{watchguard_firebox.log.interface_name} link %{watchguard_firebox.log.link_state} event.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3662,39 +1897,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" changed role from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" changed role from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.role", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.updated_role", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Cluster member %{watchguard_firebox.log.member_id} changed role from %{watchguard_firebox.log.role} to %{watchguard_firebox.log.updated_role}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3708,48 +1911,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Full state synchronization from master ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to backup master ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to backup master ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Full state synchronization from master %{watchguard_firebox.log.master_id} to backup master %{watchguard_firebox.log.member_id} %{}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3762,50 +1924,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Master ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed-over to member ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.master_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed-over to member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" due to a link-down event on interface ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" due to a link-down event on interface ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Master %{watchguard_firebox.log.master_id} failed-over to member %{watchguard_firebox.log.member_id} due to a link-down event on interface %{watchguard_firebox.log.interface_name}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3818,34 +1937,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" added feature key '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.user_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" added feature key '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.feature_key", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{watchguard_firebox.log.user_name} added feature key '%{watchguard_firebox.log.feature_key}'%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3858,34 +1950,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" removed feature key '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.user_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" removed feature key '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.feature_key", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{watchguard_firebox.log.user_name} removed feature key '%{watchguard_firebox.log.feature_key}'%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3898,42 +1963,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Moved ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" from position ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.policy_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" from position ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.old_policy_position",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.new_policy_position", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Moved %{watchguard_firebox.log.policy_name} from position %{watchguard_firebox.log.old_policy_position} to %{watchguard_firebox.log.new_policy_position}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -3946,56 +1976,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Authentication of ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" user [") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.user_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" user [") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("] from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" was accepted") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" was accepted") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Authentication of %{watchguard_firebox.log.user_type} user [%{_tmp_user}] from %{watchguard_firebox.log.ip_address} was accepted%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("watchguard_firebox.log.msg_id")
             && ["1100-0005"].contains(&event.get_str("watchguard_firebox.log.msg_id").unwrap_or(""))
@@ -4004,48 +1989,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Authentication of ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" user [") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.user_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" user [") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("] from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" was rejected, ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" was rejected, ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Authentication of %{watchguard_firebox.log.user_type} user [%{_tmp_user}] from %{watchguard_firebox.log.ip_address} was rejected, %{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4058,30 +2002,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("User ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" is unlocked ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" is unlocked ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.unlocked_by", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "User %{_tmp_user} is unlocked %{watchguard_firebox.log.unlocked_by}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4094,47 +2019,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("User ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" is locked out ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" is locked out ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" after ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.lockout_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" after ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" login failures") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.failure_count", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" login failures") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("User %{_tmp_user} is locked out %{watchguard_firebox.log.lockout_type} after %{watchguard_firebox.log.failure_count} login failures%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4147,40 +2032,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Authentication of BOVPN TLS client [")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.client_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("] from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" was rejected, ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" was rejected, ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Authentication of BOVPN TLS client [%{watchguard_firebox.log.client_name}] from %{watchguard_firebox.log.ip_address} was rejected, %{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4193,38 +2045,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Authentication error. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" for ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.error", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" for ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.user_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Authentication error. %{watchguard_firebox.log.error} for %{watchguard_firebox.log.user_name}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4237,33 +2058,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Authentication of user [") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining
-                        .find("] failed. Both primary and secondary servers are unavailable.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(
-                        "] failed. Both primary and secondary servers are unavailable.",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Authentication of user [%{_tmp_user}] failed. Both primary and secondary servers are unavailable.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4276,34 +2071,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Authentication of firewall user [")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining
-                        .find("] failed. RADIUS authentication method MSCHAP_V1 is not supported.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(
-                        "] failed. RADIUS authentication method MSCHAP_V1 is not supported.",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Authentication of firewall user [%{_tmp_user}] failed. RADIUS authentication method MSCHAP_V1 is not supported.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4316,31 +2084,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Firebox connected to the SSO agent at ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" successfully.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" successfully.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Firebox connected to the SSO agent at %{watchguard_firebox.log.ip_address} successfully.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4353,40 +2097,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Firebox failed to connect to the SSO agent at ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(". Reason: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(". Reason: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reason", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Firebox failed to connect to the SSO agent at %{watchguard_firebox.log.ip_address}. Reason: %{watchguard_firebox.log.reason}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4400,25 +2111,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" Log Server at ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Log Server at ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.ip_address", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{} Log Server at %{watchguard_firebox.log.ip_address}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4528,32 +2222,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Certificate (subject=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(") is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.certificate_subject",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(") is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Certificate (subject=%{watchguard_firebox.log.certificate_subject}) is %{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4566,23 +2239,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix(
-                        "RapidDeploy configuration from a USB drive was not applied: ",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.message", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("RapidDeploy configuration from a USB drive was not applied: %{watchguard_firebox.log.message}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4595,23 +2252,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("RapidDeploy package was not applied: ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "RapidDeploy package was not applied: %{watchguard_firebox.log.reason}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4640,21 +2285,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("System boot up at ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.bootup_time", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "System boot up at %{watchguard_firebox.log.bootup_time}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4667,46 +2302,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("LIVESECURITY' feature expired (")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(") prior to package release date (") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.feature_expiration_date",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(") prior to package release date (")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.package_release_time",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("LIVESECURITY' feature expired (%{watchguard_firebox.log.feature_expiration_date}) prior to package release date (%{watchguard_firebox.log.package_release_time})%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4719,30 +2315,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("System upgrade to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" successful, ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.software_version", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" successful, ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reboot_status", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("System upgrade to %{watchguard_firebox.log.software_version} successful, %{watchguard_firebox.log.reboot_status}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4755,32 +2328,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("System is automatically rebooting at ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reboot_hour", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reboot_second", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("System is automatically rebooting at %{watchguard_firebox.log.reboot_hour}:%{watchguard_firebox.log.reboot_second}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4793,33 +2341,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("System time changed from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.previous_system_time",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.new_system_time", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("System time changed from %{watchguard_firebox.log.previous_system_time} to %{watchguard_firebox.log.new_system_time}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4832,39 +2354,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Device ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" restore from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.restore_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" restore from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" image initiated, ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.image_source", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" image initiated, ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reboot_option", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Device %{watchguard_firebox.log.restore_type} restore from %{watchguard_firebox.log.image_source} image initiated, %{watchguard_firebox.log.reboot_option}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4877,38 +2367,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Device ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" restore from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.restore_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" restore from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" succeeded") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.image_source", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" succeeded") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Device %{watchguard_firebox.log.restore_type} restore from %{watchguard_firebox.log.image_source} succeeded%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4937,21 +2396,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("System upgrade failed: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "System upgrade failed: %{watchguard_firebox.log.reason}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4964,22 +2413,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("System integrity check failed. ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "System integrity check failed. %{watchguard_firebox.log.reason}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -4992,23 +2430,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix(
-                        "System integrity check could not complete because of an error. ",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("System integrity check could not complete because of an error. %{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5021,48 +2443,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Management user ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.operation", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.subsystem", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Management user %{_tmp_user} from %{watchguard_firebox.log.ip_address} %{watchguard_firebox.log.operation} %{watchguard_firebox.log.subsystem}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5075,84 +2456,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" IPSec tunnel is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" IPSec tunnel is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(". local:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.action", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(". local:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" remote:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_mask_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" remote:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" inSA:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.remote_mask_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" inSA:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" outSA:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.in_spi", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" outSA:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" role:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.out_spi", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" role:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.negotiation_role", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("'%{watchguard_firebox.log.gateway}' %{watchguard_firebox.log.tunnel_type} IPSec tunnel is %{watchguard_firebox.log.action}. local:%{watchguard_firebox.log.local_mask_ip} remote:%{watchguard_firebox.log.remote_mask_ip} inSA:%{watchguard_firebox.log.in_spi} outSA:%{watchguard_firebox.log.out_spi} role:%{watchguard_firebox.log.negotiation_role}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5165,54 +2469,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("VPN (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(") connection by user ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.vpn_connection_type",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(") connection by user ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find(" failed to meet TDR Host Sensor Enforcement requirement: ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix(" failed to meet TDR Host Sensor Enforcement requirement: ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.reason", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("VPN (%{watchguard_firebox.log.vpn_connection_type}) connection by user %{_tmp_user} failed to meet TDR Host Sensor Enforcement requirement: %{watchguard_firebox.log.reason}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5225,45 +2482,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("VPN (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(") connection by user ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.vpn_connection_type",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(") connection by user ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find(" met all TDR Host Sensor Enforcement requirements.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix(" met all TDR Host Sensor Enforcement requirements.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("VPN (%{watchguard_firebox.log.vpn_connection_type}) connection by user %{_tmp_user} met all TDR Host Sensor Enforcement requirements.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5277,46 +2496,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Mobile device ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(": user ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.device_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(": user ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Mobile device %{watchguard_firebox.log.device_id}: user %{_tmp_user} %{}.%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5329,38 +2513,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Mobile device ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(": session for user ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.device_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(": session for user ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" is recreated.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" is recreated.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Mobile device %{watchguard_firebox.log.device_id}: session for user %{_tmp_user} is recreated.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5373,71 +2526,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Mobile device ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(": device authorization agreement (version ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.device_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(": device authorization agreement (version ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(") is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.version_number", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(") is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" by user ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.action", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" by user ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" on ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.user_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" on ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.user_response_time",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Mobile device %{watchguard_firebox.log.device_id}: device authorization agreement (version %{watchguard_firebox.log.version_number}) is %{watchguard_firebox.log.action} by user %{watchguard_firebox.log.user_name} on %{watchguard_firebox.log.user_response_time}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -5458,29 +2547,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Mobile device ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.device_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Mobile device %{watchguard_firebox.log.device_id} %{}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -6284,11 +3352,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.remove("_ingest");
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("watchguard_firebox.log.reboot_second") {
@@ -6548,6 +3611,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("watchguard_firebox.log.body")
         .filter(|v| !painless_is_empty_value(v))
@@ -7261,7 +4329,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("watchguard_firebox.log.msg_id")
             && ["3000-0029", "3000-002A"]
@@ -7271,29 +4339,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IP address ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IP address %{watchguard_firebox.log.ip_address} %{}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7306,41 +4353,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Route look up on HTTP redirect host ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" for policy \"") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" for policy \"") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\" failed, local redirect may not work") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.policy_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("\" failed, local redirect may not work")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Route look up on HTTP redirect host %{watchguard_firebox.log.ip_address} for policy \"%{watchguard_firebox.log.policy_name}\" failed, local redirect may not work%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7353,23 +4366,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Idle timeout has occurred for blocked site ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.ip_address", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Idle timeout has occurred for blocked site %{watchguard_firebox.log.ip_address}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7382,30 +4379,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("User ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" used ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" used ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.quota_info", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "User %{_tmp_user} used %{watchguard_firebox.log.quota_info}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7418,21 +4396,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Verify ARP entry for host at ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.ip_address", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Verify ARP entry for host at %{watchguard_firebox.log.ip_address}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7461,21 +4429,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Initiating GARP for ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.dev_name", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Initiating GARP for %{watchguard_firebox.log.dev_name}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7488,21 +4443,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Adding bridge ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.dev_name", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Adding bridge %{watchguard_firebox.log.dev_name}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7515,60 +4457,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] Sending interface status event, logical=")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.dev_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("] Sending interface status event, logical=")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" link=") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.logical", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" link=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ip=") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.link", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ip=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" mask=") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" mask=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.mask", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[%{watchguard_firebox.log.dev_name}] Sending interface status event, logical=%{watchguard_firebox.log.logical} link=%{watchguard_firebox.log.link} ip=%{watchguard_firebox.log.ip_address} mask=%{watchguard_firebox.log.mask}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7581,33 +4470,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] Sending interface status event for link ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.dev_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("] Sending interface status event for link ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.link", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[%{watchguard_firebox.log.dev_name}] Sending interface status event for link %{watchguard_firebox.log.link}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7620,47 +4483,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" (") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.dev_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")] External Interface ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")] External Interface ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" IP address") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.operation", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" IP address") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[%{watchguard_firebox.log.dev_name} (%{watchguard_firebox.log.interface_name})] External Interface %{watchguard_firebox.log.operation} IP address%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7673,41 +4496,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" (") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.dev_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")] Ignoring unknown address operation ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(")] Ignoring unknown address operation ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.operation", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[%{watchguard_firebox.log.dev_name} (%{watchguard_firebox.log.interface_name})] Ignoring unknown address operation %{watchguard_firebox.log.operation}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7720,22 +4509,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[Cluster] Traffic signal become ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.status", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "[Cluster] Traffic signal become %{watchguard_firebox.log.status}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7749,29 +4527,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[Cluster] ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" role ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" role ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.cluster_role", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "[Cluster] %{} role %{watchguard_firebox.log.cluster_role}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7784,30 +4544,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("[ECMP] Fix up ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" multipath gateway successfully") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.num", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" multipath gateway successfully")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "[ECMP] Fix up %{watchguard_firebox.log.num} multipath gateway successfully%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7820,29 +4561,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Updating ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" secondary IP (s) setting") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" secondary IP (s) setting") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Updating %{watchguard_firebox.log.interface_name} secondary IP (s) setting%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7855,32 +4578,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix(
-                        "[Cluster] Clean up stale IP connections with expired address ",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" for PPPoE interface ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.ip_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" for PPPoE interface ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.dev_name", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("[Cluster] Clean up stale IP connections with expired address %{watchguard_firebox.log.ip_address} for PPPoE interface %{watchguard_firebox.log.dev_name}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7893,21 +4591,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Capture stopped, ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Capture stopped, %{watchguard_firebox.log.reason}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7920,38 +4605,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Response from server: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" (") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.response", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.return_code", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Response from server: %{watchguard_firebox.log.response} (%{watchguard_firebox.log.return_code})%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7964,30 +4618,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Resolved domain ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.domain", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.dns_ip_address", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Resolved domain %{watchguard_firebox.log.domain} to %{watchguard_firebox.log.dns_ip_address}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8001,34 +4632,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" to: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" / ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.server_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" / ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.server_ip", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{} to: %{watchguard_firebox.log.server_name} / %{watchguard_firebox.log.server_ip}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8041,22 +4645,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Activating DynDNS on interface: ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.interface_name", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Activating DynDNS on interface: %{watchguard_firebox.log.interface_name}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8069,21 +4662,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Could not resolve server: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.server_name", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Could not resolve server: %{watchguard_firebox.log.server_name}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8096,39 +4679,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Could not connect to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" / ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.server_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" / ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.server_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Could not connect to %{watchguard_firebox.log.server_name} / %{watchguard_firebox.log.server_ip}, %{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8141,34 +4692,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" server: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" server: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" / ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.server_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" / ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.server_ip", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{} server: %{watchguard_firebox.log.server_name} / %{watchguard_firebox.log.server_ip}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8181,34 +4705,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" server ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" server ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" / ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.server_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" / ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.server_ip", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{} server %{watchguard_firebox.log.server_name} / %{watchguard_firebox.log.server_ip}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8221,30 +4718,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Invalid response from server (")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(")") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.return_code", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(")") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Invalid response from server (%{watchguard_firebox.log.return_code})%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8257,21 +4735,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Next update is on ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.next_update_time", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Next update is on %{watchguard_firebox.log.next_update_time}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8284,30 +4752,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Sending update request (") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" bytes): ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.bytes", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" bytes): ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.content", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Sending update request (%{watchguard_firebox.log.bytes} bytes): %{watchguard_firebox.log.content}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8364,39 +4809,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Device ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" restore from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.restore_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" restore from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" image failed ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.image_source", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" image failed ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Device %{watchguard_firebox.log.restore_type} restore from %{watchguard_firebox.log.image_source} image failed %{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8409,23 +4822,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Creation of USB auto restore image failed ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Creation of USB auto restore image failed %{watchguard_firebox.log.reason}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8438,22 +4839,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("USB drive format operation was ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.result", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "USB drive format operation was %{watchguard_firebox.log.result}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8466,33 +4856,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" system diagnostic file to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" system diagnostic file to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.device", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "%{} system diagnostic file to %{watchguard_firebox.log.device} failed%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8505,33 +4873,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" system diagnostic file to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" system diagnostic file to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" successfully") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.device", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" successfully") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{} system diagnostic file to %{watchguard_firebox.log.device} successfully%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8544,33 +4886,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("System backup to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.destination_device",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("System backup to %{watchguard_firebox.log.destination_device} failed %{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8583,57 +4899,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" Virtual Router with cluster ID ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" Virtual Router with cluster ID ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" changed state to master due to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.cluster_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" changed state to master due to ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find(" second notification gap from current master with IP ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.notification_gap_duration",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix(" second notification gap from current master with IP ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.ip_address", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Member %{watchguard_firebox.log.member_id} Virtual Router with cluster ID %{watchguard_firebox.log.cluster_id} changed state to master due to %{watchguard_firebox.log.notification_gap_duration} second notification gap from current master with IP %{watchguard_firebox.log.ip_address}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8662,41 +4928,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" received updated configuration; version ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" received updated configuration; version ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.version", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Cluster member %{watchguard_firebox.log.member_id} received updated configuration; version %{watchguard_firebox.log.version}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8709,30 +4941,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster channel from member ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to master is ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.member_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to master is ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.state", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Cluster channel from member %{watchguard_firebox.log.member_id} to master is %{watchguard_firebox.log.state}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8753,30 +4962,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Virtual Router with cluster ID ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.cluster_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Virtual Router with cluster ID %{watchguard_firebox.log.cluster_id} %{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8790,29 +4980,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Cluster interface ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.interface_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "Cluster interface %{watchguard_firebox.log.interface_name} %{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8855,63 +5027,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKE phase-1 negotiation from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("_tmp_msg", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKE phase-1 negotiation from %{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} to %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed. %{_tmp_msg}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8938,63 +5054,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKE phase-2 negotiation from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("_tmp_msg", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKE phase-2 negotiation from %{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} to %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed. %{_tmp_msg}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9008,51 +5068,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Remote gateway '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' with IP ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' with IP ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("_tmp_msg", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Remote gateway '%{watchguard_firebox.log.gateway_endpoint}' with IP %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} %{_tmp_msg}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9073,51 +5089,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Dropped IKEv2 ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" message from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.exchange_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" message from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(". ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(". ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("_tmp_msg", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Dropped IKEv2 %{watchguard_firebox.log.exchange_type} message from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port}. %{_tmp_msg}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9154,72 +5126,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKEv2 ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" exchange from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.exchange_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" exchange from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("_tmp_msg", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKEv2 %{watchguard_firebox.log.exchange_type} exchange from %{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} to %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed. %{_tmp_msg}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9232,38 +5139,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Could not read ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" certificate with [") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.certificate_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" certificate with [") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("] ID") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.certificate_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("] ID") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Could not read %{watchguard_firebox.log.certificate_type} certificate with [%{watchguard_firebox.log.certificate_id}] ID%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9276,42 +5152,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Virtual IP address from '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining
-                        .find("' address pool is not available for Mobile VPN with IPSec user '")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.pool_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(
-                        "' address pool is not available for Mobile VPN with IPSec user '",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Virtual IP address from '%{watchguard_firebox.log.pool_name}' address pool is not available for Mobile VPN with IPSec user '%{_tmp_user}'%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9325,38 +5166,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' exchange type. ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.exchange_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' exchange type. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}' Reason=Received '%{watchguard_firebox.log.exchange_type}' exchange type. %{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9369,48 +5179,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received DH group ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received DH group ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received_value", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected_value", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}' Reason=Received DH group %{watchguard_firebox.log.received_value}, expecting %{watchguard_firebox.log.expected_value}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("watchguard_firebox.log.msg_id")
             && ["0208-0001"].contains(&event.get_str("watchguard_firebox.log.msg_id").unwrap_or(""))
@@ -9419,89 +5192,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" phase-1 ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" phase-1 ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" completed successfully as ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.negotiation_mode", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" completed successfully as ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" for '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.negotiation_role", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" for '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' gateway endpoint. localgw:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' gateway endpoint. localgw:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" remotegw:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" remotegw:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" SA ID:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" SA ID:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.p1_sa_id", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{watchguard_firebox.log.tunnel_type} phase-1 %{watchguard_firebox.log.negotiation_mode} completed successfully as %{watchguard_firebox.log.negotiation_role} for '%{watchguard_firebox.log.gateway_endpoint}' gateway endpoint. localgw:%{watchguard_firebox.log.source_ip}:%{watchguard_firebox.log.source_port} remotegw:%{watchguard_firebox.log.destination_ip}:%{watchguard_firebox.log.destination_port} SA ID:%{watchguard_firebox.log.p1_sa_id}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9514,39 +5205,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received hash ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received hash ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}' Reason=Received hash %{watchguard_firebox.log.received}, expecting %{watchguard_firebox.log.expected}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9559,70 +5218,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find("'. Reason=Received message on wrong interface '")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("'. Reason=Received message on wrong interface '")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' (index:") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.received_interface",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' (index:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("). Expecting it to be received on '") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.received_interface_index",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("). Expecting it to be received on '")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'.") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.expected_interface",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=Received message on wrong interface '%{watchguard_firebox.log.received_interface}' (index:%{watchguard_firebox.log.received_interface_index}). Expecting it to be received on '%{watchguard_firebox.log.expected_interface}'.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9636,21 +5232,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Reason=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Reason=%{watchguard_firebox.log.reason}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9670,30 +5253,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}' Reason=%{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9706,39 +5266,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received encryption ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received encryption ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}' Reason=Received encryption %{watchguard_firebox.log.received}, expecting %{watchguard_firebox.log.expected}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9751,42 +5279,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received authentication method ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("' Reason=Received authentication method ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}' Reason=Received authentication method %{watchguard_firebox.log.received}, expecting %{watchguard_firebox.log.expected}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9799,40 +5292,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received AES key length ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received AES key length ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received_value", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected_value", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}' Reason=Received AES key length %{watchguard_firebox.log.received_value}, expecting %{watchguard_firebox.log.expected_value}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9845,34 +5305,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find("' Reason=Failed to get ID information from certificate ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix("' Reason=Failed to get ID information from certificate ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.certificate_id", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}' Reason=Failed to get ID information from certificate %{watchguard_firebox.log.certificate_id}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9885,59 +5318,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Reason=Received IKE message on wrong interface '")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'(index:") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.received_interface",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'(index:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("). Expecting it to be received on '") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.received_interface_index",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("). Expecting it to be received on '")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'.") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.expected_interface",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Reason=Received IKE message on wrong interface '%{watchguard_firebox.log.received_interface}'(index:%{watchguard_firebox.log.received_interface_index}). Expecting it to be received on '%{watchguard_firebox.log.expected_interface}'.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9966,57 +5347,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKE phase-1 negotiation from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.source_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_ip", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. - ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.destination_port", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. - ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKE phase-1 negotiation from %{watchguard_firebox.log.source_ip}:%{watchguard_firebox.log.source_port} to %{watchguard_firebox.log.destination_ip}:%{watchguard_firebox.log.destination_port} failed. - %{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10029,76 +5360,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKEv2 exchange from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=No response for ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=No response for ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" message. Check the connection between the local and remote gateway endpoints.") else { break 'dissect false };
-                    captured.push(("watchguard_firebox.log.msg_info", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" message. Check the connection between the local and remote gateway endpoints.") else { break 'dissect false };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKEv2 exchange from %{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} to %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed. GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=No response for %{watchguard_firebox.log.msg_info} message. Check the connection between the local and remote gateway endpoints.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10111,55 +5373,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Received '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' message from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.info_msg", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' message from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" for '") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" for '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' gateway endpoint. Check VPN IKE diagnostic log messages on the remote gateway endpoint for more information.") else { break 'dissect false };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' gateway endpoint. Check VPN IKE diagnostic log messages on the remote gateway endpoint for more information.") else { break 'dissect false };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Received '%{watchguard_firebox.log.info_msg}' message from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} for '%{watchguard_firebox.log.gateway_endpoint}' gateway endpoint. Check VPN IKE diagnostic log messages on the remote gateway endpoint for more information.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10172,50 +5386,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received protocol '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received protocol '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Expecting '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received_proto", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Expecting '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' in phase-2 proposal.") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.expected_protocol",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' in phase-2 proposal.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}' Reason=Received protocol '%{watchguard_firebox.log.received_proto}'. Expecting '%{watchguard_firebox.log.expected_protocol}' in phase-2 proposal.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10228,40 +5399,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received AH authentication ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received AH authentication ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}' Reason=Received AH authentication %{watchguard_firebox.log.received}, expecting %{watchguard_firebox.log.expected}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10274,40 +5412,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received ESP encryption ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received ESP encryption ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}' Reason=Received ESP encryption %{watchguard_firebox.log.received}, expecting %{watchguard_firebox.log.expected}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10320,40 +5425,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received PFS DH group ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received PFS DH group ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received_value", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected_value", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}' Reason=Received PFS DH group %{watchguard_firebox.log.received_value}, expecting %{watchguard_firebox.log.expected_value}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10366,41 +5438,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received ESP authentication ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("' Reason=Received ESP authentication ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}' Reason=Received ESP authentication %{watchguard_firebox.log.received}, expecting %{watchguard_firebox.log.expected}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10413,40 +5451,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' Reason=Received AES key length ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' Reason=Received AES key length ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received_value", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.expected_value", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}' Reason=Received AES key length %{watchguard_firebox.log.received_value}, expecting %{watchguard_firebox.log.expected_value}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10459,43 +5464,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Gateway='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining
-                        .find("' Reason=No matching tunnel route for peer proposed local:")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix("' Reason=No matching tunnel route for peer proposed local:")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" remote:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tr_local", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" remote:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.tr_remote", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Gateway='%{watchguard_firebox.log.gateway}' Reason=No matching tunnel route for peer proposed local:%{watchguard_firebox.log.tr_local} remote:%{watchguard_firebox.log.tr_remote}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10509,33 +5478,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" message. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" message. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" retries left") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.retry_count", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" retries left") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "%{} message. %{watchguard_firebox.log.retry_count} retries left%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10549,29 +5496,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("presumed dead due to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failure. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failure. ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.action", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "presumed dead due to %{} failure. %{watchguard_firebox.log.action}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10584,35 +5513,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Rejected MUVPN IPSec user from ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(
-                        " because maximum allowed user connections has been reached. Maximum:",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(
-                        " because maximum allowed user connections has been reached. Maximum:",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.max_user_connection", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Rejected MUVPN IPSec user from %{watchguard_firebox.log.peer_address} because maximum allowed user connections has been reached. Maximum:%{watchguard_firebox.log.max_user_connection}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10625,61 +5526,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Rejected ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" because '") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" because '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' is not the preferred IKE gateway endpoint.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("' is not the preferred IKE gateway endpoint.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Rejected %{} from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} because '%{watchguard_firebox.log.gateway_endpoint}' is not the preferred IKE gateway endpoint.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10692,54 +5539,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Received IKE message from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining
-                        .find(" for unknown P1 SA. Sending delete message to remote gateway '")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(
-                        " for unknown P1 SA. Sending delete message to remote gateway '",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Received IKE message from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} for unknown P1 SA. Sending delete message to remote gateway '%{watchguard_firebox.log.gateway}'.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10752,55 +5552,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Received '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' message from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.info_msg", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' message from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" for '") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" for '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' tunnel. Check VPN IKE diagnostic log messages on the remote gateway endpoint for more information.") else { break 'dissect false };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' tunnel. Check VPN IKE diagnostic log messages on the remote gateway endpoint for more information.") else { break 'dissect false };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Received '%{watchguard_firebox.log.info_msg}' message from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} for '%{watchguard_firebox.log.tunnel_name}' tunnel. Check VPN IKE diagnostic log messages on the remote gateway endpoint for more information.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10813,32 +5565,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining
-                        .strip_prefix("Dropped a simultaneous phase-2 negotiation from the peer ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.peer_address_port", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Dropped a simultaneous phase-2 negotiation from the peer %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10851,52 +5578,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Received XAuth failed notification from ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(". Group:'") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(". Group:'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Received XAuth failed notification from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port}. Group:'%{watchguard_firebox.log.gateway}'%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10910,55 +5592,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("Rejected phase-1 authentication method ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.authentication_method",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Rejected phase-1 authentication method %{watchguard_firebox.log.authentication_method} from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port}, %{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10971,43 +5605,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("XAuth negotiation from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed due to a mismatched XAuthMode.") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(" failed due to a mismatched XAuthMode.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("XAuth negotiation from %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed due to a mismatched XAuthMode.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11020,32 +5618,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix(
-                        "MUVPN user authentication failed due to unresponsive peer at ",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.peer_address_port", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("MUVPN user authentication failed due to unresponsive peer at %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11058,32 +5631,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("MUVPN user '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' is authenticated without group information.")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("' is authenticated without group information.")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "MUVPN user '%{_tmp_user}' is authenticated without group information.%{}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11096,38 +5648,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("MUVPN user '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' is a member of '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' is a member of '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' group.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.group_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' group.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("MUVPN user '%{_tmp_user}' is a member of '%{watchguard_firebox.log.group_name}' group.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11140,41 +5661,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=IKE SA is in ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=IKE SA is in ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" state.") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.ikev2_ikesa_state",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" state.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=IKE SA is in %{watchguard_firebox.log.ikev2_ikesa_state} state.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11187,41 +5674,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Gateway-Endpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=Waiting for the ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=Waiting for the ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" user authentication result.") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.user_auth_protocol",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" user authentication result.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Gateway-Endpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=Waiting for the %{watchguard_firebox.log.user_auth_protocol} user authentication result.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11234,34 +5687,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining
-                        .strip_prefix("Reason=IKE SA not found to handle message with message ID ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.received_message_id",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Reason=IKE SA not found to handle message with message ID %{watchguard_firebox.log.received_message_id}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11274,45 +5700,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Reason='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining
-                        .find("' gateway endpoint not found to handle message with message ID ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(
-                        "' gateway endpoint not found to handle message with message ID ",
-                    ) else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.received_message_id",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Reason='%{watchguard_firebox.log.gateway_endpoint}' gateway endpoint not found to handle message with message ID %{watchguard_firebox.log.received_message_id}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11325,39 +5713,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=Invalid message ID in ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=Invalid message ID in ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" message.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.req_or_resp", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" message.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=Invalid message ID in %{watchguard_firebox.log.req_or_resp} message.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11399,42 +5755,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find("'. Reason=Received unacceptable traffic selector in ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix("'. Reason=Received unacceptable traffic selector in ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.msg_info", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=Received unacceptable traffic selector in %{watchguard_firebox.log.msg_info}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11447,50 +5768,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=Received authentication method ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("'. Reason=Received authentication method ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.received", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", expecting ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.expected", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=Received authentication method %{watchguard_firebox.log.received}, expecting %{watchguard_firebox.log.expected}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11503,38 +5781,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=Received ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=Received ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" message.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.notify_msg", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" message.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}'. Reason=Received %{watchguard_firebox.log.notify_msg} message.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11547,38 +5794,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=Received ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=Received ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" message.") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.notify_msg", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" message.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=Received %{watchguard_firebox.log.notify_msg} message.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11591,41 +5807,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=Peer proposed invalid SPI in ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix("'. Reason=Peer proposed invalid SPI in ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.msg_info", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}'. Reason=Peer proposed invalid SPI in %{watchguard_firebox.log.msg_info}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11638,60 +5820,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("_tmp_msg") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find("'. Reason=Could not find child SA by received SPI ")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix("'. Reason=Could not find child SA by received SPI ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" in ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.spi", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" in ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.msg_info", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Tunnel='%{watchguard_firebox.log.tunnel_name}'. Reason=Could not find child SA by received SPI %{watchguard_firebox.log.spi} in %{watchguard_firebox.log.msg_info}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("watchguard_firebox.log.msg_id")
             && ["2500-0000", "2500-0001"]
@@ -11777,91 +5910,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) =
-                        remaining.strip_prefix("IKEv2 IKE SA established successfully as ")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" for '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.exchange_role", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" for '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("' gateway endpoint. local-gw:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("' gateway endpoint. local-gw:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" remote-gw:") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" remote-gw:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" SA ID:") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" SA ID:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(".") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.sa_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(".") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKEv2 IKE SA established successfully as %{watchguard_firebox.log.exchange_role} for '%{watchguard_firebox.log.gateway_endpoint}' gateway endpoint. local-gw:%{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} remote-gw:%{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} SA ID:%{watchguard_firebox.log.sa_id}.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11932,45 +5981,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" user '") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" user '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("', virtual IP address '") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp_user", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("', virtual IP address '") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'.") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.virtual_ip_address",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'.") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{} user '%{_tmp_user}', virtual IP address '%{watchguard_firebox.log.virtual_ip_address}'.%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11983,81 +5994,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKEv2 ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" EAP exchange from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.exchange_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" EAP exchange from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. Gateway-Endpoint='") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. Gateway-Endpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.reason", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKEv2 %{watchguard_firebox.log.exchange_type} EAP exchange from %{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} to %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed. Gateway-Endpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=%{watchguard_firebox.log.reason}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -12070,81 +6007,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKEv2 ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" exchange from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.exchange_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" exchange from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. GatewayEndpoint='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.gateway_endpoint", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.msg_info", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKEv2 %{watchguard_firebox.log.exchange_type} exchange from %{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} to %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed. GatewayEndpoint='%{watchguard_firebox.log.gateway_endpoint}'. Reason=%{watchguard_firebox.log.msg_info}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -12157,81 +6020,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("watchguard_firebox.log.body") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("IKEv2 ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" exchange from ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.exchange_type", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" exchange from ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.local_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" to ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.local_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" to ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(":") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.peer_address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(":") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" failed. Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    captured.push((
-                        "watchguard_firebox.log.peer_address_port",
-                        &remaining[..pos],
-                    ));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" failed. Tunnel='") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("'. Reason=") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("watchguard_firebox.log.tunnel_name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("'. Reason=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("watchguard_firebox.log.msg_info", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("IKEv2 %{watchguard_firebox.log.exchange_type} exchange from %{watchguard_firebox.log.local_address}:%{watchguard_firebox.log.local_address_port} to %{watchguard_firebox.log.peer_address}:%{watchguard_firebox.log.peer_address_port} failed. Tunnel='%{watchguard_firebox.log.tunnel_name}'. Reason=%{watchguard_firebox.log.msg_info}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -12810,6 +6599,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("watchguard_firebox.log.local_address_port") {
@@ -14417,7 +8211,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if event.has_value("watchguard_firebox.log.body") {
@@ -17195,7 +10989,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         !event.has_value("tags")
             || !(event.get("tags").is_some_and(|v| match v {

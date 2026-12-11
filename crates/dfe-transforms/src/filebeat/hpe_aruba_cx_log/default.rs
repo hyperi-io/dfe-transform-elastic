@@ -65,34 +65,6 @@ impl Transform for Default {
                     return Ok(outcome);
                 }
             }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_8(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_9(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_10(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_11(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
             Ok(TransformResult::Continue)
         })(event);
 
@@ -443,49 +415,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("221") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" airflow fan tray ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fan.ft_air_curr", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" airflow fan tray ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" unsupported; this system requires ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fan.ft_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" unsupported; this system requires ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" airflow") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fan.ft_air_req", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" airflow") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.fan.ft_air_curr} airflow fan tray %{aruba.fan.ft_name} unsupported; this system requires %{aruba.fan.ft_air_req} airflow%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -502,30 +437,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("223") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Fan tray ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" FRU EPPROM is incorrectly programmed") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fan.ft_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" FRU EPPROM is incorrectly programmed")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Fan tray %{aruba.fan.ft_name} FRU EPPROM is incorrectly programmed%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -537,48 +454,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("224") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" airflow fan tray ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fan.ft_air_curr", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" airflow fan tray ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" disabled; this system requires ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fan.ft_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" disabled; this system requires ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" airflow") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fan.ft_air_req", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" airflow") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.fan.ft_air_curr} airflow fan tray %{aruba.fan.ft_name} disabled; this system requires %{aruba.fan.ft_air_req} airflow%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -595,30 +476,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("301") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PSU ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" changed state to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.power.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" changed state to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.state", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "PSU %{aruba.power.name} changed state to %{aruba.state}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -630,44 +493,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("302") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PSUs inserted in the system are of ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" types. This is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.power.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" types. This is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" configuration.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.power.support", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" configuration.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("PSUs inserted in the system are of %{aruba.power.type} types. This is %{aruba.power.support} configuration.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -746,35 +577,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("316") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" module ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.power.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" module ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" denied power due to insufficient power. Configured PoE power can be deconfigured to allow card to be granted power.") else { break 'dissect false };
-                captured.push(("aruba.power.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" denied power due to insufficient power. Configured PoE power can be deconfigured to allow card to be granted power.") else { break 'dissect false };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.power.type} module %{aruba.power.name} denied power due to insufficient power. Configured PoE power can be deconfigured to allow card to be granted power.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -795,82 +603,24 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("323") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PSU ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is not supported by the system. Please insert a supported PSU. Refer to the Installation Guide for supported configurations.") else { break 'dissect false };
-                captured.push(("aruba.power.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is not supported by the system. Please insert a supported PSU. Refer to the Installation Guide for supported configurations.") else { break 'dissect false };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("PSU %{aruba.power.name} is not supported by the system. Please insert a supported PSU. Refer to the Installation Guide for supported configurations.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("324") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PSU ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" encountered ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.power.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" encountered ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" fault with 0x") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.power.fault", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" fault with 0x") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" during previous boot.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" during previous boot.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("PSU %{aruba.power.name} encountered %{aruba.power.fault} fault with 0x%{aruba.status} during previous boot.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -970,21 +720,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("605") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Unknown internal vlan policy ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.policy.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Unknown internal vlan policy %{aruba.policy.name}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -996,22 +734,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("606") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Error allocating internal vlan for port ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Error allocating internal vlan for port %{network.vlan.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1023,22 +751,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("607") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Overlapping networks observed for ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("client.ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Overlapping networks observed for %{client.ip}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1080,21 +795,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("801") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Unrecognized sensor type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.temp.type", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Unrecognized sensor type %{aruba.temp.type}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1126,30 +829,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("805") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("System derate changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.temp.old", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.temp.new", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "System derate changed from %{aruba.temp.old} to %{aruba.temp.new}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1183,44 +868,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("808") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Sensor ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.temp.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" limit configuration ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.temp.limit_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" limit configuration ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Sensor %{aruba.temp.name} %{aruba.temp.limit_type} limit configuration %{aruba.status}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1301,75 +954,24 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1005") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.sflow.operation", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" iptable rules for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.sflow.chain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" iptable rules for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to %{aruba.sflow.operation} %{aruba.sflow.chain} iptable rules for %{aruba.port}: %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("1008") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Unable to get netdev for interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Unable to get netdev for interface %{aruba.interface.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1381,22 +983,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1010") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to create KNET filter for: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.error.description", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Failed to create KNET filter for: %{aruba.error.description}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1448,89 +1040,24 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1022") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Failed to get interface statistics for unit ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.unit", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to get interface statistics for unit %{aruba.unit} port %{aruba.port}: %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("1025") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Changed sFlow sampling rate from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.sflow.old_rate", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.sflow.new_rate", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Changed sFlow sampling rate from %{aruba.sflow.old_rate} to %{aruba.sflow.new_rate}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1575,81 +1102,21 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1029") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Add sFlow poller on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with ifIndex ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with ifIndex ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" at interval ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" at interval ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.sflow.intvl", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Add sFlow poller on %{aruba.port} with ifIndex %{aruba.interface.id} at interval %{aruba.sflow.intvl}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("1030") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Remove sFlow poller on") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Remove sFlow poller on%{aruba.interface.id}.%{}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1661,29 +1128,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1031") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Set polling interval of ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on sFlow agent.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.sflow.intvl", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on sFlow agent.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Set polling interval of %{aruba.sflow.intvl} on sFlow agent.%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1695,29 +1145,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1032") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("sFlow sampling mode set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.sflow.mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("sFlow sampling mode set to %{aruba.sflow.mode}.%{}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1729,39 +1159,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1101") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("NTP Association ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ntp.event", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.ntp.server_info", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "NTP Association %{aruba.ntp.event}: %{server.address} %{aruba.ntp.server_info}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1773,35 +1176,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1102") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("NTP Trusted keys ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" and Untrusted keys ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ntp.trusted_keys", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" and Untrusted keys ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.ntp.untrusted_keys", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("NTP Trusted keys %{aruba.ntp.trusted_keys} and Untrusted keys %{aruba.ntp.untrusted_keys}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1868,30 +1248,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1206") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Module rebooted. Reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Boot-ID: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Boot-ID: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("host.boot.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Module rebooted. Reason: %{event.reason}, Boot-ID: %{host.boot.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1903,28 +1265,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1208") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "High system memory usage detected. High memory usage daemons are ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.supportability.daemons", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("High system memory usage detected. High memory usage daemons are %{aruba.supportability.daemons}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1938,34 +1284,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { ["1215", "1216"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" exiting. Reason: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("process.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" exiting. Reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{process.name} exiting. Reason: %{event.reason}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2001,53 +1325,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1225") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Collection of support-files named ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" of type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("file.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" of type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is requested for the module ") else {
-                    break 'dissect false;
-                };
-                captured.push(("file.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is requested for the module ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.supportability.module", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Collection of support-files named %{file.name} of type %{file.type} is requested for the module %{aruba.supportability.module}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -2088,21 +1371,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1235") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Switch boot count is : ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Switch boot count is : %{aruba.status}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2135,21 +1406,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["1305"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("LACP system priority set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.lacp.system_priority", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "LACP system priority set to %{aruba.lacp.system_priority}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2161,21 +1423,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["1307"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("LACP system ID set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.lacp.system_id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("LACP system ID set to %{aruba.lacp.system_id}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2378,22 +1628,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1506") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Packet class programming failed for ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.copp.class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Packet class programming failed for %{aruba.copp.class}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2405,23 +1645,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1507") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Failed to program ingress field processor rule for ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.copp.class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Failed to program ingress field processor rule for %{aruba.copp.class}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2433,22 +1662,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1508") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to program egress rule for ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.copp.class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Failed to program egress rule for %{aruba.copp.class}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2460,23 +1676,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1509") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("CoPP initial initialization failed on slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.slot", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "CoPP initial initialization failed on slot %{aruba.slot}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2488,23 +1693,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1510") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("CoPP final initialization failed on slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.slot", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("CoPP final initialization failed on slot %{aruba.slot}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2516,22 +1707,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1511") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("CoPP deinitialization failed on slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.slot", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("CoPP deinitialization failed on slot %{aruba.slot}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2543,74 +1721,24 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1512") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Failed to configure hardware for CoPP on slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" class ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.slot", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" class ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.copp.class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to configure hardware for CoPP on slot %{aruba.slot} class %{aruba.copp.class}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("1513") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Failed to retrieve CoPP statistics from slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" class ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.slot", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" class ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.copp.class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to retrieve CoPP statistics from slot %{aruba.slot} class %{aruba.copp.class}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -2649,30 +1777,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["1703"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", configured administratively ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", configured administratively ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.state", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Interface %{aruba.interface.id}, configured administratively %{aruba.state}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2684,30 +1794,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["1704"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to create ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for layer 3 interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for layer 3 interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Failed to create %{network.vlan.id} for layer 3 interface %{aruba.interface.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -2827,90 +1919,24 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("15804") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", configured with ipv4 unnumbered address ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(", configured with ipv4 unnumbered address ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", lender interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("host.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", lender interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Interface %{aruba.interface.name}, configured with ipv4 unnumbered address %{host.ip}, lender interface %{aruba.port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15805") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("ipv4 unnumbered address ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" deleted from interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("host.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" deleted from interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", lender interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", lender interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("ipv4 unnumbered address %{host.ip} deleted from interface %{aruba.interface.name}, lender interface %{aruba.port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -2924,6 +1950,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("1802") };
     if _cond {
         if let Some(input) = event.get_string("message") {
@@ -2949,21 +1980,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1804") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Delete ecmp egress object ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.ecmp.egressid", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Delete ecmp egress object %{aruba.ecmp.egressid}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -3010,46 +2029,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("1909") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Invalid DHCP configuration: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" provided on DHCP Server instance running on VRF ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.dhcp.config", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" provided on DHCP Server instance running on VRF ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Ignoring this config.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vrf.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Ignoring this config.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Invalid DHCP configuration: %{aruba.dhcp.config} provided on DHCP Server instance running on VRF %{aruba.vrf.name}. Ignoring this config.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3080,21 +2065,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["2005"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Bad reconfiguration request: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.mstp.reconfig_parameter", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Bad reconfiguration request: %{aruba.mstp.reconfig_parameter}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -3177,44 +2153,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["2019"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("spanning tree mode changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.mstp.old_mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", it will trigger the reconvergence") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.mstp.new_mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", it will trigger the reconvergence")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("spanning tree mode changed from %{aruba.mstp.old_mode} to %{aruba.mstp.new_mode}, it will trigger the reconvergence%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3254,53 +2198,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2107") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("The mode for port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" changed from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.from", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.to", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("The mode for port %{aruba.port} changed from %{aruba.vlan.from} to %{aruba.vlan.to} on VLAN %{network.vlan.id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3328,21 +2231,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2114") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Internal VLAN changed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Internal VLAN changed to %{network.vlan.id}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -3384,55 +2275,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2119") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("VLAN translation rule addition failed for port:")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", in_vlan:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", in_vlan:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", out_vlan:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.orig_vlan", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", out_vlan:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", reason=") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.trans_vlan", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", reason=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("VLAN translation rule addition failed for port:%{aruba.port}, in_vlan:%{aruba.vlan.orig_vlan}, out_vlan:%{aruba.vlan.trans_vlan}, reason=%{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3449,105 +2297,24 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2123") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Secondary VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" of type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.sec_vid", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" of type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is associated to primary VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.sec_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is associated to primary VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vlan.prim_vid", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Secondary VLAN %{aruba.vlan.sec_vid} of type %{aruba.vlan.sec_type} is associated to primary VLAN %{aruba.vlan.prim_vid}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("2124") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Secondary VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" admin state ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.sec_vid", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" admin state ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ignored. Primary VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.sec_admin", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ignored. Primary VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" admin state (") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.prim_vid", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" admin state (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") will be applied") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vlan.prim_admin", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") will be applied") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Secondary VLAN %{aruba.vlan.sec_vid} admin state %{aruba.vlan.sec_admin} is ignored. Primary VLAN %{aruba.vlan.prim_vid} admin state (%{aruba.vlan.prim_admin}) will be applied%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3566,21 +2333,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2201") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failover detected: Reason ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Failover detected: Reason %{event.reason}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -3654,171 +2409,36 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2304") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("RADIUS Server with Address: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Authport:") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Authport:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", VRF_ID:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", VRF_ID:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is \"") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vrf.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is \"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("\"") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("\"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("RADIUS Server with Address: %{server.address}, Authport:%{aruba.port}, VRF_ID:%{aruba.vrf.id} is \"%{aruba.status}\"%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("2305") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("TACACS server host ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" vrf ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" vrf ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vrf.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("TACACS server host %{server.address} port %{aruba.port} vrf %{aruba.vrf.id} %{aruba.status}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("2306") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("RADIUS Server route with Address:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", VRF_ID:") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", VRF_ID:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is \"") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vrf.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is \"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("\"") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("\"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("RADIUS Server route with Address:%{server.address}, VRF_ID:%{aruba.vrf.id} is \"%{aruba.status}\"%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3861,35 +2481,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2403") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" with ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ospf.event", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.ospf.nexthops", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{aruba.ospf.event} with %{destination.address} %{aruba.ospf.nexthops}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -3901,30 +2498,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["2405"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Router-id updated from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ospf.old_router_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.ospf.router_id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Router-id updated from %{aruba.ospf.old_router_id} to %{aruba.ospf.router_id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -3936,39 +2515,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["2406"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" error: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("rule.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" error: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Failed to %{event.action} %{rule.name} error: %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -3990,74 +2542,24 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["2409"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Graceful Restart state changed, ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" -> ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ospf.old_state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" -> ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", reason: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Graceful Restart state changed, %{aruba.ospf.old_state} -> %{aruba.state}, reason: %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { ["2410"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Duplicate router-id for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from source ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("source.ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Duplicate router-id for %{aruba.interface.id} from source %{source.ip}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -4199,36 +2701,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2705") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("Multicast L3 Bridge Control Forwarding entry with uuid ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" has no reference to a VLAN") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" has no reference to a VLAN") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Multicast L3 Bridge Control Forwarding entry with uuid %{aruba.instance.id} has no reference to a VLAN%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -4276,44 +2754,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2810") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Ports TX ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" and RX ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.loop.tx_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" and RX ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" are involved during RX port disabling") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.loop.rx_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" are involved during RX port disabling")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Ports TX %{aruba.loop.tx_port} and RX %{aruba.loop.rx_port} are involved during RX port disabling%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -4330,26 +2776,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2901") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(": Peer up. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": Peer up. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{destination.address}: Peer up. vrf-name: %{aruba.vrf.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -4361,49 +2793,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2902") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(": Peer down. error-code: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": Peer down. error-code: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", error-sub-code: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("error.code", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", error-sub-code: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". vrf-name: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.bgp.error_subcode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". vrf-name: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{destination.address}: Peer down. error-code: %{error.code}, error-sub-code: %{aruba.bgp.error_subcode}. vrf-name: %{aruba.vrf.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -4430,21 +2825,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2907") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("BGP router-id changed. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("BGP router-id changed. vrf-name: %{aruba.vrf.name}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -4466,26 +2849,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2909") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(": User reset request. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": User reset request. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{destination.address}: User reset request. vrf-name: %{aruba.vrf.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -4497,27 +2866,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2910") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(": Peer password changed. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": Peer password changed. vrf-name: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{destination.address}: Peer password changed. vrf-name: %{aruba.vrf.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -4529,26 +2883,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2911") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(": Peer deleted. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": Peer deleted. vrf-name: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{destination.address}: Peer deleted. vrf-name: %{aruba.vrf.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -4600,79 +2940,24 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("2917") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) =
-                    remaining.find(": Peer remove-private-as configuration changed. vrf-name: ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining
-                    .strip_prefix(": Peer remove-private-as configuration changed. vrf-name: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{destination.address}: Peer remove-private-as configuration changed. vrf-name: %{aruba.vrf.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("2918") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(": BGP identifier sent by Peer ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.bgp.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": BGP identifier sent by Peer ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" matches ours. BGP session may not established. vrf-name: ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining
-                    .strip_prefix(" matches ours. BGP session may not established. vrf-name: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.bgp.id}: BGP identifier sent by Peer %{destination.address} matches ours. BGP session may not established. vrf-name: %{aruba.vrf.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -4734,73 +3019,24 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("3006") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Diagnostic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed with error code ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.hardware.test_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed with error code ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for the system") else {
-                    break 'dissect false;
-                };
-                captured.push(("error.code", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for the system") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Diagnostic %{aruba.hardware.test_name} failed with error code %{error.code} for the system%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("3007") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("There are ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" happening on ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.hardware.origin", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" happening on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.hardware.location", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "There are %{aruba.hardware.origin} happening on %{aruba.hardware.location}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -5175,24 +3411,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("3803") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("allow-unsupported-transceiver feature enabled: Unsupported transceivers found in: ") else { break 'dissect false };
-                remaining = rest;
-                captured.push(("aruba.xcvr.list", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("allow-unsupported-transceiver feature enabled: Unsupported transceivers found in: %{aruba.xcvr.list}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -5229,17 +3453,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("3807") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = {
-                captured.push(("aruba.xcvr.path", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{aruba.xcvr.path}", "").extract_into(&input, event)? {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -5282,30 +3496,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("3814") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" transceiver disabled - ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" transceiver disabled - ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Interface %{aruba.interface.id} transceiver disabled - %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -5407,86 +3603,24 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" snooping filter unknown mcast feature will be ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.mgmd_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" snooping filter unknown mcast feature will be ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.multicast.mgmd_type} snooping filter unknown mcast feature will be %{aruba.status}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("4003") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" snooping filter unknown mcast feature.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.mgmd_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" snooping filter unknown mcast feature.")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to %{aruba.status} %{aruba.multicast.mgmd_type} snooping filter unknown mcast feature.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -5535,78 +3669,24 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4106") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("UDLD interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" interval ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" interval ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" clamped to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.udld.intvl_a", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" clamped to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.udld.intvl_b", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("UDLD interface %{aruba.interface.id} interval %{aruba.udld.intvl_a} clamped to %{aruba.udld.intvl_b}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("4109") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("UDLD interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is error-disabled") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is error-disabled") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "UDLD interface %{aruba.interface.id} is error-disabled%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -5668,6 +3748,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("4301") && event.has_value("_temp.config") };
     if _cond {
         parse_json_field(event, "_temp.config", "aruba.mgmt.config_param")?;
@@ -5731,88 +3816,24 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4503") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Selftest has failed on subsystem ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with error code ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.subsystem", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with error code ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Selftest has failed on subsystem %{aruba.subsystem} with error code %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("4504") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Selftest has failed on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.self_test.stack", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.slot", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with error code ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with error code ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Selftest has failed on %{aruba.self_test.stack}/%{aruba.slot}/%{aruba.interface.id} with error code %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -5829,63 +3850,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4603") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("Conflict in authorization configuration. Existing config::URL(")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("), type(") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rest.match", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("), type(") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") New config::(") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rest.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") New config::(") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("), type(") else {
-                    break 'dissect false;
-                };
-                captured.push(("url.original", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("), type(") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rest.autztype", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Conflict in authorization configuration. Existing config::URL(%{aruba.rest.match}), type(%{aruba.rest.type}) New config::(%{url.original}), type(%{aruba.rest.autztype})%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -5902,39 +3872,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4609") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("User ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" added ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" added ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with role ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rest.added_user", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with role ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.role", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "User %{user.name} added %{aruba.rest.added_user} with role %{aruba.role}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -6235,39 +4178,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4701") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("User ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" added ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" added ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with role ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.user.added_user", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with role ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.user.role", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "User %{user.name} added %{aruba.user.added_user} with role %{aruba.user.role}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -6279,39 +4195,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4702") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("User ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" deleted ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" deleted ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with role ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.user.deleted_user", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with role ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.user.role", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "User %{user.name} deleted %{aruba.user.deleted_user} with role %{aruba.user.role}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -6363,31 +4252,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("4809") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("MAC hash collision occurred for MAC ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "MAC hash collision occurred for MAC %{server.mac} on VLAN %{network.vlan.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -6399,39 +4269,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["4901"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" error: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("rule.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" error: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Failed to %{event.action} %{rule.name} error: %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -6470,74 +4313,24 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["4906"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Graceful Restart state changed, ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" -> ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ospf.old_state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" -> ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", reason: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Graceful Restart state changed, %{aruba.ospf.old_state} -> %{aruba.state}, reason: %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { ["4907"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Duplicate router-id for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from source ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ospf.link_local", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("source.ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Duplicate router-id for %{aruba.ospf.link_local} from source %{source.ip}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -6571,183 +4364,36 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5003") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("RPVST - Root changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rpvst.old_priority", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rpvst.old_mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.priority", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("RPVST - Root changed from %{aruba.rpvst.old_priority}: %{aruba.rpvst.old_mac} to %{aruba.priority}: %{client.mac} on VLAN %{network.vlan.id}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" disabled - BPDU received on protected port on VLAN ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" disabled - BPDU received on protected port on VLAN ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Port %{aruba.port} disabled - BPDU received on protected port on VLAN %{network.vlan.id}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5005") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" starved for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rpvst.proto", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" starved for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rpvst.pkt_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.rpvst.proto} starved for %{aruba.rpvst.pkt_type} on port %{aruba.port} from %{client.mac} on VLAN %{network.vlan.id}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6774,52 +4420,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5010") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Root port changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rpvst.old_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Root port changed from %{aruba.rpvst.old_port} to %{aruba.port} on VLAN %{network.vlan.id}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6846,44 +4452,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5012") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("spanning tree mode changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rpvst.old_mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", it will trigger the reconvergence.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.rpvst.new_mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", it will trigger the reconvergence.")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("spanning tree mode changed from %{aruba.rpvst.old_mode} to %{aruba.rpvst.new_mode}, it will trigger the reconvergence.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6900,24 +4474,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5018") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("The current virtual port count for RPVST AUTO VLAN has exceeded the maximum supported system limit ") else { break 'dissect false };
-                remaining = rest;
-                captured.push(("aruba.limit.threshold", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("The current virtual port count for RPVST AUTO VLAN has exceeded the maximum supported system limit %{aruba.limit.threshold}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6944,30 +4506,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5102") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PIM interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is configured with IP ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is configured with IP ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("server.ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "PIM interface %{aruba.interface.name} is configured with IP %{server.ip}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -7090,102 +4634,24 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5109") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("This router is elected as the ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.ip_version", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("This router is elected as the %{aruba.pim.ip_version} %{aruba.state} for interface %{aruba.interface.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5110") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed with Fd: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed with Fd: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on Port: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.fd", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on Port: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Error description: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Error description: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.error.description", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.pim.type} %{event.reason} failed with Fd: %{aruba.pim.fd} on Port: %{aruba.port}. Error description: %{aruba.error.description}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -7210,65 +4676,21 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5112") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("New Elected BSR for VRF ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vrf.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with priority ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.ebsr_ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with priority ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.priority", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("New Elected BSR for VRF %{aruba.vrf.name} is %{aruba.pim.ebsr_ip} with priority %{aruba.priority}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5113") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Elected BSR removed on VRF ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Elected BSR removed on VRF %{aruba.vrf.name}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -7280,97 +4702,24 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5114") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Candidate BSR ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with priority ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with priority ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.priority", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Candidate BSR %{server.ip} with priority %{aruba.priority} is %{aruba.status} on interface %{aruba.interface.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5115") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PIM Neighbor ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.event", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("PIM Neighbor %{client.ip} is %{aruba.pim.event} on interface %{aruba.interface.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -7397,137 +4746,36 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5117") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Forwarding state has changed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" enabled interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.ip_version", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" enabled interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Forwarding state has changed to %{aruba.state} on %{aruba.pim.ip_version} enabled interface %{aruba.interface.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("5118") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("package.version", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" mode is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" mode is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{package.version} %{aruba.pim.mode} mode is %{aruba.status} on interface %{aruba.interface.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5119") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Router ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("package.version", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VRF ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VRF ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Router %{package.version} is %{aruba.pim.mode} on VRF %{aruba.vrf.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -7539,39 +4787,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5120") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Candidate RP ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VRF ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.event", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VRF ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Candidate RP %{server.ip} is %{aruba.pim.event} on VRF %{aruba.vrf.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -7593,65 +4814,21 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5122") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("This router is elected as the ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" VSX ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.ip_version", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" VSX ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("This router is elected as the %{aruba.pim.ip_version} VSX %{aruba.state} for interface %{aruba.interface.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5123") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("VSX ISL Status changed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("VSX ISL Status changed to %{aruba.status}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -7705,74 +4882,21 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5132") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Vxlan-tunnel configured with ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" mode. Border router functionality is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pim.mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" mode. Border router functionality is ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on this router.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on this router.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Vxlan-tunnel configured with %{aruba.pim.mode} mode. Border router functionality is %{aruba.status} on this router.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5133") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PIM NSF timer ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.action", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("PIM NSF timer %{aruba.status} %{event.action}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -7784,29 +4908,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5201") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("SSH host-key ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is installed.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ssh.key_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is installed.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("SSH host-key %{aruba.ssh.key_name} is installed.%{}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -7842,71 +4946,24 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5207") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("An internal error occurred while reading the SSH host-key ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ssh.key_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("An internal error occurred while reading the SSH host-key %{aruba.ssh.key_name}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5208") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to enable SSH server on VRF ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Admin password is not set.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vrf.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Admin password is not set.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to enable SSH server on VRF %{aruba.vrf.name}. Admin password is not set.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -7975,29 +5032,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5217") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("SSH server on VRF ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is in an error state.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vrf.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is in an error state.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "SSH server on VRF %{aruba.vrf.name} is in an error state.%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8101,61 +5141,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5504") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Error executing NAE action ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" belonging to condition ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.nae.action_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" belonging to condition ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" and agent ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.nae.condition", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" and agent ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" due to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.nae.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" due to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.nae.description", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Error executing NAE action %{aruba.nae.action_type} belonging to condition %{aruba.nae.condition} and agent %{aruba.nae.name} due to %{aruba.nae.description}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -8207,77 +5198,24 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5703") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("The PFC configuration for interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" exceeds the system limit of ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" exceeds the system limit of ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" unique combinations and was not applied") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.limit.threshold", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" unique combinations and was not applied")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("The PFC configuration for interface %{aruba.interface.name} exceeds the system limit of %{aruba.limit.threshold} unique combinations and was not applied%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5801") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("QoS failed initial initialization for slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Error: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.slot", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Error: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "QoS failed initial initialization for slot %{aruba.slot}. Error: %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8289,59 +5227,21 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5802") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("QoS failed final initialization on new slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for peer slot ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.qos.new_slot", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for peer slot ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.slot", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("QoS failed final initialization on new slot %{aruba.qos.new_slot} for peer slot %{aruba.slot}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5803") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("QoS error after card removal from slot ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.slot", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("QoS error after card removal from slot %{aruba.slot}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8353,22 +5253,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5804") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Error during QoS feature configuration: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Error during QoS feature configuration: %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8380,31 +5270,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5805") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Error during QoS HW configuration: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" error ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" error ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("error.code", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Error during QoS HW configuration: %{event.reason} error %{error.code}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8416,79 +5287,24 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("5806") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Port: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" PFC priority ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" PFC priority ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" using queue ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.priority", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" using queue ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" should not be sharing the queue with other local-priorities")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.qos.queue", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining
-                    .strip_prefix(" should not be sharing the queue with other local-priorities")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Port: %{aruba.port} PFC priority %{aruba.priority} using queue %{aruba.qos.queue} should not be sharing the queue with other local-priorities%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("5807") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "QoS de-initialization not executed after card removal from slot ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.slot", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "QoS de-initialization not executed after card removal from slot %{aruba.slot}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8541,43 +5357,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["6006"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("NAE agent ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with condition ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.nae.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with condition ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" has error and is not watched.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.nae.condition", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" has error and is not watched.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("NAE agent %{aruba.nae.name} with condition %{aruba.nae.condition} has error and is not watched.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -8647,21 +5432,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6115") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Management Role set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.role", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Management Role set to %{aruba.role}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8673,30 +5446,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6116") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Management role changed from old ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to new role ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ndm.old_role", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to new role ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.role", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Management role changed from old %{aruba.ndm.old_role} to new role %{aruba.role}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8759,6 +5514,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { ["6132", "6133", "6134"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
@@ -8782,30 +5542,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6201") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("System timezone changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.time.old_tz", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.time.new_tz", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "System timezone changed from %{aruba.time.old_tz} to %{aruba.time.new_tz}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8817,30 +5559,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6202") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("System date/time changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.time.old_time", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.time.new_time", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "System date/time changed from %{aruba.time.old_time} to %{aruba.time.new_time}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8940,22 +5664,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6506") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("SSH authorized keys were added for user ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("SSH authorized keys were added for user %{user.name}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8967,23 +5678,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6507") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Failed to write SSH authorized keys for user ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Failed to write SSH authorized keys for user %{user.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8995,22 +5695,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6508") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("SSH authorized keys deleted for user ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("SSH authorized keys deleted for user %{user.name}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9022,39 +5709,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6509") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("User ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining
-                    .find(" has configured an invalid SSH authorized key with key identifier ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    " has configured an invalid SSH authorized key with key identifier ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("User %{user.name} has configured an invalid SSH authorized key with key identifier %{user.id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -9093,30 +5753,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6801") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Copying configs from: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.config.from", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.config.to", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Copying configs from: %{aruba.config.from} to: %{aruba.config.to}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9128,22 +5770,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { ["6802", "6804"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Error while copying configs. Error: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Error while copying configs. Error: %{event.reason}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9155,26 +5784,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6803") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.config.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.config.value", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{aruba.config.type}:%{aruba.config.value}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9186,23 +5798,12 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("6805") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Information while copying configs. Info: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Information while copying configs. Info: %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9211,31 +5812,15 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("6901") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("An action has been triggered by the NAE agent ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.nae.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "An action has been triggered by the NAE agent %{aruba.nae.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9268,72 +5853,24 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7009") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("VSX Software version mismatch: peer version ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", local version ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vsx.peer_sw_ver", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", local version ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vsx.local_sw_ver", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("VSX Software version mismatch: peer version %{aruba.vsx.peer_sw_ver}, local version %{aruba.vsx.local_sw_ver}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7010") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("VSX Device mismatch: peer device ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", local device ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vsx.peer_device_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", local device ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vsx.local_device_type", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("VSX Device mismatch: peer device %{aruba.vsx.peer_device_type}, local device %{aruba.vsx.local_device_type}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -9353,43 +5890,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7017") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Rebooting the VSX ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" device with newly updated ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.role", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" device with newly updated ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" image.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vsx.bank_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" image.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Rebooting the VSX %{aruba.role} device with newly updated %{aruba.vsx.bank_name} image.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -9481,22 +5987,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7111") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("SNMP cache sync on-demand is set to: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.snmp.truth_value", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "SNMP cache sync on-demand is set to: %{aruba.snmp.truth_value}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9584,38 +6080,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7219") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to write-protect ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (pass ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.system.devicespec", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (pass ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.system.pass", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Failed to write-protect %{aruba.system.devicespec} (pass %{aruba.system.pass})%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9664,62 +6134,24 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7314") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("The echo function for the BFD session ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(
-                    " will not become active until a global echo source IP address is configured",
-                ) else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.session.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    " will not become active until a global echo source IP address is configured",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("The echo function for the BFD session %{aruba.session.id} will not become active until a global echo source IP address is configured%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7316") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("BFD echo cannot be enabled on tunnels. interface=")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "BFD echo cannot be enabled on tunnels. interface=%{aruba.interface.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9741,23 +6173,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7319") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("BFD single-hop is not supported on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "BFD single-hop is not supported on interface %{aruba.interface.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9769,23 +6190,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7320") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("BFD session interval override not supported for protocol ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.bfd.from", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "BFD session interval override not supported for protocol %{aruba.bfd.from}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -9846,84 +6256,24 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7501") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Kernel filter \"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("\" failed on unit ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("\" failed on unit ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.cpu_rx.filter_description", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Kernel filter \"%{event.action}\" failed on unit %{aruba.instance.id} for %{aruba.cpu_rx.filter_description}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7502") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Cannot create kernel filter on unit ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". All filters are in use. Configuring fewer per-port features can help with this issue.") else { break 'dissect false };
-                captured.push(("aruba.cpu_rx.filter_description", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". All filters are in use. Configuring fewer per-port features can help with this issue.") else { break 'dissect false };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Cannot create kernel filter on unit %{aruba.instance.id} for %{aruba.cpu_rx.filter_description}. All filters are in use. Configuring fewer per-port features can help with this issue.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -10118,29 +6468,9 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7805") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Share ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" mount is aborted") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.storage.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" mount is aborted") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Share %{aruba.storage.name} mount is aborted%{}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -10152,29 +6482,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7806") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("USB device ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("USB device %{aruba.status}.%{}", "").extract_into(&input, event)? {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -10186,45 +6494,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7901") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Detected powered device on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Type:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Type:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Class:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.pd_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Class:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.pd_class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Detected powered device on interface %{aruba.interface.name}. Type:%{aruba.poe.pd_type}, Class:%{aruba.poe.pd_class}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -10248,247 +6523,60 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7904") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Powered device fault on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Fault type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Fault type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.fault_type", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Powered device fault on interface %{aruba.interface.name}. Fault type %{aruba.poe.fault_type}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7908") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Detected dual signature powered device on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Type:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Type:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", ClassA:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.pd_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", ClassA:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", ClassB:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.paira_class", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", ClassB:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.pairb_class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Detected dual signature powered device on interface %{aruba.interface.name}. Type:%{aruba.poe.pd_type}, ClassA:%{aruba.poe.paira_class}, ClassB:%{aruba.poe.pairb_class}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7910") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Dual signature powered device fault on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" pair ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" pair ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Fault type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.pair", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Fault type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.fault_type", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dual signature powered device fault on interface %{aruba.interface.name} pair %{aruba.poe.pair}. Fault type %{aruba.poe.fault_type}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7914") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Powered device got class demoted on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Requested_class ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Requested_class ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Assigned_class ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.req_class", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Assigned_class ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.assigned_class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Powered device got class demoted on interface %{aruba.interface.name}. Requested_class %{aruba.poe.req_class} Assigned_class %{aruba.poe.assigned_class}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7915") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("Dual signature powered device got class demoted on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Requested_classA ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Requested_classA ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Requested_classB ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.req_class_a", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Requested_classB ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Assigned_classA ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.req_class_b", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Assigned_classA ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Assigned_classB ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.assigned_class_a", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Assigned_classB ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.assigned_class_b", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dual signature powered device got class demoted on interface %{aruba.interface.name}. Requested_classA %{aruba.poe.req_class_a} Requested_classB %{aruba.poe.req_class_b} Assigned_classA %{aruba.poe.assigned_class_a} Assigned_classB %{aruba.poe.assigned_class_b}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -10517,169 +6605,36 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7920") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Powered device got class promoted on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".Requested_class ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".Requested_class ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Assigned_class ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.req_class", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Assigned_class ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.assigned_class", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Powered device got class promoted on interface %{aruba.interface.name}.Requested_class %{aruba.poe.req_class} Assigned_class %{aruba.poe.assigned_class}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7921") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("Dual signature powered device got class promoted on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".Requested_classA ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".Requested_classA ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Requested_classB ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.req_class_a", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Requested_classB ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Assigned_classA ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.req_class_b", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Assigned_classA ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Assigned_classB ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.assigned_class_a", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Assigned_classB ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.assigned_class_b", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dual signature powered device got class promoted on interface %{aruba.interface.name}.Requested_classA %{aruba.poe.req_class_a} Requested_classB %{aruba.poe.req_class_b} Assigned_classA %{aruba.poe.assigned_class_a} Assigned_classB %{aruba.poe.assigned_class_b}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7922") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "Powered device is drawing power more than its class on interface ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", type:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", type:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" class:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.pd_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" class:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" power:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.pd_class", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" power:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is exceeding the max average power of the PD class. Check the PD max power draw, cabling type and length to improve interoperability") else { break 'dissect false };
-                captured.push(("aruba.power.value", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is exceeding the max average power of the PD class. Check the PD max power draw, cabling type and length to improve interoperability") else { break 'dissect false };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Powered device is drawing power more than its class on interface %{aruba.interface.name}, type:%{aruba.poe.pd_type} class:%{aruba.poe.pd_class} power:%{aruba.power.value} is exceeding the max average power of the PD class. Check the PD max power draw, cabling type and length to improve interoperability%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -10703,168 +6658,48 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7925") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dual signature powered device is drawing power more than its class on interface ") else { break 'dissect false };
-                remaining = rest;
-                let Some(pos) = remaining.find(", type:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", type:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" classA:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.pd_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" classA:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" classB:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.paira_class", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" classB:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" power:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.pairb_class", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" power:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.power.value", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dual signature powered device is drawing power more than its class on interface %{aruba.interface.name}, type:%{aruba.poe.pd_type} classA:%{aruba.poe.paira_class} classB:%{aruba.poe.pairb_class} power:%{aruba.power.value}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7927") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Total power drawn: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining
-                    .find("W by powered device is exceeding the total available PoE power:")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.power.value", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    "W by powered device is exceeding the total available PoE power:",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("W. Check the PD max power draw, cabling type and length to avoid system crowbar.") else { break 'dissect false };
-                captured.push(("aruba.power.available", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("W. Check the PD max power draw, cabling type and length to avoid system crowbar.") else { break 'dissect false };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Total power drawn: %{aruba.power.value}W by powered device is exceeding the total available PoE power:%{aruba.power.available}W. Check the PD max power draw, cabling type and length to avoid system crowbar.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7928") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("Powered device invalid signature indication on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Powered device invalid signature indication on interface %{aruba.interface.name}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("7933") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Subsystem ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" came up with quick PoE") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.poe.subsys_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" came up with quick PoE") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Subsystem %{aruba.poe.subsys_name} came up with quick PoE%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -10876,37 +6711,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("7939") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Powered device requested power down on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.poe.duration", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Powered device requested power down on interface %{aruba.interface.name} %{aruba.poe.duration}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -11008,30 +6818,12 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8119") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Nexthop ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" received for tunnel ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" received for tunnel ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vxlan.vtep_peer", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Nexthop %{event.action} received for tunnel %{aruba.vxlan.vtep_peer}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -11040,38 +6832,15 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("8120") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Tunnel ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" forwarding_state is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vxlan.vtep_peer", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" forwarding_state is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.state", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Tunnel %{aruba.vxlan.vtep_peer} forwarding_state is %{aruba.state}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -11083,35 +6852,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8121") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Unsupported underlay port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" configured for tunnel ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" configured for tunnel ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vxlan.vtep_peer", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Unsupported underlay port %{aruba.port} configured for tunnel %{aruba.vxlan.vtep_peer}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -11284,36 +7030,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8217") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "Failed to import dynamic ip binding entries from local storage. filepath: ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("file.path", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to import dynamic ip binding entries from local storage. filepath: %{file.path}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -11507,36 +7229,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8314") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "Failed to import dynamic ip binding entries from local storage. filepath: ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("file.path", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to import dynamic ip binding entries from local storage. filepath: %{file.path}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -11550,6 +7248,11 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { ["8318", "8319", "8320", "8321"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
@@ -11625,45 +7328,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8501") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Expected R-APS packets not received on ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" in ring ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" in ring ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with control VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.erps.ring_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with control VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Expected R-APS packets not received on %{aruba.interface.id} in ring %{aruba.erps.ring_id} with control VLAN %{network.vlan.id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -11680,69 +7350,21 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8503") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Operational state of the ring ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", instance ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.erps.ring_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", instance ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" changed to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" changed to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.state", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Operational state of the ring %{aruba.erps.ring_id}, instance %{aruba.instance.id} changed to %{aruba.state}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("8504") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" is not an L2 port") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is not an L2 port") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{aruba.interface.name} is not an L2 port%{}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -11754,210 +7376,60 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8505") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" is already associated with ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is already associated with ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" of ERPS ring ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" of ERPS ring ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.erps.ring_id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.interface.name} is already associated with %{aruba.port} of ERPS ring %{aruba.erps.ring_id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("8506") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Configured control-channel VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is already protected by ERPS ring ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is already protected by ERPS ring ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", instance ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.erps.ring_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", instance ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.instance.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Configured control-channel VLAN %{network.vlan.id} is already protected by ERPS ring %{aruba.erps.ring_id}, instance %{aruba.instance.id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("8507") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" is already configured as control-channel for instance ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining
-                    .strip_prefix(" is already configured as control-channel for instance ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" of ring ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" of ring ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.erps.ring_id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("VLAN %{network.vlan.id} is already configured as control-channel for instance %{aruba.instance.id} of ring %{aruba.erps.ring_id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("8508") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Vlan ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" is already part of the protected VLAN set of ring ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" is already part of the protected VLAN set of ring ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" instance ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.erps.ring_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" instance ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.instance.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Vlan %{network.vlan.id} is already part of the protected VLAN set of ring %{aruba.erps.ring_id} instance %{aruba.instance.id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("8510") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Parent-ring ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is same as sub-ring") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.erps.ring_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is same as sub-ring") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Parent-ring %{aruba.erps.ring_id} is same as sub-ring%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -11969,67 +7441,24 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8511") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining
-                    .find(" in the protected VLANs list is also configured as the control-channel")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    " in the protected VLANs list is also configured as the control-channel",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("VLAN %{network.vlan.id} in the protected VLANs list is also configured as the control-channel%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("8512") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" is already configured as RPL port for instance ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" is already configured as RPL port for instance ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.instance.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{aruba.port} is already configured as RPL port for instance %{aruba.instance.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12041,23 +7470,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8513") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("RPL configuration is not allowed on ISL port ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "RPL configuration is not allowed on ISL port %{aruba.interface.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12069,45 +7487,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8515") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Operational state of the ring ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", instance ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.erps.ring_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", instance ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" changed to Initializing with reason ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" changed to Initializing with reason ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Operational state of the ring %{aruba.erps.ring_id}, instance %{aruba.instance.id} changed to Initializing with reason %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -12163,30 +7548,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8610") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Hold timer expired for MSDP peer ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on VRF ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on VRF ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Hold timer expired for MSDP peer %{client.ip} on VRF %{aruba.vrf.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12198,29 +7565,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8718") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("ZTP: Received TFTP server ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from dhcp server") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from dhcp server") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "ZTP: Received TFTP server %{server.ip} from dhcp server%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12232,29 +7582,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8719") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("ZTP: Received image file ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from dhcp server") else {
-                    break 'dissect false;
-                };
-                captured.push(("file.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from dhcp server") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "ZTP: Received image file %{file.name} from dhcp server%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12266,29 +7599,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8720") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("ZTP: Received config file ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from dhcp server") else {
-                    break 'dissect false;
-                };
-                captured.push(("file.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from dhcp server") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "ZTP: Received config file %{file.name} from dhcp server%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12300,71 +7616,24 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8721") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("ZTP: Received HPE Aruba Networking Central location ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from DHCP server") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ztp.central_location", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from DHCP server") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("ZTP: Received HPE Aruba Networking Central location %{aruba.ztp.central_location} from DHCP server%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("8724") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("ZTP: Received HTTP proxy location ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from DHCP server.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ztp.http_proxy_location", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from DHCP server.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("ZTP: Received HTTP proxy location %{aruba.ztp.http_proxy_location} from DHCP server.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -12393,36 +7662,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("8731") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("Received Alternative HPE Aruba Networking Central location ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from dhcp server.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ztp.alt_aruba_central_loc", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from dhcp server.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Received Alternative HPE Aruba Networking Central location %{aruba.ztp.alt_aruba_central_loc} from dhcp server.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -12662,30 +7907,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9503") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("EVPN RD: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" updated for EVI: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.evpn.rd", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" updated for EVI: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "EVPN RD: %{aruba.evpn.rd} updated for EVI: %{network.vlan.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12697,21 +7924,9 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9504") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("EVPN RD deleted for EVI: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("EVPN RD deleted for EVI: %{network.vlan.id}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12793,30 +8008,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9515") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("EVPN RD: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" updated for VRF: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.evpn.rd", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" updated for VRF: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "EVPN RD: %{aruba.evpn.rd} updated for VRF: %{aruba.vrf.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -12835,11 +8032,6 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { ["9521", "9522", "9523", "9524"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
@@ -12858,140 +8050,36 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9525") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("EVPN EVI : ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" updated with ethernet-tag : ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" updated with ethernet-tag : ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.evpn.eth_tag", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("EVPN EVI : %{network.vlan.id} updated with ethernet-tag : %{aruba.evpn.eth_tag}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("9526") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("EVPN duplicate IP dampening ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", MAC: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", MAC: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", IP address: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", IP address: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", VTEP: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", VTEP: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.evpn.vtep_ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("EVPN duplicate IP dampening %{event.action}, MAC: %{client.mac}, IP address: %{client.ip}, VTEP: %{aruba.evpn.vtep_ip}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("9527") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("EVPN EVI: RT ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.evpn.rtt", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" updated for EVI: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.evpn.rt", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" updated for EVI: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.vlan.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("EVPN EVI: RT %{aruba.evpn.rtt} %{aruba.evpn.rt} updated for EVI: %{network.vlan.id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -13052,38 +8140,12 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9701") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Tunnel Node Server SAC (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") is selected as (") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") is selected as (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Tunnel Node Server SAC (%{server.ip}) is selected as (%{aruba.state})%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -13326,31 +8388,12 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9736") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Tunnel Node Server WoL VLAN bootstrap ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with controller ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with controller ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("server.ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Tunnel Node Server WoL VLAN bootstrap %{aruba.state} with controller %{server.ip}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -13362,37 +8405,12 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9737") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "Tunnel Node Server WoL VLAN bootstrap failed due to incompatible controller (",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") version ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") version ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("service.version", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Tunnel Node Server WoL VLAN bootstrap failed due to incompatible controller (%{server.ip}) version %{service.version}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -13457,21 +8475,9 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9908") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Topology is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vsf.topo_type", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Topology is %{aruba.vsf.topo_type}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -13713,82 +8719,24 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9948") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" in VSF link ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" in VSF link ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" detected a peer with inconsistent VSF link configuration")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vsf.link", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining
-                    .strip_prefix(" detected a peer with inconsistent VSF link configuration")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Interface %{aruba.port} in VSF link %{aruba.vsf.link} detected a peer with inconsistent VSF link configuration%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("9949") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Secondary member changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vsf.old_standby_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vsf.new_standby_id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Secondary member changed from %{aruba.vsf.old_standby_id} to %{aruba.vsf.new_standby_id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -13805,45 +8753,12 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("9951") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Bringing down MACsec configured interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" as it is added to a VSF link. VSF link and MACsec configurations needs to be removed from the interface ") else { break 'dissect false };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" as it is added to a VSF link. VSF link and MACsec configurations needs to be removed from the interface ") else { break 'dissect false };
-                remaining = rest;
-                let Some(pos) = remaining
-                    .find(" and VSF link needs to be reconfigured for it to take into effect")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.vsf.port2", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    " and VSF link needs to be reconfigured for it to take into effect",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Bringing down MACsec configured interface %{aruba.port} as it is added to a VSF link. VSF link and MACsec configurations needs to be removed from the interface %{aruba.vsf.port2} and VSF link needs to be reconfigured for it to take into effect%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -13938,74 +8853,24 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("10003") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("ACL ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.acl.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed to apply on ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.acl.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed to apply on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.acl.application", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("ACL %{aruba.acl.type} %{aruba.acl.name} failed to apply on %{aruba.acl.application}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("10101") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Policy ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed to apply on ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.policy.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed to apply on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.policy.application", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Policy %{aruba.policy.name} failed to apply on %{aruba.policy.application}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -14109,103 +8974,33 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("10506") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("The name associated with VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" changed from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" changed from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port_access.old_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.port_access.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("The name associated with VLAN %{network.vlan.id} changed from %{aruba.port_access.old_name} to %{aruba.port_access.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("10507") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Clients using policy ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" were logged-off due to a configuration change in the policy")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.policy.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining
-                    .strip_prefix(" were logged-off due to a configuration change in the policy")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Clients using policy %{aruba.policy.name} were logged-off due to a configuration change in the policy%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("10508") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("VLAN conflict detected on port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("VLAN conflict detected on port %{aruba.port}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -14217,39 +9012,20 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("10509") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client limit exceeded on port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", caused by an unauthenticated client ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", caused by an unauthenticated client ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("client.mac", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client limit exceeded on port %{aruba.port}, caused by an unauthenticated client %{client.mac}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { ["10510", "10511"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
@@ -14306,39 +9082,12 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("10520") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Reached the maximum cached-clients limit of ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on the switch for Limited Auth-Survivability")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.limit.threshold", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" on the switch for Limited Auth-Survivability")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Reached the maximum cached-clients limit of %{aruba.limit.threshold} on the switch for Limited Auth-Survivability%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -14442,55 +9191,12 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("10537") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Failed to apply flow monitor ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" in role ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port_access.monitor_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" in role ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.role", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Flow monitor is not supported on LAG ports.")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(". Flow monitor is not supported on LAG ports.")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Failed to apply flow monitor %{aruba.port_access.monitor_name} in role %{aruba.role} on port %{aruba.port}. Flow monitor is not supported on LAG ports.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -14552,118 +9258,36 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("10901") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Line card module ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" triggered backplane sequence recovery") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.dpse.linecard_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" triggered backplane sequence recovery")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Line card module %{aruba.dpse.linecard_name} triggered backplane sequence recovery%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("10904") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Line card module ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" completed backplane sequence recovery") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.dpse.linecard_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" completed backplane sequence recovery")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Line card module %{aruba.dpse.linecard_name} completed backplane sequence recovery%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("10906") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Control Plane (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") failure during (") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.dpse.operation_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") failure during (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") configuration") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.dpse.plugin_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") configuration") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Control Plane (%{aruba.dpse.operation_name}) failure during (%{aruba.dpse.plugin_name}) configuration%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -14876,41 +9500,12 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("11208") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("MACsec frame with an unknown SCI detected on MACsec entity running on interface ") else { break 'dissect false };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with port ID ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with port ID ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("MACsec frame with an unknown SCI detected on MACsec entity running on interface %{aruba.interface.name} with port ID %{aruba.instance.id}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -15054,30 +9649,12 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("11504") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Overlay ECMP route ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" has been programmed as a single route.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.prefix", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" has been programmed as a single route.")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Overlay ECMP route %{aruba.prefix} has been programmed as a single route.%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15089,30 +9666,12 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("11505") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Traffic for IPv6 route prefix ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" will be software routed and performance impacted if no other matching route prefixes from 0-64 for the same destination exist.") else { break 'dissect false };
-                captured.push(("aruba.prefix", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" will be software routed and performance impacted if no other matching route prefixes from 0-64 for the same destination exist.") else { break 'dissect false };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Traffic for IPv6 route prefix %{aruba.prefix} will be software routed and performance impacted if no other matching route prefixes from 0-64 for the same destination exist.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -15129,196 +9688,48 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("11601") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Connection lost for Maintenance Endpoint ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Connection lost for Maintenance Endpoint %{aruba.instance.id} on %{aruba.interface.id}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("11602") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Connection restored for Maintenance Endpoint ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Connection restored for Maintenance Endpoint %{aruba.instance.id} on %{aruba.interface.id}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("11701") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Input alarm ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" config change: name: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" config change: name: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", relay: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.alarm.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", relay: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", log_and_trap: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.alarm.relay", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", log_and_trap: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", trigger: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.alarm.log_and_trap", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", trigger: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.alarm.trigger", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Input alarm %{aruba.instance.id} config change: name: %{aruba.alarm.name}, relay: %{aruba.alarm.relay}, log_and_trap: %{aruba.alarm.log_and_trap}, trigger: %{aruba.alarm.trigger}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("11702") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("System alarm (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") config change: relay: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.alarm.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") config change: relay: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", log_and_trap: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.alarm.relay", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", log_and_trap: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.alarm.log_and_trap", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("System alarm (%{aruba.alarm.type}) config change: relay: %{aruba.alarm.relay}, log_and_trap: %{aruba.alarm.log_and_trap}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -15356,29 +9767,9 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { ["11801", "11802", "11803"].contains(&event.get_str("event.code").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Container ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("container.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Container %{container.name} is %{?ignore_action}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15441,91 +9832,21 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12101") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PTP ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.delay_mechanism", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" clock started with profile ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.clock_step", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" clock started with profile ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" and transport ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.profile", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" and transport ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("PTP %{aruba.ptp.type} %{aruba.ptp.delay_mechanism} %{aruba.ptp.clock_step} clock started with profile %{aruba.ptp.profile} and transport %{aruba.ptp.transport}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("12102") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PTP clock stopped. Reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("PTP clock stopped. Reason: %{event.reason}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15547,29 +9868,9 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12105") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PTP clock is in ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" state") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" state") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("PTP clock is in %{aruba.state} state%{}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15581,39 +9882,12 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12106") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is in ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is in ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" state") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" state") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Interface %{aruba.interface.name} is in %{aruba.state} state%{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15625,64 +9899,12 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12107") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("New GrandSource/Parent is selected: Parent: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", GrandSource: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.parent", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", GrandSource: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Quality: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.grandsource", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Quality: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Priority1: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.quality", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Priority1: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Priority2: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.priority1", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Priority2: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.ptp.priority2", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("New GrandSource/Parent is selected: Parent: %{aruba.ptp.parent}, GrandSource: %{aruba.ptp.grandsource}, Quality: %{aruba.ptp.quality}, Priority1: %{aruba.ptp.priority1}, Priority2: %{aruba.ptp.priority2}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -15702,21 +9924,9 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12114") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PTP config invalid. Reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("PTP config invalid. Reason: %{event.reason}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15738,30 +9948,12 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12117") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PTP source_ip_interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Port: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Port: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "PTP source_ip_interface %{event.action}. Port: %{aruba.port}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15773,30 +9965,9 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12118") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PTP source_ip ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". IP: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". IP: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("source.ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("PTP source_ip %{event.action}. IP: %{source.ip}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -15818,80 +9989,24 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12121") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "PTP may not work as expected when PTP clock is BC and enabled on MCLAG ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("-") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("-") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.ptp.lag_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("PTP may not work as expected when PTP clock is BC and enabled on MCLAG %{aruba.interface.name}-%{aruba.ptp.lag_name}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("12201") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Creating schedule ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", trigger time(s): ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.scheduler.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", trigger time(s): ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.scheduler.details", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Creating schedule %{aruba.scheduler.name}, trigger time(s): %{aruba.scheduler.details}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -15908,79 +10023,24 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12203") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Timezone changed. Re-creating schedule ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", trigger time(s): ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.scheduler.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", trigger time(s): ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.scheduler.details", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Timezone changed. Re-creating schedule %{aruba.scheduler.name}, trigger time(s): %{aruba.scheduler.details}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("13701") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Starting Job ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" due to Schedule ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.scheduler.job_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" due to Schedule ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("'s trigger") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.scheduler.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("'s trigger") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Starting Job %{aruba.scheduler.job_name} due to Schedule %{aruba.scheduler.name}'s trigger%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -16015,44 +10075,12 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12402") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Reached the maximum clients limit of ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on the interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.limit.threshold", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on the interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for device fingerprinting") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for device fingerprinting") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Reached the maximum clients limit of %{aruba.limit.threshold} on the interface %{aruba.interface.id} for device fingerprinting%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -16091,242 +10119,60 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("12603") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Trigger received to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" policy: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.operation", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" policy: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for client: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for client: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.pac_gbp.client", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Trigger received to %{aruba.pac_gbp.operation} policy: %{aruba.pac_gbp.name} for client: %{aruba.pac_gbp.client}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("12604") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Trigger received to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" policy: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.operation", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" policy: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for client: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for client: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.client", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.pac_gbp.result", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Trigger received to %{aruba.pac_gbp.operation} policy: %{aruba.pac_gbp.name} for client: %{aruba.pac_gbp.client} is %{aruba.pac_gbp.result}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("12605") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Trigger received on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" of line_card: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.operation", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" of line_card: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.line_card", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" policy: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" policy: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.pac_gbp.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Trigger received on %{aruba.pac_gbp.operation} of line_card: %{aruba.pac_gbp.line_card} to %{event.action} policy: %{aruba.pac_gbp.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("12606") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Trigger received on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" of line_card: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.operation", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" of line_card: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.line_card", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" policy: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" policy: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.pac_gbp.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.pac_gbp.result", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Trigger received on %{aruba.pac_gbp.operation} of line_card: %{aruba.pac_gbp.line_card} to %{event.action} policy: %{aruba.pac_gbp.name} is %{aruba.pac_gbp.result}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("12701") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("NAE agent ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" creation failed. Reason ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.nae.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" creation failed. Reason ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "NAE agent %{aruba.nae.name} creation failed. Reason %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16429,83 +10275,24 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("event.code") == Some("13004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("CONSOLE session from User ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining
-                    .find(" is closed because maximum number of sessions per user is reached.")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    " is closed because maximum number of sessions per user is reached.",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("CONSOLE session from User %{user.name} is closed because maximum number of sessions per user is reached.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("13005") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("User ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" login from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" login from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for CONSOLE session has failed since the user is trying to login through an interface which is not allowed. Allowed interfaces are: ") else { break 'dissect false };
-                captured.push(("client.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for CONSOLE session has failed since the user is trying to login through an interface which is not allowed. Allowed interfaces are: ") else { break 'dissect false };
-                remaining = rest;
-                captured.push(("aruba.interface.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("User %{user.name} login from %{client.ip} for CONSOLE session has failed since the user is trying to login through an interface which is not allowed. Allowed interfaces are: %{aruba.interface.id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -16550,52 +10337,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13226") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Attempt to Hot-Patch ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on ") else {
-                    break 'dissect false;
-                };
-                captured.push(("package.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" at boot: \"") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.hotpatch.ss", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" at boot: \"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("\".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("\".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Attempt to Hot-Patch %{package.name} on %{aruba.hotpatch.ss} at boot: \"%{aruba.status}\".%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -16612,30 +10359,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13401") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Config ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed to validate. Reason ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.config.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed to validate. Reason ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Config %{aruba.config.name} failed to validate. Reason %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16647,63 +10376,24 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13501") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" in-service software upgrade to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" in-service software upgrade to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" operating system image ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.issu.location", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" operating system image ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("host.os.version", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.action} in-service software upgrade to %{aruba.issu.location} operating system image %{host.os.version}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("13502") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("In-service software upgrade started operation ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.issu.operation", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "In-service software upgrade started operation %{aruba.issu.operation}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16715,26 +10405,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13503") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" during ISSU operation ") else {
-                    break 'dissect false;
-                };
-                captured.push(("error.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" during ISSU operation ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.issu.operation", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{error.type} during ISSU operation %{aruba.issu.operation}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16746,30 +10422,9 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13504") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("ISSU ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.issu.condition", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("ISSU %{aruba.issu.condition}: %{event.reason}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16801,61 +10456,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13511") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "ISSU rollback timer expired. WARNING: previous software version ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" was not found, booting system to active bank ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.issu.previous_software_version", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" was not found, booting system to active bank ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.issu.active_bank", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(
-                    " software version. This may cause issues with the current configuration",
-                ) else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.issu.new_software_version", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    " software version. This may cause issues with the current configuration",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("ISSU rollback timer expired. WARNING: previous software version %{aruba.issu.previous_software_version} was not found, booting system to active bank %{aruba.issu.active_bank} with %{aruba.issu.new_software_version} software version. This may cause issues with the current configuration%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -16872,29 +10478,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13601") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("TPM_Sign requested by ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" was successful") else {
-                    break 'dissect false;
-                };
-                captured.push(("process.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" was successful") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "TPM_Sign requested by %{process.name} was successful%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16906,30 +10495,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13602") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("TPM_Sign requested by ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed with code ") else {
-                    break 'dissect false;
-                };
-                captured.push(("process.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed with code ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "TPM_Sign requested by %{process.name} failed with code %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16941,29 +10512,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13604") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Rebooted ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" times to retry TPM selftests") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.tpm.reboot_num", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" times to retry TPM selftests") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Rebooted %{aruba.tpm.reboot_num} times to retry TPM selftests%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -16975,21 +10529,9 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13901") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Chassis Reboot Requested: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Chassis Reboot Requested: %{event.reason}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -17041,247 +10583,36 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("13904") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Resource ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" requested: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.request_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" requested: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" stream_meter ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" stream_meter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" port_name ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.stream_meter_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" port_name ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" classA_ded ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" classA_ded ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" classB_ded ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.classA_ded", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" classB_ded ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" classA_max ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.classB_ded", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" classA_max ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" classB_max ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.classA_max", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" classB_max ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.fqtss.classB_max", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Resource %{aruba.fqtss.request_type} requested: %{aruba.instance.id} stream_meter %{aruba.fqtss.stream_meter_id} port_name %{aruba.port} classA_ded %{aruba.fqtss.classA_ded} classB_ded %{aruba.fqtss.classB_ded} classA_max %{aruba.fqtss.classA_max} classB_max %{aruba.fqtss.classB_max}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("13905") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Stream ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" request_type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" request_type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" response stream_status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.request_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" response stream_status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" port_status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.per_stream_status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" port_status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" memory_status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.per_port_status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" memory_status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.fqtss.dedicate_mem_status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Stream %{aruba.instance.id} port %{aruba.port} request_type %{aruba.fqtss.request_type} response stream_status %{aruba.fqtss.per_stream_status} port_status %{aruba.fqtss.per_port_status} memory_status %{aruba.fqtss.dedicate_mem_status}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("13906") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("consolidated status for stream ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", per_stream_consolidate_status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.stream_hw_status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", per_stream_consolidate_status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", per_port_consolidate_status ") else {
-                    break 'dissect false;
-                };
-                captured.push((
-                    "aruba.fqtss.per_stream_consolidate_status",
-                    &remaining[..pos],
-                ));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", per_port_consolidate_status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(",per_port_per_stream_consolidate_status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.fqtss.per_port_consolidate_status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(",per_port_per_stream_consolidate_status ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", status_code ") else {
-                    break 'dissect false;
-                };
-                captured.push((
-                    "aruba.fqtss.per_port_per_stream_consolidate_status",
-                    &remaining[..pos],
-                ));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", status_code ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("consolidated status for stream %{aruba.instance.id} port %{aruba.port} is %{aruba.fqtss.stream_hw_status}, per_stream_consolidate_status %{aruba.fqtss.per_stream_consolidate_status}, per_port_consolidate_status %{aruba.fqtss.per_port_consolidate_status},per_port_per_stream_consolidate_status %{aruba.fqtss.per_port_per_stream_consolidate_status}, status_code %{aruba.status}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -17346,40 +10677,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("14101") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("App Recognition feature has been ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.arc.log", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("App Recognition feature has been ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" - event_name: ARCD_LC_STATUS_CHANGE") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" - event_name: ARCD_LC_STATUS_CHANGE")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{aruba.arc.log}App Recognition feature has been %{aruba.status} - event_name: ARCD_LC_STATUS_CHANGE%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -17423,686 +10726,101 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("14301") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" successfully on-boarded on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" successfully on-boarded on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L2 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.ob_start_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L2 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l2_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l3_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} successfully on-boarded on VLAN %{network.vlan.id}. Client on-boarding started at %{aruba.insight.ob_start_ts}; L2 complete at %{aruba.insight.l2_end_ts}; L3 complete at %{aruba.insight.l3_end_ts} is_security_log : no%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("event.code") == Some("14302") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" partial success while on-boarding on VLAN ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" partial success while on-boarding on VLAN ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". L2 status:") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". L2 status:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" L3 status:") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l2_ob_state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" L3 status:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l3_ob_state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(";L2 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.ob_start_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(";L2 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l2_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". is_security_log : no") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l3_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". is_security_log : no") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} partial success while on-boarding on VLAN %{network.vlan.id}. L2 status:%{aruba.insight.l2_ob_state} L3 status:%{aruba.insight.l3_ob_state}. Client on-boarding started at %{aruba.insight.ob_start_ts};L2 complete at %{aruba.insight.l2_end_ts}; L3 complete at %{aruba.insight.l3_end_ts}. is_security_log : no%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14303") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed to on-board with status: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed to on-board with status: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" reason_code: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" reason_code: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.failure_phase_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} failed to on-board with status: %{aruba.status} reason_code: %{aruba.insight.failure_phase_id} is_security_log : no%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14304") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Maximum system wide client limit ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining
-                    .find(" reached. throttle_time : 15 throttle_count : 1 is_security_log: no")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.limit.threshold", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    " reached. throttle_time : 15 throttle_count : 1 is_security_log: no",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Maximum system wide client limit %{aruba.limit.threshold} reached. throttle_time : 15 throttle_count : 1 is_security_log: no%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14305") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" successfully on-boarded on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" successfully on-boarded on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L2 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.ob_start_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L2 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l2_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; ARP to GW response received at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l3_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; ARP to GW response received at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; DNS on-boarding to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.arp_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; DNS on-boarding to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" completed at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" completed at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.dns_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} successfully on-boarded on VLAN %{network.vlan.id}; Client on-boarding started at %{aruba.insight.ob_start_ts}; L2 complete at %{aruba.insight.l2_end_ts}; L3 complete at %{aruba.insight.l3_end_ts}; ARP to GW response received at %{aruba.insight.arp_end_ts}; DNS on-boarding to %{server.ip} completed at %{aruba.insight.dns_end_ts} is_security_log : no%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14306") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on-boarded on VLANs ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on-boarded on VLANs ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" and failed on VLANs ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" and failed on VLANs ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.failed_vlans", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; Client on-boarding started at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L2 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.ob_start_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L2 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l2_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L3 complete at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; ARP to GW response received at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l3_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; ARP to GW response received at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; DNS on-boarding to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.arp_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; DNS on-boarding to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" completed at ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" completed at ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L2 status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.dns_end_ts", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L2 status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failure_reason_code - ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l2_ob_state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failure_reason_code - ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; L3 status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l2_failure_reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; L3 status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failure_reason_code - ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l3_ob_state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failure_reason_code - ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("; DNS on-boarding status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.l3_failure_reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("; DNS on-boarding status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failure_reason_code - ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failure_reason_code - ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} on-boarded on VLANs %{network.vlan.id} and failed on VLANs %{aruba.insight.failed_vlans}; Client on-boarding started at %{aruba.insight.ob_start_ts}; L2 complete at %{aruba.insight.l2_end_ts}; L3 complete at %{aruba.insight.l3_end_ts}; ARP to GW response received at %{aruba.insight.arp_end_ts}; DNS on-boarding to %{server.ip} completed at %{aruba.insight.dns_end_ts}; L2 status %{aruba.insight.l2_ob_state} failure_reason_code - %{aruba.insight.l2_failure_reason}; L3 status %{aruba.insight.l3_ob_state} failure_reason_code - %{aruba.insight.l3_failure_reason}; DNS on-boarding status %{aruba.status} failure_reason_code - %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14307") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" failed to on-board with status: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" failed to on-board with status: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" in failure phase: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" in failure phase: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" with reason: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.failure_phase_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" with reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is_security_log : no") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} failed to on-board with status: %{aruba.status} in failure phase: %{aruba.insight.failure_phase_id} with reason: %{event.reason} is_security_log : no%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14308") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on-boarded on VLAN ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on-boarded on VLAN ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" and failed on VLANs ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.vlan.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" and failed on VLANs ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.failed_vlans", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" auth-status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" auth-status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" auth-type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" auth-type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" auth-latency ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.auth_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" auth-latency ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dot1x-auth-failure-reason ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.auth_latency", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dot1x-auth-failure-reason ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" mac-auth-failure-reason ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.dot1x_auth_failure_reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" mac-auth-failure-reason ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" radius-server ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.mac_auth_failure_reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" radius-server ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" assigned-role ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.radius_server", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" assigned-role ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" assigned-role-type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.role", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" assigned-role-type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.insight.role_type", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} on-boarded on VLAN %{network.vlan.id} and failed on VLANs %{aruba.insight.failed_vlans} Port %{aruba.port} auth-status %{aruba.status} auth-type %{aruba.insight.auth_type} auth-latency %{aruba.insight.auth_latency} dot1x-auth-failure-reason %{aruba.insight.dot1x_auth_failure_reason} mac-auth-failure-reason %{aruba.insight.mac_auth_failure_reason} radius-server %{aruba.insight.radius_server} assigned-role %{aruba.role} assigned-role-type %{aruba.insight.role_type}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -18119,71 +10837,12 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("14311") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Client ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on-boarded on Port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on-boarded on Port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dns-status ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dns-status ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dns-failure-reason ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dns-failure-reason ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dns-server ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dns-server ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dns-latency ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.insight.dns_server", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dns-latency ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.insight.dns_latency", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Client %{client.mac} on-boarded on Port %{aruba.port} dns-status %{aruba.status} dns-failure-reason %{event.reason} dns-server %{aruba.insight.dns_server} dns-latency %{aruba.insight.dns_latency}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -18201,82 +10860,24 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("14404") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Feature pack ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.feature_pack.parameter_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" does not match device ") else {
-                    break 'dissect false;
-                };
-                captured.push((
-                    "aruba.feature_pack.subscription_parameter",
-                    &remaining[..pos],
-                ));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" does not match device ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push((
-                    "aruba.feature_pack.parameter_type_mismatch",
-                    &remaining[..pos],
-                ));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.feature_pack.device_parameter", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Feature pack %{aruba.feature_pack.parameter_type} %{aruba.feature_pack.subscription_parameter} does not match device %{aruba.feature_pack.parameter_type_mismatch} %{aruba.feature_pack.device_parameter}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14407") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "Feature pack subscription through HPE Aruba Networking Central is ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.state", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Feature pack subscription through HPE Aruba Networking Central is %{aruba.state}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18288,136 +10889,48 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("14408") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("VSF member serial number ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" not subscribed as part of installed feature pack")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.feature_pack.device_serial", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" not subscribed as part of installed feature pack")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("VSF member serial number %{aruba.feature_pack.device_serial} not subscribed as part of installed feature pack%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14409") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Feature ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) =
-                    remaining.find(" is operating in honor mode without a valid feature pack.")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.feature_pack.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining
-                    .strip_prefix(" is operating in honor mode without a valid feature pack.")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Feature %{aruba.feature_pack.name} is operating in honor mode without a valid feature pack.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14410") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining
-                    .strip_prefix("Connection to feature pack server lost and subscription for ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" cannot be validated. Subscribed features will continue to operate in honor mode.") else { break 'dissect false };
-                captured.push(("aruba.feature_pack.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" cannot be validated. Subscribed features will continue to operate in honor mode.") else { break 'dissect false };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Connection to feature pack server lost and subscription for %{aruba.feature_pack.name} cannot be validated. Subscribed features will continue to operate in honor mode.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("14413") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Software feature pack ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" revoked by the server.") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.feature_pack.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" revoked by the server.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Software feature pack %{aruba.feature_pack.name} revoked by the server.%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18429,54 +10942,15 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("14414") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Feature pack mode ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" does not match installed feature pack type ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.feature_pack.mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" does not match installed feature pack type ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.feature_pack.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Feature pack mode %{aruba.feature_pack.mode} does not match installed feature pack type %{aruba.feature_pack.type}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         ["14501", "14502", "14503", "14509", "14510"]
             .contains(&event.get_str("event.code").unwrap_or(""))
@@ -18598,21 +11072,9 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15101") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Flow Tracking feature has been ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Flow Tracking feature has been %{aruba.status}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18634,22 +11096,12 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15103") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("BULK SYNC event received from linecard ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.instance.id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "BULK SYNC event received from linecard %{aruba.instance.id}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18661,21 +11113,9 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15105") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("IPFMD Publisher is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("IPFMD Publisher is %{aruba.status}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18738,67 +11178,21 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15213") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Packet capture configuration error for session ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", reason : ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.packet_capture.session_name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", reason : ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Packet capture configuration error for session %{aruba.packet_capture.session_name}, reason : %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15301") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Router pim ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on vrf ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on vrf ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.vrf.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Router pim %{aruba.status} on vrf %{aruba.vrf.name}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18810,30 +11204,9 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15302") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" state ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" state ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.state", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("Interface %{aruba.interface.name} state %{aruba.state}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18845,30 +11218,12 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15303") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dropping Packet on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Due to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.interface.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Due to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Dropping Packet on interface %{aruba.interface.id}, Due to %{event.reason}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18880,30 +11235,12 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15304") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PIM Bidi ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on Interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.state", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on Interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.interface.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "PIM Bidi %{aruba.state} on Interface %{aruba.interface.name}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -18965,45 +11302,12 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15507") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Resource allocation status for stream ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Resource allocation status for stream %{aruba.instance.id} on port %{aruba.port} is %{aruba.status}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -19020,46 +11324,12 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15510") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Resource de-allocation requested for stream ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on port ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.instance.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on port ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" due to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" due to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Resource de-allocation requested for stream %{aruba.instance.id} on port %{aruba.port} due to %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -19089,26 +11359,12 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15901") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" vxlan replication mode is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.rep_mode", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" vxlan replication mode is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.status", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{aruba.multicast.rep_mode} vxlan replication mode is %{aruba.status}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -19120,74 +11376,24 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15902") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix(
-                    "Underlay multicast vxlan replication flood group range is set to ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.multicast.flood_group_range", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Underlay multicast vxlan replication flood group range is set to %{aruba.multicast.flood_group_range}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15903") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Underlay multicast vxlan replication for vni ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" flood group ip is set to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.vni_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" flood group ip is set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" via ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.flood_group_ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" via ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.multicast.ip_assign_method", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Underlay multicast vxlan replication for vni %{aruba.multicast.vni_id} flood group ip is set to %{aruba.multicast.flood_group_ip} via %{aruba.multicast.ip_assign_method}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -19204,138 +11410,48 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15905") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Underlay multicast vxlan replication tunnel ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" pim_bidir underlay l3 port for flood group ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.encap_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" pim_bidir underlay l3 port for flood group ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is set to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.flood_group_ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.multicast.ulay_l3_port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Underlay multicast vxlan replication tunnel %{aruba.multicast.encap_type} pim_bidir underlay l3 port for flood group %{aruba.multicast.flood_group_ip} is set to %{aruba.multicast.ulay_l3_port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15906") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Underlay multicast vxlan replication tunnel encapsulation underlay l2 port for flood group ") else { break 'dissect false };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is set to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.flood_group_ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.multicast.ulay_l2_port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Underlay multicast vxlan replication tunnel encapsulation underlay l2 port for flood group %{aruba.multicast.flood_group_ip} is set to %{aruba.multicast.ulay_l2_port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15908") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Underlay multicast vxlan replication tunnel encapsulation isl forwarding rule for flood group ") else { break 'dissect false };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is set to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.flood_group_ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is set to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.multicast.isl_rule", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Underlay multicast vxlan replication tunnel encapsulation isl forwarding rule for flood group %{aruba.multicast.flood_group_ip} is set to %{aruba.multicast.isl_rule}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15909") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Error while changing the replication mode to ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.multicast.rep_mode", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Error while changing the replication mode to %{aruba.multicast.rep_mode}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -19347,66 +11463,24 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15910") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Underlay-multicast flood group range given ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is invalid") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.flood_group_range", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is invalid") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Underlay-multicast flood group range given %{aruba.multicast.flood_group_range} is invalid%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15911") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Underlay-multicast flood group ip ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is invalid") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.flood_group_ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is invalid") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Underlay-multicast flood group ip %{aruba.multicast.flood_group_ip} is invalid%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -19418,71 +11492,24 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     let _cond = { event.get_str("event.code") == Some("15912") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Underlay multicast vxlan replication tunnel ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" operational state for flood group ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.encap_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" operational state for flood group ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" is ") else {
-                    break 'dissect false;
-                };
-                captured.push(("aruba.multicast.flood_group_ip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" is ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("aruba.state", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Underlay multicast vxlan replication tunnel %{aruba.multicast.encap_type} operational state for flood group %{aruba.multicast.flood_group_ip} is %{aruba.state}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("event.code") == Some("15913") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Resource exhausted for underlay multicast vxlan replication for override group ip ") else { break 'dissect false };
-                remaining = rest;
-                captured.push(("aruba.multicast.override_group_ip", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Resource exhausted for underlay multicast vxlan replication for override group ip %{aruba.multicast.override_group_ip}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 

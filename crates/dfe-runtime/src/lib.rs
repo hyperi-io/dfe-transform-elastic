@@ -12,13 +12,15 @@
 
 //! Core runtime for dfe-transform-elastic.
 //!
-//! The Transform trait, grok compilation, the enrichment modules and the
-//! processor-shaped API every transform is written against. The event document
-//! itself lives in `dfe-core` and the Painless matchers in `dfe-painless`;
-//! both are re-exported here so a generated module still needs only
-//! [`prelude`].
+//! The Transform trait, grok, dissect and CSV compilation, the enrichment
+//! modules and the processor-shaped API every transform is written against.
+//! The event document itself lives in `dfe-core` and the Painless matchers in
+//! `dfe-painless`, and both are re-exported here so a generated module still
+//! needs only [`prelude`].
 
 pub mod codegen_api;
+pub mod csv_cache;
+pub mod dissect_cache;
 pub mod enrichment;
 pub mod grok_cache;
 pub mod prelude;

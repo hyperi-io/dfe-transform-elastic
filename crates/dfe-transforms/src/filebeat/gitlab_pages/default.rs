@@ -492,25 +492,9 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("gitlab.pages.proto") {
                     if let Some(input) = event.get_string("gitlab.pages.proto") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("http.version", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{}/%{http.version}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "gitlab.pages.proto".into(),
                                 message: "dissect pattern did not match".into(),
@@ -617,25 +601,9 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("remote_addr") {
                     if let Some(input) = event.get_string("remote_addr") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("POSTINT:source.port", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{}:%{POSTINT:source.port}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "remote_addr".into(),
                                 message: "dissect pattern did not match".into(),

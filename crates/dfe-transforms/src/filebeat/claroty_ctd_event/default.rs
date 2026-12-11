@@ -120,26 +120,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("cef.device.event_class_id") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find("-") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("cef.device.event_class_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("-") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("claroty_ctd.event.class_type", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "%{cef.device.event_class_id}-%{claroty_ctd.event.class_type}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -150,26 +135,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("cef.device.event_class_id") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find("/") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("cef.device.event_class_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("/") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("claroty_ctd.event.class_type", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!(
+                    "%{cef.device.event_class_id}/%{claroty_ctd.event.class_type}",
+                    ""
+                )
+                .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -2620,11 +2590,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdDissectorNgPacketDrops") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2675,6 +2640,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdDroppedEntities") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5236,11 +5206,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdQuPreprocessingNg") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5291,6 +5256,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdRdDissectorA") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)

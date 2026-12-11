@@ -235,25 +235,7 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(input) = event.get_string("splunk.search.result._raw") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(", ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(", ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("message", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{}, %{message}", "").extract_into(&input, event)?;
                 }
                 Ok(())
             })();

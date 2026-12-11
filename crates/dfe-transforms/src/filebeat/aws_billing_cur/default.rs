@@ -44,598 +44,595 @@ impl Transform for Default {
             }
 
             if let Some(csv_str) = event.get_string("event.original") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_bill_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_billing_entity", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_billing_period_end_date", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_billing_period_start_date", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_invoice_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_invoicing_entity", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_payer_account_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("_tmp.bill_payer_account_name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("_tmp.cost_category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("_tmp.discount", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("_tmp.discount_bundled_discount", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("_tmp.discount_total_discount", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("_tmp.identity_line_item_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("_tmp.identity_time_interval", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_availability_zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_blended_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_blended_rate", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_currency_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_legal_entity", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(19) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_line_item_description", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(20) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_line_item_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(21) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_net_unblended_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(22) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_net_unblended_rate", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(23) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_normalization_factor", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(24) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_normalized_usage_amount", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(25) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_operation", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(26) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_product_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(27) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_tax_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(28) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_unblended_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(29) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_unblended_rate", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(30) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_usage_account_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(31) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_usage_account_name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(32) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_usage_amount", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(33) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_usage_end_date", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(34) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_usage_start_date", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(35) {
-                        if !val.is_empty() {
-                            event.set("_tmp.line_item_usage_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(36) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_currency", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(37) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_lease_contract_length", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(38) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_offering_class", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(39) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_public_on_demand_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(40) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_public_on_demand_rate", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(41) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_purchase_option", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(42) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_rate_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(43) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_rate_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(44) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_term", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(45) {
-                        if !val.is_empty() {
-                            event.set("_tmp.pricing_unit", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(46) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(47) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_comment", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(48) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_fee_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(49) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_fee_description", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(50) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_from_location", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(51) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_from_location_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(52) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_from_region_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(53) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_instance_family", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(54) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_instance_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(55) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_instancesku", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(56) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_location", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(57) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_location_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(58) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_operation", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(59) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_pricing_unit", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(60) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_product_family", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(61) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_region_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(62) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_servicecode", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(63) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_sku", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(64) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_to_location", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(65) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_to_location_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(66) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_to_region_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(67) {
-                        if !val.is_empty() {
-                            event.set("_tmp.product_usagetype", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(68) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_amortized_upfront_cost_for_usage", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(69) {
-                        if !val.is_empty() {
-                            event.set(
-                                "_tmp.reservation_amortized_upfront_fee_for_billing_period",
-                                val,
-                            )?;
-                        }
-                    }
-                    if let Some(val) = record.get(70) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_availability_zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(71) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_effective_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(72) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_end_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(73) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_modification_status", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(74) {
-                        if !val.is_empty() {
-                            event.set(
-                                "_tmp.reservation_net_amortized_upfront_cost_for_usage",
-                                val,
-                            )?;
-                        }
-                    }
-                    if let Some(val) = record.get(75) {
-                        if !val.is_empty() {
-                            event.set(
-                                "_tmp.reservation_net_amortized_upfront_fee_for_billing_period",
-                                val,
-                            )?;
-                        }
-                    }
-                    if let Some(val) = record.get(76) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_net_effective_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(77) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_net_recurring_fee_for_usage", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(78) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_net_unused_amortized_upfront_fee_for_billing_period", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(79) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_net_unused_recurring_fee", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(80) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_net_upfront_value", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(81) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_normalized_units_per_reservation", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(82) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_number_of_reservations", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(83) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_recurring_fee_for_usage", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(84) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_reservation_a_r_n", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(85) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_start_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(86) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_subscription_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(87) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_total_reserved_normalized_units", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(88) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_total_reserved_units", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(89) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_units_per_reservation", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(90) {
-                        if !val.is_empty() {
-                            event.set(
-                                "_tmp.reservation_unused_amortized_upfront_fee_for_billing_period",
-                                val,
-                            )?;
-                        }
-                    }
-                    if let Some(val) = record.get(91) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_unused_normalized_unit_quantity", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(92) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_unused_quantity", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(93) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_unused_recurring_fee", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(94) {
-                        if !val.is_empty() {
-                            event.set("_tmp.reservation_upfront_value", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(95) {
-                        if !val.is_empty() {
-                            event.set("_tmp.resource_tags", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(96) {
-                        if !val.is_empty() {
-                            event.set(
-                                "_tmp.savings_plan_amortized_upfront_commitment_for_billing_period",
-                                val,
-                            )?;
-                        }
-                    }
-                    if let Some(val) = record.get(97) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_end_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(98) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_instance_type_family", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(99) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_net_amortized_upfront_commitment_for_billing_period", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(100) {
-                        if !val.is_empty() {
-                            event.set(
-                                "_tmp.savings_plan_net_recurring_commitment_for_billing_period",
-                                val,
-                            )?;
-                        }
-                    }
-                    if let Some(val) = record.get(101) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_net_savings_plan_effective_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(102) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_offering_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(103) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_payment_option", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(104) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_purchase_term", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(105) {
-                        if !val.is_empty() {
-                            event.set(
-                                "_tmp.savings_plan_recurring_commitment_for_billing_period",
-                                val,
-                            )?;
-                        }
-                    }
-                    if let Some(val) = record.get(106) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_region", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(107) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_savings_plan_a_r_n", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(108) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_savings_plan_effective_cost", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(109) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_savings_plan_rate", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(110) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_start_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(111) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_total_commitment_to_date", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(112) {
-                        if !val.is_empty() {
-                            event.set("_tmp.savings_plan_used_commitment", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_bill_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_billing_entity", val)?;
+                    }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_billing_period_end_date", val)?;
+                    }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_billing_period_start_date", val)?;
+                    }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_invoice_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_invoicing_entity", val)?;
+                    }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_payer_account_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("_tmp.bill_payer_account_name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("_tmp.cost_category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("_tmp.discount", val)?;
+                    }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("_tmp.discount_bundled_discount", val)?;
+                    }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("_tmp.discount_total_discount", val)?;
+                    }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("_tmp.identity_line_item_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("_tmp.identity_time_interval", val)?;
+                    }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_availability_zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_blended_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_blended_rate", val)?;
+                    }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_currency_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_legal_entity", val)?;
+                    }
+                }
+                if let Some(val) = record.get(19) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_line_item_description", val)?;
+                    }
+                }
+                if let Some(val) = record.get(20) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_line_item_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(21) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_net_unblended_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(22) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_net_unblended_rate", val)?;
+                    }
+                }
+                if let Some(val) = record.get(23) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_normalization_factor", val)?;
+                    }
+                }
+                if let Some(val) = record.get(24) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_normalized_usage_amount", val)?;
+                    }
+                }
+                if let Some(val) = record.get(25) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_operation", val)?;
+                    }
+                }
+                if let Some(val) = record.get(26) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_product_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(27) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_tax_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(28) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_unblended_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(29) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_unblended_rate", val)?;
+                    }
+                }
+                if let Some(val) = record.get(30) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_usage_account_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(31) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_usage_account_name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(32) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_usage_amount", val)?;
+                    }
+                }
+                if let Some(val) = record.get(33) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_usage_end_date", val)?;
+                    }
+                }
+                if let Some(val) = record.get(34) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_usage_start_date", val)?;
+                    }
+                }
+                if let Some(val) = record.get(35) {
+                    if !val.is_empty() {
+                        event.set("_tmp.line_item_usage_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(36) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_currency", val)?;
+                    }
+                }
+                if let Some(val) = record.get(37) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_lease_contract_length", val)?;
+                    }
+                }
+                if let Some(val) = record.get(38) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_offering_class", val)?;
+                    }
+                }
+                if let Some(val) = record.get(39) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_public_on_demand_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(40) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_public_on_demand_rate", val)?;
+                    }
+                }
+                if let Some(val) = record.get(41) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_purchase_option", val)?;
+                    }
+                }
+                if let Some(val) = record.get(42) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_rate_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(43) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_rate_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(44) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_term", val)?;
+                    }
+                }
+                if let Some(val) = record.get(45) {
+                    if !val.is_empty() {
+                        event.set("_tmp.pricing_unit", val)?;
+                    }
+                }
+                if let Some(val) = record.get(46) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product", val)?;
+                    }
+                }
+                if let Some(val) = record.get(47) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_comment", val)?;
+                    }
+                }
+                if let Some(val) = record.get(48) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_fee_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(49) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_fee_description", val)?;
+                    }
+                }
+                if let Some(val) = record.get(50) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_from_location", val)?;
+                    }
+                }
+                if let Some(val) = record.get(51) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_from_location_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(52) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_from_region_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(53) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_instance_family", val)?;
+                    }
+                }
+                if let Some(val) = record.get(54) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_instance_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(55) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_instancesku", val)?;
+                    }
+                }
+                if let Some(val) = record.get(56) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_location", val)?;
+                    }
+                }
+                if let Some(val) = record.get(57) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_location_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(58) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_operation", val)?;
+                    }
+                }
+                if let Some(val) = record.get(59) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_pricing_unit", val)?;
+                    }
+                }
+                if let Some(val) = record.get(60) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_product_family", val)?;
+                    }
+                }
+                if let Some(val) = record.get(61) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_region_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(62) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_servicecode", val)?;
+                    }
+                }
+                if let Some(val) = record.get(63) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_sku", val)?;
+                    }
+                }
+                if let Some(val) = record.get(64) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_to_location", val)?;
+                    }
+                }
+                if let Some(val) = record.get(65) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_to_location_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(66) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_to_region_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(67) {
+                    if !val.is_empty() {
+                        event.set("_tmp.product_usagetype", val)?;
+                    }
+                }
+                if let Some(val) = record.get(68) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_amortized_upfront_cost_for_usage", val)?;
+                    }
+                }
+                if let Some(val) = record.get(69) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.reservation_amortized_upfront_fee_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(70) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_availability_zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(71) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_effective_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(72) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_end_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(73) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_modification_status", val)?;
+                    }
+                }
+                if let Some(val) = record.get(74) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_net_amortized_upfront_cost_for_usage", val)?;
+                    }
+                }
+                if let Some(val) = record.get(75) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.reservation_net_amortized_upfront_fee_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(76) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_net_effective_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(77) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_net_recurring_fee_for_usage", val)?;
+                    }
+                }
+                if let Some(val) = record.get(78) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.reservation_net_unused_amortized_upfront_fee_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(79) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_net_unused_recurring_fee", val)?;
+                    }
+                }
+                if let Some(val) = record.get(80) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_net_upfront_value", val)?;
+                    }
+                }
+                if let Some(val) = record.get(81) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_normalized_units_per_reservation", val)?;
+                    }
+                }
+                if let Some(val) = record.get(82) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_number_of_reservations", val)?;
+                    }
+                }
+                if let Some(val) = record.get(83) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_recurring_fee_for_usage", val)?;
+                    }
+                }
+                if let Some(val) = record.get(84) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_reservation_a_r_n", val)?;
+                    }
+                }
+                if let Some(val) = record.get(85) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_start_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(86) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_subscription_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(87) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_total_reserved_normalized_units", val)?;
+                    }
+                }
+                if let Some(val) = record.get(88) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_total_reserved_units", val)?;
+                    }
+                }
+                if let Some(val) = record.get(89) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_units_per_reservation", val)?;
+                    }
+                }
+                if let Some(val) = record.get(90) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.reservation_unused_amortized_upfront_fee_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(91) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_unused_normalized_unit_quantity", val)?;
+                    }
+                }
+                if let Some(val) = record.get(92) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_unused_quantity", val)?;
+                    }
+                }
+                if let Some(val) = record.get(93) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_unused_recurring_fee", val)?;
+                    }
+                }
+                if let Some(val) = record.get(94) {
+                    if !val.is_empty() {
+                        event.set("_tmp.reservation_upfront_value", val)?;
+                    }
+                }
+                if let Some(val) = record.get(95) {
+                    if !val.is_empty() {
+                        event.set("_tmp.resource_tags", val)?;
+                    }
+                }
+                if let Some(val) = record.get(96) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.savings_plan_amortized_upfront_commitment_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(97) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_end_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(98) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_instance_type_family", val)?;
+                    }
+                }
+                if let Some(val) = record.get(99) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.savings_plan_net_amortized_upfront_commitment_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(100) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.savings_plan_net_recurring_commitment_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(101) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_net_savings_plan_effective_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(102) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_offering_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(103) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_payment_option", val)?;
+                    }
+                }
+                if let Some(val) = record.get(104) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_purchase_term", val)?;
+                    }
+                }
+                if let Some(val) = record.get(105) {
+                    if !val.is_empty() {
+                        event.set(
+                            "_tmp.savings_plan_recurring_commitment_for_billing_period",
+                            val,
+                        )?;
+                    }
+                }
+                if let Some(val) = record.get(106) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_region", val)?;
+                    }
+                }
+                if let Some(val) = record.get(107) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_savings_plan_a_r_n", val)?;
+                    }
+                }
+                if let Some(val) = record.get(108) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_savings_plan_effective_cost", val)?;
+                    }
+                }
+                if let Some(val) = record.get(109) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_savings_plan_rate", val)?;
+                    }
+                }
+                if let Some(val) = record.get(110) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_start_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(111) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_total_commitment_to_date", val)?;
+                    }
+                }
+                if let Some(val) = record.get(112) {
+                    if !val.is_empty() {
+                        event.set("_tmp.savings_plan_used_commitment", val)?;
                     }
                 }
             }

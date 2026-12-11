@@ -216,26 +216,8 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(input) = event.get_string("json.httpRequest.protocol") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("network.protocol", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("http.version", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("%{network.protocol}/%{http.version}", "")
+                            .extract_into(&input, event)?;
                     }
                     Ok(())
                 })();

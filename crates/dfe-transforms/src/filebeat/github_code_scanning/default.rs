@@ -187,40 +187,7 @@ impl Transform for Default {
 
             if event.has_value("github.code_scanning.url") {
                 if let Some(input) = event.get_string("github.code_scanning.url") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("https://api.github.com/repos/")
-                        else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp.owner", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("/code-scanning/alerts/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp.repository", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("/code-scanning/alerts/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_temp.number", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("https://api.github.com/repos/%{_temp.owner}/%{_temp.repository}/code-scanning/alerts/%{_temp.number}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "github.code_scanning.url".into(),
                             message: "dissect pattern did not match".into(),

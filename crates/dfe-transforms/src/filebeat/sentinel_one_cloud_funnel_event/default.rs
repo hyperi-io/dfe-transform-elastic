@@ -1647,26 +1647,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(input) = event.get_string("process.user.name") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("\\") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("\\") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{user.domain}\\%{user.name}", "").extract_into(&input, event)? {
                 return Err(TransformError::ParseError {
                     path: "process.user.name".into(),
                     message: "dissect pattern did not match".into(),
@@ -2854,11 +2835,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.osSrc.process.indicatorRansomwareCount") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2912,6 +2888,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.osSrc.process.indicatorReconnaissanceCount") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5609,11 +5590,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("sentinel_one_cloud_funnel.event.tgt.process.r_user.name") };
     if _cond {
         event.append_unique(
@@ -5626,6 +5602,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.tgt.process.rUserUid") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -8291,11 +8272,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.src.process.modelChildProcessCount") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -8349,6 +8325,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.src.process.parent.image.binaryIsExecutable") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)

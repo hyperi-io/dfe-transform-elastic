@@ -7004,21 +7004,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 let _ = (|| -> Result<()> {
                     if event.has_value("_ingest._value.metadata.speed") {
                         if let Some(input) = event.get_string("_ingest._value.metadata.speed") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("_") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("_ingest._value.metadata.speed", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("_%{_ingest._value.metadata.speed}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -7921,21 +7908,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 let _ = (|| -> Result<()> {
                     if event.has_value("_ingest._value.metadata.speed") {
                         if let Some(input) = event.get_string("_ingest._value.metadata.speed") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("_") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("_ingest._value.metadata.speed", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("_%{_ingest._value.metadata.speed}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -9069,21 +9043,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 let _ = (|| -> Result<()> {
                     if event.has_value("_ingest._value.metadata.speed") {
                         if let Some(input) = event.get_string("_ingest._value.metadata.speed") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("_") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("_ingest._value.metadata.speed", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("_%{_ingest._value.metadata.speed}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())

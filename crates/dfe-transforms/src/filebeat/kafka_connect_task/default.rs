@@ -35,39 +35,7 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(input) = event.get_string("kafka_connect.mbean") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("kafka.connect:connector=")
-                            else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(",task=") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("kafka_connect.connector.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(",task=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(",") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("kafka_connect.task.id", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(",") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("kafka.connect:connector=%{kafka_connect.connector.name},task=%{kafka_connect.task.id},%{}", "").extract_into(&input, event)?;
                     }
                     Ok(())
                 })();

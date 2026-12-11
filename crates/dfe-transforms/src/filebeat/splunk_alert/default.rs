@@ -176,26 +176,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if let Some(input) = event.get_string("splunk.alert._raw") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(", ") else {
-                    break 'dissect false;
-                };
-                captured.push(("splunk.alert.raw_timestamp", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp.alert", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            }
+            cached_dissect!("%{splunk.alert.raw_timestamp}, %{_temp.alert}", "")
+                .extract_into(&input, event)?;
         }
         Ok(())
     })();

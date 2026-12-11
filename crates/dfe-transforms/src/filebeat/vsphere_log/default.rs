@@ -140,43 +140,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("[") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("dns.op_code", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("[") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("] ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("dns.question.type", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("] ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" from ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("dns.question.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" from ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "%{dns.op_code}[%{dns.question.type}] %{dns.question.name} from %{}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "message".into(),
                                 message: "dissect pattern did not match".into(),
@@ -191,30 +160,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("cached ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" is ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("dns.question.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" is ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("_tmp.dns.resolved_ip", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "cached %{dns.question.name} is %{_tmp.dns.resolved_ip}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "message".into(),
                                 message: "dissect pattern did not match".into(),
@@ -229,30 +180,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("forwarded ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" to ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("dns.question.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" to ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("_tmp.dns.resolved_ip", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "forwarded %{dns.question.name} to %{_tmp.dns.resolved_ip}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "message".into(),
                                 message: "dissect pattern did not match".into(),
@@ -363,34 +296,9 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" user ") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" user ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("@") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("@") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user.domain", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{} user %{user.name}@%{user.domain}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "message".into(),
                                 message: "dissect pattern did not match".into(),
@@ -416,57 +324,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("User ") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("User ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("@") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("@") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("client.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" as ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_tmp.event", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" as ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user_agent.original", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "message".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{}User %{user.name}@%{client.ip} %{_tmp.event} as %{user_agent.original}", "").extract_into(&input, event)? {
+                return Err(TransformError::ParseError {
+                path: "message".into(),
+                message: "dissect pattern did not match".into(),
+                });
+                }
                     }
                 }
                 let _cond = {
@@ -487,48 +350,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" Shared secret from ") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" Shared secret from ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("client.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" as ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_tmp.event", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" as ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user_agent.original", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "message".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{} Shared secret from %{client.ip} %{_tmp.event} as %{user_agent.original}", "").extract_into(&input, event)? {
+                return Err(TransformError::ParseError {
+                path: "message".into(),
+                message: "dissect pattern did not match".into(),
+                });
+                }
                     }
                 }
                 let _cond = {
@@ -549,27 +376,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" SSL thumbprint logged in as ") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) =
-                                remaining.strip_prefix(" SSL thumbprint logged in as ")
-                            else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user_agent.original", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "%{} SSL thumbprint logged in as %{user_agent.original}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "message".into(),
                                 message: "dissect pattern did not match".into(),
@@ -653,87 +465,7 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(input) = event.get_string("message") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find("User ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("User ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("@") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("@") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("client.ip", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" out (login time: ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("_tmp.event", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" out (login time: ")
-                                else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(", number ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("event.start", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", number ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(", ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("vsphere.log.api.invocations", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("user_agent.original", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("%{}User %{user.name}@%{client.ip} %{_tmp.event} out (login time: %{event.start}, number %{}: %{vsphere.log.api.invocations}, %{}: %{user_agent.original}", "").extract_into(&input, event)?;
                         }
                         Ok(())
                     })();
@@ -751,42 +483,11 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(input) = event.get_string("message") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find("User {Name: ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("User {Name: ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(", Domain: ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", Domain: ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("} ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.domain", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("} ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!(
+                                "%{}User {Name: %{user.name}, Domain: %{user.domain}} %{}",
+                                ""
+                            )
+                            .extract_into(&input, event)?;
                         }
                         Ok(())
                     })();
@@ -804,63 +505,7 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(input) = event.get_string("message") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("[") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("] [] [") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("] [] [") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("] [") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("] [") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" login ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("event.outcome", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" login ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" from ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" from ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("client.ip", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("[%{}] [] [%{}] [%{event.outcome} login %{user.name} from %{client.ip} %{}", "").extract_into(&input, event)?;
                         }
                         Ok(())
                     })();
@@ -872,61 +517,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("Received ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" from ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_tmp.status", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" from ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" port ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("client.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" port ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(":") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("client.port", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(": ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("destination.port", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(": ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "message".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("Received %{_tmp.status} from %{client.ip} port %{client.port}:%{destination.port}: %{}", "").extract_into(&input, event)? {
+                return Err(TransformError::ParseError {
+                path: "message".into(),
+                message: "dissect pattern did not match".into(),
+                });
+                }
                     }
                 }
                 let _cond = {
@@ -936,43 +532,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" from ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_tmp.status", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" from ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" port ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("client.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" port ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("client.port", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "%{_tmp.status} from %{client.ip} port %{client.port} %{}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "message".into(),
                                 message: "dissect pattern did not match".into(),
@@ -1006,43 +571,11 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(input) = event.get_string("message") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find(" Logged in user: \"") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" Logged in user: \"")
-                                else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("\\") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.domain", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("\\") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("\"") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("\"") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!(
+                                "%{} Logged in user: \"%{user.domain}\\%{user.name}\"%{}",
+                                ""
+                            )
+                            .extract_into(&input, event)?;
                         }
                         Ok(())
                     })();
@@ -1060,42 +593,11 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(input) = event.get_string("message") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find(" User {Name: ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" User {Name: ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(", Domain: ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", Domain: ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("} ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.domain", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("} ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!(
+                                "%{} User {Name: %{user.name}, Domain: %{user.domain}} %{}",
+                                ""
+                            )
+                            .extract_into(&input, event)?;
                         }
                         Ok(())
                     })();
@@ -1109,26 +611,9 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("user.name") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("\\") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.domain", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("\\") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user.name", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{user.domain}\\%{user.name}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "user.name".into(),
                                 message: "dissect pattern did not match".into(),
@@ -1367,72 +852,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" 'Upload' for path '") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" 'Upload' for path '") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("' ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("vsphere.log.file.path", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("' ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" '") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" '") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("' ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("client.ip", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("' ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" '") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" '") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("'") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("event.outcome", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("'") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "message".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{} 'Upload' for path '%{vsphere.log.file.path}' %{} '%{client.ip}' %{} '%{event.outcome}'%{}", "").extract_into(&input, event)? {
+                return Err(TransformError::ParseError {
+                path: "message".into(),
+                message: "dissect pattern did not match".into(),
+                });
+                }
                     }
                 }
                 let _cond = { event.has_value("event.outcome") };

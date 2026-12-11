@@ -482,26 +482,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Some(input) =
             event.get_string("proofpoint_on_demand.message.connection.tls.inbound.version")
         {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("v") else {
-                    break 'dissect false;
-                };
-                captured.push(("tls.version_protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("v") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("tls.version", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            }
+            cached_dissect!("%{tls.version_protocol}v%{tls.version}", "")
+                .extract_into(&input, event)?;
         }
         Ok(())
     })();
@@ -2779,11 +2761,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("json.msg.parsedAddresses.toHashed") {
         event.rename(
             "json.msg.parsedAddresses.toHashed",
@@ -2798,6 +2775,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("json.msg.sizeBytes") {

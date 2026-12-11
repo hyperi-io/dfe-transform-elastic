@@ -49,94 +49,12 @@ impl Transform for Default {
             if _cond {
                 // Begin nested pipeline: "format-common"
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("source.address", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("traefik.access.user_identifier", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" [") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" [") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("] \"") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("traefik.access.time", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("] \"") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("http.request.method", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" HTTP/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("url.original", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" HTTP/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("\" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("http.version", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("\" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("http.response.status_code", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("traefik.access.message", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
-                        return Err(TransformError::ParseError {
-                            path: "event.original".into(),
-                            message: "dissect pattern did not match".into(),
-                        });
-                    }
+                    if !cached_dissect!("%{source.address} %{traefik.access.user_identifier} %{user.name} [%{traefik.access.time}] \"%{http.request.method} %{url.original} HTTP/%{http.version}\" %{http.response.status_code} %{traefik.access.message}", "").extract_into(&input, event)? {
+                return Err(TransformError::ParseError {
+                path: "event.original".into(),
+                message: "dissect pattern did not match".into(),
+                });
+                }
                 }
                 let _cond = {
                     event.has_value("http.response.status_code")
@@ -394,26 +312,8 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("temp.ServiceAddr") {
                         if let Some(input) = event.get_string("temp.ServiceAddr") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find(":") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("destination.ip", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(":") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("destination.port", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("%{destination.ip}:%{destination.port}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -424,26 +324,8 @@ impl Transform for Default {
                     let _ = (|| -> Result<()> {
                         if event.has_value("temp.BackendAddr") {
                             if let Some(input) = event.get_string("temp.BackendAddr") {
-                                let mut remaining: &str = &input;
-                                let mut captured: Vec<(&str, &str)> = Vec::new();
-                                let matched = 'dissect: {
-                                    let Some(pos) = remaining.find(":") else {
-                                        break 'dissect false;
-                                    };
-                                    captured.push(("destination.ip", &remaining[..pos]));
-                                    remaining = &remaining[pos..];
-                                    let Some(rest) = remaining.strip_prefix(":") else {
-                                        break 'dissect false;
-                                    };
-                                    remaining = rest;
-                                    captured.push(("destination.port", remaining));
-                                    true
-                                };
-                                if matched {
-                                    for (path, value) in captured {
-                                        event.set(path, value)?;
-                                    }
-                                }
+                                cached_dissect!("%{destination.ip}:%{destination.port}", "")
+                                    .extract_into(&input, event)?;
                             }
                         }
                         Ok(())
@@ -498,21 +380,7 @@ impl Transform for Default {
                     }
                 }
                 if let Some(input) = event.get_string("temp.RequestProtocol") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("HTTP/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("http.version", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("HTTP/%{http.version}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "temp.RequestProtocol".into(),
                             message: "dissect pattern did not match".into(),

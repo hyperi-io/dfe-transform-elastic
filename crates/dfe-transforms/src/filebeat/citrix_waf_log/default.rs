@@ -70,89 +70,12 @@ impl Transform for Default {
                 // Begin nested pipeline: "cef"
                 event.set("citrix.cef_format", json!(true))?;
                 if let Some(input) = event.get_string("citrix.detail") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("CEF:") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("|") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("citrix.cef_version", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("|") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("|") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("citrix.device_vendor", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("|") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("|") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("citrix.device_product", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("|") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("|") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("citrix.device_version", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("|") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("|") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("citrix.device_event_class_id", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("|") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("|") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("citrix.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("|") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("|") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("event.severity", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("|") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("citrix.extended.message", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
-                        return Err(TransformError::ParseError {
-                            path: "citrix.detail".into(),
-                            message: "dissect pattern did not match".into(),
-                        });
-                    }
+                    if !cached_dissect!("CEF:%{citrix.cef_version}|%{citrix.device_vendor}|%{citrix.device_product}|%{citrix.device_version}|%{citrix.device_event_class_id}|%{citrix.name}|%{event.severity}|%{citrix.extended.message}", "").extract_into(&input, event)? {
+                return Err(TransformError::ParseError {
+                path: "citrix.detail".into(),
+                message: "dissect pattern did not match".into(),
+                });
+                }
                 }
                 if event.has_value("citrix.extended.message") {
                     if let Some(kv_str) = event.get_string("citrix.extended.message") {

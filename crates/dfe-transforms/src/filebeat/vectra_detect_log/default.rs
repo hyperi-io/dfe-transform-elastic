@@ -116,26 +116,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if let Some(input) = event.get_string("event.original") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" -: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("vectra_detect.log.event_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" -: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_tmp.message", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{vectra_detect.log.event_type} -: %{_tmp.message}", "")
+                .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "event.original".into(),
                     message: "dissect pattern did not match".into(),
@@ -4096,26 +4079,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(input) = event.get_string("vectra_detect.log.account.uid") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find("@") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("vectra_detect.log.account.user_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("@") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("vectra_detect.log.account.domain", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                } else {
+                if !cached_dissect!(
+                    "%{vectra_detect.log.account.user_id}@%{vectra_detect.log.account.domain}",
+                    ""
+                )
+                .extract_into(&input, event)?
+                {
                     return Err(TransformError::ParseError {
                         path: "vectra_detect.log.account.uid".into(),
                         message: "dissect pattern did not match".into(),
@@ -5306,26 +5275,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(input) = event.get_string("vectra_detect.log.account.uid") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("vectra_detect.log.account.user_id", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{vectra_detect.log.account.user_id}@%{user.domain}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "vectra_detect.log.account.uid".into(),
                             message: "dissect pattern did not match".into(),
@@ -6529,26 +6481,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(input) = event.get_string("vectra_detect.log.account.uid") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find("@") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("vectra_detect.log.account.user_id", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("@") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("vectra_detect.log.account.domain", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                } else {
+                if !cached_dissect!(
+                    "%{vectra_detect.log.account.user_id}@%{vectra_detect.log.account.domain}",
+                    ""
+                )
+                .extract_into(&input, event)?
+                {
                     return Err(TransformError::ParseError {
                         path: "vectra_detect.log.account.uid".into(),
                         message: "dissect pattern did not match".into(),
@@ -8295,26 +8233,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("user.email") {
                 if let Some(input) = event.get_string("user.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{user.name}@%{user.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -8371,26 +8291,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("user.target.email") {
                 if let Some(input) = event.get_string("user.target.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("user.target.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("user.target.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{user.target.name}@%{user.target.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())

@@ -55,107 +55,101 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(csv_str) = event.get_string("event.original") {
-                        let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                        let mut rdr = csv::ReaderBuilder::new()
-                            .delimiter(b',')
-                            .quote(b'\"')
-                            .has_headers(false)
-                            .from_reader(csv_str.as_bytes());
-                        if let Some(Ok(record)) = rdr.records().next() {
-                            if let Some(val) = record.get(0) {
-                                if !val.is_empty() {
-                                    event.set("event.code", val)?;
-                                }
+                        let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                        let record = cached_csv!(',', '"').first_record(&csv_str);
+                        if let Some(val) = record.get(0) {
+                            if !val.is_empty() {
+                                event.set("event.code", val)?;
                             }
-                            if let Some(val) = record.get(1) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.date", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(1) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.date", val)?;
                             }
-                            if let Some(val) = record.get(2) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.time", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(2) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.time", val)?;
                             }
-                            if let Some(val) = record.get(3) {
-                                if !val.is_empty() {
-                                    event.set("message", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(3) {
+                            if !val.is_empty() {
+                                event.set("message", val)?;
                             }
-                            if let Some(val) = record.get(4) {
-                                if !val.is_empty() {
-                                    event.set("source.ip", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(4) {
+                            if !val.is_empty() {
+                                event.set("source.ip", val)?;
                             }
-                            if let Some(val) = record.get(5) {
-                                if !val.is_empty() {
-                                    event.set("source.address", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(5) {
+                            if !val.is_empty() {
+                                event.set("source.address", val)?;
                             }
-                            if let Some(val) = record.get(6) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.source.mac", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(6) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.source.mac", val)?;
                             }
-                            if let Some(val) = record.get(7) {
-                                if !val.is_empty() {
-                                    event.set("user.name", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(7) {
+                            if !val.is_empty() {
+                                event.set("user.name", val)?;
                             }
-                            if let Some(val) = record.get(8) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.transaction_id", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(8) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.transaction_id", val)?;
                             }
-                            if let Some(val) = record.get(9) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.result", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(9) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.result", val)?;
                             }
-                            if let Some(val) = record.get(10) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.probation_time", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(10) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.probation_time", val)?;
                             }
-                            if let Some(val) = record.get(11) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.correlation_id", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(11) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.correlation_id", val)?;
                             }
-                            if let Some(val) = record.get(12) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.dhc_id", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(12) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.dhc_id", val)?;
                             }
-                            if let Some(val) = record.get(13) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.vendor.hex", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(13) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.vendor.hex", val)?;
                             }
-                            if let Some(val) = record.get(14) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.vendor.string", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(14) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.vendor.string", val)?;
                             }
-                            if let Some(val) = record.get(15) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.user.hex", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(15) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.user.hex", val)?;
                             }
-                            if let Some(val) = record.get(16) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.user.string", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(16) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.user.string", val)?;
                             }
-                            if let Some(val) = record.get(17) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.relay_agent_info", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(17) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.relay_agent_info", val)?;
                             }
-                            if let Some(val) = record.get(18) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.dns_error_code", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(18) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.dns_error_code", val)?;
                             }
                         }
                     }
@@ -276,72 +270,66 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(csv_str) = event.get_string("event.original") {
-                        let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                        let mut rdr = csv::ReaderBuilder::new()
-                            .delimiter(b',')
-                            .quote(b'\"')
-                            .has_headers(false)
-                            .from_reader(csv_str.as_bytes());
-                        if let Some(Ok(record)) = rdr.records().next() {
-                            if let Some(val) = record.get(0) {
-                                if !val.is_empty() {
-                                    event.set("event.code", val)?;
-                                }
+                        let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                        let record = cached_csv!(',', '"').first_record(&csv_str);
+                        if let Some(val) = record.get(0) {
+                            if !val.is_empty() {
+                                event.set("event.code", val)?;
                             }
-                            if let Some(val) = record.get(1) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.date", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(1) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.date", val)?;
                             }
-                            if let Some(val) = record.get(2) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.time", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(2) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.time", val)?;
                             }
-                            if let Some(val) = record.get(3) {
-                                if !val.is_empty() {
-                                    event.set("message", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(3) {
+                            if !val.is_empty() {
+                                event.set("message", val)?;
                             }
-                            if let Some(val) = record.get(4) {
-                                if !val.is_empty() {
-                                    event.set("source.ip", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(4) {
+                            if !val.is_empty() {
+                                event.set("source.ip", val)?;
                             }
-                            if let Some(val) = record.get(5) {
-                                if !val.is_empty() {
-                                    event.set("source.address", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(5) {
+                            if !val.is_empty() {
+                                event.set("source.address", val)?;
                             }
-                            if let Some(val) = record.get(6) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.error_code", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(6) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.error_code", val)?;
                             }
-                            if let Some(val) = record.get(7) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.duid.length", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(7) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.duid.length", val)?;
                             }
-                            if let Some(val) = record.get(8) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.duid.hex", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(8) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.duid.hex", val)?;
                             }
-                            if let Some(val) = record.get(9) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.user.string", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(9) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.user.string", val)?;
                             }
-                            if let Some(val) = record.get(10) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.dhc_id", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(10) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.dhc_id", val)?;
                             }
-                            if let Some(val) = record.get(11) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.dhcp.subnet_prefix", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(11) {
+                            if !val.is_empty() {
+                                event.set("microsoft.dhcp.subnet_prefix", val)?;
                             }
                         }
                     }

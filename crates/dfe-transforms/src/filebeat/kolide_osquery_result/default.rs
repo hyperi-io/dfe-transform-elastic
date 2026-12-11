@@ -98,30 +98,7 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(input) = event.get_string("json.name") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("pack:kolide_log_pipeline:") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(":") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("kolide.osquery_result.pack_name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(":") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("kolide.osquery_result.query_name", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("pack:kolide_log_pipeline:%{kolide.osquery_result.pack_name}:%{kolide.osquery_result.query_name}", "").extract_into(&input, event)?;
                 }
                 Ok(())
             })();

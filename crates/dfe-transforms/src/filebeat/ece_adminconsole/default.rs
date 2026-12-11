@@ -421,34 +421,12 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(input) = event.get_string("url.original") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) =
-                                remaining.find("/elasticsearch/main-elasticsearch/proxy/")
-                            else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) =
-                                remaining.strip_prefix("/elasticsearch/main-elasticsearch/proxy/")
-                            else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("ece_adminconsole.log.deployment.es_api", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
-                            return Err(TransformError::ParseError {
-                                path: "url.original".into(),
-                                message: "dissect pattern did not match".into(),
-                            });
-                        }
+                        if !cached_dissect!("%{}/elasticsearch/main-elasticsearch/proxy/%{ece_adminconsole.log.deployment.es_api}", "").extract_into(&input, event)? {
+                return Err(TransformError::ParseError {
+                path: "url.original".into(),
+                message: "dissect pattern did not match".into(),
+                });
+                }
                     }
                 }
                 let _cond = {

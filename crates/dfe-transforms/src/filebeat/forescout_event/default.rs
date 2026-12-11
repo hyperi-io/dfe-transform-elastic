@@ -25,53 +25,7 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(input) = event.get_string("message") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" : TTY=") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("forescout.event.service", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" : TTY=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" ; PWD=") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("forescout.event.tty", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ; PWD=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" ; USER=") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("forescout.event.pwd", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ; USER=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" ; COMMAND=") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("forescout.event.user", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ; COMMAND=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("forescout.event.command", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("%{forescout.event.service} : TTY=%{forescout.event.tty} ; PWD=%{forescout.event.pwd} ; USER=%{forescout.event.user} ; COMMAND=%{forescout.event.command}", "").extract_into(&input, event)?;
                     }
                     Ok(())
                 })();

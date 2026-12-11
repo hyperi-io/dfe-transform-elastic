@@ -137,29 +137,7 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("user.email") {
                     if let Some(input) = event.get_string("user.email") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("<") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(">") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.email", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(">") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("<%{user.email}>%{}", "").extract_into(&input, event)?;
                     }
                 }
                 Ok(())

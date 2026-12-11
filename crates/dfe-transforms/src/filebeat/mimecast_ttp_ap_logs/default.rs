@@ -126,29 +126,8 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("email.from.address") {
                     if let Some(input) = event.get_string("email.from.address") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("<") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(">") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("email.from.address", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(">") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("<%{email.from.address}>%{}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())
@@ -172,29 +151,8 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("email.to.address") {
                     if let Some(input) = event.get_string("email.to.address") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("<") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(">") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("email.to.address", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(">") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("<%{email.to.address}>%{}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())

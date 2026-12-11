@@ -44,13 +44,6 @@ impl Transform for Default {
                     return Ok(outcome);
                 }
             }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_8(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
             Ok(TransformResult::Continue)
         })(event);
 
@@ -8345,11 +8338,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_bigipapm"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.telemetryEventCategory") == Some("ASM") };
     if _cond {
         // Begin nested pipeline: "pipeline_bigipasm"
@@ -9157,141 +9145,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("f5_bigip.log.request.detail") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.method", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.path", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nHost: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.protocol", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nHost: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nConnection: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.host", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nConnection: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nCache-Control: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.connection", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nCache-Control: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("f5_bigip.log.request.cache_control", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{f5_bigip.log.request.method} %{f5_bigip.log.request.path} %{f5_bigip.log.request.protocol}\\r\\nHost: %{f5_bigip.log.request.host}\\r\\nConnection: %{f5_bigip.log.request.connection}\\r\\nCache-Control: %{f5_bigip.log.request.cache_control}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("f5_bigip.log.request.detail") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.method", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.path", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\r\nHost: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.protocol", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\r\nHost: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\r\nUser-Agent: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.host", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\r\nUser-Agent: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\r\nAccept: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.user_agent", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\r\nAccept: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\r\nX-Forwarded-For: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.accept", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\r\nX-Forwarded-For: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\r\n\r\n") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.request.x_forwarded_for", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\r\n\r\n") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{f5_bigip.log.request.method} %{f5_bigip.log.request.path} %{f5_bigip.log.request.protocol}\r\nHost: %{f5_bigip.log.request.host}\r\nUser-Agent: %{f5_bigip.log.request.user_agent}\r\nAccept: %{f5_bigip.log.request.accept}\r\nX-Forwarded-For: %{f5_bigip.log.request.x_forwarded_for}\r\n\r\n%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -9370,26 +9231,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("f5_bigip.log.request.protocol") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find("/") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("network.protocol", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("/") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("http.version", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{network.protocol}/%{http.version}", "")
+                    .extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -10171,7 +10014,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.telemetryEventCategory") == Some("systemInfo") };
     if _cond {
         // Begin nested pipeline: "pipeline_bigipsystem"
@@ -12447,7 +12290,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("event.original")
             && (event.get("event.original").is_some_and(|v| match v {
@@ -13902,97 +13745,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("f5_bigip.log.http.request") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.method", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.path", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nHost: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.version", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nHost: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nConnection: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.host", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nConnection: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nPragma: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.connection", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nPragma: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nCache-Control: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.pragma", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nCache-Control: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\nUser-Agent: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.cache_control", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\nUser-Agent: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\n") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.user_agent", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\n") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\\r\\n") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("f5_bigip.log.http.other_headers", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\\r\\n") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("%{f5_bigip.log.http.method} %{f5_bigip.log.http.path} %{f5_bigip.log.http.version}\\r\\nHost: %{f5_bigip.log.http.host}\\r\\nConnection: %{f5_bigip.log.http.connection}\\r\\nPragma: %{f5_bigip.log.http.pragma}\\r\\nCache-Control: %{f5_bigip.log.http.cache_control}\\r\\nUser-Agent: %{f5_bigip.log.http.user_agent}\\r\\n%{f5_bigip.log.http.other_headers}\\r\\n%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -14056,21 +13809,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("f5_bigip.log.http.version") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("HTTP/") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("http.version", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("HTTP/%{http.version}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();

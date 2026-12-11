@@ -138,150 +138,144 @@ impl Transform for Default {
                 // Begin nested pipeline: "pipeline-csv"
                 if event.has_value("raw_message") {
                     if let Some(csv_str) = event.get_string("raw_message") {
-                        let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                        let mut rdr = csv::ReaderBuilder::new()
-                            .delimiter(b',')
-                            .quote(b'\"')
-                            .has_headers(false)
-                            .from_reader(csv_str.as_bytes());
-                        if let Some(Ok(record)) = rdr.records().next() {
-                            if let Some(val) = record.get(0) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("user.name", val)?;
-                                }
+                        let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                        let record = cached_csv!(',', '"').first_record(&csv_str);
+                        if let Some(val) = record.get(0) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("user.name", val)?;
                             }
-                            if let Some(val) = record.get(1) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.database", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(1) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.database", val)?;
                             }
-                            if let Some(val) = record.get(2) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("process.pid", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(2) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("process.pid", val)?;
                             }
-                            if let Some(val) = record.get(3) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("tempcsv.connection_from", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(3) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("tempcsv.connection_from", val)?;
                             }
-                            if let Some(val) = record.get(4) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.session_id", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(4) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.session_id", val)?;
                             }
-                            if let Some(val) = record.get(5) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("tempcsv.session_line_num", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(5) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("tempcsv.session_line_num", val)?;
                             }
-                            if let Some(val) = record.get(6) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.command_tag", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(6) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.command_tag", val)?;
                             }
-                            if let Some(val) = record.get(7) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("tempcsv.session_start_time", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(7) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("tempcsv.session_start_time", val)?;
                             }
-                            if let Some(val) = record.get(8) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.virtual_transaction_id", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(8) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.virtual_transaction_id", val)?;
                             }
-                            if let Some(val) = record.get(9) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.transaction_id", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(9) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.transaction_id", val)?;
                             }
-                            if let Some(val) = record.get(10) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("log.level", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(10) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("log.level", val)?;
                             }
-                            if let Some(val) = record.get(11) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.sql_state_code", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(11) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.sql_state_code", val)?;
                             }
-                            if let Some(val) = record.get(12) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("tempcsv.message", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(12) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("tempcsv.message", val)?;
                             }
-                            if let Some(val) = record.get(13) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.detail", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(13) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.detail", val)?;
                             }
-                            if let Some(val) = record.get(14) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.hint", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(14) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.hint", val)?;
                             }
-                            if let Some(val) = record.get(15) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.internal_query", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(15) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.internal_query", val)?;
                             }
-                            if let Some(val) = record.get(16) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("tempcsv.internal_query_pos", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(16) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("tempcsv.internal_query_pos", val)?;
                             }
-                            if let Some(val) = record.get(17) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.context", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(17) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.context", val)?;
                             }
-                            if let Some(val) = record.get(18) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.query", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(18) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.query", val)?;
                             }
-                            if let Some(val) = record.get(19) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("tempcsv.query_pos", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(19) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("tempcsv.query_pos", val)?;
                             }
-                            if let Some(val) = record.get(20) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.location", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(20) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.location", val)?;
                             }
-                            if let Some(val) = record.get(21) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.application_name", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(21) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.application_name", val)?;
                             }
-                            if let Some(val) = record.get(22) {
-                                let val = val.trim();
-                                if !val.is_empty() {
-                                    event.set("postgresql.log.backend_type", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(22) {
+                            let val = val.trim();
+                            if !val.is_empty() {
+                                event.set("postgresql.log.backend_type", val)?;
                             }
                         }
                     }

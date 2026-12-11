@@ -1014,21 +1014,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     if let Some(input) =
                         event.get_string("infoblox_threat_defense.event.infoblox.host_id")
                     {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("dhcp/host/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("host.id", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("dhcp/host/%{host.id}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "infoblox_threat_defense.event.infoblox.host_id".into(),
                                 message: "dissect pattern did not match".into(),

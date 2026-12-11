@@ -192,552 +192,546 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // Begin nested pipeline: "traffic"
         if let Some(csv_str) = event.get_string("message") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.nat.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.nat.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.ruleset", val)?;
-                    }
-                }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcuser", val)?;
-                    }
-                }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("_temp_.dstuser", val)?;
-                    }
-                }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.network.application", val)?;
-                    }
-                }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.virtual_sys", val)?;
-                    }
-                }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.zone", val)?;
-                    }
-                }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.zone", val)?;
-                    }
-                }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.inbound_interface", val)?;
-                    }
-                }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.outbound_interface", val)?;
-                    }
-                }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.log_profile", val)?;
-                    }
-                }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use1", val)?;
-                    }
-                }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.flow_id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.repeat_count", val)?;
-                    }
-                }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.nat.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.nat.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("_temp_.labels", val)?;
-                    }
-                }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.protocol", val)?;
-                    }
-                }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action", val)?;
-                    }
-                }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.network.bytes", val)?;
-                    }
-                }
-                if let Some(val) = record.get(25) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.bytes_sent", val)?;
-                    }
-                }
-                if let Some(val) = record.get(26) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.bytes_received", val)?;
-                    }
-                }
-                if let Some(val) = record.get(27) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.network.packets", val)?;
-                    }
-                }
-                if let Some(val) = record.get(28) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.start_time", val)?;
-                    }
-                }
-                if let Some(val) = record.get(29) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.elapsed_time", val)?;
-                    }
-                }
-                if let Some(val) = record.get(30) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.url.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(31) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use2", val)?;
-                    }
-                }
-                if let Some(val) = record.get(32) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sequence_number", val)?;
-                    }
-                }
-                if let Some(val) = record.get(33) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action_flags", val)?;
-                    }
-                }
-                if let Some(val) = record.get(34) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcloc", val)?;
-                    }
-                }
-                if let Some(val) = record.get(35) {
-                    if !val.is_empty() {
-                        event.set("_temp_.dstloc", val)?;
-                    }
-                }
-                if let Some(val) = record.get(36) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use3", val)?;
-                    }
-                }
-                if let Some(val) = record.get(37) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.packets_sent", val)?;
-                    }
-                }
-                if let Some(val) = record.get(38) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.packets_received", val)?;
-                    }
-                }
-                if let Some(val) = record.get(39) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.endreason", val)?;
-                    }
-                }
-                if let Some(val) = record.get(40) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy1", val)?;
-                    }
-                }
-                if let Some(val) = record.get(41) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy2", val)?;
-                    }
-                }
-                if let Some(val) = record.get(42) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy3", val)?;
-                    }
-                }
-                if let Some(val) = record.get(43) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy4", val)?;
-                    }
-                }
-                if let Some(val) = record.get(44) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(45) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(46) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action_source", val)?;
-                    }
-                }
-                if let Some(val) = record.get(47) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source_vm_uuid", val)?;
-                    }
-                }
-                if let Some(val) = record.get(48) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination_vm_uuid", val)?;
-                    }
-                }
-                if let Some(val) = record.get(49) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.imsi", val)?;
-                    }
-                }
-                if let Some(val) = record.get(50) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.imei", val)?;
-                    }
-                }
-                if let Some(val) = record.get(51) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.parent_session.id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(52) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.parent_session.start_time", val)?;
-                    }
-                }
-                if let Some(val) = record.get(53) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.tunnel_type", val)?;
-                    }
-                }
-                if let Some(val) = record.get(54) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sctp.assoc_id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(55) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sctp.chunks", val)?;
-                    }
-                }
-                if let Some(val) = record.get(56) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sctp.chunks_sent", val)?;
-                    }
-                }
-                if let Some(val) = record.get(57) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sctp.chunks_received", val)?;
-                    }
-                }
-                if let Some(val) = record.get(58) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.rule_uuid", val)?;
-                    }
-                }
-                if let Some(val) = record.get(59) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.http2_connection", val)?;
-                    }
-                }
-                if let Some(val) = record.get(60) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.link.change_count", val)?;
-                    }
-                }
-                if let Some(val) = record.get(61) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.policy.id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(62) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.link.switches", val)?;
-                    }
-                }
-                if let Some(val) = record.get(63) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sdwan.cluster.name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(64) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sdwan.device_type", val)?;
-                    }
-                }
-                if let Some(val) = record.get(65) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sdwan.cluster.type", val)?;
-                    }
-                }
-                if let Some(val) = record.get(66) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sdwan.site", val)?;
-                    }
-                }
-                if let Some(val) = record.get(67) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dynamic_user.group.name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(68) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.xff.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(69) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(70) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.profile", val)?;
-                    }
-                }
-                if let Some(val) = record.get(71) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.model", val)?;
-                    }
-                }
-                if let Some(val) = record.get(72) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.vendor", val)?;
-                    }
-                }
-                if let Some(val) = record.get(73) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.os.family", val)?;
-                    }
-                }
-                if let Some(val) = record.get(74) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.os.version", val)?;
-                    }
-                }
-                if let Some(val) = record.get(75) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.host", val)?;
-                    }
-                }
-                if let Some(val) = record.get(76) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.mac", val)?;
-                    }
-                }
-                if let Some(val) = record.get(77) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(78) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.profile", val)?;
-                    }
-                }
-                if let Some(val) = record.get(79) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.model", val)?;
-                    }
-                }
-                if let Some(val) = record.get(80) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.vendor", val)?;
-                    }
-                }
-                if let Some(val) = record.get(81) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.os.family", val)?;
-                    }
-                }
-                if let Some(val) = record.get(82) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.os.version", val)?;
-                    }
-                }
-                if let Some(val) = record.get(83) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.host", val)?;
-                    }
-                }
-                if let Some(val) = record.get(84) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.mac", val)?;
-                    }
-                }
-                if let Some(val) = record.get(85) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.container.id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(86) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.pod.namespace", val)?;
-                    }
-                }
-                if let Some(val) = record.get(87) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.pod.name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(88) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.external_dynamic_list", val)?;
-                    }
-                }
-                if let Some(val) = record.get(89) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.external_dynamic_list", val)?;
-                    }
-                }
-                if let Some(val) = record.get(90) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.host.id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(91) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.serial_number", val)?;
-                    }
-                }
-                if let Some(val) = record.get(92) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.dynamic_address_group", val)?;
-                    }
-                }
-                if let Some(val) = record.get(93) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.dynamic_address_group", val)?;
-                    }
-                }
-                if let Some(val) = record.get(94) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.session.owner", val)?;
-                    }
-                }
-                if let Some(val) = record.get(95) {
-                    if !val.is_empty() {
-                        event.set("_temp_.high_res_timestamp", val)?;
-                    }
-                }
-                if let Some(val) = record.get(96) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.nsdsai_sst", val)?;
-                    }
-                }
-                if let Some(val) = record.get(97) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.nsdsai_sd", val)?;
-                    }
-                }
-                if let Some(val) = record.get(98) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.sub_category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(99) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(100) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.technology", val)?;
-                    }
-                }
-                if let Some(val) = record.get(101) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.risk_level", val)?;
-                    }
-                }
-                if let Some(val) = record.get(102) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.characteristics", val)?;
-                    }
-                }
-                if let Some(val) = record.get(103) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.container", val)?;
-                    }
-                }
-                if let Some(val) = record.get(104) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.tunneled", val)?;
-                    }
-                }
-                if let Some(val) = record.get(105) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.is_saas", val)?;
-                    }
-                }
-                if let Some(val) = record.get(106) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.is_sanctioned", val)?;
-                    }
-                }
-                if let Some(val) = record.get(107) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.is_offloaded", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.nat.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.nat.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("panw.panos.ruleset", val)?;
+                }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcuser", val)?;
+                }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("_temp_.dstuser", val)?;
+                }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("panw.panos.network.application", val)?;
+                }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("panw.panos.virtual_sys", val)?;
+                }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.zone", val)?;
+                }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.zone", val)?;
+                }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("panw.panos.inbound_interface", val)?;
+                }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("panw.panos.outbound_interface", val)?;
+                }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("panw.panos.log_profile", val)?;
+                }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use1", val)?;
+                }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("panw.panos.flow_id", val)?;
+                }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("panw.panos.repeat_count", val)?;
+                }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.nat.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.nat.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("_temp_.labels", val)?;
+                }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("panw.panos.protocol", val)?;
+                }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action", val)?;
+                }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("panw.panos.network.bytes", val)?;
+                }
+            }
+            if let Some(val) = record.get(25) {
+                if !val.is_empty() {
+                    event.set("panw.panos.bytes_sent", val)?;
+                }
+            }
+            if let Some(val) = record.get(26) {
+                if !val.is_empty() {
+                    event.set("panw.panos.bytes_received", val)?;
+                }
+            }
+            if let Some(val) = record.get(27) {
+                if !val.is_empty() {
+                    event.set("panw.panos.network.packets", val)?;
+                }
+            }
+            if let Some(val) = record.get(28) {
+                if !val.is_empty() {
+                    event.set("panw.panos.start_time", val)?;
+                }
+            }
+            if let Some(val) = record.get(29) {
+                if !val.is_empty() {
+                    event.set("panw.panos.elapsed_time", val)?;
+                }
+            }
+            if let Some(val) = record.get(30) {
+                if !val.is_empty() {
+                    event.set("panw.panos.url.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(31) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use2", val)?;
+                }
+            }
+            if let Some(val) = record.get(32) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sequence_number", val)?;
+                }
+            }
+            if let Some(val) = record.get(33) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action_flags", val)?;
+                }
+            }
+            if let Some(val) = record.get(34) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcloc", val)?;
+                }
+            }
+            if let Some(val) = record.get(35) {
+                if !val.is_empty() {
+                    event.set("_temp_.dstloc", val)?;
+                }
+            }
+            if let Some(val) = record.get(36) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use3", val)?;
+                }
+            }
+            if let Some(val) = record.get(37) {
+                if !val.is_empty() {
+                    event.set("panw.panos.packets_sent", val)?;
+                }
+            }
+            if let Some(val) = record.get(38) {
+                if !val.is_empty() {
+                    event.set("panw.panos.packets_received", val)?;
+                }
+            }
+            if let Some(val) = record.get(39) {
+                if !val.is_empty() {
+                    event.set("panw.panos.endreason", val)?;
+                }
+            }
+            if let Some(val) = record.get(40) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy1", val)?;
+                }
+            }
+            if let Some(val) = record.get(41) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy2", val)?;
+                }
+            }
+            if let Some(val) = record.get(42) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy3", val)?;
+                }
+            }
+            if let Some(val) = record.get(43) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy4", val)?;
+                }
+            }
+            if let Some(val) = record.get(44) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_name", val)?;
+                }
+            }
+            if let Some(val) = record.get(45) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_name", val)?;
+                }
+            }
+            if let Some(val) = record.get(46) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action_source", val)?;
+                }
+            }
+            if let Some(val) = record.get(47) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source_vm_uuid", val)?;
+                }
+            }
+            if let Some(val) = record.get(48) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination_vm_uuid", val)?;
+                }
+            }
+            if let Some(val) = record.get(49) {
+                if !val.is_empty() {
+                    event.set("panw.panos.imsi", val)?;
+                }
+            }
+            if let Some(val) = record.get(50) {
+                if !val.is_empty() {
+                    event.set("panw.panos.imei", val)?;
+                }
+            }
+            if let Some(val) = record.get(51) {
+                if !val.is_empty() {
+                    event.set("panw.panos.parent_session.id", val)?;
+                }
+            }
+            if let Some(val) = record.get(52) {
+                if !val.is_empty() {
+                    event.set("panw.panos.parent_session.start_time", val)?;
+                }
+            }
+            if let Some(val) = record.get(53) {
+                if !val.is_empty() {
+                    event.set("panw.panos.tunnel_type", val)?;
+                }
+            }
+            if let Some(val) = record.get(54) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sctp.assoc_id", val)?;
+                }
+            }
+            if let Some(val) = record.get(55) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sctp.chunks", val)?;
+                }
+            }
+            if let Some(val) = record.get(56) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sctp.chunks_sent", val)?;
+                }
+            }
+            if let Some(val) = record.get(57) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sctp.chunks_received", val)?;
+                }
+            }
+            if let Some(val) = record.get(58) {
+                if !val.is_empty() {
+                    event.set("panw.panos.rule_uuid", val)?;
+                }
+            }
+            if let Some(val) = record.get(59) {
+                if !val.is_empty() {
+                    event.set("panw.panos.http2_connection", val)?;
+                }
+            }
+            if let Some(val) = record.get(60) {
+                if !val.is_empty() {
+                    event.set("panw.panos.link.change_count", val)?;
+                }
+            }
+            if let Some(val) = record.get(61) {
+                if !val.is_empty() {
+                    event.set("panw.panos.policy.id", val)?;
+                }
+            }
+            if let Some(val) = record.get(62) {
+                if !val.is_empty() {
+                    event.set("panw.panos.link.switches", val)?;
+                }
+            }
+            if let Some(val) = record.get(63) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sdwan.cluster.name", val)?;
+                }
+            }
+            if let Some(val) = record.get(64) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sdwan.device_type", val)?;
+                }
+            }
+            if let Some(val) = record.get(65) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sdwan.cluster.type", val)?;
+                }
+            }
+            if let Some(val) = record.get(66) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sdwan.site", val)?;
+                }
+            }
+            if let Some(val) = record.get(67) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dynamic_user.group.name", val)?;
+                }
+            }
+            if let Some(val) = record.get(68) {
+                if !val.is_empty() {
+                    event.set("panw.panos.xff.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(69) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(70) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.profile", val)?;
+                }
+            }
+            if let Some(val) = record.get(71) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.model", val)?;
+                }
+            }
+            if let Some(val) = record.get(72) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.vendor", val)?;
+                }
+            }
+            if let Some(val) = record.get(73) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.os.family", val)?;
+                }
+            }
+            if let Some(val) = record.get(74) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.os.version", val)?;
+                }
+            }
+            if let Some(val) = record.get(75) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.host", val)?;
+                }
+            }
+            if let Some(val) = record.get(76) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.mac", val)?;
+                }
+            }
+            if let Some(val) = record.get(77) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(78) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.profile", val)?;
+                }
+            }
+            if let Some(val) = record.get(79) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.model", val)?;
+                }
+            }
+            if let Some(val) = record.get(80) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.vendor", val)?;
+                }
+            }
+            if let Some(val) = record.get(81) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.os.family", val)?;
+                }
+            }
+            if let Some(val) = record.get(82) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.os.version", val)?;
+                }
+            }
+            if let Some(val) = record.get(83) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.host", val)?;
+                }
+            }
+            if let Some(val) = record.get(84) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.mac", val)?;
+                }
+            }
+            if let Some(val) = record.get(85) {
+                if !val.is_empty() {
+                    event.set("panw.panos.container.id", val)?;
+                }
+            }
+            if let Some(val) = record.get(86) {
+                if !val.is_empty() {
+                    event.set("panw.panos.pod.namespace", val)?;
+                }
+            }
+            if let Some(val) = record.get(87) {
+                if !val.is_empty() {
+                    event.set("panw.panos.pod.name", val)?;
+                }
+            }
+            if let Some(val) = record.get(88) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.external_dynamic_list", val)?;
+                }
+            }
+            if let Some(val) = record.get(89) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.external_dynamic_list", val)?;
+                }
+            }
+            if let Some(val) = record.get(90) {
+                if !val.is_empty() {
+                    event.set("panw.panos.host.id", val)?;
+                }
+            }
+            if let Some(val) = record.get(91) {
+                if !val.is_empty() {
+                    event.set("panw.panos.serial_number", val)?;
+                }
+            }
+            if let Some(val) = record.get(92) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.dynamic_address_group", val)?;
+                }
+            }
+            if let Some(val) = record.get(93) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.dynamic_address_group", val)?;
+                }
+            }
+            if let Some(val) = record.get(94) {
+                if !val.is_empty() {
+                    event.set("panw.panos.session.owner", val)?;
+                }
+            }
+            if let Some(val) = record.get(95) {
+                if !val.is_empty() {
+                    event.set("_temp_.high_res_timestamp", val)?;
+                }
+            }
+            if let Some(val) = record.get(96) {
+                if !val.is_empty() {
+                    event.set("panw.panos.nsdsai_sst", val)?;
+                }
+            }
+            if let Some(val) = record.get(97) {
+                if !val.is_empty() {
+                    event.set("panw.panos.nsdsai_sd", val)?;
+                }
+            }
+            if let Some(val) = record.get(98) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.sub_category", val)?;
+                }
+            }
+            if let Some(val) = record.get(99) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(100) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.technology", val)?;
+                }
+            }
+            if let Some(val) = record.get(101) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.risk_level", val)?;
+                }
+            }
+            if let Some(val) = record.get(102) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.characteristics", val)?;
+                }
+            }
+            if let Some(val) = record.get(103) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.container", val)?;
+                }
+            }
+            if let Some(val) = record.get(104) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.tunneled", val)?;
+                }
+            }
+            if let Some(val) = record.get(105) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.is_saas", val)?;
+                }
+            }
+            if let Some(val) = record.get(106) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.is_sanctioned", val)?;
+                }
+            }
+            if let Some(val) = record.get(107) {
+                if !val.is_empty() {
+                    event.set("panw.panos.is_offloaded", val)?;
                 }
             }
         }
@@ -1220,582 +1214,576 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             )?;
         }
         if let Some(csv_str) = event.get_string("message") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.nat.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.nat.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.ruleset", val)?;
-                    }
-                }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcuser", val)?;
-                    }
-                }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("_temp_.dstuser", val)?;
-                    }
-                }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.network.application", val)?;
-                    }
-                }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.virtual_sys", val)?;
-                    }
-                }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.zone", val)?;
-                    }
-                }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.zone", val)?;
-                    }
-                }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.inbound_interface", val)?;
-                    }
-                }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.outbound_interface", val)?;
-                    }
-                }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.log_profile", val)?;
-                    }
-                }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("_temp_.logged_time", val)?;
-                    }
-                }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.flow_id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.repeat_count", val)?;
-                    }
-                }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.nat.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.nat.port", val)?;
-                    }
-                }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("_temp_.labels", val)?;
-                    }
-                }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.protocol", val)?;
-                    }
-                }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action", val)?;
-                    }
-                }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.misc", val)?;
-                    }
-                }
-                if let Some(val) = record.get(25) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.threat.name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(26) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.url.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(27) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.severity", val)?;
-                    }
-                }
-                if let Some(val) = record.get(28) {
-                    if !val.is_empty() {
-                        event.set("_temp_.direction", val)?;
-                    }
-                }
-                if let Some(val) = record.get(29) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sequence_number", val)?;
-                    }
-                }
-                if let Some(val) = record.get(30) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action_flags", val)?;
-                    }
-                }
-                if let Some(val) = record.get(31) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcloc", val)?;
-                    }
-                }
-                if let Some(val) = record.get(32) {
-                    if !val.is_empty() {
-                        event.set("_temp_.dstloc", val)?;
-                    }
-                }
-                if let Some(val) = record.get(33) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use2", val)?;
-                    }
-                }
-                if let Some(val) = record.get(34) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.http_content_type", val)?;
-                    }
-                }
-                if let Some(val) = record.get(35) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.network.pcap_id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(36) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.file.hash", val)?;
-                    }
-                }
-                if let Some(val) = record.get(37) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.wildfire.name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(38) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.url_idx", val)?;
-                    }
-                }
-                if let Some(val) = record.get(39) {
-                    if !val.is_empty() {
-                        event.set("_temp_.user_agent", val)?;
-                    }
-                }
-                if let Some(val) = record.get(40) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.file.type", val)?;
-                    }
-                }
-                if let Some(val) = record.get(41) {
-                    if !val.is_empty() {
-                        event.set("_temp_.forwarded_ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(42) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.referrer", val)?;
-                    }
-                }
-                if let Some(val) = record.get(43) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sender", val)?;
-                    }
-                }
-                if let Some(val) = record.get(44) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.subject", val)?;
-                    }
-                }
-                if let Some(val) = record.get(45) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.recipient", val)?;
-                    }
-                }
-                if let Some(val) = record.get(46) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.wildfire.report_id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(47) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy1", val)?;
-                    }
-                }
-                if let Some(val) = record.get(48) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy2", val)?;
-                    }
-                }
-                if let Some(val) = record.get(49) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy3", val)?;
-                    }
-                }
-                if let Some(val) = record.get(50) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy4", val)?;
-                    }
-                }
-                if let Some(val) = record.get(51) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(52) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(53) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use3", val)?;
-                    }
-                }
-                if let Some(val) = record.get(54) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source_vm_uuid", val)?;
-                    }
-                }
-                if let Some(val) = record.get(55) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination_vm_uuid", val)?;
-                    }
-                }
-                if let Some(val) = record.get(56) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.http_method", val)?;
-                    }
-                }
-                if let Some(val) = record.get(57) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.imsi", val)?;
-                    }
-                }
-                if let Some(val) = record.get(58) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.imei", val)?;
-                    }
-                }
-                if let Some(val) = record.get(59) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.parent_session.id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(60) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.parent_session.start_time", val)?;
-                    }
-                }
-                if let Some(val) = record.get(61) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.tunnel_type", val)?;
-                    }
-                }
-                if let Some(val) = record.get(62) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.threat_category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(63) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.content_version", val)?;
-                    }
-                }
-                if let Some(val) = record.get(64) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use4", val)?;
-                    }
-                }
-                if let Some(val) = record.get(65) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sctp.assoc_id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(66) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.payload_protocol_id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(67) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.http_headers", val)?;
-                    }
-                }
-                if let Some(val) = record.get(68) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.url_category_list", val)?;
-                    }
-                }
-                if let Some(val) = record.get(69) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.rule_uuid", val)?;
-                    }
-                }
-                if let Some(val) = record.get(70) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.http2_connection", val)?;
-                    }
-                }
-                if let Some(val) = record.get(71) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dynamic_user.group.name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(72) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.xff.ip", val)?;
-                    }
-                }
-                if let Some(val) = record.get(73) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(74) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.profile", val)?;
-                    }
-                }
-                if let Some(val) = record.get(75) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.model", val)?;
-                    }
-                }
-                if let Some(val) = record.get(76) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.vendor", val)?;
-                    }
-                }
-                if let Some(val) = record.get(77) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.os.family", val)?;
-                    }
-                }
-                if let Some(val) = record.get(78) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.os.version", val)?;
-                    }
-                }
-                if let Some(val) = record.get(79) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.host", val)?;
-                    }
-                }
-                if let Some(val) = record.get(80) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.mac", val)?;
-                    }
-                }
-                if let Some(val) = record.get(81) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(82) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.profile", val)?;
-                    }
-                }
-                if let Some(val) = record.get(83) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.model", val)?;
-                    }
-                }
-                if let Some(val) = record.get(84) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.vendor", val)?;
-                    }
-                }
-                if let Some(val) = record.get(85) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.os.family", val)?;
-                    }
-                }
-                if let Some(val) = record.get(86) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.os.version", val)?;
-                    }
-                }
-                if let Some(val) = record.get(87) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.host", val)?;
-                    }
-                }
-                if let Some(val) = record.get(88) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.mac", val)?;
-                    }
-                }
-                if let Some(val) = record.get(89) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.container.id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(90) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.pod.namespace", val)?;
-                    }
-                }
-                if let Some(val) = record.get(91) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.pod.name", val)?;
-                    }
-                }
-                if let Some(val) = record.get(92) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.external_dynamic_list", val)?;
-                    }
-                }
-                if let Some(val) = record.get(93) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.external_dynamic_list", val)?;
-                    }
-                }
-                if let Some(val) = record.get(94) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.host.id", val)?;
-                    }
-                }
-                if let Some(val) = record.get(95) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.serial_number", val)?;
-                    }
-                }
-                if let Some(val) = record.get(96) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.domain_edl", val)?;
-                    }
-                }
-                if let Some(val) = record.get(97) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.src.dynamic_address_group", val)?;
-                    }
-                }
-                if let Some(val) = record.get(98) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.dst.dynamic_address_group", val)?;
-                    }
-                }
-                if let Some(val) = record.get(99) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.partial_hash", val)?;
-                    }
-                }
-                if let Some(val) = record.get(100) {
-                    if !val.is_empty() {
-                        event.set("_temp_.high_res_timestamp", val)?;
-                    }
-                }
-                if let Some(val) = record.get(101) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.reason", val)?;
-                    }
-                }
-                if let Some(val) = record.get(102) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.justification", val)?;
-                    }
-                }
-                if let Some(val) = record.get(103) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.nssai_sst", val)?;
-                    }
-                }
-                if let Some(val) = record.get(104) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.sub_category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(105) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.category", val)?;
-                    }
-                }
-                if let Some(val) = record.get(106) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.technology", val)?;
-                    }
-                }
-                if let Some(val) = record.get(107) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.risk_level", val)?;
-                    }
-                }
-                if let Some(val) = record.get(108) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.characteristics", val)?;
-                    }
-                }
-                if let Some(val) = record.get(109) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.container", val)?;
-                    }
-                }
-                if let Some(val) = record.get(110) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.tunneled", val)?;
-                    }
-                }
-                if let Some(val) = record.get(111) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.is_saas", val)?;
-                    }
-                }
-                if let Some(val) = record.get(112) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.application.is_sanctioned", val)?;
-                    }
-                }
-                if let Some(val) = record.get(113) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.cloud_report.id", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.nat.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.nat.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("panw.panos.ruleset", val)?;
+                }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcuser", val)?;
+                }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("_temp_.dstuser", val)?;
+                }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("panw.panos.network.application", val)?;
+                }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("panw.panos.virtual_sys", val)?;
+                }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.zone", val)?;
+                }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.zone", val)?;
+                }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("panw.panos.inbound_interface", val)?;
+                }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("panw.panos.outbound_interface", val)?;
+                }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("panw.panos.log_profile", val)?;
+                }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("_temp_.logged_time", val)?;
+                }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("panw.panos.flow_id", val)?;
+                }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("panw.panos.repeat_count", val)?;
+                }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.nat.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.nat.port", val)?;
+                }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("_temp_.labels", val)?;
+                }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("panw.panos.protocol", val)?;
+                }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action", val)?;
+                }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("panw.panos.misc", val)?;
+                }
+            }
+            if let Some(val) = record.get(25) {
+                if !val.is_empty() {
+                    event.set("panw.panos.threat.name", val)?;
+                }
+            }
+            if let Some(val) = record.get(26) {
+                if !val.is_empty() {
+                    event.set("panw.panos.url.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(27) {
+                if !val.is_empty() {
+                    event.set("panw.panos.severity", val)?;
+                }
+            }
+            if let Some(val) = record.get(28) {
+                if !val.is_empty() {
+                    event.set("_temp_.direction", val)?;
+                }
+            }
+            if let Some(val) = record.get(29) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sequence_number", val)?;
+                }
+            }
+            if let Some(val) = record.get(30) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action_flags", val)?;
+                }
+            }
+            if let Some(val) = record.get(31) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcloc", val)?;
+                }
+            }
+            if let Some(val) = record.get(32) {
+                if !val.is_empty() {
+                    event.set("_temp_.dstloc", val)?;
+                }
+            }
+            if let Some(val) = record.get(33) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use2", val)?;
+                }
+            }
+            if let Some(val) = record.get(34) {
+                if !val.is_empty() {
+                    event.set("panw.panos.http_content_type", val)?;
+                }
+            }
+            if let Some(val) = record.get(35) {
+                if !val.is_empty() {
+                    event.set("panw.panos.network.pcap_id", val)?;
+                }
+            }
+            if let Some(val) = record.get(36) {
+                if !val.is_empty() {
+                    event.set("panw.panos.file.hash", val)?;
+                }
+            }
+            if let Some(val) = record.get(37) {
+                if !val.is_empty() {
+                    event.set("panw.panos.wildfire.name", val)?;
+                }
+            }
+            if let Some(val) = record.get(38) {
+                if !val.is_empty() {
+                    event.set("panw.panos.url_idx", val)?;
+                }
+            }
+            if let Some(val) = record.get(39) {
+                if !val.is_empty() {
+                    event.set("_temp_.user_agent", val)?;
+                }
+            }
+            if let Some(val) = record.get(40) {
+                if !val.is_empty() {
+                    event.set("panw.panos.file.type", val)?;
+                }
+            }
+            if let Some(val) = record.get(41) {
+                if !val.is_empty() {
+                    event.set("_temp_.forwarded_ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(42) {
+                if !val.is_empty() {
+                    event.set("panw.panos.referrer", val)?;
+                }
+            }
+            if let Some(val) = record.get(43) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sender", val)?;
+                }
+            }
+            if let Some(val) = record.get(44) {
+                if !val.is_empty() {
+                    event.set("panw.panos.subject", val)?;
+                }
+            }
+            if let Some(val) = record.get(45) {
+                if !val.is_empty() {
+                    event.set("panw.panos.recipient", val)?;
+                }
+            }
+            if let Some(val) = record.get(46) {
+                if !val.is_empty() {
+                    event.set("panw.panos.wildfire.report_id", val)?;
+                }
+            }
+            if let Some(val) = record.get(47) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy1", val)?;
+                }
+            }
+            if let Some(val) = record.get(48) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy2", val)?;
+                }
+            }
+            if let Some(val) = record.get(49) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy3", val)?;
+                }
+            }
+            if let Some(val) = record.get(50) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy4", val)?;
+                }
+            }
+            if let Some(val) = record.get(51) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_name", val)?;
+                }
+            }
+            if let Some(val) = record.get(52) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_name", val)?;
+                }
+            }
+            if let Some(val) = record.get(53) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use3", val)?;
+                }
+            }
+            if let Some(val) = record.get(54) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source_vm_uuid", val)?;
+                }
+            }
+            if let Some(val) = record.get(55) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination_vm_uuid", val)?;
+                }
+            }
+            if let Some(val) = record.get(56) {
+                if !val.is_empty() {
+                    event.set("panw.panos.http_method", val)?;
+                }
+            }
+            if let Some(val) = record.get(57) {
+                if !val.is_empty() {
+                    event.set("panw.panos.imsi", val)?;
+                }
+            }
+            if let Some(val) = record.get(58) {
+                if !val.is_empty() {
+                    event.set("panw.panos.imei", val)?;
+                }
+            }
+            if let Some(val) = record.get(59) {
+                if !val.is_empty() {
+                    event.set("panw.panos.parent_session.id", val)?;
+                }
+            }
+            if let Some(val) = record.get(60) {
+                if !val.is_empty() {
+                    event.set("panw.panos.parent_session.start_time", val)?;
+                }
+            }
+            if let Some(val) = record.get(61) {
+                if !val.is_empty() {
+                    event.set("panw.panos.tunnel_type", val)?;
+                }
+            }
+            if let Some(val) = record.get(62) {
+                if !val.is_empty() {
+                    event.set("panw.panos.threat_category", val)?;
+                }
+            }
+            if let Some(val) = record.get(63) {
+                if !val.is_empty() {
+                    event.set("panw.panos.content_version", val)?;
+                }
+            }
+            if let Some(val) = record.get(64) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use4", val)?;
+                }
+            }
+            if let Some(val) = record.get(65) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sctp.assoc_id", val)?;
+                }
+            }
+            if let Some(val) = record.get(66) {
+                if !val.is_empty() {
+                    event.set("panw.panos.payload_protocol_id", val)?;
+                }
+            }
+            if let Some(val) = record.get(67) {
+                if !val.is_empty() {
+                    event.set("panw.panos.http_headers", val)?;
+                }
+            }
+            if let Some(val) = record.get(68) {
+                if !val.is_empty() {
+                    event.set("panw.panos.url_category_list", val)?;
+                }
+            }
+            if let Some(val) = record.get(69) {
+                if !val.is_empty() {
+                    event.set("panw.panos.rule_uuid", val)?;
+                }
+            }
+            if let Some(val) = record.get(70) {
+                if !val.is_empty() {
+                    event.set("panw.panos.http2_connection", val)?;
+                }
+            }
+            if let Some(val) = record.get(71) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dynamic_user.group.name", val)?;
+                }
+            }
+            if let Some(val) = record.get(72) {
+                if !val.is_empty() {
+                    event.set("panw.panos.xff.ip", val)?;
+                }
+            }
+            if let Some(val) = record.get(73) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(74) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.profile", val)?;
+                }
+            }
+            if let Some(val) = record.get(75) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.model", val)?;
+                }
+            }
+            if let Some(val) = record.get(76) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.vendor", val)?;
+                }
+            }
+            if let Some(val) = record.get(77) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.os.family", val)?;
+                }
+            }
+            if let Some(val) = record.get(78) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.os.version", val)?;
+                }
+            }
+            if let Some(val) = record.get(79) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.host", val)?;
+                }
+            }
+            if let Some(val) = record.get(80) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.mac", val)?;
+                }
+            }
+            if let Some(val) = record.get(81) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(82) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.profile", val)?;
+                }
+            }
+            if let Some(val) = record.get(83) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.model", val)?;
+                }
+            }
+            if let Some(val) = record.get(84) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.vendor", val)?;
+                }
+            }
+            if let Some(val) = record.get(85) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.os.family", val)?;
+                }
+            }
+            if let Some(val) = record.get(86) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.os.version", val)?;
+                }
+            }
+            if let Some(val) = record.get(87) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.host", val)?;
+                }
+            }
+            if let Some(val) = record.get(88) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.mac", val)?;
+                }
+            }
+            if let Some(val) = record.get(89) {
+                if !val.is_empty() {
+                    event.set("panw.panos.container.id", val)?;
+                }
+            }
+            if let Some(val) = record.get(90) {
+                if !val.is_empty() {
+                    event.set("panw.panos.pod.namespace", val)?;
+                }
+            }
+            if let Some(val) = record.get(91) {
+                if !val.is_empty() {
+                    event.set("panw.panos.pod.name", val)?;
+                }
+            }
+            if let Some(val) = record.get(92) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.external_dynamic_list", val)?;
+                }
+            }
+            if let Some(val) = record.get(93) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.external_dynamic_list", val)?;
+                }
+            }
+            if let Some(val) = record.get(94) {
+                if !val.is_empty() {
+                    event.set("panw.panos.host.id", val)?;
+                }
+            }
+            if let Some(val) = record.get(95) {
+                if !val.is_empty() {
+                    event.set("panw.panos.serial_number", val)?;
+                }
+            }
+            if let Some(val) = record.get(96) {
+                if !val.is_empty() {
+                    event.set("panw.panos.domain_edl", val)?;
+                }
+            }
+            if let Some(val) = record.get(97) {
+                if !val.is_empty() {
+                    event.set("panw.panos.src.dynamic_address_group", val)?;
+                }
+            }
+            if let Some(val) = record.get(98) {
+                if !val.is_empty() {
+                    event.set("panw.panos.dst.dynamic_address_group", val)?;
+                }
+            }
+            if let Some(val) = record.get(99) {
+                if !val.is_empty() {
+                    event.set("panw.panos.partial_hash", val)?;
+                }
+            }
+            if let Some(val) = record.get(100) {
+                if !val.is_empty() {
+                    event.set("_temp_.high_res_timestamp", val)?;
+                }
+            }
+            if let Some(val) = record.get(101) {
+                if !val.is_empty() {
+                    event.set("panw.panos.reason", val)?;
+                }
+            }
+            if let Some(val) = record.get(102) {
+                if !val.is_empty() {
+                    event.set("panw.panos.justification", val)?;
+                }
+            }
+            if let Some(val) = record.get(103) {
+                if !val.is_empty() {
+                    event.set("panw.panos.nssai_sst", val)?;
+                }
+            }
+            if let Some(val) = record.get(104) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.sub_category", val)?;
+                }
+            }
+            if let Some(val) = record.get(105) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.category", val)?;
+                }
+            }
+            if let Some(val) = record.get(106) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.technology", val)?;
+                }
+            }
+            if let Some(val) = record.get(107) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.risk_level", val)?;
+                }
+            }
+            if let Some(val) = record.get(108) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.characteristics", val)?;
+                }
+            }
+            if let Some(val) = record.get(109) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.container", val)?;
+                }
+            }
+            if let Some(val) = record.get(110) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.tunneled", val)?;
+                }
+            }
+            if let Some(val) = record.get(111) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.is_saas", val)?;
+                }
+            }
+            if let Some(val) = record.get(112) {
+                if !val.is_empty() {
+                    event.set("panw.panos.application.is_sanctioned", val)?;
+                }
+            }
+            if let Some(val) = record.get(113) {
+                if !val.is_empty() {
+                    event.set("panw.panos.cloud_report.id", val)?;
                 }
             }
         }
@@ -2256,132 +2244,126 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // Begin nested pipeline: "hipmatch"
         if let Some(csv_str) = event.get_string("message") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcuser", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcuser", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.virtual_sys", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("panw.panos.virtual_sys", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.machine.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("panw.panos.machine.name", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.machine.os", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("panw.panos.machine.os", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.ip", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.matchname", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("panw.panos.matchname", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.repeat_count", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("panw.panos.repeat_count", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.matchtype", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("panw.panos.matchtype", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use3", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use3", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("_temp_.future_use4", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("_temp_.future_use4", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sequence_number", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sequence_number", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action_flags", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action_flags", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy1", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy1", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy2", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy2", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy3", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy3", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy4", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy4", val)?;
                 }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_name", val)?;
                 }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_name", val)?;
                 }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_id", val)?;
                 }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("_temp_.source_ipv6", val)?;
-                    }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("_temp_.source_ipv6", val)?;
                 }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.host.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("panw.panos.host.id", val)?;
                 }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.serial_number", val)?;
-                    }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("panw.panos.serial_number", val)?;
                 }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.machine.mac_address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("panw.panos.machine.mac_address", val)?;
                 }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("_temp_.high_res_timestamp", val)?;
-                    }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("_temp_.high_res_timestamp", val)?;
                 }
             }
         }
@@ -2460,147 +2442,141 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // Begin nested pipeline: "userid"
         if let Some(csv_str) = event.get_string("message") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.virtual_sys", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("panw.panos.virtual_sys", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.ip", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcuser", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcuser", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.datasourcename", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("panw.panos.datasourcename", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.event.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("panw.panos.event.id", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.repeat_count", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("panw.panos.repeat_count", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.timeout", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("panw.panos.timeout", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.source.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("panw.panos.source.port", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.destination.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("panw.panos.destination.port", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.datasource", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("panw.panos.datasource", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.datasourcetype", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("panw.panos.datasourcetype", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sequence_number", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sequence_number", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action_flags", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action_flags", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy1", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy1", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy2", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy2", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy3", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy3", val)?;
                 }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy4", val)?;
-                    }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy4", val)?;
                 }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_name", val)?;
                 }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_name", val)?;
                 }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_id", val)?;
                 }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.factortype", val)?;
-                    }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("panw.panos.factortype", val)?;
                 }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.factorcompletiontime", val)?;
-                    }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("panw.panos.factorcompletiontime", val)?;
                 }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.factorno", val)?;
-                    }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("panw.panos.factorno", val)?;
                 }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.ugflags", val)?;
-                    }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("panw.panos.ugflags", val)?;
                 }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.user_by_source", val)?;
-                    }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("panw.panos.user_by_source", val)?;
                 }
-                if let Some(val) = record.get(25) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.tag.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(25) {
+                if !val.is_empty() {
+                    event.set("panw.panos.tag.name", val)?;
                 }
-                if let Some(val) = record.get(26) {
-                    if !val.is_empty() {
-                        event.set("_temp_.high_res_timestamp", val)?;
-                    }
+            }
+            if let Some(val) = record.get(26) {
+                if !val.is_empty() {
+                    event.set("_temp_.high_res_timestamp", val)?;
                 }
             }
         }
@@ -2742,222 +2718,216 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // Begin nested pipeline: "globalprotect"
         if let Some(csv_str) = event.get_string("message") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.virtual_sys", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("panw.panos.virtual_sys", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.event.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("panw.panos.event.id", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.stage", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("panw.panos.stage", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.auth_method", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("panw.panos.auth_method", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.tunnel_type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("panw.panos.tunnel_type", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcuser", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcuser", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("_temp_.srcloc", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("_temp_.srcloc", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.machine.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("panw.panos.machine.name", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.public.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("panw.panos.public.ip", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("_temp_.public_ipv6", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("_temp_.public_ipv6", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.private.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("panw.panos.private.ip", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("_temp_.private_ipv6", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("_temp_.private_ipv6", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.host.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("panw.panos.host.id", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.serial_number", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("panw.panos.serial_number", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.client_ver", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("panw.panos.client_ver", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.client.os", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("panw.panos.client.os", val)?;
                 }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.client.os_version", val)?;
-                    }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("panw.panos.client.os_version", val)?;
                 }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.repeat_count", val)?;
-                    }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("panw.panos.repeat_count", val)?;
                 }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.event.reason", val)?;
-                    }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("panw.panos.event.reason", val)?;
                 }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.error_message", val)?;
-                    }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("panw.panos.error_message", val)?;
                 }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.description", val)?;
-                    }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("panw.panos.description", val)?;
                 }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.event.status", val)?;
-                    }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("panw.panos.event.status", val)?;
                 }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.location", val)?;
-                    }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("panw.panos.location", val)?;
                 }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.login_duration", val)?;
-                    }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("panw.panos.login_duration", val)?;
                 }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.connect_method", val)?;
-                    }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("panw.panos.connect_method", val)?;
                 }
-                if let Some(val) = record.get(25) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.error_code", val)?;
-                    }
+            }
+            if let Some(val) = record.get(25) {
+                if !val.is_empty() {
+                    event.set("panw.panos.error_code", val)?;
                 }
-                if let Some(val) = record.get(26) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.portal", val)?;
-                    }
+            }
+            if let Some(val) = record.get(26) {
+                if !val.is_empty() {
+                    event.set("panw.panos.portal", val)?;
                 }
-                if let Some(val) = record.get(27) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.sequence_number", val)?;
-                    }
+            }
+            if let Some(val) = record.get(27) {
+                if !val.is_empty() {
+                    event.set("panw.panos.sequence_number", val)?;
                 }
-                if let Some(val) = record.get(28) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.action_flags", val)?;
-                    }
+            }
+            if let Some(val) = record.get(28) {
+                if !val.is_empty() {
+                    event.set("panw.panos.action_flags", val)?;
                 }
-                if let Some(val) = record.get(29) {
-                    if !val.is_empty() {
-                        event.set("_temp_.high_res_timestamp", val)?;
-                    }
+            }
+            if let Some(val) = record.get(29) {
+                if !val.is_empty() {
+                    event.set("_temp_.high_res_timestamp", val)?;
                 }
-                if let Some(val) = record.get(30) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.selection_type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(30) {
+                if !val.is_empty() {
+                    event.set("panw.panos.selection_type", val)?;
                 }
-                if let Some(val) = record.get(31) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.response_time", val)?;
-                    }
+            }
+            if let Some(val) = record.get(31) {
+                if !val.is_empty() {
+                    event.set("panw.panos.response_time", val)?;
                 }
-                if let Some(val) = record.get(32) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.priority", val)?;
-                    }
+            }
+            if let Some(val) = record.get(32) {
+                if !val.is_empty() {
+                    event.set("panw.panos.priority", val)?;
                 }
-                if let Some(val) = record.get(33) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.attempted_gateways", val)?;
-                    }
+            }
+            if let Some(val) = record.get(33) {
+                if !val.is_empty() {
+                    event.set("panw.panos.attempted_gateways", val)?;
                 }
-                if let Some(val) = record.get(34) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.gateway", val)?;
-                    }
+            }
+            if let Some(val) = record.get(34) {
+                if !val.is_empty() {
+                    event.set("panw.panos.gateway", val)?;
                 }
-                if let Some(val) = record.get(35) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy1", val)?;
-                    }
+            }
+            if let Some(val) = record.get(35) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy1", val)?;
                 }
-                if let Some(val) = record.get(36) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy2", val)?;
-                    }
+            }
+            if let Some(val) = record.get(36) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy2", val)?;
                 }
-                if let Some(val) = record.get(37) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy3", val)?;
-                    }
+            }
+            if let Some(val) = record.get(37) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy3", val)?;
                 }
-                if let Some(val) = record.get(38) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_group_hierarchy4", val)?;
-                    }
+            }
+            if let Some(val) = record.get(38) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_group_hierarchy4", val)?;
                 }
-                if let Some(val) = record.get(39) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(39) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_name", val)?;
                 }
-                if let Some(val) = record.get(40) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.device_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(40) {
+                if !val.is_empty() {
+                    event.set("panw.panos.device_name", val)?;
                 }
-                if let Some(val) = record.get(41) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.vsys_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(41) {
+                if !val.is_empty() {
+                    event.set("panw.panos.vsys_id", val)?;
                 }
             }
         }
@@ -3118,52 +3088,46 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // Begin nested pipeline: "config"
         if let Some(csv_str) = event.get_string("message") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.host.ip", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("panw.panos.host.ip", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.virtual_sys", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("panw.panos.virtual_sys", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.cmd", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("panw.panos.cmd", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.admin", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("panw.panos.admin", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.client_type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("panw.panos.client_type", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.result", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("panw.panos.result", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("panw.panos.path", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("panw.panos.path", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("_temp_.check_field", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("_temp_.check_field", val)?;
                 }
             }
         }
@@ -3189,138 +3153,132 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.host.ip", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.host.ip", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.cmd", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.cmd", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.admin", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.admin", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.client_type", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.client_type", val)?;
                     }
-                    if let Some(val) = record.get(5) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.result", val)?;
-                        }
+                }
+                if let Some(val) = record.get(5) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.result", val)?;
                     }
-                    if let Some(val) = record.get(6) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.path", val)?;
-                        }
+                }
+                if let Some(val) = record.get(6) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.path", val)?;
                     }
-                    if let Some(val) = record.get(7) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.before_change_detail", val)?;
-                        }
+                }
+                if let Some(val) = record.get(7) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.before_change_detail", val)?;
                     }
-                    if let Some(val) = record.get(8) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.after_change_detail", val)?;
-                        }
+                }
+                if let Some(val) = record.get(8) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.after_change_detail", val)?;
                     }
-                    if let Some(val) = record.get(9) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
+                }
+                if let Some(val) = record.get(9) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
                     }
-                    if let Some(val) = record.get(10) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_flags", val)?;
-                        }
+                }
+                if let Some(val) = record.get(10) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_flags", val)?;
                     }
-                    if let Some(val) = record.get(11) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(11) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
                     }
-                    if let Some(val) = record.get(12) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(12) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
                     }
-                    if let Some(val) = record.get(13) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(13) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
                     }
-                    if let Some(val) = record.get(14) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(14) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
                     }
-                    if let Some(val) = record.get(15) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(15) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
                     }
-                    if let Some(val) = record.get(16) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(16) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
                     }
-                    if let Some(val) = record.get(17) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(17) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_id", val)?;
                     }
-                    if let Some(val) = record.get(18) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.comment", val)?;
-                        }
+                }
+                if let Some(val) = record.get(18) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.comment", val)?;
                     }
-                    if let Some(val) = record.get(19) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(19) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use1", val)?;
                     }
-                    if let Some(val) = record.get(20) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
+                }
+                if let Some(val) = record.get(20) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
                     }
                 }
             }
@@ -3332,126 +3290,120 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.host.ip", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.host.ip", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.cmd", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.cmd", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.admin", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.admin", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.client_type", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.client_type", val)?;
                     }
-                    if let Some(val) = record.get(5) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.result", val)?;
-                        }
+                }
+                if let Some(val) = record.get(5) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.result", val)?;
                     }
-                    if let Some(val) = record.get(6) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.path", val)?;
-                        }
+                }
+                if let Some(val) = record.get(6) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.path", val)?;
                     }
-                    if let Some(val) = record.get(7) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
+                }
+                if let Some(val) = record.get(7) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
                     }
-                    if let Some(val) = record.get(8) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_flags", val)?;
-                        }
+                }
+                if let Some(val) = record.get(8) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_flags", val)?;
                     }
-                    if let Some(val) = record.get(9) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(9) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
                     }
-                    if let Some(val) = record.get(10) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(10) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
                     }
-                    if let Some(val) = record.get(11) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(11) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
                     }
-                    if let Some(val) = record.get(12) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(12) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
                     }
-                    if let Some(val) = record.get(13) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(13) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
                     }
-                    if let Some(val) = record.get(14) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(14) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
                     }
-                    if let Some(val) = record.get(15) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(15) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_id", val)?;
                     }
-                    if let Some(val) = record.get(16) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("panw.panos.comment", val)?;
-                        }
+                }
+                if let Some(val) = record.get(16) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("panw.panos.comment", val)?;
                     }
-                    if let Some(val) = record.get(17) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(17) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use1", val)?;
                     }
-                    if let Some(val) = record.get(18) {
-                        let val = val.trim();
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
+                }
+                if let Some(val) = record.get(18) {
+                    let val = val.trim();
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
                     }
                 }
             }
@@ -3543,512 +3495,506 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.nat.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.nat.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.ruleset", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("_temp_.srcuser", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("_temp_.dstuser", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.network.application", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.inbound_interface", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.outbound_interface", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.log_profile", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("_temp_.logged_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.flow_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.repeat_count", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(19) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.nat.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(20) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.nat.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(21) {
-                        if !val.is_empty() {
-                            event.set("_temp_.labels", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(22) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.protocol", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(23) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(24) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tunnel_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(25) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use1", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(26) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use2", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(27) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source_vm_uuid", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(28) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination_vm_uuid", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(29) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.rule_uuid", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(30) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.hs_stage_c2f", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(31) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.hs_stage_f2s", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(32) {
-                        if !val.is_empty() {
-                            event.set("_temp_.tls", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(33) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tls.key_exchange_algorithm", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(34) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tls.encryption", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(35) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tls.auth", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(36) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.policy.name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(37) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.elliptic_curve", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(38) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tls.error_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(39) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.root_certificate_status", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(40) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.chain_status", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(41) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.proxy_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(42) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.certificate.serial_number", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(43) {
-                        if !val.is_empty() {
-                            event.set("_temp_.hash", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(44) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.certificate.not_before", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(45) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.certificate.not_after", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(46) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.certificate.version", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(47) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.certificate.size", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(48) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.subject_common_name.length", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(49) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.issuer_common_name.length", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(50) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.root_common_name.length", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(51) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.server_name_indication.length", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(52) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.certificate.flags", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(53) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.subject_common_name.value", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(54) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.issuer_common_name.value", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(55) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.root_common_name.value", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(56) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.server_name_indication.value", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(57) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.error_message", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(58) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.container.id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(59) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.pod.namespace", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(60) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.pod.name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(61) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.external_dynamic_list", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(62) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.external_dynamic_list", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(63) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.dynamic_address_group", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(64) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.dynamic_address_group", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(65) {
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(66) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(67) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.profile", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(68) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.model", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(69) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.vendor", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(70) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.os.family", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(71) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.os.version", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(72) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.host", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(73) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.mac", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(74) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(75) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.profile", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(76) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.model", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(77) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.vendor", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(78) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.os.family", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(79) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.os.version", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(80) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.host", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(81) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.mac", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(82) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(83) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_flags", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(84) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(85) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(86) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(87) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(88) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(89) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(90) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(91) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.sub_category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(92) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(93) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.technology", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(94) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.risk_level", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(95) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.characteristics", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(96) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.container", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(97) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.tunneled", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(98) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.is_saas", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(99) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.is_sanctioned", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.nat.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.nat.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.ruleset", val)?;
+                    }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("_temp_.srcuser", val)?;
+                    }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("_temp_.dstuser", val)?;
+                    }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.network.application", val)?;
+                    }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
+                    }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.inbound_interface", val)?;
+                    }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.outbound_interface", val)?;
+                    }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.log_profile", val)?;
+                    }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("_temp_.logged_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.flow_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.repeat_count", val)?;
+                    }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(19) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.nat.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(20) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.nat.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(21) {
+                    if !val.is_empty() {
+                        event.set("_temp_.labels", val)?;
+                    }
+                }
+                if let Some(val) = record.get(22) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.protocol", val)?;
+                    }
+                }
+                if let Some(val) = record.get(23) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action", val)?;
+                    }
+                }
+                if let Some(val) = record.get(24) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tunnel_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(25) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use1", val)?;
+                    }
+                }
+                if let Some(val) = record.get(26) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use2", val)?;
+                    }
+                }
+                if let Some(val) = record.get(27) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source_vm_uuid", val)?;
+                    }
+                }
+                if let Some(val) = record.get(28) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination_vm_uuid", val)?;
+                    }
+                }
+                if let Some(val) = record.get(29) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.rule_uuid", val)?;
+                    }
+                }
+                if let Some(val) = record.get(30) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.hs_stage_c2f", val)?;
+                    }
+                }
+                if let Some(val) = record.get(31) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.hs_stage_f2s", val)?;
+                    }
+                }
+                if let Some(val) = record.get(32) {
+                    if !val.is_empty() {
+                        event.set("_temp_.tls", val)?;
+                    }
+                }
+                if let Some(val) = record.get(33) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tls.key_exchange_algorithm", val)?;
+                    }
+                }
+                if let Some(val) = record.get(34) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tls.encryption", val)?;
+                    }
+                }
+                if let Some(val) = record.get(35) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tls.auth", val)?;
+                    }
+                }
+                if let Some(val) = record.get(36) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.policy.name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(37) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.elliptic_curve", val)?;
+                    }
+                }
+                if let Some(val) = record.get(38) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tls.error_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(39) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.root_certificate_status", val)?;
+                    }
+                }
+                if let Some(val) = record.get(40) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.chain_status", val)?;
+                    }
+                }
+                if let Some(val) = record.get(41) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.proxy_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(42) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.certificate.serial_number", val)?;
+                    }
+                }
+                if let Some(val) = record.get(43) {
+                    if !val.is_empty() {
+                        event.set("_temp_.hash", val)?;
+                    }
+                }
+                if let Some(val) = record.get(44) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.certificate.not_before", val)?;
+                    }
+                }
+                if let Some(val) = record.get(45) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.certificate.not_after", val)?;
+                    }
+                }
+                if let Some(val) = record.get(46) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.certificate.version", val)?;
+                    }
+                }
+                if let Some(val) = record.get(47) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.certificate.size", val)?;
+                    }
+                }
+                if let Some(val) = record.get(48) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.subject_common_name.length", val)?;
+                    }
+                }
+                if let Some(val) = record.get(49) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.issuer_common_name.length", val)?;
+                    }
+                }
+                if let Some(val) = record.get(50) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.root_common_name.length", val)?;
+                    }
+                }
+                if let Some(val) = record.get(51) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.server_name_indication.length", val)?;
+                    }
+                }
+                if let Some(val) = record.get(52) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.certificate.flags", val)?;
+                    }
+                }
+                if let Some(val) = record.get(53) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.subject_common_name.value", val)?;
+                    }
+                }
+                if let Some(val) = record.get(54) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.issuer_common_name.value", val)?;
+                    }
+                }
+                if let Some(val) = record.get(55) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.root_common_name.value", val)?;
+                    }
+                }
+                if let Some(val) = record.get(56) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.server_name_indication.value", val)?;
+                    }
+                }
+                if let Some(val) = record.get(57) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.error_message", val)?;
+                    }
+                }
+                if let Some(val) = record.get(58) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.container.id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(59) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.pod.namespace", val)?;
+                    }
+                }
+                if let Some(val) = record.get(60) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.pod.name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(61) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.external_dynamic_list", val)?;
+                    }
+                }
+                if let Some(val) = record.get(62) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.external_dynamic_list", val)?;
+                    }
+                }
+                if let Some(val) = record.get(63) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.dynamic_address_group", val)?;
+                    }
+                }
+                if let Some(val) = record.get(64) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.dynamic_address_group", val)?;
+                    }
+                }
+                if let Some(val) = record.get(65) {
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
+                    }
+                }
+                if let Some(val) = record.get(66) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(67) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.profile", val)?;
+                    }
+                }
+                if let Some(val) = record.get(68) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.model", val)?;
+                    }
+                }
+                if let Some(val) = record.get(69) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.vendor", val)?;
+                    }
+                }
+                if let Some(val) = record.get(70) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.os.family", val)?;
+                    }
+                }
+                if let Some(val) = record.get(71) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.os.version", val)?;
+                    }
+                }
+                if let Some(val) = record.get(72) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.host", val)?;
+                    }
+                }
+                if let Some(val) = record.get(73) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.mac", val)?;
+                    }
+                }
+                if let Some(val) = record.get(74) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(75) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.profile", val)?;
+                    }
+                }
+                if let Some(val) = record.get(76) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.model", val)?;
+                    }
+                }
+                if let Some(val) = record.get(77) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.vendor", val)?;
+                    }
+                }
+                if let Some(val) = record.get(78) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.os.family", val)?;
+                    }
+                }
+                if let Some(val) = record.get(79) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.os.version", val)?;
+                    }
+                }
+                if let Some(val) = record.get(80) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.host", val)?;
+                    }
+                }
+                if let Some(val) = record.get(81) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.mac", val)?;
+                    }
+                }
+                if let Some(val) = record.get(82) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
+                    }
+                }
+                if let Some(val) = record.get(83) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_flags", val)?;
+                    }
+                }
+                if let Some(val) = record.get(84) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
+                    }
+                }
+                if let Some(val) = record.get(85) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
+                    }
+                }
+                if let Some(val) = record.get(86) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
+                    }
+                }
+                if let Some(val) = record.get(87) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
+                    }
+                }
+                if let Some(val) = record.get(88) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(89) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(90) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(91) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.sub_category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(92) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(93) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.technology", val)?;
+                    }
+                }
+                if let Some(val) = record.get(94) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.risk_level", val)?;
+                    }
+                }
+                if let Some(val) = record.get(95) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.characteristics", val)?;
+                    }
+                }
+                if let Some(val) = record.get(96) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.container", val)?;
+                    }
+                }
+                if let Some(val) = record.get(97) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.tunneled", val)?;
+                    }
+                }
+                if let Some(val) = record.get(98) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.is_saas", val)?;
+                    }
+                }
+                if let Some(val) = record.get(99) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.is_sanctioned", val)?;
                     }
                 }
             }
@@ -4525,107 +4471,101 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.event.id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.event.id", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.object.id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.object.id", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use1", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use2", val)?;
                     }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.module", val)?;
-                        }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.module", val)?;
                     }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.severity", val)?;
-                        }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.severity", val)?;
                     }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.description", val)?;
-                        }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.description", val)?;
                     }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
                     }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_flags", val)?;
-                        }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_flags", val)?;
                     }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
                     }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
                     }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
                     }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
                     }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
                     }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
                     }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use3", val)?;
                     }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use4", val)?;
                     }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
                     }
                 }
             }
@@ -4666,207 +4606,201 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.ip", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.ip", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("_temp_.user", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("_temp_.user", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.normalize_user", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.normalize_user", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.object.id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.object.id", val)?;
                     }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.authentication.policy", val)?;
-                        }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.authentication.policy", val)?;
                     }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.repeat_count", val)?;
-                        }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.repeat_count", val)?;
                     }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.authentication.id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.authentication.id", val)?;
                     }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vendor", val)?;
-                        }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vendor", val)?;
                     }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.log_profile", val)?;
-                        }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.log_profile", val)?;
                     }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.server_profile", val)?;
-                        }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.server_profile", val)?;
                     }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.description", val)?;
-                        }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.description", val)?;
                     }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.client_type", val)?;
-                        }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.client_type", val)?;
                     }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.event.result", val)?;
-                        }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.event.result", val)?;
                     }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.factorno", val)?;
-                        }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.factorno", val)?;
                     }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
                     }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_flags", val)?;
-                        }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_flags", val)?;
                     }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
                     }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
                     }
-                    if let Some(val) = record.get(19) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(19) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
                     }
-                    if let Some(val) = record.get(20) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(20) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
                     }
-                    if let Some(val) = record.get(21) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(21) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
                     }
-                    if let Some(val) = record.get(22) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(22) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
                     }
-                    if let Some(val) = record.get(23) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(23) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_id", val)?;
                     }
-                    if let Some(val) = record.get(24) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.authentication.protocol", val)?;
-                        }
+                }
+                if let Some(val) = record.get(24) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.authentication.protocol", val)?;
                     }
-                    if let Some(val) = record.get(25) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.rule_uuid", val)?;
-                        }
+                }
+                if let Some(val) = record.get(25) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.rule_uuid", val)?;
                     }
-                    if let Some(val) = record.get(26) {
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
+                }
+                if let Some(val) = record.get(26) {
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
                     }
-                    if let Some(val) = record.get(27) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.category", val)?;
-                        }
+                }
+                if let Some(val) = record.get(27) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.category", val)?;
                     }
-                    if let Some(val) = record.get(28) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.profile", val)?;
-                        }
+                }
+                if let Some(val) = record.get(28) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.profile", val)?;
                     }
-                    if let Some(val) = record.get(29) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.model", val)?;
-                        }
+                }
+                if let Some(val) = record.get(29) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.model", val)?;
                     }
-                    if let Some(val) = record.get(30) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.vendor", val)?;
-                        }
+                }
+                if let Some(val) = record.get(30) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.vendor", val)?;
                     }
-                    if let Some(val) = record.get(31) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.os.family", val)?;
-                        }
+                }
+                if let Some(val) = record.get(31) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.os.family", val)?;
                     }
-                    if let Some(val) = record.get(32) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.os.version", val)?;
-                        }
+                }
+                if let Some(val) = record.get(32) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.os.version", val)?;
                     }
-                    if let Some(val) = record.get(33) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.host", val)?;
-                        }
+                }
+                if let Some(val) = record.get(33) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.host", val)?;
                     }
-                    if let Some(val) = record.get(34) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.mac", val)?;
-                        }
+                }
+                if let Some(val) = record.get(34) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.mac", val)?;
                     }
-                    if let Some(val) = record.get(35) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.region", val)?;
-                        }
+                }
+                if let Some(val) = record.get(35) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.region", val)?;
                     }
-                    if let Some(val) = record.get(36) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(36) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use3", val)?;
                     }
-                    if let Some(val) = record.get(37) {
-                        if !val.is_empty() {
-                            event.set("_temp_.user_agent", val)?;
-                        }
+                }
+                if let Some(val) = record.get(37) {
+                    if !val.is_empty() {
+                        event.set("_temp_.user_agent", val)?;
                     }
-                    if let Some(val) = record.get(38) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.flow_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(38) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.flow_id", val)?;
                     }
                 }
             }
@@ -4952,87 +4886,81 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.ip", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.ip", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("_temp_.srcuser", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("_temp_.srcuser", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.category", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.category", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.severity", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.severity", val)?;
                     }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
                     }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
                     }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
                     }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
                     }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
                     }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
                     }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_id", val)?;
                     }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.object.name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.object.name", val)?;
                     }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.object.id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.object.id", val)?;
                     }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.evidence", val)?;
-                        }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.evidence", val)?;
                     }
                 }
             }
@@ -5076,447 +5004,441 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use1", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use2", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.ruleset", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use3", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use4", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.network.application", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.inbound_interface", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.outbound_interface", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.log_profile", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use5", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.flow_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use6", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(19) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use7", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(20) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use8", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(21) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use9", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(22) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.protocol", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(23) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(24) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.event_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(25) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.msisdn", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(26) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.access_point.name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(27) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.radio_access_technology_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(28) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.message_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(29) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.end_ip_address", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(30) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tunnel_endpoint.identifier1", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(31) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tunnel_endpoint.identifier2", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(32) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.interface", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(33) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.cause_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(34) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.severity", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(35) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.mcc", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(36) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.mnc", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(37) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.area_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(38) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.cell.id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(39) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.event_code", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(40) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use10", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(41) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use11", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(42) {
-                        if !val.is_empty() {
-                            event.set("_temp_.srcloc", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(43) {
-                        if !val.is_empty() {
-                            event.set("_temp_.dstloc", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(44) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use12", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(45) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use13", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(46) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use14", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(47) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use15", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(48) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use16", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(49) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use17", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(50) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use18", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(51) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.imsi", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(52) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.imei", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(53) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use19", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(54) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use20", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(55) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use21", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(56) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use22", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(57) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use23", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(58) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use24", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(59) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use25", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(60) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use26", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(61) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use27", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(62) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use28", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(63) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use29", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(64) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use30", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(65) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use31", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(66) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use32", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(67) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use33", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(68) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use34", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(69) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.start_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(70) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.elapsed_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(71) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tunnel_inspection_rule", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(72) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.remote_user.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(73) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.remote_user.id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(74) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.rule_uuid", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(75) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.pcap_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(76) {
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(77) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.nsdsai_sst", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(78) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.nsdsai_sd", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(79) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.sub_category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(80) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(81) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.technology", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(82) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.risk_level", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(83) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.characteristics", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(84) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.container", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(85) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.is_saas", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(86) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.is_sanctioned", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use1", val)?;
+                    }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use2", val)?;
+                    }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.ruleset", val)?;
+                    }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use3", val)?;
+                    }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use4", val)?;
+                    }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.network.application", val)?;
+                    }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
+                    }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.inbound_interface", val)?;
+                    }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.outbound_interface", val)?;
+                    }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.log_profile", val)?;
+                    }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use5", val)?;
+                    }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.flow_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use6", val)?;
+                    }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(19) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use7", val)?;
+                    }
+                }
+                if let Some(val) = record.get(20) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use8", val)?;
+                    }
+                }
+                if let Some(val) = record.get(21) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use9", val)?;
+                    }
+                }
+                if let Some(val) = record.get(22) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.protocol", val)?;
+                    }
+                }
+                if let Some(val) = record.get(23) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action", val)?;
+                    }
+                }
+                if let Some(val) = record.get(24) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.event_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(25) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.msisdn", val)?;
+                    }
+                }
+                if let Some(val) = record.get(26) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.access_point.name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(27) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.radio_access_technology_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(28) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.message_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(29) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.end_ip_address", val)?;
+                    }
+                }
+                if let Some(val) = record.get(30) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tunnel_endpoint.identifier1", val)?;
+                    }
+                }
+                if let Some(val) = record.get(31) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tunnel_endpoint.identifier2", val)?;
+                    }
+                }
+                if let Some(val) = record.get(32) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.interface", val)?;
+                    }
+                }
+                if let Some(val) = record.get(33) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.cause_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(34) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.severity", val)?;
+                    }
+                }
+                if let Some(val) = record.get(35) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.mcc", val)?;
+                    }
+                }
+                if let Some(val) = record.get(36) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.mnc", val)?;
+                    }
+                }
+                if let Some(val) = record.get(37) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.area_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(38) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.cell.id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(39) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.event_code", val)?;
+                    }
+                }
+                if let Some(val) = record.get(40) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use10", val)?;
+                    }
+                }
+                if let Some(val) = record.get(41) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use11", val)?;
+                    }
+                }
+                if let Some(val) = record.get(42) {
+                    if !val.is_empty() {
+                        event.set("_temp_.srcloc", val)?;
+                    }
+                }
+                if let Some(val) = record.get(43) {
+                    if !val.is_empty() {
+                        event.set("_temp_.dstloc", val)?;
+                    }
+                }
+                if let Some(val) = record.get(44) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use12", val)?;
+                    }
+                }
+                if let Some(val) = record.get(45) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use13", val)?;
+                    }
+                }
+                if let Some(val) = record.get(46) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use14", val)?;
+                    }
+                }
+                if let Some(val) = record.get(47) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use15", val)?;
+                    }
+                }
+                if let Some(val) = record.get(48) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use16", val)?;
+                    }
+                }
+                if let Some(val) = record.get(49) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use17", val)?;
+                    }
+                }
+                if let Some(val) = record.get(50) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use18", val)?;
+                    }
+                }
+                if let Some(val) = record.get(51) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.imsi", val)?;
+                    }
+                }
+                if let Some(val) = record.get(52) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.imei", val)?;
+                    }
+                }
+                if let Some(val) = record.get(53) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use19", val)?;
+                    }
+                }
+                if let Some(val) = record.get(54) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use20", val)?;
+                    }
+                }
+                if let Some(val) = record.get(55) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use21", val)?;
+                    }
+                }
+                if let Some(val) = record.get(56) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use22", val)?;
+                    }
+                }
+                if let Some(val) = record.get(57) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use23", val)?;
+                    }
+                }
+                if let Some(val) = record.get(58) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use24", val)?;
+                    }
+                }
+                if let Some(val) = record.get(59) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use25", val)?;
+                    }
+                }
+                if let Some(val) = record.get(60) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use26", val)?;
+                    }
+                }
+                if let Some(val) = record.get(61) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use27", val)?;
+                    }
+                }
+                if let Some(val) = record.get(62) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use28", val)?;
+                    }
+                }
+                if let Some(val) = record.get(63) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use29", val)?;
+                    }
+                }
+                if let Some(val) = record.get(64) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use30", val)?;
+                    }
+                }
+                if let Some(val) = record.get(65) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use31", val)?;
+                    }
+                }
+                if let Some(val) = record.get(66) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use32", val)?;
+                    }
+                }
+                if let Some(val) = record.get(67) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use33", val)?;
+                    }
+                }
+                if let Some(val) = record.get(68) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use34", val)?;
+                    }
+                }
+                if let Some(val) = record.get(69) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.start_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(70) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.elapsed_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(71) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tunnel_inspection_rule", val)?;
+                    }
+                }
+                if let Some(val) = record.get(72) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.remote_user.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(73) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.remote_user.id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(74) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.rule_uuid", val)?;
+                    }
+                }
+                if let Some(val) = record.get(75) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.pcap_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(76) {
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
+                    }
+                }
+                if let Some(val) = record.get(77) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.nsdsai_sst", val)?;
+                    }
+                }
+                if let Some(val) = record.get(78) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.nsdsai_sd", val)?;
+                    }
+                }
+                if let Some(val) = record.get(79) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.sub_category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(80) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(81) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.technology", val)?;
+                    }
+                }
+                if let Some(val) = record.get(82) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.risk_level", val)?;
+                    }
+                }
+                if let Some(val) = record.get(83) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.characteristics", val)?;
+                    }
+                }
+                if let Some(val) = record.get(84) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.container", val)?;
+                    }
+                }
+                if let Some(val) = record.get(85) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.is_saas", val)?;
+                    }
+                }
+                if let Some(val) = record.get(86) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.is_sanctioned", val)?;
                     }
                 }
             }
@@ -5653,107 +5575,101 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.ip", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.ip", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tag.name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tag.name", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.event.id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.event.id", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.repeat_count", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.repeat_count", val)?;
                     }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.timeout", val)?;
-                        }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.timeout", val)?;
                     }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.datasourcename", val)?;
-                        }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.datasourcename", val)?;
                     }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.datasource_type", val)?;
-                        }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.datasource_type", val)?;
                     }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.datasource_subtype", val)?;
-                        }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.datasource_subtype", val)?;
                     }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
                     }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_flags", val)?;
-                        }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_flags", val)?;
                     }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
                     }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
                     }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
                     }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
                     }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
                     }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
                     }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_id", val)?;
                     }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
                     }
                 }
             }
@@ -5791,302 +5707,296 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.ip", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.ip", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.ip", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.ip", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use1", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use2", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.ruleset", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.ruleset", val)?;
                     }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use3", val)?;
                     }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use4", val)?;
                     }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use5", val)?;
-                        }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use5", val)?;
                     }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
                     }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.zone", val)?;
-                        }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.zone", val)?;
                     }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.zone", val)?;
-                        }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.zone", val)?;
                     }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.inbound_interface", val)?;
-                        }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.inbound_interface", val)?;
                     }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.outbound_interface", val)?;
-                        }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.outbound_interface", val)?;
                     }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.log_profile", val)?;
-                        }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.log_profile", val)?;
                     }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use6", val)?;
-                        }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use6", val)?;
                     }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.flow_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.flow_id", val)?;
                     }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.repeat_count", val)?;
-                        }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.repeat_count", val)?;
                     }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.port", val)?;
-                        }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.port", val)?;
                     }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.port", val)?;
-                        }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.port", val)?;
                     }
-                    if let Some(val) = record.get(19) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use7", val)?;
-                        }
+                }
+                if let Some(val) = record.get(19) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use7", val)?;
                     }
-                    if let Some(val) = record.get(20) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use8", val)?;
-                        }
+                }
+                if let Some(val) = record.get(20) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use8", val)?;
                     }
-                    if let Some(val) = record.get(21) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use9", val)?;
-                        }
+                }
+                if let Some(val) = record.get(21) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use9", val)?;
                     }
-                    if let Some(val) = record.get(22) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use10", val)?;
-                        }
+                }
+                if let Some(val) = record.get(22) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use10", val)?;
                     }
-                    if let Some(val) = record.get(23) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.protocol", val)?;
-                        }
+                }
+                if let Some(val) = record.get(23) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.protocol", val)?;
                     }
-                    if let Some(val) = record.get(24) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action", val)?;
-                        }
+                }
+                if let Some(val) = record.get(24) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action", val)?;
                     }
-                    if let Some(val) = record.get(25) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(25) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
                     }
-                    if let Some(val) = record.get(26) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(26) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
                     }
-                    if let Some(val) = record.get(27) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
+                }
+                if let Some(val) = record.get(27) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
                     }
-                    if let Some(val) = record.get(28) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
+                }
+                if let Some(val) = record.get(28) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
                     }
-                    if let Some(val) = record.get(29) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(29) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
                     }
-                    if let Some(val) = record.get(30) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(30) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
                     }
-                    if let Some(val) = record.get(31) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
+                }
+                if let Some(val) = record.get(31) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
                     }
-                    if let Some(val) = record.get(32) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use11", val)?;
-                        }
+                }
+                if let Some(val) = record.get(32) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use11", val)?;
                     }
-                    if let Some(val) = record.get(33) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.assoc_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(33) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.assoc_id", val)?;
                     }
-                    if let Some(val) = record.get(34) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.payload_protocol_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(34) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.payload_protocol_id", val)?;
                     }
-                    if let Some(val) = record.get(35) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.severity", val)?;
-                        }
+                }
+                if let Some(val) = record.get(35) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.severity", val)?;
                     }
-                    if let Some(val) = record.get(36) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.chunk_type", val)?;
-                        }
+                }
+                if let Some(val) = record.get(36) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.chunk_type", val)?;
                     }
-                    if let Some(val) = record.get(37) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use12", val)?;
-                        }
+                }
+                if let Some(val) = record.get(37) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use12", val)?;
                     }
-                    if let Some(val) = record.get(38) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.verification.tag_1", val)?;
-                        }
+                }
+                if let Some(val) = record.get(38) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.verification.tag_1", val)?;
                     }
-                    if let Some(val) = record.get(39) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.verification.tag_2", val)?;
-                        }
+                }
+                if let Some(val) = record.get(39) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.verification.tag_2", val)?;
                     }
-                    if let Some(val) = record.get(40) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.cause_code", val)?;
-                        }
+                }
+                if let Some(val) = record.get(40) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.cause_code", val)?;
                     }
-                    if let Some(val) = record.get(41) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.diameter_app_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(41) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.diameter_app_id", val)?;
                     }
-                    if let Some(val) = record.get(42) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.diameter_cmd_code", val)?;
-                        }
+                }
+                if let Some(val) = record.get(42) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.diameter_cmd_code", val)?;
                     }
-                    if let Some(val) = record.get(43) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.diameter_avp_code", val)?;
-                        }
+                }
+                if let Some(val) = record.get(43) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.diameter_avp_code", val)?;
                     }
-                    if let Some(val) = record.get(44) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.stream_id", val)?;
-                        }
+                }
+                if let Some(val) = record.get(44) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.stream_id", val)?;
                     }
-                    if let Some(val) = record.get(45) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.assoc_end_reason", val)?;
-                        }
+                }
+                if let Some(val) = record.get(45) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.assoc_end_reason", val)?;
                     }
-                    if let Some(val) = record.get(46) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.op_code", val)?;
-                        }
+                }
+                if let Some(val) = record.get(46) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.op_code", val)?;
                     }
-                    if let Some(val) = record.get(47) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sccp.calling_ssn", val)?;
-                        }
+                }
+                if let Some(val) = record.get(47) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sccp.calling_ssn", val)?;
                     }
-                    if let Some(val) = record.get(48) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sccp.calling_gt", val)?;
-                        }
+                }
+                if let Some(val) = record.get(48) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sccp.calling_gt", val)?;
                     }
-                    if let Some(val) = record.get(49) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.filter", val)?;
-                        }
+                }
+                if let Some(val) = record.get(49) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.filter", val)?;
                     }
-                    if let Some(val) = record.get(50) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.chunks", val)?;
-                        }
+                }
+                if let Some(val) = record.get(50) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.chunks", val)?;
                     }
-                    if let Some(val) = record.get(51) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.chunks_sent", val)?;
-                        }
+                }
+                if let Some(val) = record.get(51) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.chunks_sent", val)?;
                     }
-                    if let Some(val) = record.get(52) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sctp.chunks_received", val)?;
-                        }
+                }
+                if let Some(val) = record.get(52) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sctp.chunks_received", val)?;
                     }
-                    if let Some(val) = record.get(53) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.network.packets", val)?;
-                        }
+                }
+                if let Some(val) = record.get(53) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.network.packets", val)?;
                     }
-                    if let Some(val) = record.get(54) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.packets_sent", val)?;
-                        }
+                }
+                if let Some(val) = record.get(54) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.packets_sent", val)?;
                     }
-                    if let Some(val) = record.get(55) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.packets_received", val)?;
-                        }
+                }
+                if let Some(val) = record.get(55) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.packets_received", val)?;
                     }
-                    if let Some(val) = record.get(56) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.rule_uuid", val)?;
-                        }
+                }
+                if let Some(val) = record.get(56) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.rule_uuid", val)?;
                     }
-                    if let Some(val) = record.get(57) {
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
+                }
+                if let Some(val) = record.get(57) {
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
                     }
                 }
             }
@@ -6223,392 +6133,386 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.nat.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.nat.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.ruleset", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(5) {
-                        if !val.is_empty() {
-                            event.set("_temp_.srcuser", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(6) {
-                        if !val.is_empty() {
-                            event.set("_temp_.dstuser", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(7) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.network.application", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(8) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.virtual_sys", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(9) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(10) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.zone", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(11) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.inbound_interface", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(12) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.outbound_interface", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(13) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.log_profile", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(14) {
-                        if !val.is_empty() {
-                            event.set("_temp_.future_use1", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(15) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.flow_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(16) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.repeat_count", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(17) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(18) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(19) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.source.nat.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(20) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.destination.nat.port", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(21) {
-                        if !val.is_empty() {
-                            event.set("_temp_.labels", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(22) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.protocol", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(23) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(24) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.severity", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(25) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sequence_number", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(26) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_flags", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(27) {
-                        if !val.is_empty() {
-                            event.set("_temp_.srcloc", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(28) {
-                        if !val.is_empty() {
-                            event.set("_temp_.dstloc", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(29) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy1", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(30) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy2", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(31) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy3", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(32) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_group_hierarchy4", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(33) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.vsys_name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(34) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.device_name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(35) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.imsi", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(36) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.imei", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(37) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.parent_session.id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(38) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.parent_session.start_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(39) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tunnel_type", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(40) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.network.bytes", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(41) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.bytes_sent", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(42) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.bytes_received", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(43) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.network.packets", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(44) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.packets_sent", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(45) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.packets_received", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(46) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.max_encapsulation", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(47) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.unknown_protocol", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(48) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.strict_check", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(49) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tunnel_fragment", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(50) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sessions.created", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(51) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.sessions.closed", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(52) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.endreason", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(53) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.action_source", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(54) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.start_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(55) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.elapsed_time", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(56) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.tunnel_inspection_rule", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(57) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.remote_user.ip", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(58) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.remote_user.id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(59) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.rule_uuid", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(60) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.pcap_id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(61) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dynamic_user.group.name", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(62) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.src.external_dynamic_list", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(63) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.dst.external_dynamic_list", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(64) {
-                        if !val.is_empty() {
-                            event.set("_temp_.high_res_timestamp", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(65) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.nssai_sd", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(66) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.nssai_sst", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(67) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.pdu_session.id", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(68) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.sub_category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(69) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.category", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(70) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.technology", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(71) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.risk_level", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(72) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.characteristics", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(73) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.container", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(74) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.is_saas", val)?;
-                        }
-                    }
-                    if let Some(val) = record.get(75) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.application.is_sanctioned", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.nat.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.nat.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.ruleset", val)?;
+                    }
+                }
+                if let Some(val) = record.get(5) {
+                    if !val.is_empty() {
+                        event.set("_temp_.srcuser", val)?;
+                    }
+                }
+                if let Some(val) = record.get(6) {
+                    if !val.is_empty() {
+                        event.set("_temp_.dstuser", val)?;
+                    }
+                }
+                if let Some(val) = record.get(7) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.network.application", val)?;
+                    }
+                }
+                if let Some(val) = record.get(8) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.virtual_sys", val)?;
+                    }
+                }
+                if let Some(val) = record.get(9) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(10) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.zone", val)?;
+                    }
+                }
+                if let Some(val) = record.get(11) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.inbound_interface", val)?;
+                    }
+                }
+                if let Some(val) = record.get(12) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.outbound_interface", val)?;
+                    }
+                }
+                if let Some(val) = record.get(13) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.log_profile", val)?;
+                    }
+                }
+                if let Some(val) = record.get(14) {
+                    if !val.is_empty() {
+                        event.set("_temp_.future_use1", val)?;
+                    }
+                }
+                if let Some(val) = record.get(15) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.flow_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(16) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.repeat_count", val)?;
+                    }
+                }
+                if let Some(val) = record.get(17) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(18) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(19) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.source.nat.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(20) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.destination.nat.port", val)?;
+                    }
+                }
+                if let Some(val) = record.get(21) {
+                    if !val.is_empty() {
+                        event.set("_temp_.labels", val)?;
+                    }
+                }
+                if let Some(val) = record.get(22) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.protocol", val)?;
+                    }
+                }
+                if let Some(val) = record.get(23) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action", val)?;
+                    }
+                }
+                if let Some(val) = record.get(24) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.severity", val)?;
+                    }
+                }
+                if let Some(val) = record.get(25) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sequence_number", val)?;
+                    }
+                }
+                if let Some(val) = record.get(26) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_flags", val)?;
+                    }
+                }
+                if let Some(val) = record.get(27) {
+                    if !val.is_empty() {
+                        event.set("_temp_.srcloc", val)?;
+                    }
+                }
+                if let Some(val) = record.get(28) {
+                    if !val.is_empty() {
+                        event.set("_temp_.dstloc", val)?;
+                    }
+                }
+                if let Some(val) = record.get(29) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy1", val)?;
+                    }
+                }
+                if let Some(val) = record.get(30) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy2", val)?;
+                    }
+                }
+                if let Some(val) = record.get(31) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy3", val)?;
+                    }
+                }
+                if let Some(val) = record.get(32) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_group_hierarchy4", val)?;
+                    }
+                }
+                if let Some(val) = record.get(33) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.vsys_name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(34) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.device_name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(35) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.imsi", val)?;
+                    }
+                }
+                if let Some(val) = record.get(36) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.imei", val)?;
+                    }
+                }
+                if let Some(val) = record.get(37) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.parent_session.id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(38) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.parent_session.start_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(39) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tunnel_type", val)?;
+                    }
+                }
+                if let Some(val) = record.get(40) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.network.bytes", val)?;
+                    }
+                }
+                if let Some(val) = record.get(41) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.bytes_sent", val)?;
+                    }
+                }
+                if let Some(val) = record.get(42) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.bytes_received", val)?;
+                    }
+                }
+                if let Some(val) = record.get(43) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.network.packets", val)?;
+                    }
+                }
+                if let Some(val) = record.get(44) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.packets_sent", val)?;
+                    }
+                }
+                if let Some(val) = record.get(45) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.packets_received", val)?;
+                    }
+                }
+                if let Some(val) = record.get(46) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.max_encapsulation", val)?;
+                    }
+                }
+                if let Some(val) = record.get(47) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.unknown_protocol", val)?;
+                    }
+                }
+                if let Some(val) = record.get(48) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.strict_check", val)?;
+                    }
+                }
+                if let Some(val) = record.get(49) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tunnel_fragment", val)?;
+                    }
+                }
+                if let Some(val) = record.get(50) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sessions.created", val)?;
+                    }
+                }
+                if let Some(val) = record.get(51) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.sessions.closed", val)?;
+                    }
+                }
+                if let Some(val) = record.get(52) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.endreason", val)?;
+                    }
+                }
+                if let Some(val) = record.get(53) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.action_source", val)?;
+                    }
+                }
+                if let Some(val) = record.get(54) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.start_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(55) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.elapsed_time", val)?;
+                    }
+                }
+                if let Some(val) = record.get(56) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.tunnel_inspection_rule", val)?;
+                    }
+                }
+                if let Some(val) = record.get(57) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.remote_user.ip", val)?;
+                    }
+                }
+                if let Some(val) = record.get(58) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.remote_user.id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(59) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.rule_uuid", val)?;
+                    }
+                }
+                if let Some(val) = record.get(60) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.pcap_id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(61) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dynamic_user.group.name", val)?;
+                    }
+                }
+                if let Some(val) = record.get(62) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.src.external_dynamic_list", val)?;
+                    }
+                }
+                if let Some(val) = record.get(63) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.dst.external_dynamic_list", val)?;
+                    }
+                }
+                if let Some(val) = record.get(64) {
+                    if !val.is_empty() {
+                        event.set("_temp_.high_res_timestamp", val)?;
+                    }
+                }
+                if let Some(val) = record.get(65) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.nssai_sd", val)?;
+                    }
+                }
+                if let Some(val) = record.get(66) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.nssai_sst", val)?;
+                    }
+                }
+                if let Some(val) = record.get(67) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.pdu_session.id", val)?;
+                    }
+                }
+                if let Some(val) = record.get(68) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.sub_category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(69) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.category", val)?;
+                    }
+                }
+                if let Some(val) = record.get(70) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.technology", val)?;
+                    }
+                }
+                if let Some(val) = record.get(71) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.risk_level", val)?;
+                    }
+                }
+                if let Some(val) = record.get(72) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.characteristics", val)?;
+                    }
+                }
+                if let Some(val) = record.get(73) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.container", val)?;
+                    }
+                }
+                if let Some(val) = record.get(74) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.is_saas", val)?;
+                    }
+                }
+                if let Some(val) = record.get(75) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.application.is_sanctioned", val)?;
                     }
                 }
             }
@@ -6833,37 +6737,31 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(csv_str) = event.get_string("message") {
-                let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                let mut rdr = csv::ReaderBuilder::new()
-                    .delimiter(b',')
-                    .quote(b'\"')
-                    .has_headers(false)
-                    .from_reader(csv_str.as_bytes());
-                if let Some(Ok(record)) = rdr.records().next() {
-                    if let Some(val) = record.get(0) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.config_version", val)?;
-                        }
+                let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                let record = cached_csv!(',', '"').first_record(&csv_str);
+                if let Some(val) = record.get(0) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.config_version", val)?;
                     }
-                    if let Some(val) = record.get(1) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.cmd_source", val)?;
-                        }
+                }
+                if let Some(val) = record.get(1) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.cmd_source", val)?;
                     }
-                    if let Some(val) = record.get(2) {
-                        if !val.is_empty() {
-                            event.set("user.name", val)?;
-                        }
+                }
+                if let Some(val) = record.get(2) {
+                    if !val.is_empty() {
+                        event.set("user.name", val)?;
                     }
-                    if let Some(val) = record.get(3) {
-                        if !val.is_empty() {
-                            event.set("panw.panos.cmd", val)?;
-                        }
+                }
+                if let Some(val) = record.get(3) {
+                    if !val.is_empty() {
+                        event.set("panw.panos.cmd", val)?;
                     }
-                    if let Some(val) = record.get(4) {
-                        if !val.is_empty() {
-                            event.set("event.outcome", val)?;
-                        }
+                }
+                if let Some(val) = record.get(4) {
+                    if !val.is_empty() {
+                        event.set("event.outcome", val)?;
                     }
                 }
             }

@@ -155,40 +155,7 @@ impl Transform for Default {
 
             if event.has_value("github.issues.url") {
                 if let Some(input) = event.get_string("github.issues.url") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("https://api.github.com/repos/")
-                        else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp_.owner", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("/issues/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp_.repository", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("/issues/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_temp_.number", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("https://api.github.com/repos/%{_temp_.owner}/%{_temp_.repository}/issues/%{_temp_.number}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "github.issues.url".into(),
                             message: "dissect pattern did not match".into(),

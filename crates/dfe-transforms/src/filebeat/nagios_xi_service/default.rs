@@ -895,32 +895,11 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.current_users.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("users=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                captured.push((
-                                    "nagios_xi.service.current_users.users",
-                                    &remaining[..pos],
-                                ));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!(
+                                "users=%{nagios_xi.service.current_users.users};%{}",
+                                ""
+                            )
+                            .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -988,72 +967,7 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.current_load.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("load1=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                captured.push((
-                                    "nagios_xi.service.current_load.load1",
-                                    &remaining[..pos],
-                                ));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("load5=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("load5=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                captured.push((
-                                    "nagios_xi.service.current_load.load5",
-                                    &remaining[..pos],
-                                ));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("load15=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("load15=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                captured.push((
-                                    "nagios_xi.service.current_load.load15",
-                                    &remaining[..pos],
-                                ));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("load1=%{nagios_xi.service.current_load.load1};%{?}load5=%{nagios_xi.service.current_load.load5};%{?}load15=%{nagios_xi.service.current_load.load15};%{?}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -1163,29 +1077,8 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.ssh.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("time=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("s") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("nagios_xi.service.ssh.time", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("s") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("time=%{nagios_xi.service.ssh.time}s%{}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -1263,46 +1156,7 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.ping.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("rta=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("ms;") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("nagios_xi.service.ping.rta", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("ms;") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("pl=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("pl=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("%;") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("nagios_xi.service.ping.pl", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("%;") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("rta=%{nagios_xi.service.ping.rta}ms;%{?}pl=%{nagios_xi.service.ping.pl}%;%{?}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -1386,58 +1240,7 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.swap_usage.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("swap=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("MB;") else {
-                                    break 'dissect false;
-                                };
-                                captured.push((
-                                    "nagios_xi.service.swap_usage.free_swap",
-                                    &remaining[..pos],
-                                ));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("MB;") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured
-                                    .push(("nagios_xi.service.swap_usage.total_swap", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("swap=%{nagios_xi.service.swap_usage.free_swap}MB;%{};%{};%{};%{nagios_xi.service.swap_usage.total_swap}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -1534,30 +1337,8 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.process.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("procs=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                captured
-                                    .push(("nagios_xi.service.process.total", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("procs=%{nagios_xi.service.process.total};%{}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -1635,46 +1416,7 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.http.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("time=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("s;;;") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("nagios_xi.service.http.time", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("s;;;") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("size=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("size=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("B;") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("nagios_xi.service.http.size", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("B;") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("time=%{nagios_xi.service.http.time}s;;;%{?un}size=%{nagios_xi.service.http.size}B;%{?}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -1758,72 +1500,7 @@ impl Transform for Default {
                         if let Some(input) =
                             event.get_string("nagios_xi.service.root_partition.performance_data")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find("=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("=") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("M") else {
-                                    break 'dissect false;
-                                };
-                                captured.push((
-                                    "nagios_xi.service.root_partition.used_space",
-                                    &remaining[..pos],
-                                ));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("M") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(";") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push((
-                                    "nagios_xi.service.root_partition.total_space",
-                                    remaining,
-                                ));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("%{?}=%{nagios_xi.service.root_partition.used_space}M%{};%{};%{};%{};%{nagios_xi.service.root_partition.total_space}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())

@@ -305,26 +305,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("source.user.email") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("@") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("source.user.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("@") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("source.user.domain", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{source.user.name}@%{source.user.domain}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "source.user.email".into(),
                                 message: "dissect pattern did not match".into(),
@@ -637,26 +620,9 @@ impl Transform for Default {
                     if let Some(input) =
                         event.get_string("google_workspace.data_studio.target_user_email")
                     {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("@") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.target.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("@") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user.target.domain", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{user.target.name}@%{user.target.domain}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "google_workspace.data_studio.target_user_email".into(),
                                 message: "dissect pattern did not match".into(),
