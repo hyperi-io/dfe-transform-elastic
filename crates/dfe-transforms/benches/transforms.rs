@@ -123,24 +123,18 @@ fn fortinet(c: &mut Criterion) {
 
 /// The change itself, isolated from everything else a transform does.
 ///
-/// `per_event` is what every grok site used to do on every event: expand the
-/// pattern to a regex string, then build the DFA. `cached` is what it does
-/// now. Same pattern, same result, and the ratio between them is the reason
-/// the transforms above got faster.
+/// `per_event` is what every grok site used to do on every event: build the
+/// parser from the pattern. `cached` is what it does now. Same pattern, same
+/// result, and the ratio between them is the reason the transforms above got
+/// faster.
 fn grok_compilation(c: &mut Criterion) {
-    // A representative pattern: two typed captures and a literal separator.
+    // A representative pattern: two captures and a literal separator.
     const PATTERN: &str = "^%{IPV4:_temp.src_ip}:%{PORT:sport}$";
 
     let mut group = c.benchmark_group("grok_compilation");
 
     group.bench_function("per_event", |b| {
-        b.iter(|| {
-            let (expanded, field_map) =
-                dfe_runtime::codegen_api::grok_to_regex_with_map(black_box(PATTERN));
-            #[allow(clippy::expect_used)]
-            let re = regex::Regex::new(&expanded).expect("the pattern compiles");
-            black_box((re, field_map))
-        });
+        b.iter(|| black_box(dfe_runtime::grok_cache::compile_error(black_box(PATTERN))));
     });
 
     group.bench_function("cached", |b| {

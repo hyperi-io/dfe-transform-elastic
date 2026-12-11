@@ -324,7 +324,6 @@ def render_markers(*, entries: dict[str, dict], origin: str) -> str:
             f"{len(literal)} literal markers, at most {MAX_SIGNATURES}"
         )
     verified = any(row.get("verify") for row in literal)
-    every = sum("all" in row for row in literal)
     lines = header(
         origin=origin,
         what="The marker table, from the `catalogue.detect` blocks of the dfe-schemas catalogue.",
@@ -335,10 +334,6 @@ def render_markers(*, entries: dict[str, dict], origin: str) -> str:
     if verified:
         lines.append("use super::verify;")
     lines += [
-        "",
-        "/// The `every` entries in [`SIGNATURES`], which sizes the detector's per-line",
-        "/// scratch.",
-        f"pub(super) const MAX_EVERY: usize = {every};",
         "",
         "/// Every literal-marker entry, in tie-break order.",
         "#[rustfmt::skip]",

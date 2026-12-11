@@ -4,7 +4,7 @@ Transform is the step in [dfe-transform-elastic](architecture.md) that runs a so
 
 | | |
 |---|---|
-| Repo | [hyperi-io/dfe-transform-elastic](https://github.com/hyperi-io/dfe-transform-elastic), `crates/dfe-transforms*`, `crates/dfe-runtime`, `crates/dfe-painless`, `crates/dfe-parse` and `src/registry.rs` |
+| Repo | [hyperi-io/dfe-transform-elastic](https://github.com/hyperi-io/dfe-transform-elastic), `crates/dfe-transforms*`, `crates/dfe-runtime`, `crates/dfe-painless` and `src/registry.rs` |
 | Image and chart | `ghcr.io/hyperi-io/dfe-transform-elastic`, and the thin chart each release assembles from `src/deployment.rs` |
 | Config reference | `source.name`, `source.mode` and `geoip` in [config.example.yaml](../config.example.yaml) |
 | Endpoints | None of its own |
@@ -80,7 +80,7 @@ flowchart TB
         end
         subgraph HELP["Calls on"]
             direction LR
-            grok("<b>Grok and parsers</b><br/><span>regex or dfe-parse</span>")
+            grok("<b>Grok and parsers</b><br/><span>grippo grok</span>")
             painless("<b>Painless matchers</b><br/><span>dfe-painless</span>")
             enrich("<b>Enrichers</b><br/><span>three runtime enrichers</span>")
             grok ~~~ painless ~~~ enrich
@@ -319,7 +319,7 @@ Most Elastic pipelines declare a pipeline-level `on_failure` that sets `event.ki
 
 ## Related
 
-- [parsers.md](parsers.md), the grok dispatch, every processor the transforms use and the Painless coverage
+- [parsers.md](parsers.md), how grok runs, every processor the transforms use and the Painless coverage
 - [enrichment.md](enrichment.md), GeoIP, user agent and community ID
 - [parity.md](parity.md), what the transform does in place of Elastic's ingest pipeline
 - [performance.md](performance.md), the benchmarks and the libraries

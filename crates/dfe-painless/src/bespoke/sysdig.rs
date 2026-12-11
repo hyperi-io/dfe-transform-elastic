@@ -32,10 +32,10 @@ fn threat_from_rule_tags(event: &mut Event, _params: &Value) {
     let found = {
         // The tactic branch is tried first, the way the script's own
         // alternation orders it.
-        let Some(pattern) =
-            dfe_core::cached_regex!(r"MITRE_(T[A-Z]\d{4})_(\w+)|MITRE_(T\d{4}(?:\.\d{3})?)_(\w+)")
-                .fast()
-        else {
+        let Some(pattern) = dfe_core::cached_rust_regex!(
+            r"MITRE_(T[A-Z]\d{4})_(\w+)|MITRE_(T\d{4}(?:\.\d{3})?)_(\w+)"
+        )
+        .fast() else {
             return;
         };
         let Some(tags) = event.get_array(RULE_TAGS) else {

@@ -74,8 +74,8 @@ fn enrich_sddl(event: &mut Event, params: &Value, sddl: &str, name: &str) {
         }
     }
 
-    let dacl = dfe_core::cached_regex!(r"(D:([A-Z]*(\(.*\))*))");
-    let sacl = dfe_core::cached_regex!(r"(S:([A-Z]*(\(.*\))*))?$");
+    let dacl = dfe_core::cached_rust_regex!(r"(D:([A-Z]*(\(.*\))*))");
+    let sacl = dfe_core::cached_rust_regex!(r"(S:([A-Z]*(\(.*\))*))?$");
     for (pattern, group, suffix) in [(dacl, 1, "Dacl"), (sacl, 0, "Sacl")] {
         let Some(run) = pattern
             .fast()
@@ -104,7 +104,7 @@ fn enrich_sddl(event: &mut Event, params: &Value, sddl: &str, name: &str) {
 
 /// The ACEs inside a run: each `(...)` holding neither a `*` nor a `)`.
 fn aces(run: &str) -> impl Iterator<Item = String> + '_ {
-    dfe_core::cached_regex!(r"\([^*\)]*\)")
+    dfe_core::cached_rust_regex!(r"\([^*\)]*\)")
         .fast()
         .into_iter()
         .flat_map(move |re| re.find_iter(run))
@@ -178,7 +178,7 @@ fn translate_sid(params: &Value, sid: &str) -> Value {
     if !sid.starts_with("S-1-5-21") {
         return Value::String(sid.to_owned());
     }
-    let rid = dfe_core::cached_regex!(r"[0-9]{1,5}$")
+    let rid = dfe_core::cached_rust_regex!(r"[0-9]{1,5}$")
         .fast()
         .and_then(|re| re.find(sid))
         .map(|m| m.as_str().to_owned());
