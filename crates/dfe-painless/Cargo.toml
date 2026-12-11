@@ -25,6 +25,7 @@ codegen = []
 
 [dependencies]
 dfe-core = { workspace = true }
+scalo = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }

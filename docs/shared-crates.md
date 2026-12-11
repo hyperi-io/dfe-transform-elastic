@@ -2,28 +2,23 @@
 
 dfe-transform-splack, the Splunk counterpart, has copies of `dfe-parse` and `dfe-runtime`, and no extraction is scheduled. The two projects evolve their copies apart on purpose: both are changing, and a shared crate would make every breaking change block both at once. The duplication costs less than that coordination would.
 
-This workspace has since split its library code into five crates, `dfe-core`, `dfe-painless`, `dfe-parse`, `dfe-runtime` and `dfe-transforms`, so the one copy boundary is four. `dfe-runtime` re-exports the moved modules at their old paths, so a copy taken against the old layout still compiles, against a compatibility surface rather than the current one.
+This workspace has since split its library code into four crates, `dfe-core`, `dfe-painless`, `dfe-runtime` and `dfe-transforms`, and dropped `dfe-parse` for grippo's field scanners through `scalo::grippo`. `dfe-runtime` re-exports the moved modules at their old paths, so a copy taken against the old layout still compiles, against a compatibility surface rather than the current one.
 
 The common half, by crate:
 
-| Component | dfe-core | dfe-parse | dfe-runtime |
-|---|---|---|---|
-| IP parsers (v4, v6, host) | | Yes | |
-| Timestamp parsers (ISO 8601, syslog, epoch) | | Yes | |
-| Numeric parsers (int, float) | | Yes | |
-| String parsers (word, quoted, greedy) | | Yes | |
-| Network parsers (MAC, hostname, URI) | | Yes | |
-| Composite parser builder | | Yes | |
-| DFA fallback | | Yes | |
-| `Event` (dotted-path JSON wrapper) | Yes | | |
-| Error types | Yes | | |
-| Date formats and syslog priority | Yes | | |
-| Regex cache and `cached_regex!` | Yes | | |
-| `Transform` trait and `TransformChain` | | | Yes |
-| Enrichment (GeoIP, user agent, community ID) | | | Yes |
-| Grok cache | | | Yes |
-| Prelude re-exports | | | Yes |
-| Test utilities (harness, diff, flatten) | | | Yes |
+| Component | dfe-core | dfe-runtime |
+|---|---|---|
+| `Event` (dotted-path JSON wrapper) | Yes | |
+| Error types | Yes | |
+| Date formats and syslog priority | Yes | |
+| Regex cache and `cached_regex!` | Yes | |
+| `Transform` trait and `TransformChain` | | Yes |
+| Enrichment (GeoIP, user agent, community ID) | | Yes |
+| Grok cache | | Yes |
+| Prelude re-exports | | Yes |
+| Test utilities (harness, diff, flatten) | | Yes |
+
+splack's `dfe-parse` parsers (IP, timestamp, numeric, string and network, the composite builder and the DFA fallback) have no counterpart here. grippo's `field` scanners are the nearest, and they are a dependency rather than a copy.
 
 What is not common: the whole `dfe-painless` crate and `codegen_api.rs` in `dfe-runtime`, because Painless has no Splunk counterpart, and splack's Splunk eval expressions and lookup transforms. A separate `dfe-painless` makes that boundary visible in the manifest without proving non-use: `dfe-runtime` re-exports `dfe-painless` at the old `painless_*` paths, and the generated transforms reach the matchers that way. A copy has to be checked for both, a `dfe-painless` dependency and the re-export paths.
 

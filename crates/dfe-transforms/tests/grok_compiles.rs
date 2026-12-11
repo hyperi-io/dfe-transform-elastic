@@ -3,8 +3,8 @@
 
 //! Every grok literal in the generated transforms must compile.
 //!
-//! A pattern the regex engine rejects does not error at the call site: it is
-//! swapped for a never-matching one and an error is logged, which under test
+//! A pattern grippo's grok rejects does not error at the call site: it
+//! matches nothing and an error is logged, which under test
 //! goes nowhere. The processor then quietly extracts nothing, and because the
 //! header grok is usually the one that fails, every field downstream of it
 //! disappears with it -- cisco_asa scored 0 of 512 events that way, on one
@@ -16,7 +16,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use dfe_runtime::codegen_api::grok_to_regex_typed;
+use dfe_runtime::grok_cache::compile_error;
 
 /// A grok literal, and where it was written.
 struct Site {
@@ -148,6 +148,14 @@ fn every_site() -> (Vec<Site>, usize) {
 /// in files nothing compiled; the floor follows at the same ratio.
 const MIN_SITES: usize = 2_900;
 
+/// The pipelines' own patterns that hold a `%{` with no closing `}`. Joni
+/// reads the brace as text there, so the pattern matches only that literal
+/// text and never a log line, which is what matching nothing here gives.
+const UNCLOSED_IN_THE_PIPELINE: &[&str] = &[
+    "%{GREEDYDATA:stan.log.msg.error\\]",
+    "%{GREEDYDATA:nats.log.msg.error\\]",
+];
+
 #[test]
 fn every_grok_literal_compiles() {
     let (sites, unread) = every_site();
@@ -164,36 +172,34 @@ fn every_grok_literal_compiles() {
          scan cannot see them"
     );
 
-    // Either engine will do -- the fast one for nearly all of them, the
+    // Either engine will do -- the linear one for nearly all of them, the
     // backtracking one for the handful that use look-around. What is not
     // acceptable is a pattern neither can compile.
     let mut broken = Vec::new();
     for site in &sites {
-        let (expanded, _, _) = grok_to_regex_typed(&site.pattern);
-        // What the call site actually compiles: the joni-to-Rust rewrites sit
-        // between the expansion and the engine, so compiling the expansion
-        // alone tests a pattern nothing runs.
-        let expanded = dfe_runtime::grok_cache::to_rust_dialect(&expanded);
-        let fast = regex::Regex::new(&expanded);
-        if let Err(err) = &fast {
-            if fancy_regex::Regex::new(&expanded).is_ok() {
-                continue;
-            }
+        if UNCLOSED_IN_THE_PIPELINE
+            .iter()
+            .any(|unclosed| site.pattern.ends_with(unclosed))
+        {
+            continue;
+        }
+        if let Some(error) = compile_error(&site.pattern) {
             let file = site
                 .file
                 .strip_prefix(env!("CARGO_MANIFEST_DIR"))
                 .unwrap_or(&site.file);
+            // The reason is the last line; the lines above it are the pattern
+            // with a caret under the offending byte.
+            let reason = error
+                .lines()
+                .next_back()
+                .unwrap_or_default()
+                .trim()
+                .to_owned();
             broken.push(format!(
-                "{}:{}\n    error: {}",
+                "{}:{}\n    error: {reason}",
                 file.display(),
-                site.line,
-                // The reason is the last line; the lines above it are the
-                // pattern with a caret under the offending byte.
-                err.to_string()
-                    .lines()
-                    .next_back()
-                    .unwrap_or_default()
-                    .trim(),
+                site.line
             ));
         }
     }

@@ -8,8 +8,9 @@
 //! or stub what needs configuration this build may not have (`GeoIP`
 //! databases, a Painless interpreter).
 
-use std::sync::LazyLock;
-
+use scalo::grippo::convert::{self, Width};
+use scalo::grippo::domain::{self, Case, SuffixKind};
+use scalo::grippo::uri::{extension, java, percent};
 use serde_json::{Map, Value};
 
 use crate::enrichment::user_agent;
@@ -61,8 +62,13 @@ pub fn community_id_v1(
 ///
 /// A PRIVATE entry of THREE labels or more is the registered domain itself, so
 /// `ec2-instance-connect.us-east-1.amazonaws.com` registers
-/// `us-east-1.amazonaws.com` under `amazonaws.com`. A two-label private entry
-/// lands on the same split either way, so it is left to the ICANN path.
+/// `us-east-1.amazonaws.com` under `amazonaws.com`. Any other private entry
+/// splits at the name's last label, as does a name that is a private entry
+/// itself.
+///
+/// A name that is an ICANN suffix itself, `com` or `co.uk`, has that suffix as
+/// its top-level domain and nothing registered, which is what Elasticsearch
+/// writes. A name ending in a dot gets NOTHING, as it does there.
 ///
 /// An unlisted top-level domain gets NOTHING. Elasticsearch's processor is a
 /// list lookup and a name off the list has no answer, so `domain.tld` has no
@@ -76,55 +82,40 @@ pub fn community_id_v1(
 /// name gets none: the registered domain came off the lowercase list and does
 /// not end the original text. `B.ROOT-SERVERS.NET` registers with no
 /// subdomain, which is what Elasticsearch writes.
-pub fn registered_domain_lookup(domain: &str) -> Option<RegisteredDomainResult> {
-    let original = domain;
-    let lowered;
-    let domain = if domain.bytes().any(|b| b.is_ascii_uppercase()) {
-        lowered = domain.to_ascii_lowercase();
-        lowered.as_str()
-    } else {
-        domain
+pub fn registered_domain_lookup(name: &str) -> Option<RegisteredDomainResult> {
+    if name.ends_with('.') {
+        return None;
+    }
+    let split = domain::split(name, Case::Fold)?;
+    let suffix = split.suffix.to_ascii_lowercase();
+    let (registered, top_level) = match (split.kind, split.registrable) {
+        (SuffixKind::Icann, Some(registrable)) => (registrable.to_ascii_lowercase(), suffix),
+        (SuffixKind::Icann, None) => {
+            return Some(RegisteredDomainResult {
+                registered_domain: None,
+                top_level_domain: suffix,
+                subdomain: None,
+            });
+        }
+        (SuffixKind::Private, Some(_)) if suffix.matches('.').count() >= 2 => {
+            let top_level = suffix.split_once('.')?.1.to_string();
+            (suffix, top_level)
+        }
+        (SuffixKind::Private, _) => {
+            let lowered = name.to_ascii_lowercase();
+            let (head, last) = lowered.rsplit_once('.')?;
+            let label = head.rsplit_once('.').map_or(head, |(_, label)| label);
+            if label.is_empty() {
+                return None;
+            }
+            (format!("{label}.{last}"), last.to_string())
+        }
+        _ => return None,
     };
-
-    // The LAST label decides whether the name has a top-level domain at all,
-    // and a name with no dot has none.
-    let (_, last_label) = domain.rsplit_once('.')?;
-    if !psl::suffix(last_label.as_bytes()).is_some_and(|suffix| suffix.is_known()) {
-        return None;
-    }
-
-    let listed = psl::suffix(domain.as_bytes())
-        .and_then(|suffix| Some((std::str::from_utf8(suffix.as_bytes()).ok()?, suffix.typ()?)))
-        .filter(|(suffix, _)| suffix.len() < domain.len());
-
-    if let Some((private, _)) =
-        listed.filter(|(suffix, typ)| *typ == psl::Type::Private && suffix.split('.').count() > 2)
-        && let Some((_, tld)) = private.split_once('.')
-    {
-        return Some(RegisteredDomainResult {
-            registered_domain: Some(private.to_string()),
-            top_level_domain: tld.to_string(),
-            subdomain: subdomain_of(original, private),
-        });
-    }
-
-    let icann = listed
-        .filter(|(_, typ)| *typ == psl::Type::Icann)
-        .map(|(suffix, _)| suffix);
-
-    // Everything the suffix does not cover, split at its last label.
-    let suffix = icann.unwrap_or(last_label);
-    let head = &domain[..domain.len() - suffix.len() - 1];
-    let label = head.rsplit_once('.').map_or(head, |(_, label)| label);
-    if label.is_empty() {
-        return None;
-    }
-
-    let registered = format!("{label}.{suffix}");
     Some(RegisteredDomainResult {
-        subdomain: subdomain_of(original, &registered),
+        subdomain: subdomain_of(name, &registered),
         registered_domain: Some(registered),
-        top_level_domain: suffix.to_string(),
+        top_level_domain: top_level,
     })
 }
 
@@ -692,29 +683,23 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
 
     let cannot = |target: &str| format!("cannot convert '{value}' to {target}");
     match kind {
+        // Elastic throws on `0x-1F` and `0x+1F`, and so does `parse_int`.
         "integer" | "long" => match value {
-            Value::String(s) => {
-                let s = s.trim();
-                let parsed = s.strip_prefix("0x").map_or_else(
-                    || s.parse::<i64>().ok(),
-                    |hex| i64::from_str_radix(hex, 16).ok(),
-                );
-                parsed.map(Value::from).ok_or_else(|| cannot("integer"))
-            }
+            Value::String(s) => convert::parse_int(s)
+                .map(Value::from)
+                .map_err(|_| cannot("integer")),
             Value::Number(n) => {
                 if let Some(whole) = n.as_i64() {
                     return Ok(Value::from(whole));
                 }
                 // `Long.parseLong` THROWS on a magnitude `i64` cannot hold,
                 // where an `as` cast saturates and invents a value the engine
-                // never wrote.
-                let real = n.as_f64().ok_or_else(|| cannot("integer"))?;
-                #[allow(clippy::cast_possible_truncation)]
-                let narrowed = real as i64;
-                if narrowed == i64::MAX || narrowed == i64::MIN {
-                    return Err(cannot("integer"));
-                }
-                Ok(Value::from(narrowed))
+                // never wrote. It throws at -2^63 too, which `truncate` takes.
+                n.as_f64()
+                    .and_then(|real| convert::truncate(real).ok())
+                    .filter(|&whole| whole != i64::MIN)
+                    .map(Value::from)
+                    .ok_or_else(|| cannot("integer"))
             }
             // A BOOLEAN is not a number to this processor. Elastic parses the
             // value's `toString()`, so `false` reaches `Long.parseLong` as the
@@ -728,26 +713,21 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
         // 64-bit one, so a rate converted as `float` keeps only the digits a
         // single carries. The route is the shortest decimal that names the
         // f32; widening the f32 back to binary lands further out than the
-        // input was.
+        // input was. Text rounds to the f32 once, as `Float.parseFloat` does.
         "float" | "double" => {
-            let narrow = kind == "float";
-            let widened = |f: f64| {
-                if narrow {
-                    #[allow(clippy::cast_possible_truncation)]
-                    let single = f as f32;
-                    single.to_string().parse::<f64>().unwrap_or(f)
-                } else {
-                    f
-                }
+            let width = if kind == "float" {
+                Width::Single
+            } else {
+                Width::Double
             };
             match value {
-                Value::String(s) => s
-                    .trim()
-                    .parse::<f64>()
-                    .ok()
-                    .map(|f| Value::from(widened(f)))
-                    .ok_or_else(|| cannot("float")),
-                Value::Number(n) => Ok(Value::from(widened(n.as_f64().unwrap_or(0.0)))),
+                Value::String(s) => convert::parse_float(s, width)
+                    .map(Value::from)
+                    .map_err(|_| cannot("float")),
+                Value::Number(n) => Ok(Value::from(convert::narrow(
+                    n.as_f64().unwrap_or(0.0),
+                    width,
+                ))),
                 // `Float.parseFloat("false")` throws for the same reason the
                 // integer arm's does.
                 _ => Err(cannot("float")),
@@ -764,14 +744,16 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
         // throws on anything else.
         "boolean" => match value {
             Value::Bool(_) => Ok(value.clone()),
-            Value::String(s) if s.eq_ignore_ascii_case("true") => Ok(Value::from(true)),
-            Value::String(s) if s.eq_ignore_ascii_case("false") => Ok(Value::from(false)),
+            Value::String(s) => convert::parse_bool(s)
+                .map(Value::from)
+                .map_err(|_| cannot("boolean")),
             _ => Err(cannot("boolean")),
         },
-        "ip" => match value.as_str() {
-            Some(s) if s.trim().parse::<std::net::IpAddr>().is_ok() => Ok(Value::from(s.trim())),
-            _ => Err(cannot("IP")),
-        },
+        "ip" => value
+            .as_str()
+            .and_then(|s| convert::parse_ip(s).ok())
+            .map(|ip| Value::from(ip.text))
+            .ok_or_else(|| cannot("IP")),
         other => Err(format!("unknown convert type '{other}'")),
     }
 }
@@ -1005,36 +987,13 @@ pub fn sort_values(value: &Value, descending: bool) -> Option<Vec<Value>> {
 /// the `application/x-www-form-urlencoded` reading rather than the RFC 3986
 /// one: `+` becomes a SPACE. Zscaler's rule labels arrive that way.
 ///
-/// Returns `None` on a malformed escape -- a `%` with fewer than two hex
-/// digits after it -- which is where Java throws and the processor's
-/// `on_failure` runs. Borrows when there is nothing to decode.
+/// Returns `None` on a malformed escape -- a `%` without two hex digits after
+/// it, `%+5` included -- which is where Java throws and the processor's
+/// `on_failure` runs. Bytes that aren't UTF-8 decode to U+FFFD, as Java's do.
+/// Borrows when there is nothing to decode.
 #[must_use]
 pub fn url_decode(text: &str) -> Option<std::borrow::Cow<'_, str>> {
-    if !text.contains('%') && !text.contains('+') {
-        return Some(std::borrow::Cow::Borrowed(text));
-    }
-
-    let bytes = text.as_bytes();
-    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'+' => {
-                out.push(b' ');
-                i += 1;
-            }
-            b'%' => {
-                let hex = text.get(i + 1..i + 3)?;
-                out.push(u8::from_str_radix(hex, 16).ok()?);
-                i += 3;
-            }
-            byte => {
-                out.push(byte);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8(out).ok().map(std::borrow::Cow::Owned)
+    percent::decode(text, percent::Mode::FORM).ok()
 }
 
 /// Join an array's elements into one separated string, the way Elastic's
@@ -1126,763 +1085,6 @@ pub fn csv_close_quote_gap(line: &str, delimiter: char, quote: char) -> std::bor
     }
 
     out.map_or(std::borrow::Cow::Borrowed(line), std::borrow::Cow::Owned)
-}
-
-/// Convert a grok pattern string to a regex pattern string.
-///
-/// Expands `%{NAME:field}` to named capture groups with type-appropriate
-/// sub-patterns, and returns the regex alone -- the capture-name map is what
-/// [`grok_to_regex_with_map`] adds, and the capture TYPES what
-/// [`grok_to_regex_typed`] adds on top of that.
-#[must_use]
-pub fn grok_to_regex(pattern: &str) -> String {
-    grok_to_regex_with_map(pattern).0
-}
-
-/// As [`grok_to_regex`], plus a map of `capture_name` to the original dotted
-/// field path.
-///
-/// A regex capture name cannot contain a dot, so `user.name` is captured as
-/// `user_name` and the map is what restores the path a field is set at.
-#[must_use]
-pub fn grok_to_regex_with_map(
-    pattern: &str,
-) -> (String, std::collections::HashMap<String, String>) {
-    let (regex, field_map, _) = grok_to_regex_typed(pattern);
-    (regex, field_map)
-}
-
-/// How Elastic types a grok capture, where it types it at all.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CaptureType {
-    Number,
-    Boolean,
-}
-
-/// As [`grok_to_regex_with_map`], plus the type Elastic gives each capture
-/// that names one.
-///
-/// A `%{NUMBER:bytes:long}` or `%{WORD:flag:boolean}` suffix is a type, not
-/// part of the field name, and dropping it leaves every one of them a string.
-#[must_use]
-pub fn grok_to_regex_typed(
-    pattern: &str,
-) -> (
-    String,
-    std::collections::HashMap<String, String>,
-    std::collections::HashMap<String, CaptureType>,
-) {
-    use std::fmt::Write as _;
-
-    let pattern = collapse_redundant_ipv6(pattern);
-    let pattern = if has_backreference(&pattern) {
-        pattern
-    } else {
-        std::borrow::Cow::Owned(uncapture(&pattern))
-    };
-    let pattern: &str = &pattern;
-    let mut result = String::with_capacity(pattern.len());
-    let mut field_map = std::collections::HashMap::new();
-    let mut capture_types = std::collections::HashMap::new();
-    // Every group name emitted so far. One ledger for both kinds of capture,
-    // because a `%{DATA:process.name}` and a literal `(?P<process_name>)` in
-    // the same pattern collide just as surely as two of either.
-    let mut used: std::collections::HashSet<String> = std::collections::HashSet::new();
-    let mut chars = pattern.chars().peekable();
-
-    while let Some(c) = chars.next() {
-        if c == '(' && starts_named_group(&chars) {
-            // A named group written out in full, either by the vendor or by
-            // the generator inlining a pattern definition. Java's engine takes
-            // the same name in several alternation branches; Rust's rejects
-            // the pattern outright, so each repeat is renamed and pointed at
-            // the same destination -- only the branch that matched writes.
-            let prefix: String = chars.by_ref().take_while(|c| *c != '<').collect();
-            let name: String = chars.by_ref().take_while(|c| *c != '>').collect();
-            let safe = unique_group_name(&sanitise_group_name(&name), &mut used);
-            field_map.insert(safe.clone(), name);
-            let _ = write!(result, "({prefix}<{safe}>");
-            continue;
-        }
-        if c == '%' && chars.peek() == Some(&'{') {
-            chars.next(); // consume '{'
-            let mut name = String::new();
-            let mut field = String::new();
-            let mut in_field = false;
-
-            for ch in chars.by_ref() {
-                if ch == '}' {
-                    break;
-                } else if ch == ':' && !in_field {
-                    in_field = true;
-                } else if in_field {
-                    field.push(ch);
-                } else {
-                    name.push(ch);
-                }
-            }
-
-            // The library's own groups are never named by a vendor and Elastic's
-            // grok never captured them, so they must not cost a slot each.
-            let sub_pattern = uncapture(grok_pattern_regex(&name));
-
-            if field.is_empty() {
-                // A few builtins carry their own destination, as Elastic's own
-                // registry defines them -- used bare, they still capture.
-                if let Some((safe, path, inner)) = grok_implicit_capture(&name) {
-                    used.insert(safe.to_string());
-                    field_map.insert(safe.to_string(), path.to_string());
-                    capture_types.insert(safe.to_string(), CaptureType::Number);
-                    let _ = write!(result, "{inner}");
-                } else {
-                    // Elastic's grok captures only what a pattern names, so an
-                    // unnamed reference is a group and not a capture. Each
-                    // capture adds a slot to every state of the compiled regex.
-                    let _ = write!(result, "(?:{sub_pattern})");
-                }
-            } else {
-                // Strip Elastic type suffix (e.g., "source.ip:ip" -> "source.ip")
-                let mut parts = field.splitn(2, ':');
-                let field_name = parts.next().unwrap_or(&field);
-                // Java allows one field name in several alternation branches
-                // and Rust's engine rejects a duplicate group name outright, so
-                // the whole pattern fails to compile and matches nothing. Each
-                // repeat gets a group of its own pointing at the same field;
-                // only the branch that matched writes.
-                let safe_field = unique_group_name(&sanitise_group_name(field_name), &mut used);
-
-                if let Some(capture_type) = parts.next().and_then(capture_type_of) {
-                    capture_types.insert(safe_field.clone(), capture_type);
-                }
-                field_map.insert(safe_field.clone(), field_name.to_string());
-                let _ = write!(result, "(?P<{safe_field}>{sub_pattern})");
-            }
-        } else if c == '\\' {
-            // Copy an escape whole, so the char it protects is never read as
-            // syntax on the next turn of the loop.
-            result.push(c);
-            if let Some(escaped) = chars.next() {
-                result.push(escaped);
-                // `\p{L}` names a Unicode general category, and its brace is
-                // part of the escape. Left to the arm below it became `\p\{L}`,
-                // which is not a class at all -- hpe_aruba_cx is the first
-                // vendor pattern to reach for one.
-                if matches!(escaped, 'p' | 'P') && chars.peek() == Some(&'{') {
-                    for ch in chars.by_ref() {
-                        result.push(ch);
-                        if ch == '}' {
-                            break;
-                        }
-                    }
-                }
-            }
-        } else if c == '{' && !opens_repetition(&chars) {
-            // Elasticsearch groks with Oniguruma, which reads a brace that is
-            // not a valid repetition as ordinary text. Rust's engine reads it
-            // as a repetition with nothing to repeat and rejects the pattern.
-            // Elastic's own SYSLOG_HEADER carries `(?:{DATA})?` -- a `%` short
-            // of a pattern reference, and so a harmless optional literal there
-            // and a dead grok here.
-            result.push_str(r"\{");
-        } else {
-            result.push(c);
-        }
-    }
-
-    resolve_capture_paths(&mut field_map, &mut capture_types);
-    (result, field_map, capture_types)
-}
-
-/// Drop an `%{IPV6}` alternative that the `%{IP}` beside it already covers.
-///
-/// `%{IP}` is `%{IPV6}|%{IPV4}`, so in `%{IPV6:a}|%{IP:a}` the first branch
-/// matches nothing the second would not, and tries it first. Each expansion of
-/// `%{IPV6}` is about 3,700 states, and `cisco_asa`'s 302021 teardown pattern
-/// spells the pair six times (`faddr`, `gaddr` and `laddr`, each with and
-/// without an interface), so the redundant branch is half of its 54,000 states.
-///
-/// Only the exact shape is rewritten: both branches carry the same field spec,
-/// the IPV6 branch opens its alternative, and the IP branch fills its whole
-/// alternative. `x%{IPV6:a}|%{IP:a}` and `%{IPV6:a}|%{IP:a}:%{PORT}` are not
-/// redundant and are left alone, as is `%{IPV6:a}|%{IP:b}`, which names two
-/// fields.
-fn collapse_redundant_ipv6(pattern: &str) -> std::borrow::Cow<'_, str> {
-    const IPV6: &str = "%{IPV6";
-    if !pattern.contains(IPV6) {
-        return std::borrow::Cow::Borrowed(pattern);
-    }
-    let mut out = String::with_capacity(pattern.len());
-    let mut rest = pattern;
-    while let Some(at) = rest.find(IPV6) {
-        let (before, from) = rest.split_at(at);
-        out.push_str(before);
-        let after = &from[IPV6.len()..];
-        let twin = after.find('}').and_then(|end| {
-            let spec = &after[..end];
-            if !(spec.is_empty() || spec.starts_with(':')) {
-                return None;
-            }
-            let tail = after[end + 1..].strip_prefix("|%{IP")?;
-            let tail = tail.strip_prefix(spec)?.strip_prefix('}')?;
-            let closes = tail.is_empty() || tail.starts_with([')', '|']);
-            (opens_alternative(&out) && closes).then_some(&after[end + 2..])
-        });
-        if let Some(without_ipv6) = twin {
-            rest = without_ipv6;
-        } else {
-            out.push_str(IPV6);
-            rest = after;
-        }
-    }
-    out.push_str(rest);
-    std::borrow::Cow::Owned(out)
-}
-
-/// Whether the next token starts an alternative of the pattern built so far:
-/// at its start, or right after an unescaped `(`, `(?:` or `|`.
-fn opens_alternative(built: &str) -> bool {
-    let head = ["(?:", "(", "|"]
-        .iter()
-        .find_map(|opener| built.strip_suffix(opener));
-    match head {
-        None => built.is_empty(),
-        Some(head) => {
-            let escapes = head.bytes().rev().take_while(|b| *b == b'\\').count();
-            escapes % 2 == 0
-        }
-    }
-}
-
-/// Whether the pattern refers back to a numbered group (`\1` to `\9`), which
-/// only the backtracking engine supports and which needs the numbering intact.
-fn has_backreference(pattern: &str) -> bool {
-    let mut chars = pattern.chars();
-    while let Some(c) = chars.next() {
-        if c == '\\' && chars.next().is_some_and(|n| ('1'..='9').contains(&n)) {
-            return true;
-        }
-    }
-    false
-}
-
-/// Rewrite every unnamed capturing group `(...)` of a grok pattern as
-/// `(?:...)`.
-///
-/// Elastic's grok engine captures only the groups a pattern names, so a group
-/// without a name is grouping and nothing else. Left capturing, each
-/// group adds a slot to every state of the compiled regex, and `%{IP}` and
-/// `%{IPV6}` carry 77 of them apiece: the 302021 teardown pattern held 967
-/// groups over 58,031 states, and the regex engine's per-thread search cache is
-/// states times slots, which came to 1.8 GB on the first match.
-///
-/// Escapes and character classes are copied whole, so a `(` inside either is
-/// left alone. `(?` and `(*` open something that is not a plain group.
-fn uncapture(pattern: &str) -> String {
-    let mut out = String::with_capacity(pattern.len());
-    let mut chars = pattern.chars().peekable();
-    // Depth of nested `[...]`, and whether the next char is the first in a
-    // class, where a `]` is a literal.
-    let mut class_depth = 0usize;
-    let mut class_start = false;
-
-    while let Some(c) = chars.next() {
-        out.push(c);
-        match c {
-            '\\' => {
-                if let Some(escaped) = chars.next() {
-                    out.push(escaped);
-                }
-                class_start = false;
-            }
-            '[' => {
-                class_depth += 1;
-                class_start = true;
-                if class_depth == 1 && chars.peek() == Some(&'^') {
-                    out.extend(chars.next());
-                }
-            }
-            ']' if class_depth > 0 && !class_start => class_depth -= 1,
-            '(' if class_depth == 0 && !matches!(chars.peek(), Some('?' | '*')) => {
-                out.push_str("?:");
-            }
-            _ => class_start = false,
-        }
-        if c != '[' && c != '\\' {
-            class_start = false;
-        }
-    }
-    out
-}
-
-/// Does an opening paren begin a named capture, rather than a look-behind?
-///
-/// `(?P<x>` and `(?<x>` are captures; `(?<=` and `(?<!` are assertions, and
-/// renaming inside one would corrupt the pattern.
-fn starts_named_group(chars: &std::iter::Peekable<std::str::Chars<'_>>) -> bool {
-    let mut ahead = chars.clone();
-    if ahead.next() != Some('?') {
-        return false;
-    }
-    match ahead.next() {
-        Some('P') => ahead.next() == Some('<'),
-        Some('<') => !matches!(ahead.next(), Some('=' | '!') | None),
-        _ => false,
-    }
-}
-
-/// Does a brace begin a repetition -- `{2}`, `{2,}`, `{2,5}` -- or is it text?
-fn opens_repetition(chars: &std::iter::Peekable<std::str::Chars<'_>>) -> bool {
-    let inner: String = chars.clone().take(16).take_while(|c| *c != '}').collect();
-    if inner.is_empty() || inner.len() == 16 {
-        return false;
-    }
-    let (low, high) = inner.split_once(',').unwrap_or((inner.as_str(), ""));
-    !low.is_empty()
-        && low.bytes().all(|b| b.is_ascii_digit())
-        && high.bytes().all(|b| b.is_ascii_digit())
-}
-
-/// Reduce a capture name to what a regex group name may hold.
-///
-/// Elastic's grok reads the name as `[pattern:]field[:type]` and the vendor
-/// pipelines write dotted paths straight into it, so a name arrives carrying
-/// dots and colons that Rust's engine will not accept. The real destination is
-/// recovered from the name by [`resolve_capture_paths`]; this only has to
-/// produce something the engine can compile.
-fn sanitise_group_name(name: &str) -> String {
-    let mut safe: String = name
-        .chars()
-        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
-        .collect();
-    if safe.starts_with(|c: char| c.is_ascii_digit()) {
-        safe.insert(0, 'g');
-    }
-    if safe.is_empty() {
-        safe.push('g');
-    }
-    safe
-}
-
-/// Return `base`, or the first `base__N` nobody has taken.
-fn unique_group_name(base: &str, used: &mut std::collections::HashSet<String>) -> String {
-    if used.insert(base.to_string()) {
-        return base.to_string();
-    }
-    for n in 2.. {
-        let candidate = format!("{base}__{n}");
-        if used.insert(candidate.clone()) {
-            return candidate;
-        }
-    }
-    unreachable!("the counter is unbounded")
-}
-
-/// Numeric type suffixes Elastic's grok understands.
-const NUMERIC_TYPES: [&str; 4] = ["int", "long", "float", "double"];
-
-/// The [`CaptureType`] a grok type suffix names, when it names one at all.
-///
-/// The single point where a suffix string is read against both categories,
-/// so [`grok_to_regex_typed`] and [`read_capture_name`] cannot drift apart on
-/// which suffixes count.
-fn capture_type_of(ty: &str) -> Option<CaptureType> {
-    if NUMERIC_TYPES.contains(&ty) {
-        Some(CaptureType::Number)
-    } else if ty == "boolean" {
-        Some(CaptureType::Boolean)
-    } else {
-        None
-    }
-}
-
-/// Read a grok capture name as Elastic does: `[pattern:]field[:type]`.
-///
-/// The vendor pipelines write the internal form by hand -- `cisco_asa`'s repeat
-/// counter is `(?<INT:_temp_.cisco.message_repeats:int>\d+)` -- so the field is
-/// the middle part and the type the last, not the whole string.
-///
-/// Returns the destination path and the type Elastic gives it, if the suffix
-/// names one it recognises.
-#[must_use]
-pub fn read_capture_name(name: &str) -> (&str, Option<CaptureType>) {
-    let parts: Vec<&str> = name.split(':').collect();
-    match parts.as_slice() {
-        [_, field, ty] => (field, capture_type_of(ty)),
-        [field, ty] => match capture_type_of(ty) {
-            Some(capture_type) => (field, Some(capture_type)),
-            None => (name, None),
-        },
-        _ => (name, None),
-    }
-}
-
-/// Rewrite every destination in `field_map` to the path Elastic would write,
-/// recording each capture's type. Idempotent, so it can run again once a
-/// caller's own mapping has been substituted in.
-pub fn resolve_capture_paths<S: std::hash::BuildHasher>(
-    field_map: &mut std::collections::HashMap<String, String, S>,
-    capture_types: &mut std::collections::HashMap<String, CaptureType, S>,
-) {
-    for (capture, path) in field_map.iter_mut() {
-        let (field, capture_type) = read_capture_name(path);
-        if let Some(capture_type) = capture_type {
-            capture_types.insert(capture.clone(), capture_type);
-        }
-        if field.len() != path.len() {
-            *path = field.to_string();
-        }
-    }
-}
-
-/// Builtins whose Elastic definition captures a field of its own.
-///
-/// `%{SYSLOG5424PRI}` is written without a field name throughout the vendor
-/// pipelines because the destination is part of the pattern. Elastic's registry
-/// defines it as `<%{NONNEGINT:syslog5424_pri}>`, and the pipelines that use it
-/// then remove that field by name -- writing it to `log.syslog.priority`
-/// instead left a field Elastic does not emit on every event.
-///
-/// Returns `(safe capture name, dotted path, the regex to emit)`.
-fn grok_implicit_capture(name: &str) -> Option<(&'static str, &'static str, &'static str)> {
-    match name {
-        "SYSLOG5424PRI" => Some((
-            "syslog5424_pri",
-            "syslog5424_pri",
-            r"<(?P<syslog5424_pri>\d{1,5})>",
-        )),
-        _ => None,
-    }
-}
-
-/// A month name, abbreviated or spelled out.
-///
-/// `\w+` would do here too, but it also matches a bare word, so a pattern
-/// meant to anchor on a date matches text that holds none.
-const MONTH: &str = concat!(
-    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?",
-    r"|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)",
-);
-
-/// A clock time. Elastic's `SECOND` carries an optional fraction, so a
-/// pattern anchored on `%{TIME}` has to accept `13:20:48.739`.
-const TIME: &str = r"\d{1,2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?";
-
-/// `%{MONTHDAY}/%{MONTH}/%{YEAR}:%{TIME} %{INT}` -- the Apache common-log
-/// date, which the AWS load-balancer and cloudfront pipelines grok.
-///
-/// Built once at first use rather than spelled with `concat!`, which will not
-/// expand a const, so [`MONTH`] and [`TIME`] are named here rather than copied.
-static HTTPDATE: LazyLock<String> =
-    LazyLock::new(|| format!(r"\d{{1,2}}/{MONTH}/\d{{4}}:{TIME} [+-]?\d+"));
-
-/// `%{MONTH} +%{MONTHDAY} %{TIME}` -- the BSD syslog date, fraction and all.
-static SYSLOG_TIMESTAMP: LazyLock<String> = LazyLock::new(|| format!(r"{MONTH} +\d{{1,2}} {TIME}"));
-
-/// Cisco's syslog date: the year may sit on either side of the time, and the
-/// seconds may carry a fraction -- `Jan  6 2022 20:52:12.861`.
-static CISCO_TIMESTAMP: LazyLock<String> = LazyLock::new(|| {
-    format!(r"{MONTH} +\d{{1,2}}(?: \d{{4}})? \d{{2}}:\d{{2}}:\d{{2}}(?:\.\d+)?(?: \d{{4}})?")
-});
-
-/// Elastic's own `IPV6`, verbatim from logstash-patterns-core's ecs-v1 set.
-///
-/// The `[0-9a-fA-F:]+` this replaces matched any run of hex and colons -- a
-/// bare `2a02` included -- and `IP` carried no v6 branch at all, so a grok
-/// reading a v6 address failed outright and took every capture in the pattern
-/// with it. `cisco_ios`'s syslog header is exactly that pattern.
-///
-/// The ZONE ID is bounded rather than logstash's `(%.+)?`, which crosses
-/// spaces: an iis access line reads `fe81::64ae:95c0:196e:8adf%3` and the
-/// greedy tail took the user agent after it into `source.address`, shifting
-/// every later field one token left and costing six of them an event.
-/// RFC 6874 spells a zone id as unreserved characters, so a space ends it.
-///
-/// Digits are `[0-9]`, not `\d`: the Unicode digit class compiles to hundreds
-/// of states wherever it appears and this pattern spells it forty times, so
-/// one `%{IP}` was 4,000 states and the `cisco_asa` teardown line (six of them)
-/// held a 34 MB search cache per thread.
-const IPV6: &str = r"((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:)))(%[0-9A-Za-z_.~-]+)?";
-
-/// The simplified `IPV4`. Elastic's own guards it with `(?<![0-9])` and
-/// `(?![0-9])` and range-checks every octet; the range check is still missing
-/// here, so `999.999.999.999` is accepted.
-///
-/// The guards themselves are spelt as word boundaries. Lookaround is what
-/// Elastic writes and what this cannot afford -- `Pattern::compile` falls back
-/// to `fancy-regex` for it, the way `BASE16NUM` below does, and that engine
-/// measures 55x slower than `regex` on a line the pattern does not match, with
-/// `%{IP}` and `%{IPORHOST}` spelt across most of the generated tree. A `\b`
-/// either end rejects the same starts and ends the lookaround does: without
-/// them a greedy `%{GREEDYDATA}` in front backed off to the shortest satisfying
-/// suffix and `[AF_INET]175.16.199.1:34745` read a `source.ip` of `5.16.199.1`.
-///
-/// It is not the same assertion. `(?<![0-9])` admits a letter before the first
-/// digit and `\b` does not, so a run abutting a word character is refused here
-/// and taken by Elasticsearch; no capture in the tree spells one.
-///
-/// The boundaries COST, unlike `WORD`'s. Measured in `benches/grok.rs` against
-/// the bare form in the same run: 120 -> 158 ns on a line that matches, 69 ->
-/// 71 ns on one that does not, and 924 ns -> 1.32 us behind a greedy prefix.
-/// Paid because the alternative is a wrong address in a security event rather
-/// than a missing one.
-const IPV4: &str = r"\b[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\b";
-
-/// A hostname as Elastic defines it, for the composites below.
-///
-/// Each label starts with an ALPHANUMERIC, which is what separates this from
-/// [`USERNAME`]: traefik groks a service address with
-/// `(%{IP:destination.ip}|%{HOSTNAME:destination.domain})` and the vendor's
-/// own `-` placeholder must fail it, as it does in Elasticsearch.
-const HOSTNAME: &str = concat!(
-    r"\b(?:[0-9A-Za-z][0-9A-Za-z-]{0,62})",
-    r"(?:\.(?:[0-9A-Za-z][0-9A-Za-z-]{0,62}))*(?:\.?|\b)",
-);
-
-/// A user name as Elastic defines it, which is the loose form `HOSTNAME` used
-/// to share. `%{USER}` is `%{USERNAME}` in the same registry.
-const USERNAME: &str = r"[a-zA-Z0-9._-]+";
-
-/// `%{IP}` is `(?:%{IPV6}|%{IPV4})` and `%{IPORHOST}` is `(?:%{IP}|%{HOSTNAME})`,
-/// v6 first, exactly as Elastic orders them. Built once because `concat!` will
-/// not expand a const, and this runs when a pattern compiles, never per event.
-static IP: LazyLock<String> = LazyLock::new(|| format!("(?:{IPV6}|{IPV4})"));
-static IPORHOST: LazyLock<String> = LazyLock::new(|| format!("(?:{IPV6}|{IPV4}|{HOSTNAME})"));
-
-/// Elastic's own URI parts, verbatim.
-const URIPROTO: &str = r"[A-Za-z][A-Za-z0-9+\-.]+";
-const URIPATH: &str = r"(?:/[A-Za-z0-9$.+!*'(){},~:;=@#%&_\-]*)+";
-const URIPARAM: &str = r"\?[A-Za-z0-9$.+!*'|(){},~@#%&/=:;_?\-\[\]<>]*";
-const URIPATHPARAM: &str = concat!(
-    r"(?:/[A-Za-z0-9$.+!*'(){},~:;=@#%&_\-]*)+",
-    r"(?:\?[A-Za-z0-9$.+!*'|(){},~@#%&/=:;_?\-\[\]<>]*)?",
-);
-
-/// `%{URIHOST}` is `%{IPORHOST}(?::%{POSINT})?` and `%{URI}` is
-/// `%{URIPROTO}://(?:%{USER}(?::[^@]*)?@)?(?:%{URIHOST})?(?:%{URIPATHPARAM})?`.
-///
-/// The `\S+` this replaces took any run without a space, so pfsense's squid
-/// grok read `github.com:443` as a whole `url.original` and never reached the
-/// `%{IPORHOST}(?::%{DATA})?` alternative beside it that Elasticsearch reads it
-/// with -- costing the source a `url.domain` and a `url.port` and giving it a
-/// `url.scheme` of `github.com` from the `uri_parts` that then ran.
-static URIHOST: LazyLock<String> =
-    LazyLock::new(|| format!(r"{}(?::\b(?:[1-9][0-9]*)\b)?", IPORHOST.as_str()));
-static URI: LazyLock<String> = LazyLock::new(|| {
-    format!(
-        "{URIPROTO}://(?:{USERNAME}(?::[^@]*)?@)?(?:{})?(?:{URIPATHPARAM})?",
-        URIHOST.as_str()
-    )
-});
-
-/// Map well-known grok pattern names to their regex equivalents.
-fn grok_pattern_regex(name: &str) -> &'static str {
-    match name {
-        "USER" | "USERNAME" => USERNAME,
-        "HOSTNAME" => HOSTNAME,
-        "IP" => IP.as_str(),
-        "IPV4" => IPV4,
-        "IPV6" => IPV6,
-        // Elastic's own, word boundaries and all. Without them a digit run can
-        // be entered part-way or split in two, and both cost real fields:
-        // `%{DATA}.%{NONNEGINT:observer.ingress.vlan.id}` over `igb1.12` read
-        // the `1` out of `igb1` instead of the vlan, and pfsense's TCP grok
-        // spelt `%{NONNEGINT:pfsense.tcp.seq:long}?:?%{NONNEGINT}` split
-        // `1891286705` into a named `189128670` and an unnamed `5` where
-        // Elasticsearch declines the optional capture and reads the whole run.
-        // `PORT` keeps the bare form: Elastic defines it `(?:[\d]{1,5})`, with
-        // no boundary of its own.
-        "NONNEGINT" => r"\b(?:[0-9]+)\b",
-        "POSINT" => r"\b(?:[1-9][0-9]*)\b",
-        "PORT" => r"\d+",
-        "INT" => r"[+-]?\d+",
-        // Logstash's `BASE10NUM` requires a DIGIT after the dot, and the form
-        // here admitted a trailing one: cisco_asa's 313005 ends its sentence
-        // `dst 175.16.199.1/10872.` and the port capture took the full stop
-        // with it, where the pattern's own `[.]?` is what reads it.
-        // Elastic's leading `(?<![0-9.+-])` is deliberately left out --
-        // `Pattern::compile` drops to `fancy_regex` for lookaround, measured
-        // 55x slower on a line the pattern does not match, and `%{NUMBER}` is
-        // spelt across most of the generated tree.
-        "NUMBER" | "BASE10NUM" => r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)",
-        // Elastic's own, look-behind and all, so it compiles on fancy-regex.
-        // Without the guard `deadbeef` would match starting at `eadbeef`.
-        "BASE16NUM" => r"(?<![0-9A-Fa-f])(?:[+-]?(?:0x)?(?:[0-9A-Fa-f]+))",
-        "NOTSPACE" => r"\S+",
-        // Elastic's own URI parts, verbatim. On the catch-all `URIPATHPARAM`
-        // captured arbitrary text, so pfsense's haproxy line read the whole
-        // request target AND the `HTTP/1.1` after it into `url.original`.
-        "URI" => URI.as_str(),
-        "URIHOST" => URIHOST.as_str(),
-        "URIPROTO" => URIPROTO,
-        "URIPATH" => URIPATH,
-        "URIPARAM" => URIPARAM,
-        "URIPATHPARAM" => URIPATHPARAM,
-        "GREEDYDATA" => r".*",
-        "DATA" => r".*?",
-        // Elastic's own, boundaries and all. The bare `\w+` can be entered
-        // part-way, so `.*.%{WORD}` read one letter out of the last word
-        // instead of the word -- `sublime_security`'s `event.action`.
-        // Re-measured in `benches/grok.rs`: the boundaries cost 17.8% on a
-        // grok that matches and SAVE 28.1% on one that does not, because the
-        // engine rejects a candidate start without matching a word run first.
-        // A grok list tries each alternative in turn, so the second case is
-        // the common one.
-        "WORD" => r"\b\w+\b",
-        "MONTH" => MONTH,
-        // Elastic's `MAC` is `(?:%{CISCOMAC}|%{WINDOWSMAC}|%{COMMONMAC})`, so
-        // the dotted Cisco form `0200.0000.0000` must match too.
-        // Wrapped, because an unnamed `%{MAC}` substitutes BARE and a top-level
-        // `|` would then split the whole enclosing pattern rather than itself.
-        "MAC" => {
-            r"(?:(?:[A-Fa-f0-9]{4}\.){2}[A-Fa-f0-9]{4}|(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2})"
-        }
-        "EMAILADDRESS" => r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}",
-        // Elastic's own three. A Windows path admits SPACES between its
-        // backslashes, which `[^\s]+` refused: sophos_central's
-        // `C:\Program Files\Bad Vendor\Bad Program.exe` failed the whole
-        // ips_threat grok and took every `raw_data` field with it. The atomic
-        // group Elastic writes around the drive letter is dropped -- it changes
-        // backtracking, not the language, and `(?>` would push every pattern
-        // that uses PATH onto the backtracking engine.
-        "UNIXPATH" => r"(?:/(?:[\w_%!$@:.,+~-]+|\\.)*)+",
-        "WINPATH" => r"(?:[A-Za-z]+:|\\)(?:\\[^\\?*]*)+",
-        "PATH" => r"(?:(?:/(?:[\w_%!$@:.,+~-]+|\\.)*)+|(?:[A-Za-z]+:|\\)(?:\\[^\\?*]*)+)",
-        // Azure custom patterns (from pipeline pattern_definitions)
-        "SUBID" => {
-            r"(?:\{)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?:\})?"
-        }
-        // A path segment. `PROVIDER` on the catch-all `.+?` matched lazily,
-        // so `/providers/Microsoft.aadiam` yielded "M".
-        "GROUPID" | "PROVIDERNAME" | "PROVIDER" | "NAMESPACE" | "RULE" | "NAME" => r"[^/]+",
-        "MONTHDAY" | "MONTHNUM" => r"\d{1,2}",
-        // Elastic's own: the ZERO-PADDED month, two digits always. Grouped,
-        // because an inlined alternation would reach past whatever sits either
-        // side of it in the pattern.
-        "MONTHNUM2" => r"(?:0[1-9]|1[0-2])",
-        // Elastic's own takes TWO digits or four, so a vendor date written
-        // `2/20/25` reads as a year at all: eset_protect's detection grok
-        // spells `%{MONTHNUM}/%{MONTHDAY}/%{YEAR}` and the four-digit form
-        // failed the whole pattern. The atomic group Elastic writes round it is
-        // dropped -- it changes backtracking, not the language, and `(?>` would
-        // push every pattern spelling a year onto the backtracking engine.
-        "YEAR" => r"(?:\d\d){1,2}",
-        // Elastic's own, and each part earns its pattern. HOUR takes one digit
-        // or two, because an offset is written `-5:00` as often as `-05:00`.
-        // SECOND carries an optional fraction, without which checkpoint's
-        // `16:39:12.000Z` leaves `.000Z` for the next literal to fail on.
-        "HOUR" | "ISO8601_HOUR" => r"(?:2[0-3]|[01]?\d)",
-        "MINUTE" => r"[0-5]\d",
-        "SECOND" => r"(?:[0-5]?\d|60)(?:[:.,]\d+)?",
-        "ISO8601_TIMEZONE" => r"(?:Z|[+-](?:2[0-3]|[01]?\d)(?::?[0-5]\d))",
-        // Whitespace, not "anything". The catch-all below made every pattern
-        // containing %{SPACE} match arbitrary text -- 152 sites' worth.
-        "SPACE" => r"\s*",
-        "TIME" => TIME,
-        "HTTPDATE" => HTTPDATE.as_str(),
-        "IPORHOST" | "SYSLOGHOST" => IPORHOST.as_str(),
-        // Elastic accepts the abbreviation or the full name, either case.
-        "DAY" => {
-            r"(?i:Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)"
-        }
-        "SYSLOGPRI" => r"<\d+>",
-        // Elastic's own: a syslog program name is any printable character but
-        // a `[`, which is what ends it before the pid.
-        "PROG" => r"[\x21-\x5a\x5c\x5e-\x7e]+",
-        // RFC 5424 structured data, one or more bracketed elements.
-        "SYSLOG5424SD" => r"(?:\[.*?\]+)",
-        "UUID" => r"[A-Fa-f0-9]{8}-(?:[A-Fa-f0-9]{4}-){3}[A-Fa-f0-9]{12}",
-        // Elastic's own, and each is GROUPED: an inlined alternation would
-        // otherwise reach past whatever sits either side of it in the pattern.
-        "BASE16FLOAT" => {
-            r"(?:\b(?<![0-9A-Fa-f.])(?:[+-]?(?:0x)?(?:(?:[0-9A-Fa-f]+(?:\.[0-9A-Fa-f]*)?)|(?:\.[0-9A-Fa-f]+)))\b)"
-        }
-        "JAVACLASS" => r"(?:(?:[a-zA-Z$_][a-zA-Z$_0-9]*\.)*[a-zA-Z$_][a-zA-Z$_0-9]*)",
-        // `logstash-patterns-core` defines this as `(.*)` -- no dotall. Ours
-        // carried a `(?s)`, which was compensating for a vendor `(?m)` that
-        // used to arrive as a no-op: kafka's header grok stopped at the first
-        // line, so the re-capture after it could swallow the rest and still
-        // land on the right answer. With `(?m)` now respelt as the dotall it
-        // is, the header takes the whole event and this one has to stop at the
-        // newline, exactly as joni does, or a stack trace ends up in `message`.
-        "JAVALOGMESSAGE" => r"(?:.*)",
-        // The facility half of a syslog priority: a name or a number.
-        "SYSLOGFACILITY" => r"(?:<\d+\.\d+>)",
-        // Elastic's own, grouped: an inlined alternation would otherwise reach
-        // past whatever sits either side of it in the pattern.
-        "MONGO3_SEVERITY" => r"\w",
-        "MONGO3_COMPONENT" => r"(?:\w+|-)",
-        "SYSLOG5424PRI" => r"<\d{1,5}>",
-        // Printable ASCII minus space, `=`, `]` and `"` -- RFC 5424's own
-        // definition, which is what bounds a structured-data name.
-        "SYSLOG5424PRINTASCII" => r"[!#-<>-\\\^-~]+",
-        "SYSLOGTIMESTAMP" => SYSLOG_TIMESTAMP.as_str(),
-        "CISCOTIMESTAMP" => CISCO_TIMESTAMP.as_str(),
-        "CISCOMAC" => r"(?:[A-Fa-f0-9]{4}\.){2}[A-Fa-f0-9]{4}",
-        // Elastic quotes with any of the three, and reading only the double
-        // form left cisco_meraki's `ssid=''` unmatched -- which took the whole
-        // key-value line with it, on every airmarshal event.
-        "QS" | "QUOTEDSTRING" => r#"(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)"#,
-        "LOGLEVEL" => r"(?i:emerg|alert|crit|err|warn|notice|info|debug|trace)\w*",
-        // Elastic composes this one `%{HOUR}:?%{MINUTE}(?::?%{SECOND})?`, so
-        // the SECONDS are optional and `12:30` is a whole time. SECOND's body
-        // is inlined the way the other composites inline theirs, which is
-        // where the fraction's colon and comma come from -- hadoop's log4j
-        // writes `05:04:53,776` and checkpoint writes `16:39:12.000Z`.
-        "TIMESTAMP_ISO8601" => {
-            r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::?(?:[0-5]?\d|60)(?:[:.,]\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?"
-        }
-        // Unknown name. `.+?` captures arbitrary text rather than failing, so
-        // the field is populated with the wrong thing and nothing says so --
-        // `unknown_grok_patterns` exists to make that visible.
-        _ => ".+?",
-    }
-}
-
-/// Pattern names still falling through to the catch-all, and how often.
-///
-/// The vendor-specific ones (`CISCO_*`, `NEXUS_*`, `IPV6PORTSEP`, ...) come
-/// from `pattern_definitions` in the upstream ingest pipelines and have to be
-/// carried across before they can be defined here.
-#[must_use]
-pub fn is_known_grok_pattern(name: &str) -> bool {
-    grok_pattern_regex(name) != ".+?"
-}
-
-/// Check whether an IP address is in a private/internal range.
-///
-/// Recognises RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16),
-/// loopback (127.0.0.0/8), and link-local (169.254.0.0/16).
-pub fn is_internal_ip(ip: &str) -> bool {
-    use std::net::IpAddr;
-    match ip.parse::<IpAddr>() {
-        Ok(IpAddr::V4(v4)) => v4.is_private() || v4.is_loopback() || v4.is_link_local(),
-        Ok(IpAddr::V6(v6)) => v6.is_loopback(),
-        Err(_) => false,
-    }
-}
-
-#[cfg(test)]
-mod unicode_class_tests {
-    /// The brace of `\p{L}` belongs to the escape, not to a repetition.
-    /// Escaping it gave `\p\{L}`, which is not a class at all, and a pattern
-    /// that will not compile matches nothing rather than failing loudly.
-    /// `hpe_aruba_cx` is the first vendor pattern to reach for one.
-    #[test]
-    fn a_unicode_general_category_survives_expansion() {
-        let site = r#"is (?P<aruba_status>(?:[\p{L},":;\s\-]*)). %{GREEDYDATA:event.reason}"#;
-        let (expanded, _, _) = super::grok_to_regex_typed(site);
-        assert!(expanded.contains(r"\p{L}"), "{expanded}");
-        assert!(regex::Regex::new(&expanded).is_ok(), "{expanded}");
-    }
-
-    /// A brace that is NOT part of an escape is still ordinary text, which is
-    /// what Elastic's own `(?:{DATA})?` relies on.
-    #[test]
-    fn a_bare_brace_is_still_escaped() {
-        let (expanded, _, _) = super::grok_to_regex_typed("(?:{DATA})?");
-        assert!(expanded.contains(r"\{DATA"), "{expanded}");
-        assert!(regex::Regex::new(&expanded).is_ok(), "{expanded}");
-    }
 }
 
 /// Lucene's inline elements. Every other element is block level.
@@ -2426,125 +1628,6 @@ pub fn resolve_path<'t>(event: &Event, template: &'t str) -> Option<std::borrow:
     Some(std::borrow::Cow::Owned(resolved))
 }
 
-/// The pieces of a URI reference, borrowed from the string they came from.
-struct UriRef<'a> {
-    scheme: Option<&'a str>,
-    user_info: Option<&'a str>,
-    host: Option<&'a str>,
-    port: Option<&'a str>,
-    path: &'a str,
-    query: Option<&'a str>,
-    fragment: Option<&'a str>,
-}
-
-/// Split a URI reference into its parts, per RFC 3986's generic syntax.
-///
-/// A relative reference is the case that matters and the one a URL crate will
-/// not take: fortinet's `url` field is a bare path far more often than a whole
-/// URL, and rejecting those loses `url.path` on every one of them.
-fn split_uri(uri: &str) -> UriRef<'_> {
-    let (rest, fragment) = match uri.split_once('#') {
-        Some((before, after)) => (before, Some(after)),
-        None => (uri, None),
-    };
-    let (rest, query) = match rest.split_once('?') {
-        Some((before, after)) => (before, Some(after)),
-        None => (rest, None),
-    };
-
-    // A scheme runs to the first `:`, but only when nothing before it could
-    // make that colon part of a path or an authority instead.
-    let (rest, scheme) = match rest.find(':') {
-        Some(colon) if is_scheme(&rest[..colon]) => (&rest[colon + 1..], Some(&rest[..colon])),
-        _ => (rest, None),
-    };
-
-    let Some(after_slashes) = rest.strip_prefix("//") else {
-        return UriRef {
-            scheme,
-            user_info: None,
-            host: None,
-            port: None,
-            path: rest,
-            query,
-            fragment,
-        };
-    };
-
-    let end = after_slashes.find('/').unwrap_or(after_slashes.len());
-    let (authority, path) = after_slashes.split_at(end);
-
-    let (user_info, host_port) = match authority.rsplit_once('@') {
-        Some((user, host)) => (Some(user), host),
-        None => (None, authority),
-    };
-
-    // Only a colon after the closing bracket separates an IPv6 host from its
-    // port -- the address is full of them.
-    let colon = match host_port.rfind(']') {
-        Some(bracket) => host_port[bracket..].find(':').map(|at| bracket + at),
-        None => host_port.rfind(':'),
-    };
-    let (host, port) = match colon {
-        Some(at) => (&host_port[..at], Some(&host_port[at + 1..])),
-        None => (host_port, None),
-    };
-
-    UriRef {
-        scheme,
-        user_info,
-        host: Some(host),
-        port,
-        path,
-        query,
-        fragment,
-    }
-}
-
-/// Whether `candidate` is a scheme: `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`.
-fn is_scheme(candidate: &str) -> bool {
-    let mut chars = candidate.chars();
-    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
-        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
-}
-
-/// Percent-decode a string the way `java.net.URI` does: `%XX` only, no `+`
-/// handling, and `None` on a malformed escape or invalid UTF-8 -- the cases
-/// where Java rejects the whole URI.
-fn percent_decode_strict(text: &str) -> Option<String> {
-    if !text.contains('%') {
-        return None;
-    }
-    let bytes = text.as_bytes();
-    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%' {
-            let hex = text.get(i + 1..i + 3)?;
-            out.push(u8::from_str_radix(hex, 16).ok()?);
-            i += 3;
-        } else {
-            out.push(bytes[i]);
-            i += 1;
-        }
-    }
-    String::from_utf8(out).ok()
-}
-
-/// The extension of a path, or `None` when its last segment has no dot.
-///
-/// Elasticsearch takes the extension from the segment after the LAST `/` and
-/// gives a path with no slash at all none -- `elastic/elasticsearch#105689`, and
-/// the corpus agrees: `/api/v2/cmdb/log.fortianalyzer/setting` and the bare
-/// `subdomain.domain.tld` both come back without one, `/virus/eicar.com` gives
-/// `com`, and `/config/` gives none.
-fn path_extension(path: &str) -> Option<&str> {
-    let segment = &path[path.rfind('/')?..];
-    let dot = segment.rfind('.')?;
-    let extension = &segment[dot + 1..];
-    (!extension.is_empty()).then_some(extension)
-}
-
 /// Write one `kv` pair, APPENDING where the field already holds something.
 ///
 /// Elastic's processor asks `hasField` first and appends when it does, so a key
@@ -2596,6 +1679,9 @@ pub fn map_strings(
 
 /// Elastic's `gsub` processor: replace every match in `field` into `target`.
 ///
+/// The pattern and replacement read as Java's `Matcher.replaceAll` reads
+/// them ([`crate::grok_cache::Pattern::replace_all_java`]).
+///
 /// A LIST is rewritten element by element, which is what Elasticsearch's own
 /// processor does and what a string-only reader skipped: mimecast APPENDS the
 /// sender address, so the field it then scrubs `<>` out of is a one-element
@@ -2611,7 +1697,8 @@ pub fn gsub_field(
     pattern: &crate::grok_cache::Pattern,
     replacement: &str,
 ) -> Result<()> {
-    let rewrite = |text: &str| Value::String(pattern.replace_all(text, replacement).into_owned());
+    let rewrite =
+        |text: &str| Value::String(pattern.replace_all_java(text, replacement).into_owned());
     let replaced = match event.get(field) {
         Some(Value::String(text)) => rewrite(text),
         Some(Value::Array(items)) => Value::Array(
@@ -2628,266 +1715,12 @@ pub fn gsub_field(
     event.set(target, replaced)
 }
 
-/// Whether `java.net.URI` accepts every character of `text`.
-///
-/// Its legal set is RFC 2396's unreserved, reserved and escaped, widened to any
-/// non-ASCII character that is neither a control nor a space. So a raw space, a
-/// control character, one of the excluded ASCII punctuation marks, or a `%` not
-/// followed by two hex digits throws `URISyntaxException` -- which is where
-/// Elasticsearch drops to the `java.net.URL` fallback below.
-///
-/// The PATH is narrower than the rest and has to be checked separately: Java's
-/// `L_PATH` is `pchar` plus `;` and `/`, so it carries no bracket, where the
-/// query's `L_URIC` admits one through `reserved`.
-fn java_uri_legal(text: &str, uri: &UriRef<'_>) -> bool {
-    if !java_scheme_prefix_legal(text) || !java_authority_legal(uri) {
-        return false;
-    }
-    let bytes = text.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        let b = bytes[i];
-        if !b.is_ascii() {
-            // A multi-byte character: only the leading byte is inspected, and
-            // every non-ASCII scalar but a control or space char is legal.
-            i += 1;
-            continue;
-        }
-        if b == b'%' {
-            let hex = bytes.get(i + 1..i + 3);
-            if !hex.is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit)) {
-                return false;
-            }
-            i += 3;
-            continue;
-        }
-        if !(b.is_ascii_alphanumeric() || b"-_.!~*'();/?:@&=+$,[]#".contains(&b)) {
-            return false;
-        }
-        i += 1;
-    }
-    if uri.path.contains(['[', ']']) {
-        return false;
-    }
-    text.chars().all(|c| !c.is_control() && !is_space_char(c))
-}
-
-/// Whether the colon `java.net.URI` looks for first has a scheme name in front.
-///
-/// `URI$Parser.parse` scans for the first `:` that comes before any `/`, `?` or
-/// `#`, and once it finds one the text in front of it MUST be a scheme name --
-/// so a RELATIVE reference whose first path segment carries a colon throws
-/// rather than parsing as a path. `ti_threatq` ships `89.160.20.156:8080/maf.html`
-/// and Elasticsearch writes no `url.*` at all for it, which also leaves the
-/// source field standing where `remove_if_successful` would have taken it.
-fn java_scheme_prefix_legal(text: &str) -> bool {
-    let stop = text.find(['/', '?', '#']).unwrap_or(text.len());
-    match text[..stop].find(':') {
-        Some(0) => false,
-        Some(colon) => is_scheme(&text[..colon]),
-        None => true,
-    }
-}
-
-/// Whether the AUTHORITY holds a bracket Java will not read.
-///
-/// A bracket is legal there only as an IPv6 literal, which opens the host and
-/// closes it. Anywhere else the server parse fails on it AND `L_REG_NAME`
-/// refuses it, so neither reading is available and the whole URI throws --
-/// where we read the authority as written and gave `ti_misp` a `url.scheme` and
-/// `url.path` Elasticsearch has not got.
-fn java_authority_legal(uri: &UriRef<'_>) -> bool {
-    let bracketed = |part: &str| part.contains(['[', ']']);
-    if uri.user_info.is_some_and(bracketed) || uri.port.is_some_and(bracketed) {
-        return false;
-    }
-    match uri.host {
-        Some(host) if bracketed(host) => java_ipv6_reference(host),
-        _ => true,
-    }
-}
-
-/// Whether `host` is the bracketed IPv6 literal `java.net.URI` would read.
-///
-/// The brackets alone are not enough. `parseIPv6Reference` parses the ADDRESS
-/// inside them and throws where it is not one, and `L_REG_NAME` carries no
-/// bracket either -- so neither reading is left and the URI fails outright.
-/// `arista_ngfw`'s web filter logs `http://[81.2.69.142:80]/...`, which we read
-/// as a host and gave the source five `url.*` fields Elasticsearch has not got.
-fn java_ipv6_reference(host: &str) -> bool {
-    let Some(inner) = host.strip_prefix('[').and_then(|h| h.strip_suffix(']')) else {
-        return false;
-    };
-    // RFC 6874 spells a zone id after the address, and the address is what
-    // decides the form.
-    let address = inner.split_once('%').map_or(inner, |(head, _)| head);
-    address.parse::<std::net::Ipv6Addr>().is_ok()
-}
-
-/// The text `java.net.URL` parses, which is not the text it was given.
-///
-/// Its constructor walks the leading and trailing characters at or below a
-/// space off the spec before it looks at anything, so netskope's `https:// `
-/// reaches the parser as `https://` and reports an EMPTY host rather than a
-/// host of one space.
-fn java_url_spec(text: &str) -> &str {
-    text.trim_matches(|c: char| c <= ' ')
-}
-
-/// The scheme of a URI `java.net.URI` reads as OPAQUE, if it is one.
-///
-/// A scheme whose scheme-specific part does not start with `/` has no
-/// hierarchy at all: `getPath`, `getHost` and `getQuery` all answer null and
-/// the processor writes the scheme alone. `blob:chrome-extension://...` is one,
-/// and reading it as a path gave `google_workspace` a `url.path` and a
-/// `url.extension` Elasticsearch does not write. Only the fragment survives,
-/// because the parser cuts that off before the opaque part.
-fn java_opaque_scheme(text: &str) -> Option<&str> {
-    let stop = text.find(['/', '?', '#']).unwrap_or(text.len());
-    let colon = text[..stop].find(':')?;
-    let scheme = &text[..colon];
-    if !is_scheme(scheme) {
-        return None;
-    }
-    let part = &text[colon + 1..text.find('#').unwrap_or(text.len())];
-    // An empty scheme-specific part is `failExpecting`, not an opaque URI --
-    // the character check above has already refused the text by then.
-    (!part.is_empty() && !part.starts_with('/')).then_some(scheme)
-}
-
-/// Java's `Character.isSpaceChar`: the Unicode space separators.
-fn is_space_char(c: char) -> bool {
-    c == ' '
-        || c == '\u{a0}'
-        || c == '\u{1680}'
-        || ('\u{2000}'..='\u{200a}').contains(&c)
-        || matches!(
-            c,
-            '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}'
-        )
-}
-
-/// Whether `java.net.URI` would read this authority as SERVER-BASED, which is
-/// the only way `getHost` and `getPort` answer anything.
-///
-/// Java tries `[userinfo@]host[:port]` first, with `host` a hostname, an IPv4
-/// address or a bracketed IPv6 literal and `port` nothing but digits. Where
-/// that fails the authority is REGISTRY-BASED, and then `getHost` is null and
-/// `getPort` is -1 however much of it reads like a host -- so the processor
-/// writes neither part. A mongodb replica-set URI is the case in the corpus:
-/// `mongodb://mongo-1:27017,mongo-2:27018/` has an authority full of commas and
-/// colons, and Elasticsearch emits its scheme, path and query and no
-/// `url.domain` or `url.port` at all.
-///
-/// Both halves have to hold together. A legal host with an illegal port fails
-/// the server parse as a whole, so the host goes with it.
-fn java_server_authority(uri: &UriRef<'_>) -> bool {
-    let Some(host) = uri.host else {
-        return false;
-    };
-    if !uri
-        .port
-        .is_none_or(|port| port.bytes().all(|b| b.is_ascii_digit()))
-    {
-        return false;
-    }
-    if let Some(inner) = host.strip_prefix('[') {
-        // The address itself passed `java_uri_legal` already; what decides the
-        // form here is that the bracket closes the authority.
-        return inner.ends_with(']');
-    }
-    java_ipv4_address(host) || java_hostname(host)
-}
-
-/// Java's `parseIPv4Address`: four dotted groups of one to three digits, none
-/// above 255. Leading zeros are allowed, which is why this is not
-/// [`std::net::Ipv4Addr`]'s parse -- that rejects `010.1.1.1` and Java takes it.
-fn java_ipv4_address(host: &str) -> bool {
-    let mut groups = 0usize;
-    for group in host.split('.') {
-        groups += 1;
-        if group.is_empty() || group.len() > 3 || !group.bytes().all(|b| b.is_ascii_digit()) {
-            return false;
-        }
-        if group.parse::<u16>().is_ok_and(|octet| octet > 255) {
-            return false;
-        }
-    }
-    groups == 4
-}
-
-/// Java's `parseHostname`: dot-separated labels of alphanumerics that may carry
-/// an internal dash, with a trailing dot allowed, and -- where there is more
-/// than one label -- a last label starting with a letter.
-///
-/// That last rule is why `172.16.200.55` needs [`java_ipv4_address`]: as a
-/// hostname its final label is a number and Java refuses it.
-fn java_hostname(host: &str) -> bool {
-    // `foo.example.com.` is a legal fully qualified name, so one trailing dot
-    // comes off before the labels are walked. A lone `.` keeps it and fails on
-    // the empty label below.
-    let trimmed = host
-        .strip_suffix('.')
-        .filter(|head| !head.is_empty())
-        .unwrap_or(host);
-
-    let mut labels = 0usize;
-    let mut last = "";
-    for label in trimmed.split('.') {
-        let bytes = label.as_bytes();
-        if bytes.is_empty()
-            || !bytes
-                .iter()
-                .all(|b| b.is_ascii_alphanumeric() || *b == b'-')
-        {
-            return false;
-        }
-        if !bytes[0].is_ascii_alphanumeric() || !bytes[bytes.len() - 1].is_ascii_alphanumeric() {
-            return false;
-        }
-        labels += 1;
-        last = label;
-    }
-    // A single label needs no letter -- Java asks only of a QUALIFIED name's
-    // rightmost one, which is what keeps `1a.example` and refuses `a.1`.
-    labels == 1 || last.as_bytes()[0].is_ascii_alphabetic()
-}
-
-/// Whether `java.net.URL` -- what Elasticsearch falls back to when
-/// `java.net.URI` refuses the text -- would parse it.
-///
-/// It is far more forgiving about characters and far less about two things: it
-/// needs a protocol the JDK ships a handler for, and it runs the port through a
-/// bare `Integer.parseInt`, so a port like `80-` throws out of the constructor
-/// and the whole processor fails. Both together are why an ALB log's
-/// `http://host:80-/ ` yields NO `url.*` at all.
-fn java_url_parses(uri: &UriRef<'_>) -> bool {
-    let Some(scheme) = uri.scheme else {
-        return false;
-    };
-    if !matches!(
-        scheme.to_ascii_lowercase().as_str(),
-        "http" | "https" | "file" | "ftp" | "jar" | "mailto"
-    ) {
-        return false;
-    }
-    // The one character check it does make: a host opening with a bracket is
-    // run through `isIPv6LiteralAddress` and throws where it is not one.
-    if uri.host.is_some_and(|host| host.starts_with('['))
-        && !uri.host.is_some_and(java_ipv6_reference)
-    {
-        return false;
-    }
-    uri.port
-        .is_none_or(|port| port.is_empty() || port.bytes().all(|b| b.is_ascii_digit()))
-}
-
 /// Split `field` into ECS `url.*` components under `target`.
 ///
 /// Elastic's `uri_parts` processor. Returns whether anything was written, so
 /// the caller can run its `on_failure` block: a value that is not a string, an
 /// empty one, or one neither `java.net.URI` nor `java.net.URL` will parse,
-/// writes nothing.
+/// writes nothing. grippo's `uri::java` holds the two Java readings.
 ///
 /// # Errors
 ///
@@ -2902,106 +1735,43 @@ pub fn uri_parts(
     let Some(original) = event.get_string(field) else {
         return Ok(false);
     };
-    if original.is_empty() {
+    let Some(uri) = java::parts(&original) else {
         return Ok(false);
-    }
-
-    let uri = split_uri(&original);
-    let uri_legal = java_uri_legal(&original, &uri);
-    // The fallback reads a DIFFERENT text from the one `java.net.URI` refused,
-    // because `java.net.URL` trims the spec before it parses.
-    let uri = if uri_legal {
-        uri
-    } else {
-        split_uri(java_url_spec(&original))
     };
-    if !uri_legal && !java_url_parses(&uri) {
-        return Ok(false);
-    }
+    let text = |part: &str| Value::String(part.to_owned());
     let mut parts = serde_json::Map::new();
 
-    // An OPAQUE URI has no hierarchy for the processor to report, so the
-    // scheme and the fragment are the whole of it.
-    if let Some(scheme) = uri_legal.then(|| java_opaque_scheme(&original)).flatten() {
-        parts.insert("scheme".into(), Value::String(scheme.to_owned()));
-        if let Some(fragment) = uri.fragment {
-            parts.insert("fragment".into(), Value::String(fragment.to_owned()));
-        }
-        if keep_original {
-            parts.insert("original".into(), Value::String(original.clone()));
-        }
-        if remove_if_successful && field != target {
-            event.remove(field);
-        }
-        event.set(target, Value::Object(parts))?;
-        return Ok(true);
-    }
-
     if let Some(scheme) = uri.scheme {
-        parts.insert("scheme".into(), Value::String(scheme.to_owned()));
+        parts.insert("scheme".into(), text(scheme));
     }
     if let Some(user_info) = uri.user_info {
-        parts.insert("user_info".into(), Value::String(user_info.to_owned()));
-        match user_info.split_once(':') {
-            Some((username, password)) => {
-                parts.insert("username".into(), Value::String(username.to_owned()));
-                parts.insert("password".into(), Value::String(password.to_owned()));
-            }
-            None => {
-                parts.insert("username".into(), Value::String(user_info.to_owned()));
-            }
+        parts.insert("user_info".into(), text(user_info));
+        if let Some(username) = uri.username() {
+            parts.insert("username".into(), text(username));
+        }
+        if let Some(password) = uri.password() {
+            parts.insert("password".into(), text(password));
         }
     }
-    // Only a server-based authority has a host and a port to report. The URL
-    // fallback splits an authority by its own laxer rules, so this gates the
-    // `java.net.URI` path alone.
-    if !uri_legal || java_server_authority(&uri) {
-        if let Some(host) = uri.host.filter(|h| !h.is_empty()) {
-            parts.insert("domain".into(), Value::String(host.to_owned()));
-        }
-        // A port that is not a number is left out rather than stored as text:
-        // the ECS field is numeric and Elastic's processor drops it the same way.
-        if let Some(port) = uri.port.and_then(|p| p.parse::<u32>().ok()) {
-            parts.insert("port".into(), Value::Number(port.into()));
+    if let Some(host) = uri.host {
+        parts.insert("domain".into(), text(host));
+    }
+    if let Some(port) = uri.port {
+        parts.insert("port".into(), Value::Number(port.into()));
+    }
+    if let Some(path) = uri.decoded_path() {
+        // The extension comes off the decoded path, as Elasticsearch takes it from `getPath`.
+        let url_extension = extension(&path).map(text);
+        parts.insert("path".into(), Value::String(path.into_owned()));
+        if let Some(url_extension) = url_extension {
+            parts.insert("extension".into(), url_extension);
         }
     }
-    if uri.path.is_empty() {
-        // Elasticsearch's processor goes through java.net.URI, whose getPath
-        // returns the empty string for a URL with an authority and no path --
-        // and the processor writes it. Verbatim in the umbrella corpus.
-        if uri.host.is_some() {
-            parts.insert("path".into(), Value::String(String::new()));
-        }
-    } else {
-        // `getPath` DECODES percent escapes once, the way `getQuery` below
-        // does, so f5_bigip's asm alert reads `/admin/..%2F..%2F../file` as
-        // `/admin/../../file`. The URL fallback decodes nothing, so a text
-        // java.net.URI refused keeps its path as written.
-        let path = if uri_legal {
-            percent_decode_strict(uri.path).unwrap_or_else(|| uri.path.to_owned())
-        } else {
-            uri.path.to_owned()
-        };
-        let extension = path_extension(&path).map(str::to_owned);
-        parts.insert("path".into(), Value::String(path));
-        if let Some(extension) = extension {
-            parts.insert("extension".into(), Value::String(extension));
-        }
-    }
-    if let Some(query) = uri.query {
-        // java.net.URI's getQuery DECODES percent escapes once, and that is
-        // what Elasticsearch emits -- umbrella's double-encoded overwolf URLs
-        // carry the proof. The URL fallback decodes nothing, so a text java.net
-        // .URI refused keeps its query as written.
-        let decoded = if uri_legal {
-            percent_decode_strict(query).unwrap_or_else(|| query.to_owned())
-        } else {
-            query.to_owned()
-        };
-        parts.insert("query".into(), Value::String(decoded));
+    if let Some(query) = uri.decoded_query() {
+        parts.insert("query".into(), Value::String(query.into_owned()));
     }
     if let Some(fragment) = uri.fragment {
-        parts.insert("fragment".into(), Value::String(fragment.to_owned()));
+        parts.insert("fragment".into(), text(fragment));
     }
     if keep_original {
         parts.insert("original".into(), Value::String(original.clone()));
@@ -3425,6 +2195,31 @@ mod tests {
         assert_eq!(uk.subdomain.as_deref(), Some("a"));
     }
 
+    /// Against Elasticsearch 9.2.2's `registered_domain`, from
+    /// `_ingest/pipeline/_simulate`: a bare public suffix is the top-level
+    /// domain with nothing registered, and a trailing dot writes nothing.
+    #[test]
+    fn a_bare_suffix_and_a_trailing_dot_match_elasticsearch() {
+        for (name, top_level) in [("co.uk", "co.uk"), ("com", "com"), ("CO.UK", "co.uk")] {
+            let result = registered_domain_lookup(name).expect("a listed suffix");
+            assert_eq!(result.top_level_domain, top_level, "{name}");
+            assert_eq!(result.registered_domain, None, "{name}");
+            assert_eq!(result.subdomain, None, "{name}");
+        }
+        for name in ["example.com.", ".", "co.uk."] {
+            assert!(registered_domain_lookup(name).is_none(), "{name}");
+        }
+    }
+
+    /// A name that is a private entry itself splits at its last label.
+    #[test]
+    fn a_bare_private_suffix_splits_at_its_last_label() {
+        let result = registered_domain_lookup("s3.amazonaws.com").expect("listed");
+        assert_eq!(result.registered_domain.as_deref(), Some("amazonaws.com"));
+        assert_eq!(result.top_level_domain, "com");
+        assert_eq!(result.subdomain.as_deref(), Some("s3"));
+    }
+
     #[test]
     fn a_two_label_name_has_no_subdomain() {
         let result = registered_domain_lookup("example.com").expect("a known suffix");
@@ -3824,35 +2619,6 @@ mod tests {
     fn a_quoted_delimiter_does_not_start_a_field() {
         let line = r#""a,  b", "c""#;
         assert_eq!(csv_close_quote_gap(line, ',', '"'), r#""a,  b","c""#);
-    }
-
-    // --- duplicate grok capture names ---
-
-    /// Verbatim from `pipelines/cisco/ios/default.yml`. Java takes one field
-    /// name in several alternation branches; Rust's engine rejects a duplicate
-    /// group name outright, so the whole pattern failed to compile and the
-    /// `BADAUTH` grok matched nothing on eighteen events.
-    #[test]
-    fn a_field_named_twice_compiles_and_both_branches_write_it() {
-        let pattern = r"from %{DATA:source.address}(\(%{INT:source.port}\)|\:%{INT:source.port})";
-        let (expanded, field_map, _) = grok_to_regex_typed(pattern);
-
-        let re = regex::Regex::new(&expanded).expect("a repeated field name still compiles");
-        assert_eq!(
-            field_map.values().filter(|p| *p == "source.port").count(),
-            2,
-            "both groups must point at the same field"
-        );
-
-        for input in ["from 192.168.0.1(64999)", "from 192.168.0.1:64999"] {
-            let caps = re.captures(input).unwrap_or_else(|| panic!("{input}"));
-            let port = field_map
-                .iter()
-                .filter(|(_, path)| *path == "source.port")
-                .find_map(|(group, _)| caps.name(group))
-                .unwrap_or_else(|| panic!("{input}"));
-            assert_eq!(port.as_str(), "64999", "{input}");
-        }
     }
 
     /// Verbatim from `pipelines/cisco/meraki/events.yml`, where the subtree a
@@ -4271,51 +3037,6 @@ mod tests {
         assert_eq!(event.get_str("url.extension"), Some("txt"));
     }
 
-    // --- is_internal_ip ---
-
-    #[test]
-    fn internal_ip_rfc1918_class_a() {
-        assert!(is_internal_ip("10.0.0.1"));
-        assert!(is_internal_ip("10.255.255.255"));
-    }
-
-    #[test]
-    fn internal_ip_rfc1918_class_b() {
-        assert!(is_internal_ip("172.16.0.1"));
-        assert!(is_internal_ip("172.31.255.255"));
-        assert!(!is_internal_ip("172.32.0.1"));
-    }
-
-    #[test]
-    fn internal_ip_rfc1918_class_c() {
-        assert!(is_internal_ip("192.168.0.1"));
-        assert!(is_internal_ip("192.168.255.255"));
-    }
-
-    #[test]
-    fn internal_ip_loopback() {
-        assert!(is_internal_ip("127.0.0.1"));
-        assert!(is_internal_ip("::1"));
-    }
-
-    #[test]
-    fn internal_ip_link_local() {
-        assert!(is_internal_ip("169.254.0.1"));
-    }
-
-    #[test]
-    fn internal_ip_public() {
-        assert!(!is_internal_ip("8.8.8.8"));
-        assert!(!is_internal_ip("175.16.199.1"));
-        assert!(!is_internal_ip("1.1.1.1"));
-    }
-
-    #[test]
-    fn internal_ip_invalid() {
-        assert!(!is_internal_ip("not-an-ip"));
-        assert!(!is_internal_ip(""));
-    }
-
     // --- registered_domain_lookup ---
 
     #[test]
@@ -4329,65 +3050,6 @@ mod tests {
     #[test]
     fn registered_domain_empty() {
         assert!(registered_domain_lookup("").is_none());
-    }
-
-    // --- grok_to_regex ---
-
-    #[test]
-    fn grok_simple_ip_field() {
-        let regex = grok_to_regex("%{IP:source.ip}");
-        assert!(regex.contains("(?P<source_ip>"));
-    }
-
-    #[test]
-    fn grok_field_map_restores_dots() {
-        let (_, map) = grok_to_regex_with_map("%{USER:user.name}");
-        assert_eq!(map.get("user_name").unwrap(), "user.name");
-    }
-
-    #[test]
-    fn grok_no_field() {
-        let regex = grok_to_regex("%{NOTSPACE}");
-        assert!(regex.contains(r"\S+"));
-        assert!(!regex.contains("(?P<"));
-    }
-
-    #[test]
-    fn grok_multiple_patterns() {
-        let regex = grok_to_regex("%{IP:src}:%{POSINT:port}");
-        assert!(regex.contains("(?P<src>"));
-        assert!(regex.contains("(?P<port>"));
-    }
-
-    #[test]
-    fn grok_unknown_pattern_fallback() {
-        let regex = grok_to_regex("%{UNKNOWN_THING:field}");
-        assert!(regex.contains(".+?")); // fallback
-    }
-
-    /// `%{HOSTNAME}` needs an alphanumeric to open each label and `%{USERNAME}`
-    /// does not, which is what makes traefik's `-` placeholder fail the grok
-    /// Elasticsearch also fails it on.
-    #[test]
-    fn a_hostname_is_stricter_than_a_username() {
-        let host = regex::Regex::new(&grok_to_regex("^%{HOSTNAME:h}$")).unwrap();
-        assert!(!host.is_match("-"));
-        assert!(host.is_match("mail-1.example.com"));
-        assert!(host.is_match("example.com."));
-
-        let user = regex::Regex::new(&grok_to_regex("^%{USERNAME:u}$")).unwrap();
-        assert!(user.is_match("-"));
-        assert!(user.is_match("_svc.account"));
-    }
-
-    /// `%{IPV4}` may not start or end part-way through a digit run, even behind
-    /// a greedy `%{GREEDYDATA}`.
-    #[test]
-    fn an_ipv4_cannot_begin_inside_a_digit_run() {
-        let re =
-            regex::Regex::new(&grok_to_regex("^%{GREEDYDATA:pre}%{IPV4:ip}:%{PORT:p}$")).unwrap();
-        let caught = re.captures("[AF_INET]175.16.199.1:34745").unwrap();
-        assert_eq!(&caught["ip"], "175.16.199.1");
     }
 
     // --- parse_user_agent ---
@@ -4437,55 +3099,7 @@ mod tests {
         assert!(result.is_ok());
     }
 
-    // --- grok edge cases ---
-
-    #[test]
-    fn grok_type_suffix_stripped() {
-        // Elastic grok uses %{IP:field:type} -- the :type must be stripped
-        let (regex, map) = grok_to_regex_with_map("%{IP:source.ip:ip}");
-        assert!(regex.contains("(?P<source_ip>"));
-        assert!(!regex.contains(":ip"));
-        assert_eq!(map.get("source_ip").unwrap(), "source.ip");
-    }
-
-    #[test]
-    fn grok_empty_pattern() {
-        let regex = grok_to_regex("");
-        assert_eq!(regex, "");
-    }
-
-    #[test]
-    fn grok_literal_only() {
-        let regex = grok_to_regex("hello world");
-        assert_eq!(regex, "hello world");
-    }
-
-    #[test]
-    fn grok_consecutive_patterns() {
-        let regex = grok_to_regex("%{IP:src}%{POSINT:port}");
-        assert!(regex.contains("(?P<src>"));
-        assert!(regex.contains("(?P<port>"));
-    }
-
-    #[test]
-    fn grok_long_type_suffix() {
-        let (regex, map) = grok_to_regex_with_map("%{NUMBER:count:long}");
-        assert!(regex.contains("(?P<count>"));
-        assert!(!regex.contains(":long"));
-        assert_eq!(map.get("count").unwrap(), "count");
-    }
-
     // --- Boundary value tests ---
-
-    #[test]
-    fn internal_ip_boundary_first_last() {
-        assert!(is_internal_ip("10.0.0.0"));
-        assert!(is_internal_ip("10.255.255.255"));
-        assert!(is_internal_ip("192.168.0.0"));
-        assert!(is_internal_ip("192.168.255.255"));
-        assert!(!is_internal_ip("0.0.0.0")); // not private
-        assert!(!is_internal_ip("255.255.255.255")); // broadcast
-    }
 
     #[test]
     fn community_id_boundary_ips() {
@@ -4518,42 +3132,9 @@ mod tests {
     }
 
     #[test]
-    fn grok_regex_actually_matches() {
-        // Verify the compiled regex can actually match input
-        let regex_str = grok_to_regex("^%{IP:src}:%{POSINT:port}$");
-        let re = regex::Regex::new(&regex_str).expect("regex should compile");
-        let caps = re.captures("10.0.0.1:8080").expect("should match");
-        assert_eq!(caps.name("src").unwrap().as_str(), "10.0.0.1");
-        assert_eq!(caps.name("port").unwrap().as_str(), "8080");
-    }
-
-    #[test]
-    fn grok_regex_rejects_non_matching() {
-        let regex_str = grok_to_regex("^%{IP:src}$");
-        let re = regex::Regex::new(&regex_str).expect("regex should compile");
-        assert!(re.captures("not-an-ip").is_none());
-        assert!(re.captures("").is_none());
-    }
-
-    #[test]
     fn parse_ua_returns_other_for_unknown() {
         let result = parse_user_agent("SomeRandomBot/1.0").unwrap();
         assert_eq!(result.name.as_deref(), Some("Other"));
-    }
-
-    // --- Mutation resistance test ---
-    // If you comment out the type-suffix stripping in grok_to_regex_with_map,
-    // this test MUST fail (verifies the test catches the bug)
-    #[test]
-    fn grok_type_suffix_compiles_as_valid_regex() {
-        let (regex, _) = grok_to_regex_with_map("%{IP:source.ip:ip}:%{POSINT:port:long}");
-        // This MUST compile -- if type suffix isn't stripped, it won't
-        let re = regex::Regex::new(&regex);
-        assert!(
-            re.is_ok(),
-            "grok regex with type suffixes should compile: {:?}",
-            re.err()
-        );
     }
 
     // --- gsub_field ---
@@ -4644,6 +3225,52 @@ mod tests {
         assert_eq!(convert_value(&json!(2.7), "long").unwrap(), json!(2));
     }
 
+    /// Elasticsearch 9.2.2's `convert` answers, from
+    /// `_ingest/pipeline/_simulate`. `None` is a row it throws on.
+    #[test]
+    fn convert_writes_what_elasticsearch_writes() {
+        let rows: [(Value, &str, Option<Value>); 4] = [
+            (json!("0x-1F"), "long", None),
+            (json!("0x+1F"), "long", None),
+            (json!(-9.223_372_036_854_776e18), "long", None),
+            (
+                json!("1.000000059604644775390625000000000001"),
+                "float",
+                Some(json!(1.000_000_1)),
+            ),
+        ];
+        for (value, kind, elastic) in rows {
+            assert_eq!(
+                convert_value(&value, kind).ok(),
+                elastic,
+                "{value} as {kind}"
+            );
+        }
+    }
+
+    // --- url_decode ---
+
+    /// `URLDecoder`'s reading. `%FF` and `%+5` are Elasticsearch 9.2.2's
+    /// answers from `_ingest/pipeline/_simulate`, and `None` is a row that
+    /// throws.
+    #[test]
+    fn url_decode_reads_as_url_decoder_does() {
+        for (text, elastic) in [
+            ("%FF", Some("\u{FFFD}")),
+            ("%+5", None),
+            ("a+b", Some("a b")),
+            ("a%20b", Some("a b")),
+            ("%C3%A9", Some("\u{e9}")),
+            ("%2B+%2b", Some("+ +")),
+            ("100%", None),
+            ("%zz", None),
+            ("a%2", None),
+            ("abc", Some("abc")),
+        ] {
+            assert_eq!(url_decode(text).as_deref(), elastic, "{text}");
+        }
+    }
+
     // --- ip_in_networks ---
 
     /// Every named range the processor takes, plus a CIDR block and the bare
@@ -4728,203 +3355,6 @@ mod tests {
             let mut event = Event::new(document);
             let error = dot_expand(&mut event, "", "*").unwrap_err();
             assert!(error.to_string().contains(text), "{name}: {error}");
-        }
-    }
-
-    /// Only named groups capture. An unnamed group has never produced a value
-    /// in Elastic's grok, and each one left capturing costs every state of the
-    /// compiled regex a slot.
-    #[test]
-    fn unnamed_groups_stop_capturing() {
-        let rows: &[(&str, &str, &str)] = &[
-            ("a plain group", "(a|b)c", "(?:a|b)c"),
-            ("nested", "((a)(b))", "(?:(?:a)(?:b))"),
-            ("a non-capturing group is left", "(?:a)", "(?:a)"),
-            ("a named group is left", "(?P<x>a)", "(?P<x>a)"),
-            ("a look-ahead is left", "a(?!b)", "a(?!b)"),
-            ("an escaped paren is text", r"\(a\)", r"\(a\)"),
-            ("a paren in a class is text", "[(]a", "[(]a"),
-            ("a negated class with a paren", "[^(]a(b)", "[^(]a(?:b)"),
-            ("a leading ] in a class is text", "[]()]a(b)", "[]()]a(?:b)"),
-            (
-                "a nested posix class",
-                "[[:alpha:](]a(b)",
-                "[[:alpha:](]a(?:b)",
-            ),
-            (
-                "an escaped bracket does not open a class",
-                r"\[(a)",
-                r"\[(?:a)",
-            ),
-        ];
-        for (name, input, want) in rows {
-            assert_eq!(super::uncapture(input), *want, "{name}");
-        }
-    }
-
-    /// `%{IP}` and `%{IPV6}` carry dozens of unnamed groups. After the rewrite
-    /// the only capture a grok has is the one it names, while a vendor's own
-    /// unnamed group keeps its number.
-    #[test]
-    fn a_grok_captures_only_what_it_names() {
-        for grok in ["%{IP:a}", "%{IPV6:a}", "^%{IPV6:a}|%{IP:a}$"] {
-            let (regex, _, _) = super::grok_to_regex_typed(grok);
-            let named = regex.matches("(?P<").count();
-            let all = regex.matches('(').count()
-                - regex.matches("(?").count()
-                - regex.matches(r"\(").count();
-            assert_eq!(
-                all, 0,
-                "{grok}: {all} capturing groups left over {named} named"
-            );
-        }
-
-        let (regex, _, _) = super::grok_to_regex_typed("(x)%{IP:a}");
-        assert!(
-            regex.starts_with("(?:x)"),
-            "a vendor group does not capture: {regex}"
-        );
-    }
-
-    /// Unnamed groups and unnamed references are grouping, not captures: only
-    /// the whole match is left. A pattern that refers back to a numbered group
-    /// keeps its numbering.
-    #[test]
-    fn an_unnamed_group_or_reference_does_not_capture() {
-        let rows: &[(&str, &str, usize)] = &[
-            (
-                "a vendor group and three references",
-                "(x)%{NUMBER}/%{WORD}%{IP}",
-                1,
-            ),
-            (
-                "a named capture among unnamed groups",
-                "(x)%{WORD:w}(y|z)",
-                2,
-            ),
-            ("a back reference keeps the numbering", r"(x)%{WORD:w}\1", 3),
-        ];
-        for (name, grok, groups) in rows {
-            let (regex, _, _) = super::grok_to_regex_typed(grok);
-            let compiled = fancy_regex::Regex::new(&regex).expect("compiles");
-            assert_eq!(compiled.captures_len(), *groups, "{name}: {regex}");
-        }
-        let (regex, _, _) = super::grok_to_regex_typed("(x)%{NUMBER}/%{WORD}");
-        let caps = regex::Regex::new(&regex)
-            .expect("compiles")
-            .captures("x12/ab")
-            .expect("matches");
-        assert_eq!(&caps[0], "x12/ab");
-    }
-
-    /// Only a `%{IPV6}` branch that opens its alternative, with the same field
-    /// spec as an `%{IP}` branch that fills the next one, is redundant.
-    #[test]
-    fn a_redundant_ipv6_branch_is_dropped_and_nothing_else() {
-        let rows: &[(&str, &str, &str)] = &[
-            ("the pair", "(?:%{IPV6:a}|%{IP:a})", "(?:%{IP:a})"),
-            (
-                "an alternative among others",
-                "(?:%{IPV6:a}|%{IP:a}|%{WORD:w})",
-                "(?:%{IP:a}|%{WORD:w})",
-            ),
-            ("no field name", "(%{IPV6}|%{IP})", "(%{IP})"),
-            ("at the start", "%{IPV6:a}|%{IP:a}", "%{IP:a}"),
-            (
-                "after a non-capturing group opener",
-                "x(?:%{IPV6:a}|%{IP:a})y",
-                "x(?:%{IP:a})y",
-            ),
-            (
-                "two pairs",
-                "(%{IPV6:a}|%{IP:a})/(%{IPV6:b}|%{IP:b})",
-                "(%{IP:a})/(%{IP:b})",
-            ),
-            (
-                "a prefix on the IPV6 branch",
-                "x%{IPV6:a}|%{IP:a}",
-                "x%{IPV6:a}|%{IP:a}",
-            ),
-            (
-                "a suffix on the IP branch",
-                "(%{IPV6:a}|%{IP:a}:%{PORT})",
-                "(%{IPV6:a}|%{IP:a}:%{PORT})",
-            ),
-            (
-                "two field names",
-                "(%{IPV6:a}|%{IP:b})",
-                "(%{IPV6:a}|%{IP:b})",
-            ),
-            (
-                "IPV6 alone",
-                "(%{IPV6:a}|%{WORD:a})",
-                "(%{IPV6:a}|%{WORD:a})",
-            ),
-            (
-                "the IP branch first",
-                "(%{IP:a}|%{IPV6:a})",
-                "(%{IP:a}|%{IPV6:a})",
-            ),
-            (
-                "an escaped opener",
-                r"\(%{IPV6:a}|%{IP:a})",
-                r"\(%{IPV6:a}|%{IP:a})",
-            ),
-            (
-                "a literal colon before",
-                "ip:%{IPV6:a}|%{IP:a}",
-                "ip:%{IPV6:a}|%{IP:a}",
-            ),
-        ];
-        for (name, input, want) in rows {
-            assert_eq!(super::collapse_redundant_ipv6(input), *want, "{name}");
-        }
-    }
-
-    /// Dropping the branch must not change what matches or what is captured,
-    /// checked against the same grok with both branches kept.
-    #[test]
-    fn dropping_the_redundant_ipv6_branch_keeps_every_match() {
-        let paired = "^(?:%{IPV6:addr}|%{IP:addr}|(?P<host>[a-z]+))/%{NUMBER:port}$";
-        // The extra group hides the IP branch from the collapse, so this one
-        // keeps both branches.
-        let lone = "^(?:%{IPV6:addr}|(?:%{IP:addr})|(?P<host>[a-z]+))/%{NUMBER:port}$";
-        let compile = |grok: &str| {
-            let (regex, map, _) = super::grok_to_regex_typed(grok);
-            (regex::Regex::new(&regex).expect("compiles"), map)
-        };
-        let (paired_re, paired_map) = compile(paired);
-        let (lone_re, lone_map) = compile(lone);
-        assert!(
-            paired_re.as_str().len() < lone_re.as_str().len(),
-            "the collapse did not shrink the pattern"
-        );
-
-        let address_of =
-            |re: &regex::Regex, map: &std::collections::HashMap<String, String>, line: &str| {
-                let caps = re.captures(line)?;
-                re.capture_names()
-                    .flatten()
-                    .filter(|n| map.get(*n).is_some_and(|f| f == "addr"))
-                    .find_map(|n| caps.name(n))
-                    .map(|m| m.as_str().to_owned())
-            };
-        for line in [
-            "198.51.100.102/62845",
-            "2001:db8::1/443",
-            "fe80::1%eth0/1",
-            "::1/80",
-            "::ffff:192.0.2.1/9",
-            "gateway/22",
-            "198.51.100.102",
-            "999.1.1.1/1",
-        ] {
-            assert_eq!(
-                address_of(&paired_re, &paired_map, line),
-                address_of(&lone_re, &lone_map, line),
-                "{line}"
-            );
-            assert_eq!(paired_re.is_match(line), lone_re.is_match(line), "{line}");
         }
     }
 }

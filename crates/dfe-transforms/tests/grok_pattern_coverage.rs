@@ -3,7 +3,7 @@
 
 //! Which grok pattern names the transforms use that the registry does not know.
 //!
-//! `grok_pattern_regex` answers an unknown name with `.+?`. That is a
+//! The grok cache answers an unknown name with `.+?`. That is a
 //! catch-all: the capture SUCCEEDS and takes arbitrary text, so the field ends
 //! up holding the wrong value and nothing reports it. It is indistinguishable
 //! from a correct extraction, which is what makes it worth a test.
@@ -95,7 +95,7 @@ fn unknown_grok_patterns_do_not_increase() {
     let used = used_pattern_names();
     let unknown: BTreeMap<&String, usize> = used
         .iter()
-        .filter(|(name, _)| !dfe_runtime::codegen_api::is_known_grok_pattern(name))
+        .filter(|(name, _)| !dfe_runtime::grok_cache::is_known_grok_pattern(name))
         .map(|(name, count)| (name, *count))
         .collect();
 
@@ -111,7 +111,7 @@ fn unknown_grok_patterns_do_not_increase() {
     assert_eq!(
         total, CEILING,
         "uses of undefined grok patterns moved off {CEILING} to {total} -- \
-         a pattern name was used that `grok_pattern_regex` does not define, so \
+         a pattern name was used that neither grippo nor the aliases define, so \
          it silently captures arbitrary text. Lower the ceiling if it FELL."
     );
 }
@@ -124,7 +124,7 @@ fn only_known_gaps_fall_through_to_the_catch_all() {
 
     let unexpected: Vec<String> = used_pattern_names()
         .into_keys()
-        .filter(|name| !dfe_runtime::codegen_api::is_known_grok_pattern(name))
+        .filter(|name| !dfe_runtime::grok_cache::is_known_grok_pattern(name))
         .filter(|name| !allowed.contains(name.as_str()))
         .collect();
 
@@ -148,7 +148,7 @@ fn the_defined_patterns_match_what_they_name() {
             vec!["10:30", "10:30:00", "10:30:00.5"],
             vec!["1030"],
         ),
-        ("SYSLOGPRI", vec!["<134>"], vec!["134", "<>"]),
+        ("SYSLOG5424PRI", vec!["<134>"], vec!["134", "<>"]),
         (
             "CISCOMAC",
             vec!["0011.2233.4455"],
@@ -156,18 +156,19 @@ fn the_defined_patterns_match_what_they_name() {
         ),
         ("QS", vec!["\"quoted\"", "\"\""], vec!["unquoted"]),
     ] {
-        let pattern = dfe_runtime::codegen_api::grok_to_regex(&format!("^%{{{name}}}$"));
-        let re = regex::Regex::new(&pattern)
-            .unwrap_or_else(|e| panic!("{name} expands to an invalid regex: {e}"));
+        let compiled = dfe_runtime::grok_cache::grok(&format!("^%{{{name}:v}}$"));
+        let matches = |input: &str| {
+            let mut event = dfe_runtime::Event::new(serde_json::json!({}));
+            compiled
+                .extract_into(input, &mut event)
+                .unwrap_or_else(|e| panic!("%{{{name}}} on {input:?}: {e}"))
+        };
 
         for input in should_match {
-            assert!(re.is_match(input), "%{{{name}}} should match {input:?}");
+            assert!(matches(input), "%{{{name}}} should match {input:?}");
         }
         for input in should_not {
-            assert!(
-                !re.is_match(input),
-                "%{{{name}}} should NOT match {input:?}"
-            );
+            assert!(!matches(input), "%{{{name}}} should NOT match {input:?}");
         }
     }
 }

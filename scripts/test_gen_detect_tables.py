@@ -268,7 +268,7 @@ class RenderTests(unittest.TestCase):
             )
         )
 
-    def test_max_every_counts_the_all_markers(self):
+    def test_any_number_of_all_markers_renders(self):
         for count in (0, 1, 33):
             markers = [{"priority": 1, "any": ["x"]}] + [
                 {"priority": 1, "all": [f"a{i}", f"b{i}"]} for i in range(count)
@@ -276,7 +276,8 @@ class RenderTests(unittest.TestCase):
             docs = [_entry("filebeat.a.default", "a", {"order": 1, "markers": markers})]
             text = gen.render(docs=docs, origin="test")[gen.MARKERS]
             with self.subTest(count):
-                self.assertIn(f"pub(super) const MAX_EVERY: usize = {count};", text)
+                self.assertEqual(text.count("every(\"filebeat.a.default\""), count)
+                self.assertNotIn("MAX_EVERY", text)
 
     def test_labels_are_sorted_by_byte_order(self):
         docs = [

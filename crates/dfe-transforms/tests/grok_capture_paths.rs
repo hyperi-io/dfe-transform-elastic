@@ -3,11 +3,11 @@
 
 //! Grok captures must land on their DOTTED field path.
 //!
-//! Regex capture names cannot contain a dot, so `%{IPV4:_temp.src_ip}` is
-//! captured as `_temp_src_ip` and `grok_to_regex_with_map` returns a map back
-//! to the original. A block that sets the capture NAME instead of the mapped
-//! path writes a flat `_temp_src_ip` key that every later processor -- all of
-//! which read the dotted path -- then misses.
+//! The generator writes a pipeline's own definition as a raw `(?P<a_b>...)`
+//! group, because a regex group name cannot hold a dot, and maps it back to
+//! `a.b`. A block that sets the group NAME instead of the mapped path writes a
+//! flat `a_b` key that every later processor -- all of which read the dotted
+//! path -- then misses.
 //!
 //! The failure is silent: the grok matches, a field is set, and the event
 //! simply never gains the value anything downstream looks for.
@@ -135,27 +135,11 @@ fn an_inlined_group_reaches_its_dotted_path_through_the_supplied_map() {
     );
 }
 
-/// The mapped path is what the block must use, checked directly against the
+/// A dotted reference lands on its dotted path, checked directly against the
 /// runtime rather than through a transform.
 #[test]
-fn the_field_map_is_what_a_grok_block_must_set() {
+fn a_dotted_reference_is_what_a_grok_block_sets() {
     let compiled = dfe_runtime::grok_cache::grok("^%{IPV4:_temp.src_ip}:%{PORT:sport}$");
-
-    let capture_names: Vec<&str> = compiled
-        .regex
-        .capture_names()
-        .into_iter()
-        .flatten()
-        .collect();
-    assert!(
-        capture_names.contains(&"_temp_src_ip"),
-        "the dotted path is captured underscored: {capture_names:?}",
-    );
-    assert_eq!(
-        compiled.field_map.get("_temp_src_ip").map(String::as_str),
-        Some("_temp.src_ip"),
-        "and the map is the only way back to the dotted path",
-    );
 
     let mut event = Event::new(serde_json::json!({}));
     let matched = compiled
@@ -168,4 +152,5 @@ fn the_field_map_is_what_a_grok_block_must_set() {
         Some("10.0.0.7"),
         "extract_into must write the dotted path",
     );
+    assert_no_underscored_captures(&event, "an address and port");
 }

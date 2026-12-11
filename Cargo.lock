@@ -711,7 +711,6 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "criterion",
- "fancy-regex",
  "indexmap",
  "regex",
  "scalo",
@@ -728,22 +727,12 @@ dependencies = [
  "chrono",
  "dfe-core",
  "regex",
+ "scalo",
  "serde",
  "serde_json",
  "sha1",
  "sha2",
  "tracing",
-]
-
-[[package]]
-name = "dfe-parse"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "criterion",
- "memchr",
- "regex-automata",
- "thiserror",
 ]
 
 [[package]]
@@ -756,11 +745,8 @@ dependencies = [
  "criterion",
  "dfe-core",
  "dfe-painless",
- "dfe-parse",
- "fancy-regex",
  "maxminddb",
  "parking_lot 0.13.0",
- "psl",
  "regex",
  "scalo",
  "serde",
@@ -776,7 +762,6 @@ dependencies = [
 name = "dfe-transform-elastic"
 version = "0.1.0"
 dependencies = [
- "aho-corasick",
  "bytes",
  "chrono",
  "clap",
@@ -822,7 +807,6 @@ dependencies = [
  "dfe-transforms-sysdig-traefik",
  "dfe-transforms-trellix-zoom",
  "dfe-transforms-zscaler",
- "fancy-regex",
  "rayon",
  "regex",
  "scalo",
@@ -1148,9 +1132,9 @@ dependencies = [
 
 [[package]]
 name = "fancy-regex"
-version = "0.21.0"
+version = "0.20.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4c0c707940e9d2a4b631e00c38ca68e562893adadfb411ec81e4dad22e052f2"
+checksum = "0a2e16b9a584b602f1e0e5e22c30ca0906786088c27500653e432d086def8b53"
 dependencies = [
  "bit-set",
  "regex-automata",
@@ -1465,12 +1449,13 @@ checksum = "fd5051f2bce0c474e61b1369aad0ba5067a06d1b8c06d0dd9a017daaa94fdcdb"
 dependencies = [
  "ahash",
  "aho-corasick",
- "encoding_rs",
+ "fancy-regex",
  "hmac",
  "iban_validate",
+ "jiff",
  "memchr",
  "metrics",
- "quick-xml",
+ "psl",
  "regex-automata",
  "regex-syntax",
  "schemars",

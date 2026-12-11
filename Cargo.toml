@@ -38,7 +38,6 @@ tracing = { workspace = true }
 clap = { workspace = true }
 bytes = { workspace = true }
 memchr = { workspace = true }
-aho-corasick = { workspace = true }
 metrics = { workspace = true }
 schemars = { workspace = true }
 chrono = { workspace = true }
@@ -104,7 +103,6 @@ missing_panics_doc = "allow"
 members = [
     "crates/dfe-core",
     "crates/dfe-painless",
-    "crates/dfe-parse",
     "crates/dfe-runtime",
     "crates/dfe-transforms",
     "crates/dfe-transforms-1password-authentik",
@@ -157,7 +155,6 @@ rust-version = "1.100"
 [workspace.dependencies]
 dfe-core = { path = "crates/dfe-core" }
 dfe-painless = { path = "crates/dfe-painless" }
-dfe-parse = { path = "crates/dfe-parse" }
 dfe-runtime = { path = "crates/dfe-runtime" }
 dfe-transforms = { path = "crates/dfe-transforms" }
 dfe-transforms-1password-authentik = { path = "crates/dfe-transforms-1password-authentik" }
@@ -186,14 +183,19 @@ scalo = { version = ">=2.14.74, <3", features = [
     "dlq",
     "geoip-download",
     "governor",
-    # `scalo::grippo`, for the syslog facility and severity tables `parse-stock` builds in.
-    "grippo",
+    # `scalo::grippo`: `convert`, `registered_domain`, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
+    "grippo-convert",
+    "grippo-domain",
+    "grippo-field",
+    "grippo-format-syslog",
+    "grippo-backtracking",
+    "grippo-grok",
+    "grippo-time",
+    "grippo-uri",
     "http-server",
     "logger",
     "memory",
     "metrics",
-    # grippo's stock parsers, syslog among them.
-    "parse-stock",
     "scaling",
     "service-metrics",
     # The transport types the config and loop name, whichever transport is compiled in.
@@ -230,22 +232,13 @@ serde_json = { version = ">=1.0.157", features = ["preserve_order", "float_round
 
 memchr = ">=2.8.4"
 
-aho-corasick = ">=1.1.5"
-
 # Test only: dfe-receiver's syslog parser.
 syslog_loose = ">=0.24.0, <0.25"
 
 # std's RwLock poisons and is slower uncontended, and the GeoIP cache takes this per event.
 parking_lot = ">=0.13.0, <0.14"
 
-regex-automata = ">=0.4.19, <0.5"
 regex = ">=1.13.2"
-
-# Fallback for the lookaround `regex` rejects. Bounded because 0.x minors break.
-fancy-regex = ">=0.21.0, <0.22"
-
-# Elasticsearch's registered_domain is a Public Suffix List lookup.
-psl = ">=2.1.275"
 
 # chrono-tz has the IANA database chrono lacks, for a zone's offset at the event.
 chrono = { version = ">=0.4.45, <0.5", features = ["serde"] }
