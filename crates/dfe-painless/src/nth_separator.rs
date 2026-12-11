@@ -218,7 +218,7 @@ fn separator_tested(test: &str, subject: &str, index: &str) -> Option<char> {
         return None;
     }
     let quoted = skip_trivia(literal).strip_prefix("(char)")?.trim();
-    let inner = quoted.strip_prefix('\'')?.strip_suffix('\'')?;
+    let inner = quoted.strip_circumfix('\'', '\'')?;
     // Exactly one character, so an escape such as `'\\'` -- which arrives as
     // two -- declines rather than being read as its first half.
     let mut chars = inner.chars();

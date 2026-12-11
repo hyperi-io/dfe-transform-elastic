@@ -88,7 +88,7 @@ fn quoted(text: &str) -> Option<&str> {
     if quote != '\'' && quote != '"' {
         return None;
     }
-    text.strip_prefix(quote)?.strip_suffix(quote)
+    text.strip_circumfix(quote, quote)
 }
 
 /// The subject a statement's left-hand side ends on, past any brace or newline.

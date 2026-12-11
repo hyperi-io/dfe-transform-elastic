@@ -168,7 +168,7 @@ fn banded(condition: &str, item: &str) -> Option<(String, String)> {
             .chars()
             .next()
             .filter(|c| *c == '\'' || *c == '"')?;
-        let word = argument.strip_prefix(quote)?.strip_suffix(quote)?;
+        let word = argument.strip_circumfix(quote, quote)?;
         if word.is_empty() || word.contains(quote) {
             return None;
         }

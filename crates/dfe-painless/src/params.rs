@@ -3187,7 +3187,7 @@ fn parse_stringified_lookup(script: &str) -> Option<ParamsPattern> {
     // The write must read the SAME key, or this is a different script that
     // happens to spell both halves.
     let target = ctx_writes(script).into_iter().find_map(|(path, rhs)| {
-        let inner = rhs.trim().strip_prefix("params[")?.strip_suffix(']')?;
+        let inner = rhs.trim().strip_circumfix("params[", ']')?;
         (key_path(inner)? == source).then_some(path)
     })?;
 
@@ -6957,7 +6957,7 @@ fn subscripted_subject(head: &str) -> Option<String> {
 fn whole_literal(text: &str) -> Option<String> {
     let text = text.trim();
     let quote = text.chars().next().filter(|c| *c == '\'' || *c == '"')?;
-    let inner = text.strip_prefix(quote)?.strip_suffix(quote)?;
+    let inner = text.strip_circumfix(quote, quote)?;
     (!inner.contains(quote)).then(|| inner.to_owned())
 }
 
@@ -10457,7 +10457,7 @@ fn parse_folded_concat(text: &str) -> Option<(Vec<ConcatPiece>, Fold)> {
                 .map(|head| (head, Fold::Upper))
         })?;
 
-    let inner = head.trim().strip_prefix('(')?.strip_suffix(')')?;
+    let inner = head.trim().strip_circumfix('(', ')')?;
     // The opening paren has to be the one the closing paren matches, or this is
     // a call on something else that happens to end in a bracket.
     let mut depth = 0usize;

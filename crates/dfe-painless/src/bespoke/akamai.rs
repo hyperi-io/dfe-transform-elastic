@@ -158,7 +158,7 @@ fn decode_base64(text: &str) -> Result<String, String> {
             "Input byte array has incorrect ending byte at {at}"
         ));
     }
-    Ok(String::from_utf8_lossy(&out).into_owned())
+    Ok(String::from_utf8_lossy_owned(out))
 }
 
 /// The six bits a base64 character stands for, or nothing at all.

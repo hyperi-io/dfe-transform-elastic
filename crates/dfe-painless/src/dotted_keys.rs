@@ -129,7 +129,7 @@ fn copied_to(block: &str, local: &str, key: &str) -> Option<String> {
 /// of `text`.
 fn quoted(text: &str) -> Option<String> {
     let quote = text.chars().next().filter(|c| matches!(c, '\'' | '"'))?;
-    let inner = text.strip_prefix(quote)?.strip_suffix(quote)?;
+    let inner = text.strip_circumfix(quote, quote)?;
     (!inner.is_empty() && !inner.contains(quote)).then(|| inner.to_owned())
 }
 
