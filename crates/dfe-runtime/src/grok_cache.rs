@@ -63,37 +63,57 @@ macro_rules! cached_grok_mapped {
     }};
 }
 
-/// The pattern names pipelines define in `pattern_definitions` and use by
-/// name, which grippo's stock library doesn't hold.
-static ALIASES: LazyLock<Library> = LazyLock::new(|| {
-    let mut aliases = Library::empty();
+/// Why [`ALIAS_TABLE`] holds a name. Copying an Elasticsearch bug for byte
+/// parity is never one (docs/compat-policy.md, "Correct beats bug-compatible").
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AliasWhy {
+    /// grippo's library has no pattern by this name.
+    Missing,
+    /// grippo's pattern rejects input the pipeline means to accept.
+    Narrower,
+}
+
+/// Pattern names pipelines use that grippo's stock library lacks or reads
+/// narrower than the pipeline means. A test holds each row to its reason.
+const ALIAS_TABLE: &[(&str, &str, AliasWhy)] = &[
     // The Azure resource-id segments.
-    aliases.add(
+    (
         "SUBID",
         r"(?:\{)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?:\})?",
-    );
-    for name in [
-        "GROUPID",
-        "PROVIDERNAME",
-        "PROVIDER",
-        "NAMESPACE",
-        "RULE",
-        "NAME",
-    ] {
-        aliases.add(name, r"[^/]+");
+        AliasWhy::Missing,
+    ),
+    ("GROUPID", r"[^/]+", AliasWhy::Missing),
+    ("PROVIDERNAME", r"[^/]+", AliasWhy::Missing),
+    ("PROVIDER", r"[^/]+", AliasWhy::Missing),
+    ("NAMESPACE", r"[^/]+", AliasWhy::Missing),
+    ("RULE", r"[^/]+", AliasWhy::Missing),
+    ("NAME", r"[^/]+", AliasWhy::Missing),
+    // Elasticsearch's own. postgresql reads its log timestamp with it.
+    ("ISO8601_HOUR", "%{HOUR}", AliasWhy::Missing),
+    // grippo's stops at 191 and rejects a leading zero, and sophos_xg sends `<01>`.
+    (
+        "SYSLOG5424PRI",
+        r"<(?<syslog5424_pri:int>\d{1,5})>",
+        AliasWhy::Narrower,
+    ),
+    // grippo's PROG stops before a `:` and its MONGO3_SEVERITY takes only `FEWID`.
+    ("PROG", r"[\x21-\x5a\x5c\x5e-\x7e]+", AliasWhy::Narrower),
+    ("MONGO3_SEVERITY", r"\w", AliasWhy::Narrower),
+    // grippo's takes only RFC 5424's `name="value"` pairs, where sources send any
+    // bracketed text. A `\]` inside a block doesn't end it.
+    (
+        "SYSLOG5424SD",
+        r"(?:\[(?:[^\]\\]|\\.)*\])+",
+        AliasWhy::Narrower,
+    ),
+];
+
+/// [`ALIAS_TABLE`] as a grok library.
+static ALIASES: LazyLock<Library> = LazyLock::new(|| {
+    let mut aliases = Library::empty();
+    for (name, definition, _) in ALIAS_TABLE {
+        aliases.add(*name, *definition);
     }
-    // Elasticsearch's own, which grippo's library doesn't carry. postgresql
-    // reads its log timestamp with it.
-    aliases.add("ISO8601_HOUR", "%{HOUR}");
-    // grippo's stock form stops at 191 and rejects a leading zero, and sophos_xg
-    // sends `<01>`.
-    aliases.add("SYSLOG5424PRI", r"<(?<syslog5424_pri:int>\d{1,5})>");
-    // Elasticsearch's own, where grippo's stock form is narrower: its PROG
-    // stops before a `:`, its MONGO3_SEVERITY takes only `FEWID` and its
-    // SYSLOG5424SD takes only RFC 5424's `name="value"` pairs.
-    aliases.add("PROG", r"[\x21-\x5a\x5c\x5e-\x7e]+");
-    aliases.add("MONGO3_SEVERITY", r"\w");
-    aliases.add("SYSLOG5424SD", r"\[%{DATA}\]+");
     aliases
 });
 
@@ -222,9 +242,14 @@ fn cache_key(pattern: &str, extra: &[(&str, &str)]) -> String {
 /// One grippo grok parser over `patterns`, read as joni reads them. Each may
 /// fall back to the backtracking engine for lookaround or a backreference.
 fn try_build(patterns: &[&str]) -> Result<Grok, GrokBuildError> {
+    try_build_with(patterns, ALIASES.clone())
+}
+
+/// [`try_build`] over `aliases` in place of [`ALIASES`].
+fn try_build_with(patterns: &[&str], aliases: Library) -> Result<Grok, GrokBuildError> {
     let mut builder = Grok::builder("grok")
         .dialect(Dialect::Oniguruma)
-        .aliases(ALIASES.clone())
+        .aliases(aliases)
         .unknown(UNKNOWN);
     for pattern in patterns {
         builder = builder.backtracking_pattern(*pattern);
@@ -997,10 +1022,65 @@ mod tests {
                 "sd",
                 "[not rfc text]",
             ),
+            (
+                "^%{SYSLOG5424SD:sd} %{GREEDYDATA:r}$",
+                r#"[a m="foo\] bar"] msg"#,
+                "sd",
+                r#"[a m="foo\] bar"]"#,
+            ),
+            (
+                "^%{SYSLOG5424SD:sd} %{GREEDYDATA:r}$",
+                r#"[a x="1"][b y="2"] msg"#,
+                "sd",
+                r#"[a x="1"][b y="2"]"#,
+            ),
         ] {
             let (matched, event) = extract(grok(pattern), input);
             assert!(matched, "{pattern} / {input}");
             assert_eq!(event.get_str(field), Some(want), "{pattern} / {input}");
+        }
+    }
+
+    /// Each alias earns its row: a `Missing` name is absent from grippo's
+    /// library, and a `Narrower` one accepts a sample grippo's own rejects.
+    #[test]
+    fn every_alias_holds_to_its_reason() {
+        let stock = Library::default();
+        for (name, _, why) in ALIAS_TABLE {
+            match why {
+                AliasWhy::Missing => {
+                    assert!(stock.get(name).is_none(), "{name} is in grippo's library");
+                }
+                AliasWhy::Narrower => {
+                    let sample = match *name {
+                        "SYSLOG5424PRI" => "<01>",
+                        "PROG" => "a:b",
+                        "MONGO3_SEVERITY" => "X",
+                        "SYSLOG5424SD" => "[not rfc text]",
+                        other => panic!("{other} has no sample grippo's form rejects"),
+                    };
+                    let pattern = format!("^%{{{name}}}$");
+                    let ours = try_build(&[&pattern]).expect("ours compiles");
+                    let theirs =
+                        try_build_with(&[&pattern], Library::empty()).expect("grippo's compiles");
+                    let mut fields = Fields::new();
+                    assert!(
+                        matches!(
+                            ours.parse_indexed(sample.as_bytes(), &mut fields),
+                            Ok(Some(_))
+                        ),
+                        "{name} alias rejects {sample}"
+                    );
+                    let mut fields = Fields::new();
+                    assert!(
+                        !matches!(
+                            theirs.parse_indexed(sample.as_bytes(), &mut fields),
+                            Ok(Some(_))
+                        ),
+                        "grippo's {name} accepts {sample}, so the alias can go"
+                    );
+                }
+            }
         }
     }
 

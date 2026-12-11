@@ -165,7 +165,7 @@ An instance with no source name or no topics starts and idles. The chart scales 
 
 **Compiled, not interpreted.** Each Elastic ingest pipeline is generated into a Rust module. A pipeline change is a release, which is the trade for no per-event interpretation. For a transform that has to change without a release, use dfe-transform-vrl.
 
-**Same output as Elastic.** Each source gets the ECS output Elastic's pipeline gives for it ([parity.md](parity.md)). Correct beats bug-compatible ([compat-policy.md](compat-policy.md)).
+**Elastic's intent, or better.** Each source gets the ECS output Elastic's pipeline means to give for it ([parity.md](parity.md)). Where Elasticsearch gets a value or a parse wrong, we emit the correct one, never the bug ([compat-policy.md](compat-policy.md)).
 
 **Envelope per event.** A scalo batch spans partitions, so one batch can hold two producers' wrappers. A few top-level key checks per event cost far less than the unwrap itself.
 
