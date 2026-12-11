@@ -153,6 +153,12 @@ corrected:
     why: >-
       cisco_nexus ships 27 events whose timestamp its own date processor cannot
       parse, so Elastic emits pipeline_error where we emit a parsed event.
+  - path: event.start
+    sources: [zoom]
+    why: >-
+      zoom_webhook names Java's ISO_INSTANT constant as its date format.
+      Elasticsearch reads it as a pattern, rejects `I` and leaves event.start
+      unset under ignore_failure. We parse the ISO 8601 instant it means.
   - prefix: error.message
     sources: [cisco_nexus]
     why: >-

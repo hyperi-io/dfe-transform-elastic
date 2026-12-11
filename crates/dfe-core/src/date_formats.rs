@@ -208,6 +208,9 @@ fn parse_one(input: &str, format: &str, timezone: Option<&str>) -> Option<DateTi
         | "date_time_no_millis"
         | "strict_date_time"
         | "strict_date_time_no_millis" => parse_iso8601(input),
+        // Java's `ISO_INSTANT` constant, which Elasticsearch rejects as a
+        // pattern. zoom_webhook means an ISO 8601 instant, so it needs a zone.
+        "ISO_INSTANT" => parse_iso8601(input).filter(|_| offset_in_text(input)),
         // Two more of Elasticsearch's own names, and DATE-ONLY: `strict_date`
         // is `yyyy-MM-dd` and `basic_date` the same without separators, both
         // resolved to a `LocalDate` and stored at midnight UTC. Unnamed they
@@ -1328,15 +1331,26 @@ mod tests {
         assert!(parse_date_out("not a time", &["HH:mm:ss"], None, None).is_none());
     }
 
-    /// `zoom_webhook` names Java's `ISO_INSTANT` constant as a date format, and
-    /// DECLINING it is correct. Elasticsearch has no such named format, so it
-    /// reads the word as a Java pattern, rejects `I` as an unknown pattern
-    /// letter and leaves the field unset under the processor's
-    /// `ignore_failure`. Parsing it wrote an `@timestamp` Elasticsearch does
-    /// not have and cost zoom an event, 97/100 to 96/100.
+    /// `zoom_webhook` names Java's `ISO_INSTANT` constant as a date format.
+    /// Elasticsearch reads it as a pattern and rejects `I`, leaving the field
+    /// unset. The pipeline means an ISO 8601 instant, so we parse one, and
+    /// `compare-policy.yaml` lists the difference under `corrected`.
     #[test]
-    fn a_java_formatter_constant_is_not_an_elasticsearch_format() {
-        assert!(parse_date_out("2024-04-03T21:02:19.168Z", &["ISO_INSTANT"], None, None).is_none());
+    fn iso_instant_reads_an_instant_with_a_zone() {
+        assert_eq!(
+            parse_date_out("2024-04-03T21:02:19.168Z", &["ISO_INSTANT"], None, None).as_deref(),
+            Some("2024-04-03T21:02:19.168Z")
+        );
+        assert_eq!(
+            parse_date_out("2024-04-03T21:02:19+10:00", &["ISO_INSTANT"], None, None).as_deref(),
+            Some("2024-04-03T11:02:19.000Z")
+        );
+        for no_instant in ["2024-04-03T21:02:19", "2024-04-03", "not a time"] {
+            assert!(
+                parse_date_out(no_instant, &["ISO_INSTANT"], None, None).is_none(),
+                "{no_instant}"
+            );
+        }
     }
 
     /// Verbatim from `box_events`, whose three file dates all spell `hh` with
