@@ -353,7 +353,7 @@ fn arm_write(arm: &str) -> Option<(String, Operand)> {
     let (target, value) = statement.split_once('=')?;
     let target = clean_path(target.trim().strip_prefix("ctx.")?);
     let value = value.trim();
-    let inner = value.strip_prefix('[')?.strip_suffix(']')?;
+    let inner = value.strip_circumfix('[', ']')?;
     Some((target, operand(inner)?))
 }
 

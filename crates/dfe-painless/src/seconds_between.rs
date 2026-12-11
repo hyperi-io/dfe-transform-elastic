@@ -119,7 +119,7 @@ pub fn parse_seconds_between(script: &str) -> Option<SecondsBetween> {
         // what may sit ahead of a statement; anything else is unread.
         let branch = scaffolding.strip_prefix("else").unwrap_or(&scaffolding);
         if !branch.is_empty() {
-            let guard = branch.strip_prefix("if(")?.strip_suffix(')')?;
+            let guard = branch.strip_circumfix("if(", ')')?;
             guarded.push(guard.strip_suffix("!=null")?.to_owned());
         }
         if statement.is_empty() {

@@ -187,7 +187,7 @@ fn names(inside: &str) -> Option<Vec<String>> {
         .map(|member| {
             let member = member.trim();
             let quote = member.chars().next().filter(|c| *c == '\'' || *c == '"')?;
-            let inner = member.strip_prefix(quote)?.strip_suffix(quote)?;
+            let inner = member.strip_circumfix(quote, quote)?;
             (!inner.is_empty()).then(|| inner.to_owned())
         })
         .collect()

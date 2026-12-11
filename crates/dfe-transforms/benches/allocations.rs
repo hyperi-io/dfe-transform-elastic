@@ -72,8 +72,6 @@ fn attribute() -> Option<String> {
             (symbol.contains("dfe_runtime") || symbol.contains("dfe_transforms"))
                 && !symbol.contains("allocations")
         })
-        // The generic instantiation tail (`::h9f3a...`) is noise.
-        .map(|symbol| symbol.rsplit_once("::h").map_or(symbol, |(head, _)| head))
         .map(str::to_string)
 }
 

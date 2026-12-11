@@ -388,7 +388,7 @@ fn local(declaration: &str) -> Option<String> {
 fn quoted(text: &str) -> Option<String> {
     let text = text.trim();
     let quote = text.chars().next().filter(|c| *c == '\'' || *c == '"')?;
-    let inner = text.strip_prefix(quote)?.strip_suffix(quote)?;
+    let inner = text.strip_circumfix(quote, quote)?;
     (!inner.is_empty() && !inner.contains(quote)).then(|| inner.to_owned())
 }
 

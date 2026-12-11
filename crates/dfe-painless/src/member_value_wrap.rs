@@ -181,7 +181,7 @@ fn wrapped_put(body: &str, record: &str, local: &str) -> Option<(String, String)
         .trim()
         .strip_suffix(')')?
         .trim();
-    let inside = literal.strip_prefix('[')?.strip_suffix(']')?;
+    let inside = literal.strip_circumfix('[', ']')?;
     let quote = inside.chars().next().filter(|c| *c == '\'' || *c == '"')?;
     let (wrap, rest) = inside.strip_prefix(quote)?.split_once(quote)?;
     let written = rest.trim().strip_prefix(':')?.trim();

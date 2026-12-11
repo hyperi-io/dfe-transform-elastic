@@ -137,7 +137,7 @@ fn put_target(compact: &str, local: &str) -> Option<String> {
         if quote != '\'' && quote != '"' {
             return None;
         }
-        let key = key.strip_prefix(quote)?.strip_suffix(quote)?;
+        let key = key.strip_circumfix(quote, quote)?;
         let container = ctx_path_term(compact[..at].rsplit([';', '{', '}']).next()?)?;
         return (!key.is_empty()).then(|| format!("{container}.{key}"));
     }

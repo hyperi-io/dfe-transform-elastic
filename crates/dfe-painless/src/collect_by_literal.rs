@@ -108,7 +108,7 @@ fn quoted(text: &str) -> Option<&str> {
     if quote != '\'' && quote != '"' {
         return None;
     }
-    text.strip_prefix(quote)?.strip_suffix(quote)
+    text.strip_circumfix(quote, quote)
 }
 
 /// A bare member name, or `None` where the fragment is anything richer.

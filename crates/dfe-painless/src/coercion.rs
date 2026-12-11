@@ -348,7 +348,7 @@ fn parse_scalar(script: &str) -> Option<LongCoercion> {
     if target != cast_target {
         return None;
     }
-    let parsed_source = ctx_path(parsed.strip_prefix("Long.parseLong(")?.strip_suffix(')')?)?;
+    let parsed_source = ctx_path(parsed.strip_circumfix("Long.parseLong(", ')')?)?;
     let cast_source = ctx_path(cast.strip_prefix("(long)")?)?;
     if parsed_source != source || cast_source != source {
         return None;

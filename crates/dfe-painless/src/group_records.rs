@@ -163,7 +163,7 @@ pub(crate) fn member_suffix(rest: &str) -> Option<String> {
         if quote != '\'' && quote != '"' {
             return None;
         }
-        let key = key.strip_prefix(quote)?.strip_suffix(quote)?;
+        let key = key.strip_circumfix(quote, quote)?;
         return (!key.is_empty()).then(|| key.to_owned());
     }
     let key = rest.strip_prefix('.')?;
@@ -201,7 +201,7 @@ fn quoted(text: &str) -> Option<String> {
     if quote != '\'' && quote != '"' {
         return None;
     }
-    Some(text.strip_prefix(quote)?.strip_suffix(quote)?.to_owned())
+    Some(text.strip_circumfix(quote, quote)?.to_owned())
 }
 
 /// The `ctx` path a local is DECLARED from.

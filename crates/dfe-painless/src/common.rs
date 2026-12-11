@@ -4657,7 +4657,7 @@ fn wrap_guards(condition: &str, source: &str) -> Option<WrapGuards> {
     for term in condition.split("&&") {
         let resolved = term.replace("?.", ".");
         let term = resolved.trim();
-        if let Some(inner) = term.strip_prefix("!(").and_then(|t| t.strip_suffix(')')) {
+        if let Some(inner) = term.strip_circumfix("!(", ')') {
             let (subject, kind) = inner.split_once(" instanceof ")?;
             if subject.trim() != path || kind.trim() != "List" {
                 return None;
@@ -5195,7 +5195,7 @@ fn parse_concat_terms(expression: &str) -> Option<Vec<ConcatTerm>> {
         if piece.is_empty() {
             continue;
         }
-        if let Some(literal) = piece.strip_prefix('"').and_then(|p| p.strip_suffix('"')) {
+        if let Some(literal) = piece.strip_circumfix('"', '"') {
             terms.push(ConcatTerm::Literal(literal.to_string()));
         } else {
             let path = piece.strip_prefix("ctx.").or(piece.strip_prefix("ctx?."))?;
@@ -6418,7 +6418,7 @@ fn whole_quoted(text: &str) -> Option<String> {
     if quote != '\'' && quote != '"' {
         return None;
     }
-    let inner = text.strip_prefix(quote)?.strip_suffix(quote)?;
+    let inner = text.strip_circumfix(quote, quote)?;
     (!inner.contains(quote)).then(|| inner.to_owned())
 }
 
@@ -7211,7 +7211,7 @@ fn key_rewrite_step(pattern: &str, replacement: &str) -> Option<KeyRewriteStep> 
     if pattern == "\\p{C}" && replacement.is_empty() {
         return Some(KeyRewriteStep::DropControl);
     }
-    let chars = decode_char_class(pattern.strip_prefix('[')?.strip_suffix(']')?)?;
+    let chars = decode_char_class(pattern.strip_circumfix('[', ']')?)?;
     let mut replacement = replacement.chars();
     let with = replacement.next();
     if replacement.next().is_some() {
@@ -8122,7 +8122,7 @@ fn parse_coerce_boolean(script: &str) -> Option<CoerceBoolean> {
                 .1
                 .trim()
                 .trim_matches(['(', ')', ' ']);
-            spellings.push(literal.strip_prefix('"')?.strip_suffix('"')?.to_owned());
+            spellings.push(literal.strip_circumfix('"', '"')?.to_owned());
         }
 
         match &truthy {
@@ -9119,7 +9119,7 @@ pub(crate) fn vocabulary_tested(condition: &str, local: &str) -> Option<Vec<Stri
         .strip_prefix('[')?
         .split(',')
         .map(|member| {
-            let quoted = member.trim().strip_prefix('\'')?.strip_suffix('\'')?;
+            let quoted = member.trim().strip_circumfix('\'', '\'')?;
             (!quoted.contains('\'')).then(|| quoted.to_string())
         })
         .collect();
@@ -15452,7 +15452,7 @@ fn concat_expression(expr: &str, bound: &[(&str, &String)]) -> String {
         if let Some(literal) = token
             .strip_prefix('\'')
             .and_then(|t| t.strip_suffix('\''))
-            .or_else(|| token.strip_prefix('"').and_then(|t| t.strip_suffix('"')))
+            .or_else(|| token.strip_circumfix('"', '"'))
         {
             out.push_str(literal);
         } else if let Some((_, value)) = bound.iter().find(|(name, _)| *name == token) {
@@ -22030,10 +22030,10 @@ fn parse_split_into_records(script: &str) -> Option<SplitIntoRecords> {
     // The two locals the loop fills: the record, and the list it is added to.
     let record = statements
         .iter()
-        .find_map(|statement| statement.strip_prefix("def ")?.strip_suffix(" = [:]"))?;
+        .find_map(|statement| statement.strip_circumfix("def ", " = [:]"))?;
     let list = statements
         .iter()
-        .find_map(|statement| statement.strip_prefix("def ")?.strip_suffix(" = []"))?;
+        .find_map(|statement| statement.strip_circumfix("def ", " = []"))?;
 
     let splits: Vec<(&str, &str, String)> = statements
         .iter()
@@ -22171,7 +22171,7 @@ fn parse_first_match_in_list(script: &str) -> Option<FirstMatchInList> {
 
     let pattern = statements.iter().find_map(|statement| {
         let value = statement.strip_prefix("def ")?.split_once(" = ")?.1.trim();
-        value.strip_prefix('/')?.strip_suffix('/')
+        value.strip_circumfix('/', '/')
     })?;
     let matcher = regex::Regex::new(pattern).ok()?;
 
@@ -22276,7 +22276,7 @@ fn parse_substring_rejoin(script: &str) -> Option<SubstringRejoin> {
 
     let pattern = statements.iter().find_map(|statement| {
         let value = statement.strip_prefix("def ")?.split_once(" = ")?.1.trim();
-        value.strip_prefix('/')?.strip_suffix('/')
+        value.strip_circumfix('/', '/')
     })?;
     let matcher = regex::Regex::new(&format!("^(?:{pattern})$")).ok()?;
 
@@ -22584,7 +22584,7 @@ fn parse_prepend_split(script: &str) -> Option<PrependSplit> {
 
     let out = statements
         .iter()
-        .find_map(|statement| statement.strip_prefix("def ")?.strip_suffix(" = []"))?;
+        .find_map(|statement| statement.strip_circumfix("def ", " = []"))?;
     let splits: Vec<(&str, &str, String)> = statements
         .iter()
         .filter_map(|statement| split_binding(statement))
@@ -23017,7 +23017,7 @@ fn parse_split_element(script: &str) -> Option<SplitElement> {
         .chars()
         .next()
         .filter(|c| *c == '\'' || *c == '"')?;
-    let separator = argument.strip_prefix(quote)?.strip_suffix(quote)?;
+    let separator = argument.strip_circumfix(quote, quote)?;
     if separator.is_empty() || separator.contains(quote) {
         return None;
     }
