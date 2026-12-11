@@ -515,26 +515,9 @@ impl Transform for Default {
 
             if event.has_value("_temp_.email.to.address") {
                 if let Some(input) = event.get_string("_temp_.email.to.address") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp_.to_user_name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_temp_.to_user_domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{_temp_.to_user_name}@%{_temp_.to_user_domain}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "_temp_.email.to.address".into(),
                             message: "dissect pattern did not match".into(),
@@ -560,26 +543,9 @@ impl Transform for Default {
 
             if event.has_value("_temp_.email.from.address") {
                 if let Some(input) = event.get_string("_temp_.email.from.address") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp_.from_user_name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_temp_.from_user_domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{_temp_.from_user_name}@%{_temp_.from_user_domain}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "_temp_.email.from.address".into(),
                             message: "dissect pattern did not match".into(),

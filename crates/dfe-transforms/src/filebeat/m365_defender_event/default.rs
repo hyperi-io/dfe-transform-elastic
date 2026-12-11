@@ -9390,26 +9390,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("json.properties.SenderEmailAddress") {
                 if let Some(input) = event.get_string("json.properties.SenderEmailAddress") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{user.name}@%{user.domain}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "json.properties.SenderEmailAddress".into(),
                             message: "dissect pattern did not match".into(),

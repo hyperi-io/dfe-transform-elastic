@@ -527,26 +527,8 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(input) = event.get_string("json.httpRequest.httpVersion") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("network.protocol", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("http.version", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{network.protocol}/%{http.version}", "")
+                        .extract_into(&input, event)?;
                 }
                 Ok(())
             })();
@@ -718,56 +700,7 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("aws.waf.arn") {
                     if let Some(input) = event.get_string("aws.waf.arn") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("arn:") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(":") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("cloud.service.name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(":") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("cloud.region", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(":") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("cloud.account.id", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(":") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("aws.waf.id", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("arn:%{}:%{cloud.service.name}:%{cloud.region}:%{cloud.account.id}:%{aws.waf.id}", "").extract_into(&input, event)?;
                     }
                 }
                 Ok(())

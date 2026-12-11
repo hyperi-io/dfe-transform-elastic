@@ -30,32 +30,9 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("prometheus.labels.name") {
                     if let Some(input) = event.get_string("prometheus.labels.name") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("\"") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find("\"") else {
-                                break 'dissect false;
-                            };
-                            captured.push((
-                                "apache_tomcat.thread_pool.nio_connector",
-                                &remaining[..pos],
-                            ));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("\"") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("\"%{apache_tomcat.thread_pool.nio_connector}\"%{}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "prometheus.labels.name".into(),
                                 message: "dissect pattern did not match".into(),

@@ -394,26 +394,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(input) = event.get_string("threat_connect.indicator.address") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("@") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("@") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.domain", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{user.name}@%{user.domain}", "").extract_into(&input, event)? {
                 return Err(TransformError::ParseError {
                     path: "threat_connect.indicator.address".into(),
                     message: "dissect pattern did not match".into(),
@@ -2172,11 +2153,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("json.associatedGroups.data") };
     if _cond {
         foreach_array(event, "json.associatedGroups.data", |event| {
@@ -2187,6 +2163,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("json.associatedGroups.data") };
     if _cond {
         {

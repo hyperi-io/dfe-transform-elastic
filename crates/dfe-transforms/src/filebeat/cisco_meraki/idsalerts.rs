@@ -19,153 +19,18 @@ impl Transform for Idsalerts {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" ids-alerts ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ids-alerts ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("message", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{} ids-alerts %{message}", "").extract_into(&input, event)?;
                 }
                 Ok(())
             })();
 
             if let Some(input) = event.get_string("event.original") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" ids-alerts ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ids-alerts ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_sig = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_sig, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_pri = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_pri, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_ts = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_ts, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_dir = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_dir, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_prot = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_prot, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_src = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push((dissect_key_src, remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
+                if !cached_dissect!("%{} ids-alerts %{*sig}=%{&sig} %{*pri}=%{&pri} %{*ts}=%{&ts} %{*dir}=%{&dir} %{*prot}=%{&prot} %{*src}=%{&src}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "event.original".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
                     }
-                } else {
-                    return Err(TransformError::ParseError {
-                        path: "event.original".into(),
-                        message: "dissect pattern did not match".into(),
-                    });
-                }
             }
 
             event.set("cisco_meraki.event_subtype", json!("ids_alerted"))?;

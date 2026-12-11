@@ -3731,26 +3731,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("user.email") {
                 if let Some(input) = event.get_string("user.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{user.name}@%{user.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -3775,26 +3757,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("source.user.email") {
                 if let Some(input) = event.get_string("source.user.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("source.user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("source.user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{source.user.name}@%{source.user.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())

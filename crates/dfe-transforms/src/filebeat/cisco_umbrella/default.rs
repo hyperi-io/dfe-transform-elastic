@@ -83,92 +83,86 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(csv_str) = event.get_string("event.original") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella._tmp.time", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella._tmp.time", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identity", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identity", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identities", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identities", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("source.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("source.address", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("source.nat.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("source.nat.ip", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.action", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("dns.question.type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("dns.question.type", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("dns.response_code", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("dns.response_code", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("dns.question.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("dns.question.name", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.categories", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.categories", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.policy_identity_type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.policy_identity_type", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identity_types", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identity_types", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.blocked_categories", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.blocked_categories", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("rule.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("rule.id", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("destination.geo.country_iso_code", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("destination.geo.country_iso_code", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("organization.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("organization.id", val)?;
                 }
             }
         }
@@ -206,47 +200,41 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(csv_str) = event.get_string("event.original") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella._tmp.time", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella._tmp.time", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identity", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identity", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("source.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("source.address", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("source.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("source.port", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("destination.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("destination.address", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("destination.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("destination.port", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.categories", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.categories", val)?;
                 }
             }
         }
@@ -274,187 +262,181 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(csv_str) = event.get_string("event.original") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella._tmp.time", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella._tmp.time", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identity", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identity", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("source.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("source.address", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("source.nat.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("source.nat.ip", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("destination.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("destination.address", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("http.request.mime_type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("http.request.mime_type", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.action", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("url.original", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("url.original", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("http.request.referrer", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("http.request.referrer", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("user_agent.original", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("user_agent.original", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("http.response.status_code", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("http.response.status_code", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("http.request.bytes", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("http.request.bytes", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("http.response.bytes", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("http.response.bytes", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("http.response.body.bytes", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("http.response.body.bytes", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.sha_sha256", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.sha_sha256", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.categories", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.categories", val)?;
                 }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.av_detections", val)?;
-                    }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.av_detections", val)?;
                 }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.puas", val)?;
-                    }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.puas", val)?;
                 }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.amp_disposition", val)?;
-                    }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.amp_disposition", val)?;
                 }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.amp_malware_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.amp_malware_name", val)?;
                 }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.amp_score", val)?;
-                    }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.amp_score", val)?;
                 }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.policy_identity_type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.policy_identity_type", val)?;
                 }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.blocked_categories", val)?;
-                    }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.blocked_categories", val)?;
                 }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identities", val)?;
-                    }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identities", val)?;
                 }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identity_types", val)?;
-                    }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identity_types", val)?;
                 }
-                if let Some(val) = record.get(25) {
-                    if !val.is_empty() {
-                        event.set("http.request.method", val)?;
-                    }
+            }
+            if let Some(val) = record.get(25) {
+                if !val.is_empty() {
+                    event.set("http.request.method", val)?;
                 }
-                if let Some(val) = record.get(26) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.dlp_status", val)?;
-                    }
+            }
+            if let Some(val) = record.get(26) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.dlp_status", val)?;
                 }
-                if let Some(val) = record.get(27) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.certificate_errors", val)?;
-                    }
+            }
+            if let Some(val) = record.get(27) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.certificate_errors", val)?;
                 }
-                if let Some(val) = record.get(28) {
-                    if !val.is_empty() {
-                        event.set("file.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(28) {
+                if !val.is_empty() {
+                    event.set("file.name", val)?;
                 }
-                if let Some(val) = record.get(29) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.ruleset_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(29) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.ruleset_id", val)?;
                 }
-                if let Some(val) = record.get(30) {
-                    if !val.is_empty() {
-                        event.set("rule.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(30) {
+                if !val.is_empty() {
+                    event.set("rule.id", val)?;
                 }
-                if let Some(val) = record.get(31) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.destination_lists_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(31) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.destination_lists_id", val)?;
                 }
-                if let Some(val) = record.get(32) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.isolate_action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(32) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.isolate_action", val)?;
                 }
-                if let Some(val) = record.get(33) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.file_action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(33) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.file_action", val)?;
                 }
-                if let Some(val) = record.get(34) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.warn_status", val)?;
-                    }
+            }
+            if let Some(val) = record.get(34) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.warn_status", val)?;
                 }
             }
         }
@@ -488,192 +470,186 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(csv_str) = event.get_string("event.original") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella._tmp.time", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella._tmp.time", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.origin_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.origin_id", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identities", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identities", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identity_types", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identity_types", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.direction", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.direction", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("network.transport", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("network.transport", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("source.bytes", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("source.bytes", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("source.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("source.address", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("source.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("source.port", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("destination.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("destination.address", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("destination.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("destination.port", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.datacenter", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.datacenter", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("rule.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("rule.id", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.action", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.fqdns", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.fqdns", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.destination_lists_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.destination_lists_id", val)?;
                 }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.first_packet_timestamp", val)?;
-                    }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.first_packet_timestamp", val)?;
                 }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.last_packet_timestamp", val)?;
-                    }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.last_packet_timestamp", val)?;
                 }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("source.packets", val)?;
-                    }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("source.packets", val)?;
                 }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("destination.packets", val)?;
-                    }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("destination.packets", val)?;
                 }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("source.bytes", val)?;
-                    }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("source.bytes", val)?;
                 }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("destination.bytes", val)?;
-                    }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("destination.bytes", val)?;
                 }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("event.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("event.id", val)?;
                 }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("destination.geo.country_iso_code", val)?;
-                    }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("destination.geo.country_iso_code", val)?;
                 }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("cloud.availability_zone", val)?;
-                    }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("cloud.availability_zone", val)?;
                 }
-                if let Some(val) = record.get(25) {
-                    if !val.is_empty() {
-                        event.set("network.application", val)?;
-                    }
+            }
+            if let Some(val) = record.get(25) {
+                if !val.is_empty() {
+                    event.set("network.application", val)?;
                 }
-                if let Some(val) = record.get(26) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.private_app_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(26) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.private_app_id", val)?;
                 }
-                if let Some(val) = record.get(27) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.private_flow", val)?;
-                    }
+            }
+            if let Some(val) = record.get(27) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.private_flow", val)?;
                 }
-                if let Some(val) = record.get(28) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.posture_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(28) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.posture_id", val)?;
                 }
-                if let Some(val) = record.get(29) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.casi_category_ids", val)?;
-                    }
+            }
+            if let Some(val) = record.get(29) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.casi_category_ids", val)?;
                 }
-                if let Some(val) = record.get(30) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.traffic_source", val)?;
-                    }
+            }
+            if let Some(val) = record.get(30) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.traffic_source", val)?;
                 }
-                if let Some(val) = record.get(31) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.content_category_ids", val)?;
-                    }
+            }
+            if let Some(val) = record.get(31) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.content_category_ids", val)?;
                 }
-                if let Some(val) = record.get(32) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.content_category_list_ids", val)?;
-                    }
+            }
+            if let Some(val) = record.get(32) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.content_category_list_ids", val)?;
                 }
-                if let Some(val) = record.get(33) {
-                    if !val.is_empty() {
-                        event.set("organization.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(33) {
+                if !val.is_empty() {
+                    event.set("organization.id", val)?;
                 }
-                if let Some(val) = record.get(34) {
-                    if !val.is_empty() {
-                        event.set("source.nat.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(34) {
+                if !val.is_empty() {
+                    event.set("source.nat.ip", val)?;
                 }
-                if let Some(val) = record.get(35) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.egress", val)?;
-                    }
+            }
+            if let Some(val) = record.get(35) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.egress", val)?;
                 }
             }
         }
@@ -831,172 +807,166 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(csv_str) = event.get_string("event.original") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella._tmp.time", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella._tmp.time", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identities", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identities", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.identity_types", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.identity_types", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.gid", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.gid", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.sid", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.sid", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.message", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.message", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.signature_list_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.signature_list_id", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.severity", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.severity", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.classification", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.classification", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.cves", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.cves", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("network.protocol", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("network.protocol", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("event.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("event.id", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("source.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("source.address", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("source.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("source.port", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("destination.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("destination.address", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("destination.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("destination.port", val)?;
                 }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.action", val)?;
                 }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.operation_mode", val)?;
-                    }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.operation_mode", val)?;
                 }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.policy_resource_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.policy_resource_id", val)?;
                 }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("network.direction", val)?;
-                    }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("network.direction", val)?;
                 }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("rule.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("rule.id", val)?;
                 }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.ips_config_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.ips_config_id", val)?;
                 }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("cloud.availability_zone", val)?;
-                    }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("cloud.availability_zone", val)?;
                 }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("network.application", val)?;
-                    }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("network.application", val)?;
                 }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.casi_category_ids", val)?;
-                    }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.casi_category_ids", val)?;
                 }
-                if let Some(val) = record.get(25) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.datacenter", val)?;
-                    }
+            }
+            if let Some(val) = record.get(25) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.datacenter", val)?;
                 }
-                if let Some(val) = record.get(26) {
-                    if !val.is_empty() {
-                        event.set("organization.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(26) {
+                if !val.is_empty() {
+                    event.set("organization.id", val)?;
                 }
-                if let Some(val) = record.get(27) {
-                    if !val.is_empty() {
-                        event.set("source.nat.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(27) {
+                if !val.is_empty() {
+                    event.set("source.nat.ip", val)?;
                 }
-                if let Some(val) = record.get(28) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.egress", val)?;
-                    }
+            }
+            if let Some(val) = record.get(28) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.egress", val)?;
                 }
-                if let Some(val) = record.get(29) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.enforced_by", val)?;
-                    }
+            }
+            if let Some(val) = record.get(29) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.enforced_by", val)?;
                 }
-                if let Some(val) = record.get(30) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.ftd_enforcement_id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(30) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.ftd_enforcement_id", val)?;
                 }
-                if let Some(val) = record.get(31) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.ftd_enforcement_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(31) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.ftd_enforcement_name", val)?;
                 }
             }
         }
@@ -1026,137 +996,131 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(csv_str) = event.get_string("event.original") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella._tmp.time", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella._tmp.time", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("event.provider", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("event.provider", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("event.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("event.id", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.severity", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.severity", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("network.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("network.name", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("file.owner", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("file.owner", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("file.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("file.name", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("network.application", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("network.application", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("url.original", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("url.original", val)?;
                 }
-                if let Some(val) = record.get(9) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(9) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.action", val)?;
                 }
-                if let Some(val) = record.get(10) {
-                    if !val.is_empty() {
-                        event.set("rule.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(10) {
+                if !val.is_empty() {
+                    event.set("rule.name", val)?;
                 }
-                if let Some(val) = record.get(11) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.data_classification", val)?;
-                    }
+            }
+            if let Some(val) = record.get(11) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.data_classification", val)?;
                 }
-                if let Some(val) = record.get(12) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.data_identifier", val)?;
-                    }
+            }
+            if let Some(val) = record.get(12) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.data_identifier", val)?;
                 }
-                if let Some(val) = record.get(13) {
-                    if !val.is_empty() {
-                        event.set("file.mime_type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(13) {
+                if !val.is_empty() {
+                    event.set("file.mime_type", val)?;
                 }
-                if let Some(val) = record.get(14) {
-                    if !val.is_empty() {
-                        event.set("file.size", val)?;
-                    }
+            }
+            if let Some(val) = record.get(14) {
+                if !val.is_empty() {
+                    event.set("file.size", val)?;
                 }
-                if let Some(val) = record.get(15) {
-                    if !val.is_empty() {
-                        event.set("file.hash.sha256", val)?;
-                    }
+            }
+            if let Some(val) = record.get(15) {
+                if !val.is_empty() {
+                    event.set("file.hash.sha256", val)?;
                 }
-                if let Some(val) = record.get(16) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.file_label", val)?;
-                    }
+            }
+            if let Some(val) = record.get(16) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.file_label", val)?;
                 }
-                if let Some(val) = record.get(17) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.application_category_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(17) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.application_category_name", val)?;
                 }
-                if let Some(val) = record.get(18) {
-                    if !val.is_empty() {
-                        event.set("network.direction", val)?;
-                    }
+            }
+            if let Some(val) = record.get(18) {
+                if !val.is_empty() {
+                    event.set("network.direction", val)?;
                 }
-                if let Some(val) = record.get(19) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.private_resource_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(19) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.private_resource_name", val)?;
                 }
-                if let Some(val) = record.get(20) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.private_resource_group_name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(20) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.private_resource_group_name", val)?;
                 }
-                if let Some(val) = record.get(21) {
-                    if !val.is_empty() {
-                        event.set("network.protocol", val)?;
-                    }
+            }
+            if let Some(val) = record.get(21) {
+                if !val.is_empty() {
+                    event.set("network.protocol", val)?;
                 }
-                if let Some(val) = record.get(22) {
-                    if !val.is_empty() {
-                        event.set("destination.ip", val)?;
-                    }
+            }
+            if let Some(val) = record.get(22) {
+                if !val.is_empty() {
+                    event.set("destination.ip", val)?;
                 }
-                if let Some(val) = record.get(23) {
-                    if !val.is_empty() {
-                        event.set("destination.port", val)?;
-                    }
+            }
+            if let Some(val) = record.get(23) {
+                if !val.is_empty() {
+                    event.set("destination.port", val)?;
                 }
-                if let Some(val) = record.get(24) {
-                    if !val.is_empty() {
-                        event.set("organization.id", val)?;
-                    }
+            }
+            if let Some(val) = record.get(24) {
+                if !val.is_empty() {
+                    event.set("organization.id", val)?;
                 }
             }
         }
@@ -1184,57 +1148,51 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(csv_str) = event.get_string("event.original") {
-            let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b',')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("event.id", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+            let record = cached_csv!(',', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("event.id", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella._tmp.time", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella._tmp.time", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("user.email", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("user.email", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("user.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("user.name", val)?;
                 }
-                if let Some(val) = record.get(4) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.audit.type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(4) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.audit.type", val)?;
                 }
-                if let Some(val) = record.get(5) {
-                    if !val.is_empty() {
-                        event.set("event.action", val)?;
-                    }
+            }
+            if let Some(val) = record.get(5) {
+                if !val.is_empty() {
+                    event.set("event.action", val)?;
                 }
-                if let Some(val) = record.get(6) {
-                    if !val.is_empty() {
-                        event.set("source.address", val)?;
-                    }
+            }
+            if let Some(val) = record.get(6) {
+                if !val.is_empty() {
+                    event.set("source.address", val)?;
                 }
-                if let Some(val) = record.get(7) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.audit.before", val)?;
-                    }
+            }
+            if let Some(val) = record.get(7) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.audit.before", val)?;
                 }
-                if let Some(val) = record.get(8) {
-                    if !val.is_empty() {
-                        event.set("cisco.umbrella.audit.after", val)?;
-                    }
+            }
+            if let Some(val) = record.get(8) {
+                if !val.is_empty() {
+                    event.set("cisco.umbrella.audit.after", val)?;
                 }
             }
         }
@@ -1898,11 +1856,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("destination.bytes") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -2007,6 +1960,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("destination.packets") && event.has_value("source.packets") };
     if _cond {
         // on_failure: 1 handler(s)

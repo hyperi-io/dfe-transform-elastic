@@ -1249,25 +1249,7 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("zscaler_zia.email_dlp.owner") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("@") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("@") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user.domain", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{}@%{user.domain}", "").extract_into(&input, event)? {
                             return Err(TransformError::ParseError {
                                 path: "zscaler_zia.email_dlp.owner".into(),
                                 message: "dissect pattern did not match".into(),

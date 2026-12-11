@@ -2080,81 +2080,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(input) = event.get_string("infoblox_nios.log.dns.message") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("rpz ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("infoblox_nios.log.dns.rpz.rule_type", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("infoblox_nios.log.dns.rpz.query_class", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("infoblox_nios.log.dns.rpz.action", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("infoblox_nios.log.dns.rpz.domain", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" via ") else {
-                            break 'dissect false;
-                        };
-                        captured.push((
-                            "infoblox_nios.log.dns.rpz.query_class_rewrite",
-                            &remaining[..pos],
-                        ));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" via ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" CAT=") else {
-                            break 'dissect false;
-                        };
-                        captured.push((
-                            "infoblox_nios.log.dns.rpz.domain_rewrite",
-                            &remaining[..pos],
-                        ));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" CAT=") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("infoblox_nios.log.dns.rpz.type", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("rpz %{infoblox_nios.log.dns.rpz.rule_type} %{infoblox_nios.log.dns.rpz.query_class} %{infoblox_nios.log.dns.rpz.action} %{infoblox_nios.log.dns.rpz.domain} %{infoblox_nios.log.dns.rpz.query_class_rewrite} via %{infoblox_nios.log.dns.rpz.domain_rewrite} CAT=%{infoblox_nios.log.dns.rpz.type}", "").extract_into(&input, event)?;
                 }
                 Ok(())
             })();
@@ -2709,11 +2635,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })();
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("client.geo") && event.has_value("client.ip") };
     if _cond {
         if event.has_value("client.ip") {
@@ -2750,6 +2671,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("client.ip") };
     if _cond {
         if event.has_value("client.ip") {
@@ -2794,29 +2720,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(input) = event.get_string("network.transport") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("view ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.transport", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("view %{}: %{network.transport}", "").extract_into(&input, event)? {
                 return Err(TransformError::ParseError {
                     path: "network.transport".into(),
                     message: "dissect pattern did not match".into(),

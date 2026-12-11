@@ -207,27 +207,7 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("service.name") {
                         if let Some(input) = event.get_string("service.name") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find(".") else {
-                                    break 'dissect false;
-                                };
-                                captured
-                                    .push(("aws.bedrock_agentcore.agent_name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(".") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("aws.bedrock_agentcore.endpoint_name", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("%{aws.bedrock_agentcore.agent_name}.%{aws.bedrock_agentcore.endpoint_name}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())

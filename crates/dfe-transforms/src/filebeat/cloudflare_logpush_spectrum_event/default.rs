@@ -1034,26 +1034,9 @@ impl Transform for Default {
                         if let Some(input) = event
                             .get_string("cloudflare_logpush.spectrum_event.client.tls.protocol")
                         {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find("v") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("tls.version_protocol", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("v") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("tls.version", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            } else {
+                            if !cached_dissect!("%{tls.version_protocol}v%{tls.version}", "")
+                                .extract_into(&input, event)?
+                            {
                                 return Err(TransformError::ParseError {
                                     path: "cloudflare_logpush.spectrum_event.client.tls.protocol"
                                         .into(),

@@ -4275,25 +4275,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(input) = event.get_string("servicenow.event.email.display_value") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("@") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("@") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("user.domain", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!("%{}@%{user.domain}", "").extract_into(&input, event)? {
                 return Err(TransformError::ParseError {
                     path: "servicenow.event.email.display_value".into(),
                     message: "dissect pattern did not match".into(),
@@ -6458,11 +6440,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.opened_at.display_value")
             && event.get_str("servicenow.event.opened_at.display_value") != Some("")
@@ -6551,6 +6528,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.opened_at.display_value")
             && event.get_str("servicenow.event.opened_at.display_value") != Some("")
@@ -10231,11 +10213,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.planned_start_date.display_value")
             && event.get_str("servicenow.event.planned_start_date.display_value") != Some("")
@@ -10325,6 +10302,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.planned_start_date.value")
             && event.get_str("servicenow.event.planned_start_date.value") != Some("")
@@ -13739,11 +13721,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.unverified.value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -13799,6 +13776,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.urgency.value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)

@@ -632,27 +632,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "csv"
-version = "1.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "52cd9d68cf7efc6ddfaaee42e7288d3a99d613d4b50f76ce9827ae0c6e14f938"
-dependencies = [
- "csv-core",
- "itoa",
- "ryu",
- "serde_core",
-]
-
-[[package]]
-name = "csv-core"
-version = "0.1.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "704a3c26996a80471189265814dbc2c257598b96b8a7feae2d31ace646bb9782"
-dependencies = [
- "memchr",
-]
-
-[[package]]
 name = "ctutils"
 version = "0.4.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -790,7 +769,6 @@ name = "dfe-transforms"
 version = "0.1.0"
 dependencies = [
  "criterion",
- "csv",
  "dfe-runtime",
  "dfe-transforms-1password-authentik",
  "dfe-transforms-aws-axonius",
@@ -819,7 +797,6 @@ dependencies = [
 name = "dfe-transforms-1password-authentik"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -831,7 +808,6 @@ dependencies = [
 name = "dfe-transforms-aws-axonius"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -843,7 +819,6 @@ dependencies = [
 name = "dfe-transforms-azure-cisa"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -855,7 +830,6 @@ dependencies = [
 name = "dfe-transforms-cisco-cloud"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -867,7 +841,6 @@ dependencies = [
 name = "dfe-transforms-cloudflare-extrahop"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -879,7 +852,6 @@ dependencies = [
 name = "dfe-transforms-f5-hid"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -891,7 +863,6 @@ dependencies = [
 name = "dfe-transforms-hpe-lyve"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -903,7 +874,6 @@ dependencies = [
 name = "dfe-transforms-m365-nvidia"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -915,7 +885,6 @@ dependencies = [
 name = "dfe-transforms-o365-qnap"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -927,7 +896,6 @@ dependencies = [
 name = "dfe-transforms-qualys-stan"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -939,7 +907,6 @@ dependencies = [
 name = "dfe-transforms-stormshield-swimlane"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -951,7 +918,6 @@ dependencies = [
 name = "dfe-transforms-symantec"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -963,7 +929,6 @@ dependencies = [
 name = "dfe-transforms-sysdig-traefik"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -975,7 +940,6 @@ dependencies = [
 name = "dfe-transforms-trellix-zoom"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",
@@ -987,7 +951,6 @@ dependencies = [
 name = "dfe-transforms-zscaler"
 version = "0.1.0"
 dependencies = [
- "csv",
  "dfe-runtime",
  "regex",
  "serde",

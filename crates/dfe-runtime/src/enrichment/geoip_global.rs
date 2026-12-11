@@ -7,7 +7,7 @@
 //! path for every network-device source. An [LRU cache](super::geoip_cache)
 //! fronts the MMDB readers.
 //!
-//! The readers and their cache sit in one [`GlobalGeoIp`] behind an
+//! The readers and their cache sit in one `GlobalGeoIp` behind an
 //! [`ArcSwap`], so a lookup is one lock-free load and [`set_databases`] can
 //! replace the lot while transforms run. A lookup already running finishes on
 //! the databases it started with.

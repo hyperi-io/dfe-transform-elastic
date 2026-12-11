@@ -30,33 +30,9 @@ impl Transform for Default {
             }
 
             if let Some(input) = event.get_string("winlog.event_data.param1") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find("statement:") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("statement:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("\nadditional_information:") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_temp.stmt", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("\nadditional_information:") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                } else {
+                if !cached_dissect!("%{}statement:%{_temp.stmt}\nadditional_information:%{}", "")
+                    .extract_into(&input, event)?
+                {
                     return Err(TransformError::ParseError {
                         path: "winlog.event_data.param1".into(),
                         message: "dissect pattern did not match".into(),
@@ -280,26 +256,9 @@ impl Transform for Default {
             if _cond {
                 if event.has_value("sqlserver.audit.server_principal_name") {
                     if let Some(input) = event.get_string("sqlserver.audit.server_principal_name") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("\\") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_temp.domain", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("\\") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("_temp.username", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{_temp.domain}\\%{_temp.username}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "sqlserver.audit.server_principal_name".into(),
                                 message: "dissect pattern did not match".into(),

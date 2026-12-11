@@ -1327,22 +1327,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("checkpoint.additional_info") {
                 if let Some(input) = event.get_string("checkpoint.additional_info") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("Administrator failed to log in: ")
-                        else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("event.reason", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("Administrator failed to log in: %{event.reason}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -2108,11 +2094,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.rename("checkpoint.parent_process_name", "process.parent.name")?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("checkpoint.matched_category") {
         event.rename("checkpoint.matched_category", "rule.category")?;
     }
@@ -2124,6 +2105,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("checkpoint.malware_action") {
         event.rename("checkpoint.malware_action", "rule.description")?;
     }
@@ -2442,26 +2428,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("user.email") {
                 if let Some(input) = event.get_string("user.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{user.name}@%{user.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -2522,26 +2490,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("source.user.email") {
                 if let Some(input) = event.get_string("source.user.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("source.user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("source.user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{source.user.name}@%{source.user.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -2602,26 +2552,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("destination.user.email") {
                 if let Some(input) = event.get_string("destination.user.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("destination.user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("destination.user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{destination.user.name}@%{destination.user.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())

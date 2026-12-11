@@ -183,10 +183,12 @@ scalo = { version = ">=2.14.74, <3", features = [
     "dlq",
     "geoip-download",
     "governor",
-    # `scalo::grippo`: `convert`, `registered_domain`, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
+    # `scalo::grippo`: `convert`, `registered_domain`, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
     "grippo-convert",
     "grippo-domain",
     "grippo-field",
+    "grippo-format-csv",
+    "grippo-format-dissect",
     "grippo-format-syslog",
     "grippo-backtracking",
     "grippo-grok",
@@ -255,8 +257,6 @@ tracing = ">=0.1.44, <0.2"
 sha1 = ">=0.11.0, <0.12"
 sha2 = ">=0.11.3, <0.12"
 base64 = ">=0.23.1, <0.24"
-
-csv = ">=1.4.0"
 
 criterion = { version = ">=0.8.2, <0.9", features = ["html_reports"] }
 tempfile = ">=3.27.0, <4"

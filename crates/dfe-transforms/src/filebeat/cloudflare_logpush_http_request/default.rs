@@ -1460,26 +1460,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(input) =
                     event.get_string("cloudflare_logpush.http_request.client.request.protocol")
                 {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("/") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("network.protocol", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("/") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("http.version", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{network.protocol}/%{http.version}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "cloudflare_logpush.http_request.client.request.protocol".into(),
                             message: "dissect pattern did not match".into(),
@@ -1642,26 +1625,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(input) =
                     event.get_string("cloudflare_logpush.http_request.client.ssl.protocol")
                 {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("v") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("tls.version_protocol", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("v") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("tls.version", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{tls.version_protocol}v%{tls.version}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "cloudflare_logpush.http_request.client.ssl.protocol".into(),
                             message: "dissect pattern did not match".into(),
@@ -2619,11 +2585,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.OriginResponseTime") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2681,6 +2642,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.OriginTCPHandshakeDurationMs") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)

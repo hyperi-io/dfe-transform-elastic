@@ -37,20 +37,6 @@ impl Transform for Default {
                     return Ok(outcome);
                 }
             }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_4(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_5(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
             Ok(TransformResult::Continue)
         })(event);
 
@@ -368,334 +354,48 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" connection ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" connection ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" flags ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" flags ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{} %{network.transport} connection %{event.outcome} from %{source.address}/%{source.port} to %{destination.address}/%{destination.port} flags %{} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" Connection ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Connection ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" by ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" by ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" src ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" src ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dest ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dest ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.address", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.transport} Connection %{event.outcome} by %{} list %{_temp_.cisco.list_id} src %{source.address} dest %{destination.address}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106006") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} %{} %{network.transport} from %{source.address}/%{source.port} to %{destination.address}/%{destination.port} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106007") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" due to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" due to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} %{} %{network.transport} from %{source.address}/%{source.port} to %{destination.address}/%{destination.port} due to %{network.protocol} %{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -724,35 +424,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106013") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dropping echo request from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to PAT address ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to PAT address ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.address", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dropping echo request from %{source.address} to PAT address %{destination.address}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -789,336 +466,72 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106016") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" IP spoof from (") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" IP spoof from (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} IP spoof from (%{source.address}) to %{destination.address} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106017") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" IP due to Land Attack from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" IP due to Land Attack from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.address", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} IP due to Land Attack from %{source.address} to %{destination.address}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106018") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" packet type ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" packet type ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.icmp_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" by ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" by ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" src ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" src ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dest ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dest ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.address", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.transport} packet type %{_temp_.cisco.icmp_type} %{event.outcome} by %{} list %{_temp_.cisco.list_id} src %{source.address} dest %{destination.address}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106020") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" IP teardrop fragment (size = ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" IP teardrop fragment (size = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", offset = ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", offset = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.address", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} IP teardrop fragment (size = %{}, offset = %{}) from %{source.address} to %{destination.address}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106021") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" reverse path check from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" reverse path check from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} %{network.transport} reverse path check from %{source.address} to %{destination.address} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106022") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" connection spoof from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" connection spoof from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} %{network.transport} connection spoof from %{source.address} to %{destination.address} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1135,179 +548,24 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106027") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" src ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" src ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" dst ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" dst ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" by access-group \"") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" by access-group \"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("\"") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("\"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{} %{event.outcome} src %{source.address} dst %{destination.address} by access-group \"%{_temp_.cisco.list_id}\"%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("106100") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("access-list ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("(") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("(") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("-> ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("-> ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("(") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("(") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("access-list %{_temp_.cisco.list_id} %{event.outcome} %{network.transport} %{_temp_.cisco.source_interface}/%{source.address}(%{source.port})%{}-> %{_temp_.cisco.destination_interface}/%{destination.address}(%{destination.port})%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1317,123 +575,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("access-list ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for user ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for user ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("(") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("(") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("-> ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("-> ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("(") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("(") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("access-list %{_temp_.cisco.list_id} %{event.outcome} %{network.transport} for user %{user.name} %{_temp_.cisco.source_interface}/%{source.address}(%{source.port})%{}-> %{_temp_.cisco.destination_interface}/%{destination.address}(%{destination.port})%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1453,26 +600,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("111004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" end configuration: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" end configuration: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.cli_outcome", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "%{source.address} end configuration: %{_temp_.cisco.cli_outcome}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1600,173 +733,36 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("113019") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Group = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Username = ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.user.group.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Username = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", IP = ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", IP = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Session disconnected. Session Type: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Session disconnected. Session Type: ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Duration: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.session_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Duration: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Bytes xmt: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.duration_hms", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Bytes xmt: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Bytes rcv: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.bytes", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Bytes rcv: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Reason: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.bytes", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Reason: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Group = %{source.user.group.name}, Username = %{source.user.name}, IP = %{destination.address}, Session disconnected. Session Type: %{_temp_.cisco.session_type}, Duration: %{_temp_.duration_hms}, Bytes xmt: %{source.bytes}, Bytes rcv: %{destination.bytes}, Reason: %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("113021") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Attempted console login failed. User ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" did NOT have appropriate Admin Rights.") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" did NOT have appropriate Admin Rights.")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Attempted console login failed. User %{source.user.name} did NOT have appropriate Admin Rights.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("113040") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) =
-                    remaining.strip_prefix("Terminating the VPN connection attempt from ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". Reason: This connection is group locked to ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("source.user.group.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(". Reason: This connection is group locked to ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Terminating the VPN connection attempt from %{source.user.group.name}. Reason: This connection is group locked to %{}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -1826,29 +822,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("210022") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("LU missed ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" updates") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.missed_updates_count", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" updates") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "LU missed %{_temp_.cisco.missed_updates_count} updates%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -1883,102 +862,12 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("303002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" connection from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" connection from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", user ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", user ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("client.user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" file ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" file ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("file.path", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.protocol} connection from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port}, user %{client.user.name} %{} file %{file.path}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -2020,224 +909,24 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("302022") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Built ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" stub ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" stub ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" connection for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" connection for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Built %{} stub %{network.transport} connection for %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} %{} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} %{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("302023") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Teardown ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" connection for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" connection for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" duration ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" duration ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" forwarded bytes ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.duration_hms", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" forwarded bytes ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.bytes", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Teardown %{->} %{network.transport} connection for %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} duration %{_temp_.duration_hms} forwarded bytes %{network.bytes} %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -2259,70 +948,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("304002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Access ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" URL ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" URL ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" SRC ") else {
-                    break 'dissect false;
-                };
-                captured.push(("url.original", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" SRC ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("EST ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("EST ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Access %{event.outcome} URL %{url.original} SRC %{source.address} %{}EST %{destination.address} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -2381,150 +1012,24 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("313001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" type=") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" type=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", code=") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.icmp_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", code=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.icmp_code", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} %{network.transport} type=%{_temp_.cisco.icmp_type}, code=%{_temp_.cisco.icmp_code} from %{source.address} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("313004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" type=") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" type=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", from") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.icmp_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", from") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("addr ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("addr ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": no matching session") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": no matching session") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} %{network.transport} type=%{_temp_.cisco.icmp_type}, from%{}addr %{source.address} on interface %{_temp_.cisco.source_interface} to %{destination.address}: no matching session%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -2707,431 +1212,48 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("313008") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" type=") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" type=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", code=") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.icmp_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", code=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.icmp_code", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} %{network.transport} type=%{_temp_.cisco.icmp_type}, code=%{_temp_.cisco.icmp_code} from %{source.address} on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("313009") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" invalid ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" invalid ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" code ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" code ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.icmp_code", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} invalid %{network.transport} code %{_temp_.cisco.icmp_code}, for %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("322001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" MAC address ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" MAC address ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", possible spoof attempt on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.mac", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", possible spoof attempt on interface ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.source_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.outcome} MAC address %{source.mac}, possible spoof attempt on interface %{_temp_.cisco.source_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic filter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic filter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{source.domain}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3150,175 +1272,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.domain", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{destination.domain}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3337,577 +1296,36 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338003") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338005") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{source.domain}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -3926,193 +1344,12 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338006") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{destination.domain}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -4131,564 +1368,36 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338007") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338008") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" black") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" black") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} black%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338101") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" white") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" white") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("source.domain", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} white%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{source.domain}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -4707,175 +1416,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338102") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" white") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" white") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.domain", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} white%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{destination.domain}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -4894,541 +1440,36 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338103") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" white") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" white") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} white%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338104") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" white") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" white") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} white%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338201") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" grey") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" grey") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} grey%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{source.domain}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -5447,193 +1488,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338202") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" grey") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" grey") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} grey%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{destination.domain}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -5652,193 +1512,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338203") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" grey") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" grey") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("source ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("source ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} grey%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}source %{} resolved from %{_temp_.cisco.list_id} list: %{source.domain}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -5857,193 +1536,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338204") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Dynamic ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("ilter ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" grey") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" grey") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("d ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("d ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" traffic from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" traffic from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("destination ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" resolved from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" list: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.list_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" list: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", threat-level: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", category: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.threat_level", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", category: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.threat_category", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Dynamic %{}ilter %{event.outcome} grey%{}d %{network.transport} traffic from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}destination %{} resolved from %{_temp_.cisco.list_id} list: %{destination.domain}, threat-level: %{_temp_.cisco.threat_level}, category: %{_temp_.cisco.threat_category}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6062,89 +1560,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("338301") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Intercepted DNS reply for domain ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.domain", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", matched ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", matched ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.list_id", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Intercepted DNS reply for domain %{source.domain} from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port}, matched %{_temp_.cisco.list_id}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6199,44 +1620,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("401004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Shunned packet: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ==> ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ==> ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" on interface ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" on interface ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.destination_interface", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Shunned packet: %{source.address} ==> %{destination.address} on interface %{_temp_.cisco.destination_interface}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6253,44 +1642,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("502103") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("User priv level changed: Uname: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" From: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("server.user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" From: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" To: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.privilege.old", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" To: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.privilege.new", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("User priv level changed: Uname: %{server.user.name} From: %{_temp_.cisco.privilege.old} To: %{_temp_.cisco.privilege.new}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6308,151 +1665,24 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("507003") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" flow from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" flow from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" terminated by inspection engine, reason - ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" terminated by inspection engine, reason - ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("message", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.transport} flow from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} terminated by inspection engine, reason - %{message}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { ["602101"].contains(&event.get_str("_temp_.cisco.message_id").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("PMTU-D packet ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" bytes greater than effective mtu ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.bytes", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" bytes greater than effective mtu ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", dest_addr=") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.effective_mtu", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", dest_addr=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", src_addr=") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", src_addr=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", prot=") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", prot=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("network.protocol", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("PMTU-D packet %{source.bytes} bytes greater than effective mtu %{_temp_.cisco.effective_mtu}, dest_addr=%{destination.address}, src_addr=%{source.address}, prot=%{network.protocol}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6460,118 +1690,24 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { ["605004", "605005"].contains(&event.get_str("_temp_.cisco.message_id").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Login ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" for user \"") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for user \"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("\"") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("\"") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Login %{event.outcome} from %{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{network.protocol} for user \"%{source.user.name}\"%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("609001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Built local-host ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("source.address", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Built local-host %{_temp_.cisco.source_interface}:%{source.address}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -6583,88 +1719,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("607001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Pre-allocate SIP ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" secondary channel for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.connection_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" secondary channel for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" message") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.message", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" message") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Pre-allocate SIP %{_temp_.cisco.connection_type} secondary channel for %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} to %{_temp_.cisco.source_interface}:%{source.address} from %{_temp_.cisco.message} message%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6685,44 +1745,12 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("609002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Teardown local-host ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" duration ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" duration ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.duration_hms", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Teardown local-host %{_temp_.cisco.source_interface}:%{source.address} duration %{_temp_.duration_hms}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6730,201 +1758,36 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { ["611102", "611101"].contains(&event.get_str("_temp_.cisco.message_id").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("User authentication ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(": IP address: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": IP address: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Uname: ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Uname: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("server.user.name", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("User authentication %{event.outcome}: IP address: %{source.address}, Uname: %{server.user.name}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("710003") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" access ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" access ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" by ACL from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" by ACL from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.transport} access %{event.outcome} by ACL from %{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("710005") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" request ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" request ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.outcome", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.transport} request %{event.outcome} from %{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -6933,65 +1796,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("message") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Group = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", IP = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", IP = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) =
-                        remaining.find(", Security negotiation complete for LAN-to-LAN Group (")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("source.address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining
-                        .strip_prefix(", Security negotiation complete for LAN-to-LAN Group (")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(") ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(") ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Inbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", Inbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Outbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", Outbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Group = %{}, IP = %{source.address}, Security negotiation complete for LAN-to-LAN Group (%{}) %{}, Inbound SPI = %{}, Outbound SPI = %{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7002,73 +1807,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("message") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("Group = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Username = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", Username = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", IP = ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("user.name", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", IP = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Security negotiation complete for User (")
-                    else {
-                        break 'dissect false;
-                    };
-                    captured.push(("source.address", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) =
-                        remaining.strip_prefix(", Security negotiation complete for User (")
-                    else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(") ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(") ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Inbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", Inbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(", Outbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(", Outbound SPI = ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("Group = %{}, Username = %{user.name}, IP = %{source.address}, Security negotiation complete for User (%{}) %{}, Inbound SPI = %{}, Outbound SPI = %{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7168,57 +1907,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("734001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("DAP: User ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Addr ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.email", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Addr ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", Connection ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", Connection ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining
-                    .find(": The following DAP records were selected for this connection: ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.connection_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(
-                    ": The following DAP records were selected for this connection: ",
-                ) else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("_temp_.cisco.dap_records", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("DAP: User %{user.email}, Addr %{source.address}, Connection %{_temp_.cisco.connection_type}: The following DAP records were selected for this connection: %{_temp_.cisco.dap_records->}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -7226,326 +1920,36 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { ["746012", "746013"].contains(&event.get_str("_temp_.cisco.message_id").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("user-identity: ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" IP-User mapping ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" IP-User mapping ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" - ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" - ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" - ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.operation.status", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" - ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("user-identity: %{} IP-User mapping %{source.address} - %{source.user.name} %{_temp_.operation.status} - %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("805001") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Offloaded ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Flow for connection ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Flow for connection ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.connection_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Offloaded %{network.transport} Flow for connection %{_temp_.cisco.connection_id} from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("805002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" Flow is no longer offloaded for connection ")
-                else {
-                    break 'dissect false;
-                };
-                captured.push(("network.transport", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) =
-                    remaining.strip_prefix(" Flow is no longer offloaded for connection ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.connection_id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natsrcip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_source_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.natdstip", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.mapped_destination_port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.transport} Flow is no longer offloaded for connection %{_temp_.cisco.connection_id} from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} (%{_temp_.natsrcip}/%{_temp_.cisco.mapped_source_port}) to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} (%{_temp_.natdstip}/%{_temp_.cisco.mapped_destination_port})%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
@@ -7565,362 +1969,56 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("434002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("SFR requested to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" packet from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" packet from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("SFR requested to %{event.action} %{network.protocol} packet from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("434004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("SFR requested ASA to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" further packet redirection and process ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" further packet redirection and process ")
-                else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" flow from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" flow from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.destination_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" locally") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" locally") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("SFR requested ASA to %{event.action} further packet redirection and process %{network.protocol} flow from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} locally%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("110002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(" for ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" for ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("destination.port", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{event.reason} for %{network.protocol} from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{destination.address}/%{destination.port}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("419002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str, bool)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("from ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("from ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.source_interface", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" to ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" to ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push((
-                    "_temp_.cisco.destination_interface",
-                    &remaining[..pos],
-                    false,
-                ));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find("/") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("/") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining, true));
-                true
-            };
-            if matched {
-                for (path, value, append) in captured {
-                    if append {
-                        let joined = event
-                            .get_str(path)
-                            .map_or_else(|| value.to_owned(), |held| format!("{held}{value}"));
-                        event.set(path, joined)?;
-                    } else {
-                        event.set(path, value)?;
+            if !cached_dissect!("%{event.reason}from %{_temp_.cisco.source_interface}:%{source.address}/%{source.port} to %{_temp_.cisco.destination_interface}:%{destination.address}/%{destination.port} %{+event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
                     }
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
         }
     }
 
@@ -7928,217 +2026,36 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { ["602303", "602304"].contains(&event.get_str("_temp_.cisco.message_id").unwrap_or("")) };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find(": An ") else {
-                    break 'dissect false;
-                };
-                captured.push(("network.type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(": An ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" SA (SPI= ") else {
-                    break 'dissect false;
-                };
-                captured.push(("_temp_.cisco.tunnel_type", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" SA (SPI= ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") between ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") between ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" and ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" and ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (user= ") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (user= ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(") has been ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(") has been ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(".") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.action", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(".") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("%{network.type}: An %{} %{_temp_.cisco.tunnel_type} SA (SPI= %{}) between %{source.address} and %{destination.address} (user= %{user.name}) has been %{event.action}.%{}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("750002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Local:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Remote:") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Remote:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Username:") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Username:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
+            if !cached_dissect!("Local:%{source.address}:%{source.port} Remote:%{destination.address}:%{destination.port} Username:%{user.name} %{event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
+                    }
         }
     }
 
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("713120") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Group = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", IP = ") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", IP = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" (msgid=") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" (msgid=") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(")") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.id", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(")") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "Group = %{}, IP = %{source.address}, %{event.reason} (msgid=%{event.id})%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8150,46 +2067,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("713202") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("IP = ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(", ") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(", ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(". ") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(". ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" packet.") else {
-                    break 'dissect false;
-                };
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" packet.") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            } else {
+            if !cached_dissect!(
+                "IP = %{source.address}, %{event.reason}. %{} packet.%{}",
+                ""
+            )
+            .extract_into(&input, event)?
+            {
                 return Err(TransformError::ParseError {
                     path: "message".into(),
                     message: "dissect pattern did not match".into(),
@@ -8281,87 +2164,12 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("750003") };
     if _cond {
         if let Some(input) = event.get_string("message") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str, bool)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("Local:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.address", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Remote:") else {
-                    break 'dissect false;
-                };
-                captured.push(("source.port", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Remote:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(":") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.address", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(":") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" Username:") else {
-                    break 'dissect false;
-                };
-                captured.push(("destination.port", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" Username:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ") else {
-                    break 'dissect false;
-                };
-                captured.push(("user.name", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                let Some(pos) = remaining.find(" ERROR:") else {
-                    break 'dissect false;
-                };
-                captured.push(("event.reason", &remaining[..pos], false));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix(" ERROR:") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("event.reason", remaining, true));
-                true
-            };
-            if matched {
-                for (path, value, append) in captured {
-                    if append {
-                        let joined = event
-                            .get_str(path)
-                            .map_or_else(|| value.to_owned(), |held| format!("{held}{value}"));
-                        event.set(path, joined)?;
-                    } else {
-                        event.set(path, value)?;
+            if !cached_dissect!("Local:%{source.address}:%{source.port} Remote:%{destination.address}:%{destination.port} Username:%{user.name} %{event.reason} ERROR:%{+event.reason}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "message".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
                     }
-                }
-            } else {
-                return Err(TransformError::ParseError {
-                    path: "message".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
         }
     }
 
@@ -9079,11 +2887,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("event.action", json!("connection-finished"))?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("430004") };
     if _cond {
         event.set("event.action", json!("file-detected"))?;
@@ -10362,32 +4165,26 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("_temp_.host.type") };
     if _cond {
         if let Some(csv_str) = event.get_string("_temp_.host.type") {
-            let csv_str = csv_close_quote_gap(&csv_str, ':', '\"');
-            let mut rdr = csv::ReaderBuilder::new()
-                .delimiter(b':')
-                .quote(b'\"')
-                .has_headers(false)
-                .from_reader(csv_str.as_bytes());
-            if let Some(Ok(record)) = rdr.records().next() {
-                if let Some(val) = record.get(0) {
-                    if !val.is_empty() {
-                        event.set("device.manufacturer", val)?;
-                    }
+            let csv_str = csv_close_quote_gap(&csv_str, ':', '"');
+            let record = cached_csv!(':', '"').first_record(&csv_str);
+            if let Some(val) = record.get(0) {
+                if !val.is_empty() {
+                    event.set("device.manufacturer", val)?;
                 }
-                if let Some(val) = record.get(1) {
-                    if !val.is_empty() {
-                        event.set("host.type", val)?;
-                    }
+            }
+            if let Some(val) = record.get(1) {
+                if !val.is_empty() {
+                    event.set("host.type", val)?;
                 }
-                if let Some(val) = record.get(2) {
-                    if !val.is_empty() {
-                        event.set("device.model.name", val)?;
-                    }
+            }
+            if let Some(val) = record.get(2) {
+                if !val.is_empty() {
+                    event.set("device.model.name", val)?;
                 }
-                if let Some(val) = record.get(3) {
-                    if !val.is_empty() {
-                        event.set("host.os.full", val)?;
-                    }
+            }
+            if let Some(val) = record.get(3) {
+                if !val.is_empty() {
+                    event.set("host.os.full", val)?;
                 }
             }
         }
@@ -10400,6 +4197,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("device.model.name") };
     if _cond {
         map_strings(event, "device.model.name", "device.model.name", |s| {

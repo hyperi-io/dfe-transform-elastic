@@ -19,143 +19,26 @@ impl Transform for Urls {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" urls ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" urls ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("message", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{} urls %{message}", "").extract_into(&input, event)?;
                 }
                 Ok(())
             })();
 
             if let Some(input) = event.get_string("event.original") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" urls ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" urls ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_src = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_src, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_dst = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_dst, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("=") else {
-                        break 'dissect false;
-                    };
-                    let dissect_key_mac = &remaining[..pos];
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("=") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" request: ") else {
-                        break 'dissect false;
-                    };
-                    captured.push((dissect_key_mac, &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" request: ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("http.request.method", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    captured.push(("url.original", remaining));
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
+                if !cached_dissect!("%{} urls %{*src}=%{&src} %{*dst}=%{&dst} %{*mac}=%{&mac} request: %{http.request.method} %{url.original}", "").extract_into(&input, event)? {
+                        return Err(TransformError::ParseError {
+                            path: "event.original".into(),
+                            message: "dissect pattern did not match".into(),
+                        });
                     }
-                } else {
-                    return Err(TransformError::ParseError {
-                        path: "event.original".into(),
-                        message: "dissect pattern did not match".into(),
-                    });
-                }
             }
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if event.has_value("mac") {
                     if let Some(input) = event.get_string("mac") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" agent=") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("mac", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" agent=") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user_agent.original", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("%{mac} agent=%{user_agent.original}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())

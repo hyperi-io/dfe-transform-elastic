@@ -176,26 +176,11 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("mimecast.eventInfo") {
                         if let Some(input) = event.get_string("mimecast.eventInfo") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find(">, ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.info", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(">, ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("mimecast.rest_of_event_info", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!(
+                                "%{mimecast.info}>, %{mimecast.rest_of_event_info}",
+                                ""
+                            )
+                            .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -208,26 +193,8 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("mimecast.eventInfo") {
                         if let Some(input) = event.get_string("mimecast.eventInfo") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find(", ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.info", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("mimecast.rest_of_event_info", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("%{mimecast.info}, %{mimecast.rest_of_event_info}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -244,111 +211,7 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("mimecast.eventInfo") {
                         if let Some(input) = event.get_string("mimecast.eventInfo") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find(" - ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" - ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("<") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.info", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("<") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("> ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.email", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("> ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.date", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.time", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.timezone", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("client.ip", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("mimecast.application", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("%{?drop->} - %{mimecast.info}<%{user.email}> %{?key}: %{mimecast.date} %{?key}: %{mimecast.time} %{mimecast.timezone} %{?key}: %{client.ip} %{?key}: %{mimecast.application}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -423,26 +286,11 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("mimecast.event_info_parts.Time") {
                     if let Some(input) = event.get_string("mimecast.event_info_parts.Time") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("mimecast.event_info_parts.Time", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("mimecast.timezone", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!(
+                            "%{mimecast.event_info_parts.Time} %{mimecast.timezone}",
+                            ""
+                        )
+                        .extract_into(&input, event)?;
                     }
                 }
                 Ok(())
@@ -499,29 +347,8 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("mimecast.event_info_parts.From") {
                         if let Some(input) = event.get_string("mimecast.event_info_parts.From") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("<") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("> ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("> ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("email.from.address", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("<%{?drop}> %{email.from.address}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -534,29 +361,8 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("mimecast.event_info_parts.To") {
                         if let Some(input) = event.get_string("mimecast.event_info_parts.To") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("<") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("> ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("> ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("email.to.address", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("<%{?drop}> %{email.to.address}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -569,278 +375,7 @@ impl Transform for Default {
                 let _ = (|| -> Result<()> {
                     if event.has_value("mimecast.eventInfo") {
                         if let Some(input) = event.get_string("mimecast.eventInfo") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(rest) = remaining.strip_prefix("[") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" : ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" : ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.export_type", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.export_name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.email", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.weekday", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.month", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.monthday", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.time", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.timezone", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.year", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("client.ip", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" :") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.columns_exported", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" : ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" : ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("file.name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(",") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("file.size", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(",") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(" : ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(" : ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find("], ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("file.extension", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("], ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(", ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.date", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(", ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("mimecast.time", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(", ") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("client.ip", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(", ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                let Some(pos) = remaining.find(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix(": ") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("mimecast.application", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("[%{?key} : %{mimecast.export_type},%{?key} :%{mimecast.export_name},%{?key} :%{user.email},%{?key} :%{mimecast.weekday} %{mimecast.month} %{mimecast.monthday} %{mimecast.time} %{mimecast.timezone} %{mimecast.year},%{?key} :%{client.ip},%{?key} :%{mimecast.columns_exported},%{?key} : %{file.name},%{?key}: %{file.size},%{?key} : %{file.extension}], %{?key}: %{mimecast.date}, %{?key}: %{mimecast.time}, %{?key}: %{client.ip}, %{?key}: %{mimecast.application}", "").extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -894,29 +429,8 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("email.from.address") {
                     if let Some(input) = event.get_string("email.from.address") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("<") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(">") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("email.from.address", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(">") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("<%{email.from.address}>%{}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())
@@ -926,29 +440,8 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("email.to.address") {
                     if let Some(input) = event.get_string("email.to.address") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(rest) = remaining.strip_prefix("<") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(">") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("email.to.address", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(">") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("<%{email.to.address}>%{}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())

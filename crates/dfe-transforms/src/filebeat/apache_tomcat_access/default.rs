@@ -36,62 +36,7 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_tmp.sourceorusername", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("apache_tomcat.access.http.ident", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" [") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("apache_tomcat.access.http.useragent", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" [") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("] \"") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_tmp.timestamp", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("] \"") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("\" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_tmp.dissect_request", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("\" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_tmp.dissectgrok", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{_tmp.sourceorusername} %{apache_tomcat.access.http.ident} %{apache_tomcat.access.http.useragent} [%{_tmp.timestamp}] \"%{_tmp.dissect_request}\" %{_tmp.dissectgrok}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "event.original".into(),
                             message: "dissect pattern did not match".into(),
@@ -144,35 +89,12 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("_tmp.dissect_request") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" ") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("http.request.method", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" ") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(" HTTP/") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("url.original", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" HTTP/") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("http.version", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!(
+                            "%{http.request.method} %{url.original} HTTP/%{http.version}",
+                            ""
+                        )
+                        .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "_tmp.dissect_request".into(),
                                 message: "dissect pattern did not match".into(),

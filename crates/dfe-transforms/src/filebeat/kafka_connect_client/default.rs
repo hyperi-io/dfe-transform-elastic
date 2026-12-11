@@ -33,29 +33,12 @@ impl Transform for Default {
             let _cond = { !event.has_value("kafka_connect.client.id") };
             if _cond {
                 if let Some(input) = event.get_string("kafka_connect.mbean") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("kafka.connect:client-id=") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(",") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("kafka_connect.client.id", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(",") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!(
+                        "kafka.connect:client-id=%{kafka_connect.client.id},%{}",
+                        ""
+                    )
+                    .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "kafka_connect.mbean".into(),
                             message: "dissect pattern did not match".into(),

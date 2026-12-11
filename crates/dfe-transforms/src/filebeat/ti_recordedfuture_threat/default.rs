@@ -84,37 +84,31 @@ impl Transform for Default {
                 let outcome = (|event: &mut dfe_runtime::Event| -> Result<TransformResult> {
                     // Begin nested pipeline: "decode_csv"
                     if let Some(csv_str) = event.get_string("event.original") {
-                        let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                        let mut rdr = csv::ReaderBuilder::new()
-                            .delimiter(b',')
-                            .quote(b'\"')
-                            .has_headers(false)
-                            .from_reader(csv_str.as_bytes());
-                        if let Some(Ok(record)) = rdr.records().next() {
-                            if let Some(val) = record.get(0) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.col0", val)?;
-                                }
+                        let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                        let record = cached_csv!(',', '"').first_record(&csv_str);
+                        if let Some(val) = record.get(0) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.col0", val)?;
                             }
-                            if let Some(val) = record.get(1) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.col1", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(1) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.col1", val)?;
                             }
-                            if let Some(val) = record.get(2) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.col2", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(2) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.col2", val)?;
                             }
-                            if let Some(val) = record.get(3) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.col3", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(3) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.col3", val)?;
                             }
-                            if let Some(val) = record.get(4) {
-                                if !val.is_empty() {
-                                    event.set("_tmp_.col4", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(4) {
+                            if !val.is_empty() {
+                                event.set("_tmp_.col4", val)?;
                             }
                         }
                     }

@@ -38,57 +38,51 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("event.original") {
                     if let Some(csv_str) = event.get_string("event.original") {
-                        let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                        let mut rdr = csv::ReaderBuilder::new()
-                            .delimiter(b',')
-                            .quote(b'\"')
-                            .has_headers(false)
-                            .from_reader(csv_str.as_bytes());
-                        if let Some(Ok(record)) = rdr.records().next() {
-                            if let Some(val) = record.get(0) {
-                                if !val.is_empty() {
-                                    event.set("@timestamp", val)?;
-                                }
+                        let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                        let record = cached_csv!(',', '"').first_record(&csv_str);
+                        if let Some(val) = record.get(0) {
+                            if !val.is_empty() {
+                                event.set("@timestamp", val)?;
                             }
-                            if let Some(val) = record.get(1) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.connectorid", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(1) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.connectorid", val)?;
                             }
-                            if let Some(val) = record.get(2) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.sessionid", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(2) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.sessionid", val)?;
                             }
-                            if let Some(val) = record.get(3) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.sequencenumber", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(3) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.sequencenumber", val)?;
                             }
-                            if let Some(val) = record.get(4) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.localendpoint", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(4) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.localendpoint", val)?;
                             }
-                            if let Some(val) = record.get(5) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.remoteendpoint", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(5) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.remoteendpoint", val)?;
                             }
-                            if let Some(val) = record.get(6) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.event", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(6) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.event", val)?;
                             }
-                            if let Some(val) = record.get(7) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.data", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(7) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.data", val)?;
                             }
-                            if let Some(val) = record.get(8) {
-                                if !val.is_empty() {
-                                    event.set("microsoft.exchange.context", val)?;
-                                }
+                        }
+                        if let Some(val) = record.get(8) {
+                            if !val.is_empty() {
+                                event.set("microsoft.exchange.context", val)?;
                             }
                         }
                     }

@@ -1137,34 +1137,8 @@ impl Transform for Default {
                     if let Some(input) =
                         event.get_string("cato_networks.event.mitre_attack_tactics")
                     {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find(" (") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_tmp_tactic_name", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(" (") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            let Some(pos) = remaining.find(")") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("_tmp_tactic_id", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix(")") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("%{_tmp_tactic_name} (%{_tmp_tactic_id})%{}", "")
+                            .extract_into(&input, event)?;
                     }
                     Ok(())
                 })();

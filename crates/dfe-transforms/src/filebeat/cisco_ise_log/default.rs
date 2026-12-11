@@ -3775,29 +3775,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("cisco_ise.log.log_details.Response") {
                 if let Some(input) = event.get_string("cisco_ise.log.log_details.Response") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("{") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("}") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_tmp.response", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("}") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("{%{_tmp.response}}%{}", "").extract_into(&input, event)?;
                 }
             }
             Ok(())
@@ -5645,29 +5623,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("cisco_ise.log.log_details.Response") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("{") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("}") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp.response", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("}") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("{%{_tmp.response}}%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -7062,29 +7018,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("cisco_ise.log.log_details.Response") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("{") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("}") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp.response", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("}") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("{%{_tmp.response}}%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -8225,29 +8159,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("cisco_ise.log.log_details.Response") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("{") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("}") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp.response", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("}") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("{%{_tmp.response}}%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -11827,29 +11739,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("cisco_ise.log.log_details.Response") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("{") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("}") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp.response", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("}") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("{%{_tmp.response}}%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -12167,29 +12057,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(input) = event.get_string("cisco_ise.log.log_details.Response") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(rest) = remaining.strip_prefix("{") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find("}") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("_tmp.response", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix("}") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                }
+                cached_dissect!("{%{_tmp.response}}%{}", "").extract_into(&input, event)?;
             }
             Ok(())
         })();
@@ -12970,26 +12838,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if event.has_value("client.user.email") {
                 if let Some(input) = event.get_string("client.user.email") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("@") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("client.user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("@") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("client.user.domain", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{client.user.name}@%{client.user.domain}", "")
+                        .extract_into(&input, event)?;
                 }
             }
             Ok(())

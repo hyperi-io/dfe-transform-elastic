@@ -388,25 +388,7 @@ impl Transform for Default {
             let _cond = { event.has_value("host.os.full") };
             if _cond {
                 if let Some(input) = event.get_string("host.os.full") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("host.os.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{host.os.name} %{}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "host.os.full".into(),
                             message: "dissect pattern did not match".into(),

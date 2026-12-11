@@ -834,21 +834,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if let Some(input) = event.get_string("netskope.transaction.x_cs_http_version") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(rest) = remaining.strip_prefix("HTTP") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("http.version", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            }
+            cached_dissect!("HTTP%{http.version}", "").extract_into(&input, event)?;
         }
         Ok(())
     })();
@@ -2806,11 +2792,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("file.hash.md5", v)?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("netskope.transaction.x_rs_file_md5") };
     if _cond {
         event.append_unique(
@@ -2831,6 +2812,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("file.hash.sha256", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("netskope.transaction.x_rs_file_sha256") };
     if _cond {
         event.append_unique(
@@ -2889,26 +2875,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if let Some(input) = event.get_string("netskope.transaction.x_cs_ssl_version") {
-            let mut remaining: &str = &input;
-            let mut captured: Vec<(&str, &str)> = Vec::new();
-            let matched = 'dissect: {
-                let Some(pos) = remaining.find("v") else {
-                    break 'dissect false;
-                };
-                captured.push(("tls.version_protocol", &remaining[..pos]));
-                remaining = &remaining[pos..];
-                let Some(rest) = remaining.strip_prefix("v") else {
-                    break 'dissect false;
-                };
-                remaining = rest;
-                captured.push(("tls.version", remaining));
-                true
-            };
-            if matched {
-                for (path, value) in captured {
-                    event.set(path, value)?;
-                }
-            }
+            cached_dissect!("%{tls.version_protocol}v%{tls.version}", "")
+                .extract_into(&input, event)?;
         }
         Ok(())
     })();

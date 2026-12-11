@@ -19,57 +19,13 @@ impl Transform for Events {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" events ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" events ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("message", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
+                    cached_dissect!("%{} events %{message}", "").extract_into(&input, event)?;
                 }
                 Ok(())
             })();
 
             if let Some(input) = event.get_string("event.original") {
-                let mut remaining: &str = &input;
-                let mut captured: Vec<(&str, &str)> = Vec::new();
-                let matched = 'dissect: {
-                    let Some(pos) = remaining.find(" events ") else {
-                        break 'dissect false;
-                    };
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" events ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    let Some(pos) = remaining.find(" ") else {
-                        break 'dissect false;
-                    };
-                    captured.push(("msgtype", &remaining[..pos]));
-                    remaining = &remaining[pos..];
-                    let Some(rest) = remaining.strip_prefix(" ") else {
-                        break 'dissect false;
-                    };
-                    remaining = rest;
-                    true
-                };
-                if matched {
-                    for (path, value) in captured {
-                        event.set(path, value)?;
-                    }
-                } else {
+                if !cached_dissect!("%{} events %{msgtype} %{}", "").extract_into(&input, event)? {
                     return Err(TransformError::ParseError {
                         path: "event.original".into(),
                         message: "dissect pattern did not match".into(),
@@ -180,33 +136,9 @@ impl Transform for Events {
             };
             if _cond {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" events type=") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" events type=") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("type", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{} events type=%{type} %{}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "event.original".into(),
                             message: "dissect pattern did not match".into(),
@@ -227,42 +159,12 @@ impl Transform for Events {
             };
             if _cond {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" events dhcp ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" events dhcp ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp.dhcp_op", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp.dhcp_op2", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!(
+                        "%{} events dhcp %{_temp.dhcp_op} %{_temp.dhcp_op2} %{}",
+                        ""
+                    )
+                    .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "event.original".into(),
                             message: "dissect pattern did not match".into(),
@@ -290,59 +192,7 @@ impl Transform for Events {
             };
             if _cond {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find(" events dhcp lease of ip ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" events dhcp lease of ip ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" from ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("_temp.client_ip", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" from ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" mac ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" mac ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" for client mac ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("server.mac", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" for client mac ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("client.mac", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{} events dhcp lease of ip %{_temp.client_ip} from %{} mac %{server.mac} for client mac %{client.mac} %{}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "event.original".into(),
                             message: "dissect pattern did not match".into(),
@@ -1198,47 +1048,7 @@ impl Transform for Events {
             };
             if _cond {
                 if let Some(input) = event.get_string("event.original") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) =
-                            remaining.find(" events anyconnect_vpn_disconnect user id '")
-                        else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) =
-                            remaining.strip_prefix(" events anyconnect_vpn_disconnect user id '")
-                        else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find("' local ip ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("user.name", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("' local ip ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        let Some(pos) = remaining.find(" connected from ") else {
-                            break 'dissect false;
-                        };
-                        captured.push(("network.forwarded_ip", &remaining[..pos]));
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix(" connected from ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_temp.client_ip", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{} events anyconnect_vpn_disconnect user id '%{user.name}' local ip %{network.forwarded_ip} connected from %{_temp.client_ip}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "event.original".into(),
                             message: "dissect pattern did not match".into(),
@@ -1274,25 +1084,9 @@ impl Transform for Events {
             let _cond = { event.get_str("cisco_meraki.event_subtype") == Some("martian_vlan") };
             if _cond {
                 if let Some(input) = event.get_string("message") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(pos) = remaining.find("martian_vlan ") else {
-                            break 'dissect false;
-                        };
-                        remaining = &remaining[pos..];
-                        let Some(rest) = remaining.strip_prefix("martian_vlan ") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_temp.martian_vlan", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("%{}martian_vlan %{_temp.martian_vlan}", "")
+                        .extract_into(&input, event)?
+                    {
                         return Err(TransformError::ParseError {
                             path: "message".into(),
                             message: "dissect pattern did not match".into(),
@@ -1431,26 +1225,8 @@ impl Transform for Events {
                 let _ = (|| -> Result<()> {
                     if event.has_value("user.email") {
                         if let Some(input) = event.get_string("user.email") {
-                            let mut remaining: &str = &input;
-                            let mut captured: Vec<(&str, &str)> = Vec::new();
-                            let matched = 'dissect: {
-                                let Some(pos) = remaining.find("@") else {
-                                    break 'dissect false;
-                                };
-                                captured.push(("user.name", &remaining[..pos]));
-                                remaining = &remaining[pos..];
-                                let Some(rest) = remaining.strip_prefix("@") else {
-                                    break 'dissect false;
-                                };
-                                remaining = rest;
-                                captured.push(("user.domain", remaining));
-                                true
-                            };
-                            if matched {
-                                for (path, value) in captured {
-                                    event.set(path, value)?;
-                                }
-                            }
+                            cached_dissect!("%{user.name}@%{user.domain}", "")
+                                .extract_into(&input, event)?;
                         }
                     }
                     Ok(())
@@ -1468,26 +1244,9 @@ impl Transform for Events {
             if _cond {
                 if event.has_value("user.name") {
                     if let Some(input) = event.get_string("user.name") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("\\") else {
-                                break 'dissect false;
-                            };
-                            captured.push(("user.domain", &remaining[..pos]));
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("\\") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("user.name", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        } else {
+                        if !cached_dissect!("%{user.domain}\\%{user.name}", "")
+                            .extract_into(&input, event)?
+                        {
                             return Err(TransformError::ParseError {
                                 path: "user.name".into(),
                                 message: "dissect pattern did not match".into(),

@@ -7,7 +7,7 @@
 //! is how Elasticsearch's joni reads it: `^` and `$` anchor to lines, `(?m)`
 //! lets `.` cross a newline, `\<` is the bracket itself and a `$` holds before
 //! a final line terminator. grippo's stock library holds the pattern names, and
-//! [`ALIASES`] holds the few a pipeline defines for itself.
+//! `ALIASES` holds the few a pipeline defines for itself.
 //!
 //! The pattern set is FIXED at compile time -- every caller passes a string
 //! literal -- so the map fills during the first batch and is read-only after
@@ -121,7 +121,7 @@ static ALIASES: LazyLock<Library> = LazyLock::new(|| {
 /// pattern still compiles. `unknown_grok_patterns` makes each one visible.
 const UNKNOWN: &str = ".+?";
 
-/// Whether grippo's stock library or [`ALIASES`] defines `name`.
+/// Whether grippo's stock library or this module's aliases define `name`.
 #[must_use]
 pub fn is_known_grok_pattern(name: &str) -> bool {
     static STOCK: LazyLock<Library> = LazyLock::new(Library::default);

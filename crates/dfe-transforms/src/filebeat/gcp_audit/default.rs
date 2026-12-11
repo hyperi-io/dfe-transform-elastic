@@ -86,25 +86,8 @@ impl Transform for Default {
             let _ = (|| -> Result<()> {
                 if event.has_value("log.logger") {
                     if let Some(input) = event.get_string("log.logger") {
-                        let mut remaining: &str = &input;
-                        let mut captured: Vec<(&str, &str)> = Vec::new();
-                        let matched = 'dissect: {
-                            let Some(pos) = remaining.find("%2F") else {
-                                break 'dissect false;
-                            };
-                            remaining = &remaining[pos..];
-                            let Some(rest) = remaining.strip_prefix("%2F") else {
-                                break 'dissect false;
-                            };
-                            remaining = rest;
-                            captured.push(("event.provider", remaining));
-                            true
-                        };
-                        if matched {
-                            for (path, value) in captured {
-                                event.set(path, value)?;
-                            }
-                        }
+                        cached_dissect!("%{}%2F%{event.provider}", "")
+                            .extract_into(&input, event)?;
                     }
                 }
                 Ok(())

@@ -3830,21 +3830,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(input) =
                     event.get_string("microsoft_defender_cloud.assessment.additional_data.digest")
                 {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("sha256:") else {
-                            break 'dissect false;
-                        };
-                        remaining = rest;
-                        captured.push(("_temp.digest", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    } else {
+                    if !cached_dissect!("sha256:%{_temp.digest}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "microsoft_defender_cloud.assessment.additional_data.digest"
                                 .into(),
@@ -3908,20 +3894,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.artifact_details.digest") {
                 if let Some(input) = event.get_string("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.artifact_details.digest") {
-                    let mut remaining: &str = &input;
-                    let mut captured: Vec<(&str, &str)> = Vec::new();
-                    let matched = 'dissect: {
-                        let Some(rest) = remaining.strip_prefix("sha256:") else { break 'dissect false };
-                        remaining = rest;
-                        captured.push(("_temp.artifact_digest", remaining));
-                        true
-                    };
-                    if matched {
-                        for (path, value) in captured {
-                            event.set(path, value)?;
-                        }
-                    }
-                    else {
+                    if !cached_dissect!("sha256:%{_temp.artifact_digest}", "").extract_into(&input, event)? {
                         return Err(TransformError::ParseError {
                             path: "microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.artifact_details.digest".into(),
                             message: "dissect pattern did not match".into(),

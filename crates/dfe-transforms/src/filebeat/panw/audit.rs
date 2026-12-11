@@ -19,37 +19,31 @@ impl Transform for Audit {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(csv_str) = event.get_string("message") {
-                    let csv_str = csv_close_quote_gap(&csv_str, ',', '\"');
-                    let mut rdr = csv::ReaderBuilder::new()
-                        .delimiter(b',')
-                        .quote(b'\"')
-                        .has_headers(false)
-                        .from_reader(csv_str.as_bytes());
-                    if let Some(Ok(record)) = rdr.records().next() {
-                        if let Some(val) = record.get(0) {
-                            if !val.is_empty() {
-                                event.set("panw.panos.config_version", val)?;
-                            }
+                    let csv_str = csv_close_quote_gap(&csv_str, ',', '"');
+                    let record = cached_csv!(',', '"').first_record(&csv_str);
+                    if let Some(val) = record.get(0) {
+                        if !val.is_empty() {
+                            event.set("panw.panos.config_version", val)?;
                         }
-                        if let Some(val) = record.get(1) {
-                            if !val.is_empty() {
-                                event.set("panw.panos.cmd_source", val)?;
-                            }
+                    }
+                    if let Some(val) = record.get(1) {
+                        if !val.is_empty() {
+                            event.set("panw.panos.cmd_source", val)?;
                         }
-                        if let Some(val) = record.get(2) {
-                            if !val.is_empty() {
-                                event.set("user.name", val)?;
-                            }
+                    }
+                    if let Some(val) = record.get(2) {
+                        if !val.is_empty() {
+                            event.set("user.name", val)?;
                         }
-                        if let Some(val) = record.get(3) {
-                            if !val.is_empty() {
-                                event.set("panw.panos.cmd", val)?;
-                            }
+                    }
+                    if let Some(val) = record.get(3) {
+                        if !val.is_empty() {
+                            event.set("panw.panos.cmd", val)?;
                         }
-                        if let Some(val) = record.get(4) {
-                            if !val.is_empty() {
-                                event.set("event.outcome", val)?;
-                            }
+                    }
+                    if let Some(val) = record.get(4) {
+                        if !val.is_empty() {
+                            event.set("event.outcome", val)?;
                         }
                     }
                 }

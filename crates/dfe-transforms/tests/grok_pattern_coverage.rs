@@ -57,7 +57,39 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 /// having to remember.
 const MIN_USES: usize = 20_000;
 
-/// Every `%{NAME}` and `%{NAME:field}` used, counted.
+/// `text` with the pattern argument of every `cached_dissect!` call removed.
+/// Dissect writes field names as `%{name}`, which are not grok pattern names.
+fn without_dissect_patterns(text: &str) -> String {
+    const CALL: &str = "cached_dissect!(";
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(CALL) {
+        let after = at + CALL.len();
+        out.push_str(&rest[..after]);
+        rest = &rest[after..];
+        let Some(open) = rest.find('"') else { break };
+        out.push_str(&rest[..=open]);
+        rest = &rest[open + 1..];
+        let mut escaped = false;
+        let close = rest.char_indices().find_map(|(i, c)| {
+            if escaped {
+                escaped = false;
+                None
+            } else if c == '\\' {
+                escaped = true;
+                None
+            } else {
+                (c == '"').then_some(i)
+            }
+        });
+        let Some(close) = close else { break };
+        rest = &rest[close..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Every `%{NAME}` and `%{NAME:field}` used in a grok pattern, counted.
 fn used_pattern_names() -> BTreeMap<String, usize> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
@@ -66,7 +98,7 @@ fn used_pattern_names() -> BTreeMap<String, usize> {
 
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
     for path in files {
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        let text = without_dissect_patterns(&std::fs::read_to_string(&path).unwrap_or_default());
         let mut rest = text.as_str();
         while let Some(start) = rest.find("%{") {
             rest = &rest[start + 2..];
