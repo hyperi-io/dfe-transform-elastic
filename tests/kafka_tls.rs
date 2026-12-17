@@ -82,7 +82,7 @@ async fn events_flow_over_sasl_ssl_with_the_ca_from_ssl_cert_file() {
     // scalo refuses a Kafka TLS client without the OpenSSL floor file the image names.
     temp_env::async_with_vars(
         [("OPENSSL_CONF", Some(floor.path().join("openssl.cnf")))],
-        events_flow(&broker),
+        Box::pin(events_flow(&broker)),
     )
     .await;
 }

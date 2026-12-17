@@ -162,7 +162,7 @@ impl ServiceApp for App {
         config: Config,
         runtime: scalo::cli::ServiceRuntime,
     ) -> Result<(), CliError> {
-        crate::service::run(config, runtime)
+        Box::pin(crate::service::run(config, runtime))
             .await
             .map_err(|e| CliError::Service(e.to_string()))
     }

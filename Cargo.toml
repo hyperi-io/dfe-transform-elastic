@@ -11,11 +11,11 @@ name = "dfe-transform-elastic"
 description = "Turns Beats and Elastic Agent events into DFE-normalised events."
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 exclude = [".github/", "docs/", ".tmp/", "tests/fixtures/"]
+license = "LicenseRef-BUSL-1.1-HyperI"
 
 [lib]
 name = "dfe_transform_elastic"
@@ -148,7 +148,7 @@ version = "0.1.0"
 edition = "2024"
 # Stops an accidental crates.io publish of BUSL-1.1 code.
 publish = false
-license = "BUSL-1.1"
+license = "LicenseRef-BUSL-1.1-HyperI"
 repository = "https://github.com/hyperi-io/dfe-transform-elastic"
 rust-version = "1.100"
 
@@ -174,7 +174,7 @@ dfe-transforms-trellix-zoom = { path = "crates/dfe-transforms-trellix-zoom" }
 dfe-transforms-zscaler = { path = "crates/dfe-transforms-zscaler" }
 
 # crates.io, never a path dependency. The floor moves with `release.helm.library` in .hyperi-ci.yaml.
-scalo = { version = ">=2.14.74, <3", features = [
+scalo = { version = ">=2.14.81, <3", features = [
     "cli-service",
     "config",
     "config-schema",
@@ -183,7 +183,7 @@ scalo = { version = ">=2.14.74, <3", features = [
     "dlq",
     "geoip-download",
     "governor",
-    # `scalo::grippo`: `convert`, `registered_domain`, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
+    # `scalo::grippo`: `convert`, `registered_domain`, `network_direction`'s range sets, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
     "grippo-convert",
     "grippo-domain",
     "grippo-field",

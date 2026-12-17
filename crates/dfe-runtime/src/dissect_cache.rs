@@ -52,7 +52,7 @@ impl CompiledDissect {
         let mut config = DissectConfig::default();
         pattern.clone_into(&mut config.pattern);
         separator.clone_into(&mut config.append_separator);
-        let dissect = Dissect::new(&config)
+        let dissect = Dissect::from_config(&config)
             .inspect_err(|error| {
                 tracing::error!(
                     pattern,
@@ -62,7 +62,9 @@ impl CompiledDissect {
             })
             .ok();
         config.pattern.push(SENTINEL);
-        let whole = dissect.as_ref().and_then(|_| Dissect::new(&config).ok());
+        let whole = dissect
+            .as_ref()
+            .and_then(|_| Dissect::from_config(&config).ok());
         Self { dissect, whole }
     }
 

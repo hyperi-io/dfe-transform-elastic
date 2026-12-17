@@ -71,6 +71,8 @@ enum AliasWhy {
     Missing,
     /// grippo's pattern rejects input the pipeline means to accept.
     Narrower,
+    /// grippo's pattern writes as text a capture the pipeline reads as a number.
+    Typed,
 }
 
 /// Pattern names pipelines use that grippo's stock library lacks or reads
@@ -90,15 +92,12 @@ const ALIAS_TABLE: &[(&str, &str, AliasWhy)] = &[
     ("NAME", r"[^/]+", AliasWhy::Missing),
     // Elasticsearch's own. postgresql reads its log timestamp with it.
     ("ISO8601_HOUR", "%{HOUR}", AliasWhy::Missing),
-    // grippo's stops at 191 and rejects a leading zero, and sophos_xg sends `<01>`.
+    // `log.syslog.priority` is a number, and sophos_xg sends `<01>`.
     (
         "SYSLOG5424PRI",
         r"<(?<syslog5424_pri:int>\d{1,5})>",
-        AliasWhy::Narrower,
+        AliasWhy::Typed,
     ),
-    // grippo's PROG stops before a `:` and its MONGO3_SEVERITY takes only `FEWID`.
-    ("PROG", r"[\x21-\x5a\x5c\x5e-\x7e]+", AliasWhy::Narrower),
-    ("MONGO3_SEVERITY", r"\w", AliasWhy::Narrower),
     // grippo's takes only RFC 5424's `name="value"` pairs, where sources send any
     // bracketed text. A `\]` inside a block doesn't end it.
     (
@@ -1042,7 +1041,8 @@ mod tests {
     }
 
     /// Each alias earns its row: a `Missing` name is absent from grippo's
-    /// library, and a `Narrower` one accepts a sample grippo's own rejects.
+    /// library, a `Narrower` one accepts a sample grippo's own rejects, and a
+    /// `Typed` one writes a number where grippo's writes text.
     #[test]
     fn every_alias_holds_to_its_reason() {
         let stock = Library::default();
@@ -1051,11 +1051,18 @@ mod tests {
                 AliasWhy::Missing => {
                     assert!(stock.get(name).is_none(), "{name} is in grippo's library");
                 }
+                AliasWhy::Typed => {
+                    let (matched, event) = extract(grok(&format!("^%{{{name}}}$")), "<188>");
+                    assert!(matched, "{name} alias rejects <188>");
+                    assert_eq!(event.get_i64("syslog5424_pri"), Some(188), "{name}");
+                    let theirs = stock.get(name).expect("grippo defines it");
+                    assert!(
+                        !theirs.contains(":int"),
+                        "grippo's {name} types its capture"
+                    );
+                }
                 AliasWhy::Narrower => {
                     let sample = match *name {
-                        "SYSLOG5424PRI" => "<01>",
-                        "PROG" => "a:b",
-                        "MONGO3_SEVERITY" => "X",
                         "SYSLOG5424SD" => "[not rfc text]",
                         other => panic!("{other} has no sample grippo's form rejects"),
                     };
