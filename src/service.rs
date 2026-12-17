@@ -605,7 +605,7 @@ pub async fn run_loop<S: TransportSender>(
             std::future::ready(Ok(()))
         })
         .run_with_pieces(
-            |mut block: WorkBatch<AnyToken>| {
+            |mut block: WorkBatch<AnyToken>, _scope| {
                 let (records, dead) = stage.transform(&block.records).map_err(|stopped| {
                     tracing::error!(error = %stopped, "stopping on an unmatched event");
                     EngineError::Sink(stopped.to_string())

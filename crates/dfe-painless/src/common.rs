@@ -9,8 +9,12 @@
 //! script against them and runs the Rust equivalent.
 
 use std::borrow::Cow;
+use std::sync::LazyLock;
 
-use scalo::grippo::time::{self, EpochUnit, TimeDefaults, TimeFormat};
+use scalo::grippo::number::Number;
+use scalo::grippo::time::{
+    EpochUnit, ReadOptions, RecordContext, TimeError, TimeFormat, TimeReader, ZoneError,
+};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
@@ -11261,19 +11265,34 @@ pub fn extract_process_fields(
 /// Convert an epoch timestamp to ISO8601 string and set on event.
 ///
 /// grippo's `Epoch(Auto)` sizes the unit by the count: seconds up to 10^12,
-/// then milliseconds, microseconds and nanoseconds. An 18-digit count, zero,
-/// a negative count or text that isn't a decimal count writes nothing.
+/// then milliseconds, microseconds and nanoseconds. A JSON number is read as
+/// the number, never its text. An 18-digit count, zero, a negative count or
+/// text that isn't a decimal count writes nothing.
 pub fn epoch_to_timestamp(event: &mut Event, source_field: &str, target_field: &str) -> Result<()> {
-    let text = match event.get(source_field) {
-        Some(Value::Number(n)) => n.to_string(),
-        Some(Value::String(s)) => s.clone(),
+    static EPOCH: LazyLock<std::result::Result<TimeReader, ZoneError>> = LazyLock::new(|| {
+        TimeReader::new([TimeFormat::Epoch(EpochUnit::Auto)], ReadOptions::default())
+    });
+    let Ok(reader) = &*EPOCH else {
+        return Ok(());
+    };
+    let record = RecordContext::default();
+    let read: std::result::Result<_, TimeError> = match event.get(source_field) {
+        Some(Value::Number(n)) => {
+            let number = if let Some(i) = n.as_i64() {
+                Number::Int(i)
+            } else if let Some(u) = n.as_u64() {
+                Number::UInt(u)
+            } else if let Some(f) = n.as_f64() {
+                Number::Float(f)
+            } else {
+                return Ok(());
+            };
+            reader.read_number(number, &record)
+        }
+        Some(Value::String(s)) => reader.read(s.as_bytes(), &record),
         _ => return Ok(()),
     };
-    let Ok(stamp) = time::parse(
-        &TimeFormat::Epoch(EpochUnit::Auto),
-        text.as_bytes(),
-        &TimeDefaults::default(),
-    ) else {
+    let Ok(stamp) = read else {
         return Ok(());
     };
     if stamp.timestamp.as_nanosecond() <= 0 {
@@ -11303,6 +11322,7 @@ mod epoch_tests {
         for (value, want) in [
             (json!(1_700_000_000), Some("2023-11-14T22:13:20.000Z")),
             (json!("1700000000.5"), Some("2023-11-14T22:13:20.500Z")),
+            (json!(1_700_000_000.5), Some("2023-11-14T22:13:20.500Z")),
             (
                 json!(1_700_000_000_123_i64),
                 Some("2023-11-14T22:13:20.123Z"),
@@ -11313,6 +11333,10 @@ mod epoch_tests {
             ),
             (
                 json!("1700000000123456789"),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (
+                json!(1_700_000_000_123_456_789_i64),
                 Some("2023-11-14T22:13:20.123Z"),
             ),
             (json!("170000000012345678"), None),

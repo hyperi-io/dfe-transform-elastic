@@ -8,8 +8,11 @@
 //! or stub what needs configuration this build may not have (`GeoIP`
 //! databases, a Painless interpreter).
 
+use std::net::IpAddr;
+
 use scalo::grippo::convert::{self, Width};
 use scalo::grippo::domain::{self, Case, SuffixKind};
+use scalo::grippo::ip::IpSet;
 use scalo::grippo::uri::{extension, java, percent};
 use serde_json::{Map, Value};
 
@@ -1508,84 +1511,64 @@ mod html_strip_tests {
 
 /// Whether an address falls in any of the ranges `network_direction` names.
 ///
-/// Elastic takes either a CIDR or one of its own range NAMES, and a pipeline
-/// that lists several means the union of them. `unicast` and `global_unicast`
-/// are almost everything, so a list carrying one calls nearly every address
-/// internal -- which is what opencanary and stormshield mean by it.
+/// grippo's [`IpSet`] reads the range names, addresses and CIDRs as
+/// Elasticsearch does, IPv4 and its IPv4-mapped IPv6 form as one address.
+/// Each worker builds a list's set the first time it sees the list. An entry
+/// that is none of those holds nothing, and text that is not an address is in
+/// no list.
 #[must_use]
 pub fn ip_in_networks(ip: &str, networks: &[&str]) -> bool {
-    use std::net::IpAddr;
-
     let Ok(address) = ip.parse::<IpAddr>() else {
         return false;
     };
-    networks.iter().any(|network| match *network {
-        "loopback" => address.is_loopback(),
-        "unspecified" => address.is_unspecified(),
-        "multicast" => address.is_multicast(),
-        "private" => match address {
-            IpAddr::V4(v4) => v4.is_private(),
-            // The v6 unique-local block, which `Ipv6Addr::is_unique_local` is
-            // still unstable for.
-            IpAddr::V6(v6) => (v6.segments()[0] & 0xfe00) == 0xfc00,
-        },
-        "link_local_unicast" => match address {
-            IpAddr::V4(v4) => v4.is_link_local(),
-            IpAddr::V6(v6) => (v6.segments()[0] & 0xffc0) == 0xfe80,
-        },
-        "link_local_multicast" => match address {
-            IpAddr::V4(v4) => v4.is_multicast() && v4.octets()[..3] == [224, 0, 0],
-            IpAddr::V6(v6) => v6.is_multicast() && (v6.segments()[0] & 0x000f) == 2,
-        },
-        "interface_local_multicast" => match address {
-            IpAddr::V4(_) => false,
-            IpAddr::V6(v6) => v6.is_multicast() && (v6.segments()[0] & 0x000f) == 1,
-        },
-        // `unicast` is anything that is not multicast; `global_unicast` also
-        // excludes the addresses that never leave the host or the link.
-        "unicast" => !address.is_multicast(),
-        "global_unicast" => {
-            !address.is_multicast() && !address.is_loopback() && !address.is_unspecified()
-        }
-        "public" => !ip_in_networks(ip, &["private", "loopback", "link_local_unicast"]),
-        cidr => cidr_contains(cidr, address),
-    })
+    IP_SETS.with_borrow_mut(|sets| sets.get(networks).is_some_and(|set| set.contains(address)))
 }
 
-/// Whether `address` falls in a `<network>/<bits>` block.
-fn cidr_contains(cidr: &str, address: std::net::IpAddr) -> bool {
-    use std::net::IpAddr;
+/// Lists a worker keeps built. A pipeline names its list as a literal or reads
+/// it from one config field, so a few are live at once.
+const IP_SETS_HELD: usize = 32;
 
-    let Some((network, bits)) = cidr.split_once('/') else {
-        return network_equals(cidr, address);
-    };
-    let Ok(bits) = bits.parse::<u32>() else {
-        return false;
-    };
-    match (network.parse::<IpAddr>(), address) {
-        (Ok(IpAddr::V4(network)), IpAddr::V4(address)) if bits <= 32 => {
-            let mask = if bits == 0 {
-                0
-            } else {
-                u32::MAX << (32 - bits)
-            };
-            u32::from(network) & mask == u32::from(address) & mask
+thread_local! {
+    static IP_SETS: std::cell::RefCell<IpSets> = const { std::cell::RefCell::new(IpSets(Vec::new())) };
+}
+
+/// The sets a worker has built, by their entries, the latest used first.
+struct IpSets(Vec<(Box<[Box<str>]>, Option<IpSet>)>);
+
+impl IpSets {
+    /// The set `networks` holds, `None` where no entry builds.
+    fn get(&mut self, networks: &[&str]) -> Option<&IpSet> {
+        let held = self.0.iter().position(|(entries, _)| {
+            entries
+                .iter()
+                .map(AsRef::as_ref)
+                .eq(networks.iter().copied())
+        });
+        if let Some(at) = held {
+            self.0[..=at].rotate_right(1);
+        } else {
+            self.0.truncate(IP_SETS_HELD - 1);
+            let entries = networks.iter().map(|&entry| Box::from(entry)).collect();
+            self.0.insert(0, (entries, build_ip_set(networks)));
         }
-        (Ok(IpAddr::V6(network)), IpAddr::V6(address)) if bits <= 128 => {
-            let mask = if bits == 0 {
-                0
-            } else {
-                u128::MAX << (128 - bits)
-            };
-            u128::from(network) & mask == u128::from(address) & mask
-        }
-        _ => false,
+        self.0.first().and_then(|(_, set)| set.as_ref())
     }
 }
 
-/// A bare address in the list, which Elastic reads as a single-host range.
-fn network_equals(network: &str, address: std::net::IpAddr) -> bool {
-    network.parse::<std::net::IpAddr>() == Ok(address)
+/// The set of the entries in `networks` that build, each one alone.
+fn build_ip_set(networks: &[&str]) -> Option<IpSet> {
+    let kept: Vec<&str> = networks
+        .iter()
+        .copied()
+        .filter(|entry| {
+            IpSet::new([entry])
+                .inspect_err(|error| {
+                    tracing::warn!(%entry, %error, "network_direction entry holds no address");
+                })
+                .is_ok()
+        })
+        .collect();
+    IpSet::new(kept).ok()
 }
 
 /// Resolve a field PATH that carries mustache references, against the event.
@@ -3273,61 +3256,23 @@ mod tests {
 
     // --- ip_in_networks ---
 
-    /// Every named range the processor takes, plus a CIDR block and the bare
-    /// address Elastic reads as a single-host range.
+    /// Each list answers with its own set however the calls interleave, and
+    /// an entry that builds no set leaves the rest of its list in force.
     #[test]
-    fn ip_in_networks_answers_each_named_range() {
-        for (ip, network) in [
-            ("127.0.0.1", "loopback"),
-            ("::1", "loopback"),
-            ("0.0.0.0", "unspecified"),
-            ("224.0.0.1", "multicast"),
-            ("10.1.2.3", "private"),
-            ("fd00::1", "private"),
-            ("169.254.1.1", "link_local_unicast"),
-            ("fe80::1", "link_local_unicast"),
-            ("224.0.0.5", "link_local_multicast"),
-            ("ff02::1", "link_local_multicast"),
-            ("ff01::1", "interface_local_multicast"),
-            ("8.8.8.8", "unicast"),
-            ("8.8.8.8", "global_unicast"),
-            ("8.8.8.8", "public"),
-        ] {
-            assert!(ip_in_networks(ip, &[network]), "{ip} in {network}");
+    fn ip_in_networks_keeps_each_list_apart() {
+        for _ in 0..2 {
+            assert!(ip_in_networks("10.1.2.3", &["private"]));
+            assert!(!ip_in_networks("10.1.2.3", &["loopback"]));
+            assert!(ip_in_networks("10.1.2.3", &["10.1.0.0/x", "10.1.0.0/16"]));
+            assert!(!ip_in_networks("10.2.2.3", &["10.1.0.0/x", "10.1.0.0/16"]));
+            assert!(!ip_in_networks("10.1.2.3", &["10.1.0.0/x"]));
+            assert!(!ip_in_networks("not an ip", &["private"]));
         }
-
-        for (ip, network) in [
-            ("8.8.8.8", "loopback"),
-            ("8.8.8.8", "private"),
-            ("10.1.2.3", "public"),
-            ("127.0.0.1", "public"),
-            ("224.0.0.1", "unicast"),
-            ("127.0.0.1", "global_unicast"),
-            ("224.0.0.1", "interface_local_multicast"),
-        ] {
-            assert!(!ip_in_networks(ip, &[network]), "{ip} not in {network}");
+        for n in 0..=IP_SETS_HELD {
+            let cidr = format!("10.{n}.0.0/16");
+            assert!(ip_in_networks(&format!("10.{n}.0.1"), &[cidr.as_str()]));
         }
-    }
-
-    /// A CIDR block masks both families, and a bare address is the
-    /// single-host range Elastic reads it as.
-    #[test]
-    fn ip_in_networks_masks_a_cidr_and_matches_a_bare_address() {
-        assert!(ip_in_networks("10.1.2.3", &["10.1.0.0/16"]));
-        assert!(!ip_in_networks("10.2.2.3", &["10.1.0.0/16"]));
-        assert!(ip_in_networks("2001:db8::1", &["2001:db8::/32"]));
-        assert!(!ip_in_networks("2001:dba::1", &["2001:db8::/32"]));
-
-        assert!(ip_in_networks("10.1.2.3", &["10.1.2.3"]));
-        assert!(!ip_in_networks("10.1.2.4", &["10.1.2.3"]));
-
-        // A `/0` covers its whole family and nothing outside it.
-        assert!(ip_in_networks("8.8.8.8", &["0.0.0.0/0"]));
-        assert!(!ip_in_networks("::1", &["0.0.0.0/0"]));
-
-        // A value that is not an address, and a block that is not one.
-        assert!(!ip_in_networks("not an ip", &["10.1.0.0/16"]));
-        assert!(!ip_in_networks("10.1.2.3", &["10.1.0.0/x"]));
+        assert!(ip_in_networks("10.1.2.3", &["private"]));
     }
 
     // --- dot_expand ---

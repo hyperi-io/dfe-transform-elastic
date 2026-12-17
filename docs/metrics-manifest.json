@@ -95,6 +95,16 @@
       "group": "platform"
     },
     {
+      "name": "log_redactions_total",
+      "type": "counter",
+      "description": "Values the log scrubber masked, by the rule that found them",
+      "unit": "",
+      "labels": [
+        "rule"
+      ],
+      "group": "platform"
+    },
+    {
       "name": "dlq_backend_start_failures_total",
       "type": "counter",
       "description": "DLQ backends that failed to start, by backend",
@@ -325,6 +335,14 @@
       "group": "platform"
     },
     {
+      "name": "self_regulation_receive_saturation",
+      "type": "gauge",
+      "description": "How full the latest governed receive came back against its limits, 0 to 1",
+      "unit": "",
+      "labels": [],
+      "group": "platform"
+    },
+    {
       "name": "self_regulation_inbound_paused",
       "type": "gauge",
       "description": "1 while the inbound gate is holding under pressure, else 0 (per source)",
@@ -375,7 +393,7 @@
       "group": "platform"
     },
     {
-      "name": "strmatch_regex_fallback_total",
+      "name": "grippo_strmatch_regex_fallback_total",
       "type": "counter",
       "description": "Matches that fell back to the regex engine",
       "unit": "",
@@ -676,6 +694,28 @@
         "group_id"
       ],
       "group": "consumer"
+    },
+    {
+      "name": "transport_connections_closed_total",
+      "type": "counter",
+      "description": "Connections a transport's listener closed, by transport and reason",
+      "unit": "",
+      "labels": [
+        "transport",
+        "reason"
+      ],
+      "group": "platform"
+    },
+    {
+      "name": "http_server_connections_closed_total",
+      "type": "counter",
+      "description": "HTTP connections closed at accept, by server and reason",
+      "unit": "",
+      "labels": [
+        "server",
+        "reason"
+      ],
+      "group": "platform"
     },
     {
       "name": "transport_dropped_total",

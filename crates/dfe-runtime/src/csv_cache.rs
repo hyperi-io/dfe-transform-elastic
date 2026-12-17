@@ -48,7 +48,7 @@ impl CompiledCsv {
         config.delimiter = delimiter;
         config.quote = quote;
         config.quoting = Quoting::Lenient;
-        let csv = Csv::new(config)
+        let csv = Csv::from_config(&config)
             .inspect_err(|error| {
                 tracing::error!(
                     %delimiter,
