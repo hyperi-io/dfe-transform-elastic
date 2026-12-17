@@ -57,8 +57,8 @@ DURATION="${PGO_WORKLOAD_DURATION_SECS:-600}"
 # so a rebuilt tag cannot change the broker. The digest sits on its own line:
 # the Renovate regex stops at a colon.
 # renovate: datasource=docker depName=redpandadata/redpanda
-KAFKA_TAG="v26.2.7"
-KAFKA_DIGEST="sha256:43545ee03966431f5451e0b3c1e651b39fbe3eb383360220311021f50133b649"
+KAFKA_TAG="v26.2.8"
+KAFKA_DIGEST="sha256:4c1941bf2ed85373bca4fc1a290b0462738e0ef2369c018ef006e56461f77f5d"
 KAFKA_IMAGE="${PGO_WORKLOAD_KAFKA_IMAGE:-docker.redpanda.com/redpandadata/redpanda:${KAFKA_TAG}@${KAFKA_DIGEST}}"
 KAFKA_PORT="${PGO_WORKLOAD_KAFKA_PORT:-19092}"
 METRICS_PORT="${PGO_WORKLOAD_METRICS_PORT:-9090}"
