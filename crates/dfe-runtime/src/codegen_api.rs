@@ -135,12 +135,6 @@ fn subdomain_of(domain: &str, registered: &str) -> Option<String> {
         .map(str::to_string)
 }
 
-// The unplanned script path reads only the Painless matchers and their
-// counters, so it lives beside the planned one in `dfe-painless`. Re-exported
-// here because the generated call sites and the prelude name it through this
-// module.
-pub use dfe_painless::plan::{painless_exec, painless_exec_params};
-
 /// Run one processor over every element of an array field, the way Elastic's
 /// `foreach` does: each element is exposed at `_ingest._value` for the body,
 /// then collected back into the field.

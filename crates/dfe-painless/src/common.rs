@@ -5,7 +5,7 @@
 //!
 //! The same handful of script patterns recur across the Elastic pipelines --
 //! drop-empty, snake-case keys, sum both directions -- so they are written
-//! once here rather than once per source. [`try_known_painless`] matches a
+//! once here rather than once per source. `try_known_painless` matches a
 //! script against them and runs the Rust equivalent.
 
 use std::borrow::Cow;
@@ -19,7 +19,10 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::helpers::{SnakeRule, camel_break, to_snake_case};
-use crate::params::{Program, clean_path};
+use crate::params::{
+    Program, balanced, clean_path, ctx_path_before, ctx_path_between, ctx_path_plain, guard_holds,
+    is_ctx_path, literal_writes, skip_trivia, subject_path,
+};
 use dfe_core::error::Result;
 use dfe_core::event::Event;
 
@@ -86,8 +89,6 @@ macro_rules! cached_script {
 /// Read `<local> = ctx.<a>.substring(ctx.<b>.length())` and where the local
 /// finally lands, as a [`KnownPattern::PrefixTail`].
 fn parse_prefix_tail(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".substring(ctx.")?;
     let before = &script[..at];
     let source = clean_path(&before[before.rfind("ctx.")? + 4..]);
@@ -142,8 +143,6 @@ fn try_prefix_tail(
 /// Read `x.add(ctx.<scalar>); for (v in ctx.<array>) { x.add(v); }
 /// ctx.<target> = x;` as a [`KnownPattern::PrependToArray`].
 fn parse_prepend_to_array(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let add_at = script.find(".add(ctx.")?;
     let after = &script[add_at + ".add(ctx.".len()..];
     let (scalar, _) = after.split_once(')')?;
@@ -192,8 +191,6 @@ fn try_prepend_to_array(event: &mut Event, scalar: &str, array: &str, target: &s
 /// The base is the `def <ss> = ctx.<base>;` binding, and each call names a
 /// member of it -- `splitStr(ss, 'key')` or `splitStr(ss.sub, 'key')`.
 fn parse_split_pipe_fields(script: &str) -> Option<Vec<String>> {
-    use crate::params::clean_path;
-
     // The one local bound to a ctx path that the calls pass.
     let (local, base) = local_and_ctx_path(script)?;
 
@@ -222,8 +219,6 @@ fn parse_split_pipe_fields(script: &str) -> Option<Vec<String>> {
 /// Read the one-field token split: subject binding, separator, optional
 /// `Integer.parseInt`, and the list's final store.
 fn parse_split_token_field(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let (local, source) = local_and_ctx_path(script)?;
     let call = format!("{local}.splitOnToken(");
     let at = script.find(&call)?;
@@ -275,8 +270,6 @@ fn parse_split_token_field(script: &str) -> Option<KnownPattern> {
 /// which is exactly what the loop spelling above cannot express -- Java's
 /// split eats a trailing empty but keeps a leading one.
 fn parse_stream_split_filter(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let (_, rest) = script.split_once("Stream.of(ctx.")?;
     let (path, after) = rest.split_once(".splitOnToken(")?;
     let source = clean_path(path.trim());
@@ -1076,8 +1069,6 @@ fn run_route53_answers(event: &mut Event) -> bool {
 
 /// The ctx path a `def <name> = (ctx.<p> == null) ? false : ctx.<p>;` reads.
 fn ternary_default_path(script: &str, name: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let (_, rest) = script.split_once(&format!(" {name} = (ctx."))?;
     let path = clean_path(rest.split("==").next()?);
     (!path.is_empty()
@@ -1224,8 +1215,6 @@ fn parse_put_calls(script: &str) -> Vec<PutCall> {
 impl AttachmentZip {
     /// Read the `att` binding, the `instanceof List` columns, and the target.
     fn parse(script: &str) -> Option<Self> {
-        use crate::params::clean_path;
-
         let source = ctx_path_bound_to(script, "att")?;
         let (head, _) = script.split_once(".add(")?;
         let target = clean_path(head.rsplit("ctx.").next()?);
@@ -1300,8 +1289,6 @@ pub(crate) struct MaxByContains {
 
 impl MaxByContains {
     fn parse(script: &str) -> Option<Self> {
-        use crate::params::clean_path;
-
         let source = ctx_path_bound_to(script, "raw")?;
         let (assignment, _) = script.split_once(" = maxSev;")?;
         let target = clean_path(assignment.rsplit("ctx.").next()?);
@@ -1381,8 +1368,6 @@ pub(crate) struct ColumnZip {
 
 impl ColumnZip {
     fn parse(script: &str) -> Option<Self> {
-        use crate::params::clean_path;
-
         // `def <root> = ctx.<path>;` is the first binding in the script.
         let (head, tail) = script.split_once(" = ctx.")?;
         let root = head.rsplit(char::is_whitespace).next()?.to_string();
@@ -1540,8 +1525,6 @@ fn run_zip_attachments(event: &mut Event, zip: &AttachmentZip) -> bool {
 
 /// The `<target> = isTruthy(<source>)` assignments a script spells, in order.
 fn parse_truthy_assignments(script: &str) -> Vec<(String, String)> {
-    use crate::params::clean_path;
-
     const CALL: &str = " = isTruthy(ctx.";
     let mut pairs = Vec::new();
     for (head, tail) in script.split(CALL).zip(script.split(CALL).skip(1)) {
@@ -1703,8 +1686,6 @@ fn run_m365_identity_evidence(event: &mut Event, source: &str) -> bool {
 /// `ctx.<f>.removeIf(v -> v == '<literal>')` as a
 /// [`KnownPattern::RemoveListValue`].
 fn parse_remove_list_value(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".removeIf(")?;
     let before = &script[..at];
     let subject = &before[before.rfind("ctx.")? + 4..];
@@ -1756,8 +1737,6 @@ fn run_remove_list_value(event: &mut Event, field: &str, value: &str) -> bool {
 /// processor after it had invalid JSON on every event and the source scored
 /// 1.3% of its fields.
 fn parse_drop_last_char(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let (before, after) = script.split_once(" = ctx.")?;
     let target = clean_path(&before[before.rfind("ctx.")? + 4..]);
     let (source, tail) = after.split_once(".substring(0, ctx.")?;
@@ -1792,8 +1771,6 @@ fn run_drop_last_char(event: &mut Event, field: &str) -> bool {
 /// statement is a general one and a matcher written for the literal would
 /// decline the next pipeline that cuts two.
 fn parse_drop_leading_chars(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     // ONE whole statement. Anything else in the script would be silently
     // dropped, which is the half-run this ladder refuses.
     let statement = script.trim().strip_suffix(';')?;
@@ -1844,8 +1821,6 @@ fn run_drop_leading_chars(event: &mut Event, field: &str, count: usize) -> bool 
 /// where they did not. The unwrap is the part that matters -- leaving a
 /// one-member list is a different document from a string.
 fn parse_dedupe_unwrap(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let raw = script.split_once(" = ctx.")?.1.split_once(';')?.0;
     if raw.is_empty()
         || !raw
@@ -1887,8 +1862,6 @@ fn run_dedupe_unwrap(event: &mut Event, field: &str) -> bool {
 /// string order IS column order. A surrounding pair of SINGLE quotes comes
 /// off each value -- the csv processor quotes on `"` and never sees them.
 fn parse_csv_map_to_array(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let source = script.split_once("putAll(ctx.")?.1.split_once(')')?.0;
     let target = script
         .split_once("ctx['")?
@@ -1999,8 +1972,6 @@ fn colon_key(raw: &str) -> String {
 /// from, so the params table can name the unlabelled columns. An unmatched
 /// column contributes `NONE`, which is why the fingerprints are mostly holes.
 fn parse_csv_colon_pairs(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let list = script.split_once("ctx.")?.1.split_once(".forEach(")?.0;
     let map_target = script.split_once("ctx['")?.1.split_once("'] = keyValue")?.0;
     let fingerprint_target = script
@@ -2149,8 +2120,6 @@ fn replaced_away(chain: &str) -> Vec<String> {
 /// asks. `ti_recordedfuture` splits a provider string that is routinely blank
 /// and drops the one-element list the split leaves behind.
 fn parse_stream_blank_filter(script: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let (head, tail) = script.split_once(".stream()")?;
     let source = clean_path(head.rsplit("ctx.").next()?.trim());
     if source.is_empty() || source.contains(char::is_whitespace) {
@@ -2179,8 +2148,6 @@ fn parse_stream_blank_filter(script: &str) -> Option<String> {
 }
 
 fn parse_tags_and_marking(script: &str) -> Option<TagsAndMarking> {
-    use crate::params::clean_path;
-
     let source = script.split_once("= ctx.")?.1.split_once(".stream()")?.0;
     let member = script
         .split_once(".map(t -> t.")?
@@ -2415,8 +2382,6 @@ fn run_kv_into_namespace(event: &mut Event, target: &str) -> bool {
 /// bitdefender ships its tenant list on the event and names the organisation
 /// from it, so the table is per-document and no params matcher can see it.
 fn parse_ctx_table_lookup(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let plain = |path: &str| {
         !path.is_empty()
             && path
@@ -2636,8 +2601,6 @@ fn run_firehose_dataset(event: &mut Event) -> bool {
 /// written whether or not anything was found, exactly as the vendor does, and
 /// a `remove` drops it once the fingerprint has been taken.
 fn parse_nested_key_names(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let source = script
         .split_once("for (entry in ctx.")?
         .1
@@ -2687,8 +2650,6 @@ fn run_nested_key_names(event: &mut Event, source: &str, inner: &str, target: &s
 /// The source is read through a bracket subscript because the field it names
 /// is `@timestamp`, which no dotted path can spell.
 fn parse_date_plus_days(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     // The assignment's spacing is the vendor's, not ours -- ti_eset writes two
     // spaces after the `=`, so the operator is found rather than matched.
     let (before, after) = script.split_once("ZonedDateTime.parse(")?;
@@ -2744,8 +2705,6 @@ fn run_date_plus_days(event: &mut Event, source: &str, target: &str, days: i64) 
 /// timestamps with a bare `v == 0`, and reading only the quoted spelling left
 /// all sixteen of them on the event as fields Elasticsearch does not emit.
 fn parse_remove_map_value(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".values().removeIf(")?;
     let before = &script[..at];
     let subject = &before[before.rfind("ctx.")? + 4..];
@@ -2825,8 +2784,6 @@ fn run_remove_map_value(event: &mut Event, field: &str, value: &Value) -> bool {
 /// i = 0; i < ctx.dns.resolved_ip.length; i++)` -- falls through instead of
 /// losing the rest of its work.
 fn parse_indexed_list_removal(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let tail = script.strip_prefix("for (int i=0; i<ctx.")?;
     let (path_raw, tail) = tail.split_once(".length; i++) {")?;
     if path_raw.is_empty() {
@@ -2971,8 +2928,6 @@ pub(crate) struct MailRelatedScript {
 
 /// Read mimecast's `Populate related.* fields` script.
 fn parse_mail_related(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let ctx_path_at = |text: &str| -> Option<String> {
         let path = text.strip_prefix("ctx.")?;
         let end = path
@@ -3380,8 +3335,6 @@ pub(crate) struct CategoryArm {
 /// ctx.<t> = ['x']; break; } }` blocks, later ones gated on the target
 /// still being null.
 fn parse_category_type_ladder(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let mut arms = Vec::new();
     let mut cursor = 0usize;
     while let Some(rel) = script[cursor..].find("for (") {
@@ -3678,8 +3631,6 @@ fn parse_add_ladder<'a>(
 /// classification is worse than none, because `event.category` written without
 /// `event.type` reads as a source needing polish rather than one nothing ran on.
 fn parse_category_from_action(script: &str) -> Option<CategoryFromAction> {
-    use crate::params::ctx_path_plain;
-
     // def <action> = ctx.<source>;
     let (statement, mut rest) = script.trim().split_once(';')?;
     let (declaration, read) = statement.split_once(" = ")?;
@@ -3915,8 +3866,6 @@ fn run_category_from_action(event: &mut Event, pattern: &CategoryFromAction) -> 
 /// Both halves must be present: the loop alone could be any of a dozen patterns,
 /// and the assignment alone says nothing about what is being copied.
 fn parse_snake_key_map_copy(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let loop_at = script.find(" : ctx.")?;
     let (source, _) = script[loop_at + " : ctx.".len()..].split_once(".entrySet()")?;
 
@@ -3936,8 +3885,6 @@ fn parse_snake_key_map_copy(script: &str) -> Option<KnownPattern> {
 /// Read the angle-strip helper's call sites: `ctx.<p> = <name>(ctx.<p>);`
 /// scalars, and the loop rebuilding a list through the same helper.
 fn parse_strip_angle_pairs(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let name_at = script.find("(def input)")?;
     let head = &script[..name_at];
     let name = head
@@ -4081,8 +4028,6 @@ pub(crate) struct HashByWidthOrPrefix {
 /// script that also writes somewhere else is a different script, and claiming
 /// it would write the digest and silently drop the rest.
 fn parse_hash_by_width_or_prefix(script: &str) -> Option<HashByWidthOrPrefix> {
-    use crate::params::{balanced, clean_path, skip_trivia, subject_path};
-
     // `def <local> = ctx.<source>;`
     let (declaration, mut rest) = skip_trivia(script).strip_prefix("def ")?.split_once(';')?;
     let (local, read) = declaration.split_once('=')?;
@@ -4174,8 +4119,6 @@ fn parse_hash_by_width_or_prefix(script: &str) -> Option<HashByWidthOrPrefix> {
 
 /// The single `<lhs> = <rhs>;` a block holds, or `None` where it holds more.
 fn one_assignment(body: &str) -> Option<(&str, &str)> {
-    use crate::params::skip_trivia;
-
     let statement = skip_trivia(body).trim_end().strip_suffix(';')?;
     if statement.contains(';') {
         return None;
@@ -4261,8 +4204,6 @@ fn run_resources_rename_dedup(event: &mut Event, source: &str) -> bool {
 /// Read `ctx.put("<t>", new HashMap()); for (<v> in ctx.<s>) {
 /// ctx.<t>.put(<v>.<k>, <v>.<val>); }` as a [`KnownPattern::NameValueFold`].
 fn parse_name_value_fold(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(", new HashMap())")?;
     let before = &script[..at];
     let open = before.rfind(".put(")?;
@@ -4301,8 +4242,6 @@ fn parse_name_value_fold(script: &str) -> Option<KnownPattern> {
 /// subscripted rather than `put` to, and the element is reached by index
 /// rather than by a loop variable.
 fn parse_indexed_name_value_fold(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let assignment = script
         .lines()
         .map(str::trim)
@@ -4356,8 +4295,6 @@ fn run_name_value_fold(
 /// Read the outcome-from-tags pattern: the action plus a dot prefixes the tag
 /// whose value decides success or failure.
 fn parse_outcome_from_tags(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let plus = script.find(" + '.'")?;
     let before = &script[..plus];
     let action_field = clean_path(&before[before.rfind("ctx.")? + 4..]);
@@ -4418,8 +4355,6 @@ fn run_outcome_from_tags(event: &mut Event, action_field: &str, tags: &str, targ
 /// Read `ctx.<t> = ctx.<s>.splitOnToken("<sep>").length;` as a
 /// [`KnownPattern::TokenCount`].
 fn parse_token_count(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".splitOnToken(")?;
     let after = &script[at + ".splitOnToken(".len()..];
     let (arguments, rest) = after.split_once(')')?;
@@ -4455,8 +4390,6 @@ pub(crate) struct SuffixesByPrefix {
 
 /// The identifier a fragment ends on.
 fn parse_suffixes_by_prefix(script: &str) -> Option<SuffixesByPrefix> {
-    use crate::params::clean_path;
-
     let (head, tail) = script.split_once(".substring(")?;
     let (accumulator, item) = head.rsplit_once(".add(")?;
     let accumulator = identifier_before(accumulator)?;
@@ -4716,8 +4649,6 @@ fn is_wrappable_path(source: &str) -> bool {
 
 /// One wrap at the `= [ctx.` literal starting at `at`.
 fn read_wrap(script: &str, at: usize, opened: usize) -> Option<ValueWrap> {
-    use crate::params::clean_path;
-
     // The list literal holds the source outright, so there is no local.
     let source = clean_path(script[at + opened..].split(']').next()?);
     let head = &script[..at];
@@ -4742,8 +4673,6 @@ fn read_wrap(script: &str, at: usize, opened: usize) -> Option<ValueWrap> {
 /// The `def <l> = []; <l>.add(ctx.<s>); ctx.<t> = <l>;` spelling, which builds
 /// the list through a local and so carries no literal to find.
 fn read_local_list_wrap(script: &str) -> Option<ValueWrap> {
-    use crate::params::clean_path;
-
     let add_at = script.find(".add(ctx.")?;
     let after = &script[add_at + ".add(ctx.".len()..];
     let source = clean_path(after.split_once(')')?.0);
@@ -4820,8 +4749,6 @@ pub(crate) struct ListOfMapsMerge {
 /// different body, and running one under the other's rules is the difference
 /// between a union and an overwrite.
 fn parse_list_of_maps_merge(script: &str) -> Option<ListOfMapsMerge> {
-    use crate::params::clean_path;
-
     // The clauses of the vendor's `mergeMaps`, each in its own spelling. A body
     // that spells a different policy declines rather than being run under this
     // one.
@@ -5052,8 +4979,6 @@ pub(crate) fn run_list_of_maps_merge(event: &mut Event, pattern: &ListOfMapsMerg
 /// Read `ctx.<t> = ctx.<a>[ctx.<a>.length-1];` as a
 /// [`KnownPattern::LastElement`].
 fn parse_last_element(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find("[ctx.")?;
     let after = &script[at + "[ctx.".len()..];
     let array = clean_path(after.split_once(".length-1]")?.0);
@@ -5070,8 +4995,6 @@ fn parse_last_element(script: &str) -> Option<KnownPattern> {
 
 /// Read `ctx.<a>[i] = ctx.<a>[i].trim()` as a [`KnownPattern::TrimListInPlace`].
 fn parse_trim_list(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".trim()")?;
     let before = &script[..at];
     let read = clean_path(before[before.rfind("ctx.")? + 4..].strip_suffix("[i]")?);
@@ -5090,8 +5013,6 @@ fn parse_trim_list(script: &str) -> Option<KnownPattern> {
 /// Read cloudfront's localhost edge case as a [`KnownPattern::StartsWithAppend`]:
 /// a constant appended to a list when a member of another list has a prefix.
 fn parse_starts_with_append(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".startsWith(")?;
     let prefix = quoted_argument(&script[at + ".startsWith(".len()..])?;
 
@@ -5162,8 +5083,6 @@ enum ConcatTerm {
 /// A local declared empty, then a run of guarded `full += ...`, and the result
 /// assigned to a ctx field when it came to something.
 fn parse_concat_parts(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     // The accumulator is named by its first `+=`, not by its declarator: the
     // type word is the vendor's -- cloudfront writes `def full = "";` and
     // akamai `String full = '';` for the same string.
@@ -5203,7 +5122,7 @@ fn parse_concat_terms(expression: &str) -> Option<Vec<ConcatTerm>> {
             terms.push(ConcatTerm::Literal(literal.to_string()));
         } else {
             let path = piece.strip_prefix("ctx.").or(piece.strip_prefix("ctx?."))?;
-            terms.push(ConcatTerm::Field(crate::params::clean_path(path)));
+            terms.push(ConcatTerm::Field(clean_path(path)));
         }
     }
     (!terms.is_empty()).then_some(terms)
@@ -5466,8 +5385,6 @@ fn run_concat_assignment(event: &mut Event, script: &ConcatAssignment) -> bool {
 /// `tls.version` and `tls.version_protocol`. The run lowercases the protocol
 /// half itself, so dropping the call changes nothing else.
 fn parse_tls_version_split(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".splitOnToken(")?;
     let before = &script[..at];
     let path = clean_path(&before[before.rfind("ctx.")? + 4..]);
@@ -5481,8 +5398,6 @@ fn parse_tls_version_split(script: &str) -> Option<KnownPattern> {
 
 /// `ctx.<t> = ctx.<s>.decodeBase64();` as a [`KnownPattern::DecodeBase64`].
 fn parse_decode_base64(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let at = script.find(".decodeBase64()")?;
     let before = &script[..at];
     let source = clean_path(&before[before.rfind("ctx.")? + 4..]);
@@ -5622,6 +5537,10 @@ impl DropPolicy {
 /// `.isEmpty()` is ONE spelling with TWO intents, and reading it as the
 /// collection test everywhere inverted the policy on both axes for the two
 /// sources that mean the other one. `mysql_enterprise` and oracle prune with
+///
+/// ```painless
+/// map.values().removeIf(v -> v instanceof String && v.isEmpty() == true);
+/// ```
 ///
 /// -- empty STRINGS only, every empty map kept -- while aws/waf writes
 /// `((v instanceof List || v instanceof Map) && v.isEmpty())` and sets the
@@ -5812,6 +5731,11 @@ fn chained_sentinels(script: &str, folded: bool) -> Vec<String> {
 ///
 /// servicenow spells the scalar half of the recurring prune as
 ///
+/// ```painless
+/// (object instanceof String && ((String) object).equalsIgnoreCase('unknown'))
+///   || (object instanceof String && ((String) object).equalsIgnoreCase('none')) || ...
+/// ```
+///
 /// with the container half after it, so [`DropPolicy::read`] claimed the script
 /// on `removeIf` and resolved it to the containers alone. The words then
 /// survived the prune: five fields Elasticsearch does not emit, on every
@@ -5869,8 +5793,6 @@ pub fn drop_empty_recursive(event: &mut Event, policy: &DropPolicy) {
     }
 }
 
-/// Prune the subtree at `root`, which is where in the document it sits -- a
-/// recorded path has to read the same as the one a later render walks to.
 /// A value appended to a list the script first ensures exists.
 ///
 /// The `?:` preamble that builds each level is ceremony [`Event::append`] does
@@ -6314,7 +6236,16 @@ impl RenameMapKeys {
 /// key in place.
 ///
 /// ONE intent, two spellings. `juniper_srx` writes the stream fold
-/// [`parse_rename_map_keys`] reads; `workday` writes.
+/// [`parse_rename_map_keys`] reads; `workday` writes:
+///
+/// ```painless
+/// def signon = ctx.workday.sign_on;
+/// for (def key : new ArrayList(signon.keySet())) {
+///   if (key.contains('-')) {
+///     signon.put(key.replace('-', '_'), signon.remove(key));
+///   }
+/// }
+/// ```
 ///
 /// The `put` and the `remove` must name the SAME map: a rewritten key written
 /// into a different one is a copy, and the vendor's own spelling survives it.
@@ -6470,8 +6401,6 @@ fn parse_rename_map_keys(script: &str) -> Option<RenameMapKeys> {
 /// `e -> e.getValue().trim()` -- is a different script, and claiming it would
 /// write the keys right and the values wrong.
 fn parse_stream_rewrite_keys(script: &str) -> Option<RewriteKeys> {
-    use crate::params::{balanced, clean_path};
-
     let at = script.find("Collectors.toMap")?;
     let (arguments, _) = balanced(&script[at + "Collectors.toMap".len()..], '(', ')')?;
     let comma = top_level_comma(arguments)?;
@@ -6566,8 +6495,6 @@ pub fn duration_window(event: &mut Event, pattern: &DurationWindow) -> bool {
 
 /// Read the four statements, or decline.
 fn parse_duration_window(script: &str) -> Option<DurationWindow> {
-    use crate::params::{clean_path, subject_path};
-
     // Every write must be present, or this is a different script that happens
     // to compute a duration.
     if !script.contains("ctx.event.duration, ChronoUnit.NANOS")
@@ -6692,13 +6619,25 @@ pub fn member_from_variant_key(event: &mut Event, pattern: &MemberFromVariantKey
     true
 }
 
+/// Lift one member out of each named variant key of a map into a sibling
+/// container, in the vendor's `run(ctx)` helper:
+///
+/// ```painless
+/// void run(Map map) {
+///   for (def k : map?.a?.b?.keySet()) {
+///     if (k == "one" || k == "two") {
+///       if (map?._tmp_ == null) { map["_tmp_"] = new HashMap(); }
+///       map["_tmp_"]["process"] = map.a.b[k].process;
+///     }
+///   }
+/// }
+/// run(ctx);
+/// ```
 ///
 /// Every write is read, and a write this cannot read declines the whole script:
 /// lifting one member and not another leaves the renames after it half fed,
 /// which reads as a source needing polish rather than one needing a matcher.
 fn parse_member_from_variant_key(script: &str) -> Option<MemberFromVariantKey> {
-    use crate::params::clean_path;
-
     let (head, body) = script.split_once(".keySet()")?;
     let root = clean_path(head.rsplit_once("map?")?.1.trim_start_matches('.'));
     if root.is_empty() {
@@ -6767,8 +6706,6 @@ fn parse_member_from_variant_key(script: &str) -> Option<MemberFromVariantKey> {
 /// assumed. A one-level rewrite that leaves the source where it is
 /// ([`parse_rewrite_keys`]) is a different script with a different result.
 fn parse_recursive_rewrite_keys(script: &str) -> Option<RewriteKeys> {
-    use crate::params::clean_path;
-
     // The helper must recurse through BOTH containers, or a nested map keeps
     // the vendor's spelling and half the payload lands unrenamed.
     let (helper, _) = script.split_once("(def ")?;
@@ -6824,8 +6761,6 @@ fn key_helper(script: &str) -> Option<&str> {
 /// the document does not carry. 63 events apiece, and 56 unlocked behind
 /// `event.start` alone.
 fn parse_loop_rewrite_keys(script: &str) -> Option<RewriteKeys> {
-    use crate::params::clean_path;
-
     // The loop, its variable, and the map it walks.
     let (head, body) = script.split_once(".entrySet()")?;
     let (before, subject) = head.rsplit_once(" : ")?;
@@ -6885,8 +6820,6 @@ fn parse_loop_rewrite_keys(script: &str) -> Option<RewriteKeys> {
 /// reader hands the single-replacement case to [`parse_rename_map_keys`], whose
 /// trigger is `.getKey().replace(` and which therefore never sees this spelling.
 fn parse_foreach_rewrite_keys(script: &str) -> Option<RewriteKeys> {
-    use crate::params::{balanced, clean_path, ctx_path_before};
-
     // A field path, not an expression. `ctx.a.b.entrySet().forEach(...)` reads
     // back as the path `a.b.entrySet()`, which no event holds -- claimed, it
     // would write nothing and still shut out the arm below.
@@ -7264,8 +7197,6 @@ fn key_rewrite_steps(text: &str) -> Option<Vec<KeyRewriteStep>> {
 
 /// Read the map, the helper it rebuilds each key through, and where it lands.
 fn parse_rewrite_keys(script: &str) -> Option<RewriteKeys> {
-    use crate::params::clean_path;
-
     let path_ok = |path: &str| {
         !path.is_empty()
             && path
@@ -8366,9 +8297,6 @@ pub(crate) struct WktGeometry {
 /// The numbers are spelled the way Painless's `toString` spells them, which is
 /// what the script appends: an integer keeps its integer text and a double keeps
 /// its decimal point, so a whole-number coordinate reads `163.0` and not `163`.
-/// The two engines still part company below `1e-3`, where Java switches to
-/// `1.0E-4` and this does not -- no coordinate in the corpus is that small, so
-/// the divergence is recorded rather than engineered around.
 fn wkt_position(position: &Value, out: &mut String) -> Option<()> {
     let position = position.as_array()?;
     let (x, y) = (position.first()?, position.get(1)?);
@@ -8602,8 +8530,6 @@ impl StringOps {
 /// carries a dot inside its own arguments. One op off the allowlist rejects the
 /// whole chain, exactly as the other reader does.
 fn parse_chained_string_ops(script: &str) -> Option<StringOps> {
-    use crate::params::clean_path;
-
     let statement = script.trim().trim_end_matches(';').trim();
     if statement.contains(';') || statement.contains('\n') {
         return None;
@@ -8664,8 +8590,6 @@ fn split_calls(chain: &str) -> Vec<String> {
 /// and the ops it could not read are dropped in silence -- which is what the
 /// bare `.replace(` trigger below did to `ti_opencti`'s indicator type.
 fn parse_string_ops(script: &str) -> Option<StringOps> {
-    use crate::params::clean_path;
-
     let statements: Vec<&str> = script
         .split(['\n', ';'])
         .map(str::trim)
@@ -8724,8 +8648,6 @@ pub fn string_ops(event: &mut Event, pattern: &StringOps) -> bool {
 
 /// `int t = (int)ctx.<source>; ctx.<target> = Integer.toOctalString(t);`
 fn parse_octal_string(script: &str) -> Option<OctalString> {
-    use crate::params::clean_path;
-
     let (head, tail) = script.split_once("Integer.toOctalString(")?;
     let local = tail.split(')').next()?.trim();
     let bound = script.split_once(&format!(" {local} = "))?.1;
@@ -8955,8 +8877,6 @@ impl AllowedValueCopy {
 
 /// Read the source, the fold, the allowed set and the target off the script.
 fn parse_allowed_value_copy(script: &str) -> Option<AllowedValueCopy> {
-    use crate::params::clean_path;
-
     let (head, tail) = script.split_once(" = ctx.")?;
     let local = identifier_before(head)?;
     let bound = tail.split(';').next()?;
@@ -9020,8 +8940,6 @@ pub fn allowed_value_copy(event: &mut Event, pattern: &AllowedValueCopy) -> bool
 /// arm tests MEMBERSHIP, so that parser finds literals only in the second and
 /// would claim the script while writing three of its four values nowhere.
 fn parse_capitalised_vocabulary(script: &str) -> Option<Ladder> {
-    use crate::params::{clean_path, is_ctx_path};
-
     let (binding, mut rest) = script.split_once(';')?;
     let (declaration, source) = binding.split_once(" = ctx.")?;
     // `String temp` or a bare `temp`, and nothing before it: a read buried in a
@@ -9136,8 +9054,6 @@ pub(crate) fn vocabulary_tested(condition: &str, local: &str) -> Option<Vec<Stri
 /// A longer body is one this reader has not read, and running the assignment
 /// out of it would drop the rest.
 fn sole_ctx_assignment(body: &str) -> Option<(String, &str)> {
-    use crate::params::{clean_path, is_ctx_path};
-
     let statement = body.trim().strip_suffix(';')?;
     if statement.contains(';') {
         return None;
@@ -9240,7 +9156,7 @@ fn parse_list_fills(normalised: &str) -> Vec<ListFill> {
 }
 
 fn parse_list_fill(head: &str, tail: &str) -> Option<ListFill> {
-    let path = crate::params::clean_path(head.rsplit("ctx.").next()?.trim());
+    let path = clean_path(head.rsplit("ctx.").next()?.trim());
     if path.is_empty() || path.contains(char::is_whitespace) {
         return None;
     }
@@ -9348,6 +9264,8 @@ impl Marks {
     }
 }
 
+/// Prune the subtree at `root`, which is where in the document it sits -- a
+/// recorded path has to read the same as the one a later render walks to.
 fn drop_value(
     value: &mut Value,
     policy: &DropPolicy,
@@ -9549,14 +9467,6 @@ fn settle_fold_collisions(
     }
 }
 
-/// Map one field's value through a table written as an if/else-if chain.
-///
-/// The pipelines write a small lookup this way rather than as params.
-///
-/// Only branches testing the bound local against a literal are read, so the
-/// null-guard preamble those scripts open with is skipped. Both `.put(k, v)`
-/// and a plain assignment are recognised as the write.
-///
 /// One arm: the subject value that selects it, and the literal it writes.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ValueArm {
@@ -9581,6 +9491,14 @@ impl ValueArm {
     }
 }
 
+/// Map one field's value through a table written as an if/else-if chain.
+///
+/// The pipelines write a small lookup this way rather than as params.
+///
+/// Only branches testing the bound local against a literal are read, so the
+/// null-guard preamble those scripts open with is skipped. Both `.put(k, v)`
+/// and a plain assignment are recognised as the write.
+///
 /// The whole chain as a table, read off the text once.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct LiteralValueMap {
@@ -10062,8 +9980,6 @@ fn mentions(text: &str, token: &str) -> bool {
 /// takes the rest of the script as the path. `String x = ctx.y` reads the same
 /// way, since both spellings are a two-word declaration.
 pub(crate) fn local_and_ctx_path(script: &str) -> Option<(String, String)> {
-    use crate::params::clean_path;
-
     script.split([';', '\n']).find_map(|statement| {
         let (declaration, value) = statement.trim().split_once(" = ")?;
         let path = value.trim().strip_prefix("ctx.")?;
@@ -10087,8 +10003,6 @@ pub(crate) fn local_and_ctx_path(script: &str) -> Option<(String, String)> {
 /// The path has to appear in at least TWO guards. One guard naming a ctx path
 /// is an ordinary conditional, not a ladder over that path.
 fn inline_ctx_subject(script: &str) -> Option<(String, String)> {
-    use crate::params::clean_path;
-
     let mut counts: Vec<(String, usize)> = Vec::new();
     for block in script.split("if (").skip(1) {
         let Some((guard, _)) = block.split_once(") {") else {
@@ -10374,8 +10288,6 @@ pub(crate) struct DecayWindow {
 }
 
 fn parse_decay_window(script: &str) -> Option<DecayWindow> {
-    use crate::params::clean_path;
-
     let duration = script.split_once("= ctx.")?.1.split_once(';')?.0;
     let seconds = script.split_once(" ts = ctx.")?.1.split_once(';')?.0;
     let later = script
@@ -10590,17 +10502,6 @@ fn leading_literal(text: &str) -> Option<(String, &str)> {
     Some((rest[..end].to_string(), &rest[end + quote.len_utf8()..]))
 }
 
-/// Write the basename of one or more path fields.
-///
-/// The pattern is a helper that finds the last separator and returns what
-/// follows it, then one paragraph per field.
-///
-/// The separator, the source and the target are all read off the script. The
-/// helper's own name is not: the call is found by its ARGUMENT being a local
-/// bound to a `ctx.` path, so a pipeline spelling it `basename` matches too.
-///
-/// Returns false when nothing parses, which lets a script that merely spells
-/// `lastIndexOf` fall through to the matchers below.
 /// Every basename cut one script makes, and the separator they share.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct BasenameCuts {
@@ -10610,6 +10511,16 @@ pub struct BasenameCuts {
 }
 
 /// Read the cuts out of the script text, or decline.
+///
+/// The pattern is a helper that finds the last separator and returns what
+/// follows it, then one statement per field.
+///
+/// The separator, the source and the target are all read off the script. The
+/// helper's own name is not: the call is found by its ARGUMENT being a local
+/// bound to a `ctx.` path, so a pipeline spelling it `basename` matches too.
+///
+/// Declining lets a script that merely spells `lastIndexOf` fall through to the
+/// matchers below.
 fn parse_basename_cuts(script: &str) -> Option<BasenameCuts> {
     let separator = last_index_of_separator(script)?;
 
@@ -11524,8 +11435,6 @@ impl CombineFields {
 /// cannot read: a method call, a literal, or a second operator in the same
 /// operand all fail the path test rather than becoming a field name.
 fn combine_operand(text: &str) -> Option<CombineOperand> {
-    use crate::params::clean_path;
-
     let text = text.trim().strip_prefix("ctx.")?;
     let (path, divisor) = match text.split_once('/') {
         Some((path, divisor)) => {
@@ -11547,8 +11456,6 @@ fn combine_operand(text: &str) -> Option<CombineOperand> {
 }
 
 fn parse_combine_fields(script: &str) -> Option<CombineFields> {
-    use crate::params::clean_path;
-
     // The assignment is the one whose RHS holds the arithmetic: taking the
     // script's FIRST `=` reads a preamble that creates the target container,
     // and the combination is never found.
@@ -11625,12 +11532,6 @@ pub fn combine_fields(event: &mut Event, pattern: &CombineFields) -> bool {
     true
 }
 
-/// `event.duration = <field> * 1_000_000_000`, seconds to nanoseconds.
-///
-/// Returns false when the field name cannot be read out of the SCRIPT: that is
-/// a pattern this code does not actually understand, and counting it as handled
-/// would inflate the coverage figure. A field the script names but the EVENT
-/// lacks is a different thing -- the script would have done nothing either.
 /// A map's VALUES collected into a deduplicated list, written back in place.
 ///
 /// netskope stores a single-valued field as a numbered map and flattens it
@@ -11895,7 +11796,7 @@ impl SumMemberOverList {
 fn parse_sum_member_over_list(script: &str) -> Option<SumMemberOverList> {
     let (head, rest) = script.split_once(" in ctx.")?;
     let variable = head.rsplit(['(', ' ']).next()?.trim();
-    let list = crate::params::clean_path(rest.split(')').next()?.trim());
+    let list = clean_path(rest.split(')').next()?.trim());
 
     // The accumulation names the member, and only a bracketed literal is read
     // -- anything computed is a different pattern.
@@ -12049,11 +11950,11 @@ fn parse_float_seconds_to_nanos(script: &str) -> Option<FloatSecondsToNanos> {
         .1
         .split(')')
         .next()?;
-    let source = crate::params::clean_path(source.trim());
+    let source = clean_path(source.trim());
 
     // The cast names the target, and is what makes this an i32 result.
     let target = script.split_once("= (int)")?.0.rsplit("ctx.").next()?;
-    let target = crate::params::clean_path(target.trim().trim_start_matches('{').trim());
+    let target = clean_path(target.trim().trim_start_matches('{').trim());
 
     let remove_source = script.contains(".remove(\"") || script.contains(".remove('");
     (!source.is_empty() && !target.is_empty()).then_some(FloatSecondsToNanos {
@@ -12091,6 +11992,12 @@ pub fn float_seconds_to_nanos(event: &mut Event, pattern: &FloatSecondsToNanos) 
     true
 }
 
+/// `event.duration = <field> * 1_000_000_000`, seconds to nanoseconds.
+///
+/// Returns false when the field name cannot be read out of the SCRIPT: that is
+/// a pattern this code does not actually understand, and counting it as handled
+/// would inflate the coverage figure. A field the script names but the EVENT
+/// lacks is a different thing -- the script would have done nothing either.
 fn try_duration_to_nanos(event: &mut Event, script: &str) -> bool {
     let Some(field) = script
         .split("Long.parseLong(ctx.")
@@ -12124,8 +12031,6 @@ fn try_duration_to_nanos(event: &mut Event, script: &str) -> bool {
 /// or user name is set only if absent, a network name is appended to a list.
 /// All of it is read from the script rather than transcribed.
 fn try_parallel_dispatch(event: &mut Event, script: &str) -> bool {
-    use crate::params::balanced;
-
     let helpers = helper_targets(script);
     if helpers.is_empty() {
         return false;
@@ -12201,8 +12106,6 @@ fn try_parallel_dispatch(event: &mut Event, script: &str) -> bool {
 /// Each `void <name>(def ctx, def x)` helper: where it writes, and whether it
 /// appends to a list rather than setting a value that is not there yet.
 fn helper_targets(script: &str) -> std::collections::HashMap<String, (String, bool)> {
-    use crate::params::{balanced, ctx_path_before};
-
     let mut found = std::collections::HashMap::new();
     for segment in script.split("void ").skip(1) {
         let Some((name, rest)) = segment.split_once('(') else {
@@ -12226,8 +12129,6 @@ fn helper_targets(script: &str) -> std::collections::HashMap<String, (String, bo
 /// The `for (<var> in ctx.<path>) { ... }` loop: its variable, what it walks,
 /// and its body.
 fn dispatch_loop(script: &str) -> Option<(String, String, String)> {
-    use crate::params::{balanced, clean_path};
-
     let at = script.rfind("for (")?;
     let rest = &script[at + "for ".len()..];
     let (header, tail) = balanced(rest, '(', ')')?;
@@ -12349,8 +12250,6 @@ fn bound_to_timestamp(script: &str, local: &str) -> bool {
 /// kept, because dropping a branch we could not read would silently lose the
 /// writes inside it.
 fn resolve_branches(event: &Event, script: &str) -> String {
-    use crate::params::{balanced, guard_holds};
-
     let mut out = String::with_capacity(script.len());
     let mut rest = script;
     while let Some(at) = rest.find("if") {
@@ -12447,8 +12346,6 @@ pub(crate) struct NamedMapEntry {
 }
 
 fn parse_named_map_entry(script: &str) -> Option<NamedMapEntry> {
-    use crate::params::clean_path;
-
     let (local, rest) = script.split_once("for (def ")?.1.split_once(':')?;
     let local = local.trim();
     let map = clean_path(
@@ -12543,8 +12440,6 @@ pub(crate) struct RangeLadder {
 
 /// Parse a numeric-band ladder, or `None` if the script is a different pattern.
 fn parse_range_ladder(script: &str) -> Option<RangeLadder> {
-    use crate::params::clean_path;
-
     // A ladder is the whole of its script; one that loops is doing other work.
     if script.contains("for (") {
         return None;
@@ -13056,8 +12951,6 @@ pub(crate) struct LadderArm {
 
 /// The fields an arm's body removes: `ctx.<parent>.remove("<key>")`.
 fn arm_removes(body: &str) -> Vec<String> {
-    use crate::params::clean_path;
-
     let parts: Vec<&str> = body.split(".remove(").collect();
     let mut removes = Vec::new();
     // Each pair is the text BEFORE a `.remove(` and the text after it, so the
@@ -13191,8 +13084,6 @@ fn ladder_arm(literals: Vec<String>, body: &str) -> Option<LadderArm> {
 /// Every assignment, not just the first -- a graded severity writes a score
 /// alongside it.
 fn ladder_writes(body: &str) -> Vec<(String, Value)> {
-    use crate::params::clean_path;
-
     let mut writes = Vec::new();
     for statement in body.split(';') {
         let Some((lhs, rhs)) = statement.split_once('=') else {
@@ -13216,8 +13107,6 @@ fn ladder_writes(body: &str) -> Vec<(String, Value)> {
 
 /// Parse an equality ladder, or `None` if the script is a different pattern.
 fn parse_ladder(script: &str) -> Option<Ladder> {
-    use crate::params::clean_path;
-
     // A ladder is the WHOLE of its script. One that loops is doing something
     // else entirely -- powershell's entropy pass walks the script block
     // character by character -- and claiming it runs the ladder instead of the
@@ -13335,8 +13224,6 @@ fn parse_ladder(script: &str) -> Option<Ladder> {
 /// Distinct from [`parse_contains_ladder`], which routes ONE value to whichever
 /// field the needle names; here each arm writes its own literal to one field.
 fn parse_contains_literal_ladder(script: &str) -> Option<Ladder> {
-    use crate::params::clean_path;
-
     let mut arms = Vec::new();
     let mut subject: Option<(String, bool)> = None;
 
@@ -13502,8 +13389,6 @@ fn try_version_split(event: &mut Event, script: &str) -> bool {
 /// records the field as a set rather than a sequence; reproducing Java's table
 /// layout would be precision nothing can check.
 fn try_split_trim_collect(event: &mut Event, script: &str) -> bool {
-    use crate::params::clean_path;
-
     let Some(separator) = script
         .split_once(".splitOnToken('")
         .and_then(|(_, rest)| rest.split_once('\'').map(|(sep, _)| sep))
@@ -13570,8 +13455,6 @@ fn try_split_trim_collect(event: &mut Event, script: &str) -> bool {
 /// still gets an empty one -- that is the script's first two lines, not an
 /// oversight, and a later drop-empty pass is what removes it.
 fn try_collect_map_values(event: &mut Event, script: &str) -> bool {
-    use crate::params::clean_path;
-
     let Some((head, argument)) = script.split_once(".add(") else {
         return false;
     };
@@ -13693,13 +13576,6 @@ fn run_keys_by_suffix(event: &mut Event, pattern: &KeysBySuffix) -> bool {
     true
 }
 
-/// `ctx.<path> = ctx.<path>.replace(<from>, <to>)`, guarded on the field.
-///
-/// azure's platform logs carry `properties` as a stringified object in
-/// Python's repr -- single quotes -- so the pipeline rewrites the quotes before
-/// handing it to a `json` processor. Painless's
-/// `replace(CharSequence, CharSequence)` is a LITERAL replace of every
-/// occurrence, not a regex.
 /// `ctx.<target> = ctx.<source>.replace('<from>', '<to>')`, guard optional.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct GuardedReplace {
@@ -13727,9 +13603,14 @@ impl GuardedReplace {
     }
 }
 
+/// `ctx.<path> = ctx.<path>.replace(<from>, <to>)`, guarded on the field.
+///
+/// azure's platform logs carry `properties` as a stringified object in
+/// Python's repr -- single quotes -- so the pipeline rewrites the quotes before
+/// handing it to a `json` processor. Painless's
+/// `replace(CharSequence, CharSequence)` is a LITERAL replace of every
+/// occurrence, not a regex.
 fn parse_guarded_replace(script: &str) -> Option<GuardedReplace> {
-    use crate::params::clean_path;
-
     let (head, arguments) = script.split_once(".replace(")?;
     // The last bare `=` is the assignment: the guard above it is `!= null`.
     let assign = head.rfind('=').filter(|at| {
@@ -13801,8 +13682,6 @@ fn two_string_literals(text: &str) -> Option<(String, String)> {
 
 /// The ctx path assigned from `<local><marker>`, with that local's name.
 fn ctx_target_assigned_from(script: &str, marker: &str) -> Option<(String, String)> {
-    use crate::params::clean_path;
-
     let head = &script[..script.find(marker)?];
     let local_at = head
         .rfind(|c: char| !c.is_alphanumeric() && c != '_')
@@ -13832,8 +13711,6 @@ fn strip_trailing_call(path: &str) -> &str {
 /// single leading word counts. A `?:` default is cut off: the path is what
 /// comes before it.
 pub(crate) fn ctx_path_bound_to(script: &str, name: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let needle = format!(" {name} = ctx.");
     let at = script.find(&needle)?;
     // One word before the name, which is what a declaration looks like.
@@ -13855,8 +13732,6 @@ pub(crate) fn ctx_path_bound_to(script: &str, name: &str) -> Option<String> {
 /// and `CrowdStrike`'s `network.direction` rides entirely on it -- every rename
 /// of `LocalAddress` and `RemoteAddress` after it is gated on the result.
 fn try_collecting_ladder(event: &mut Event, script: &str) -> bool {
-    use crate::params::clean_path;
-
     let start = match script.find("if (ctx.") {
         Some(at) => at + "if (ctx.".len(),
         None => return false,
@@ -13945,8 +13820,6 @@ fn try_concat_message(event: &mut Event, script: &str) -> bool {
 /// Every `def <name> = ctx.<a> ?: ctx.<b> ?: '';` in the script, resolved
 /// against the event.
 fn coalesce_bindings(event: &Event, script: &str) -> std::collections::BTreeMap<String, String> {
-    use crate::params::clean_path;
-
     let mut bindings = std::collections::BTreeMap::new();
     for segment in script.split("def ").skip(1) {
         let Some((name, rhs)) = segment.split_once(" = ") else {
@@ -13982,8 +13855,6 @@ fn coalesce_bindings(event: &Event, script: &str) -> std::collections::BTreeMap<
 
 /// The two assignments to one target: the all-empty literal and the template.
 fn concat_assignments(script: &str) -> Option<(String, String, String)> {
-    use crate::params::clean_path;
-
     let mut target = None;
     let mut fallback = None;
     let mut template = None;
@@ -14094,11 +13965,8 @@ fn write_or_remove(event: &mut Event, path: &str, value: Value) {
     }
 }
 
-/// The `def <local> = ctx.<path>;` a script opens with.
 /// The `ctx.<from> = ctx.<to>;` assignment, as `<to>`.
 fn assigned_from_ctx(script: &str, from: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let needle = format!("ctx.{from} = ctx.");
     let start = script.find(&needle)? + needle.len();
     let rest = &script[start..];
@@ -14169,7 +14037,7 @@ fn try_case_insensitive_ladder(event: &mut Event, script: &str) -> bool {
         let Some(assigned) = painless_literal(rhs.trim()) else {
             continue;
         };
-        let _ = event.set(&crate::params::clean_path(target), assigned);
+        let _ = event.set(&clean_path(target), assigned);
         return true;
     }
     // No arm matched, and the script's own `else` still writes.
@@ -14214,7 +14082,7 @@ fn ladder_passthrough(script: &str, local: &str) -> Option<String> {
         .next()?
         .trim()
         .strip_prefix("ctx.")?;
-    Some(crate::params::clean_path(target))
+    Some(clean_path(target))
 }
 
 /// A Painless literal as the JSON value it stands for.
@@ -14308,8 +14176,6 @@ fn append_unique_fields(script: &str) -> Option<(&'static str, &'static str)> {
 /// Every rename in it is `to_snake_case`, and every guard is "skip a null", so
 /// the loop is those two rules applied recursively.
 fn try_array_to_indexed_object(event: &mut Event, script: &str) -> bool {
-    use crate::params::{clean_path, ctx_path_before};
-
     let Some(source) = ctx_path_before(script, " != null") else {
         return false;
     };
@@ -14413,8 +14279,6 @@ fn run_list_rename_table(event: &mut Event, pattern: &ListRenameTable) -> bool {
 
 /// The evidence list a `for (evidence in ctx.<path>)` loop walks.
 fn evidence_loop_path(script: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let at = script.find("for (evidence in ctx.")?;
     let tail = &script[at + "for (evidence in ctx.".len()..];
     let path = clean_path(tail.split(')').next()?);
@@ -14428,8 +14292,6 @@ fn evidence_loop_path(script: &str) -> Option<String> {
 /// and the cut is on the ORIGINAL text, so the case of what survives is the
 /// vendor's.
 fn parse_substring_before_last(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let source = script
         .split_once("= ctx.")
         .and_then(|(_, rest)| rest.split_once(';'))
@@ -14538,8 +14400,6 @@ pub struct PascalKeys {
 
 /// Read the prefix exception and the map being rewritten.
 fn parse_pascal_keys(script: &str) -> Option<PascalKeys> {
-    use crate::params::clean_path;
-
     let at = script.find(".entrySet()")?;
     let start = script[..at].rfind("ctx.")?;
     let path = clean_path(&script[start + "ctx.".len()..at]);
@@ -14612,8 +14472,6 @@ pub struct BitFlagNames {
 /// Read `def flags = Integer.parseUnsignedInt(ctx.<s>)` and the `if ((flags &
 /// 0xNN) != 0) { ctx.<t>.add('name'); }` ladder under it.
 fn parse_bit_flag_names(script: &str) -> Option<BitFlagNames> {
-    use crate::params::clean_path;
-
     let at = script.find("parseUnsignedInt(ctx.")?;
     let source = script[at + "parseUnsignedInt(ctx.".len()..]
         .split(')')
@@ -14699,8 +14557,6 @@ pub struct BitNameArray {
 /// exactly, so a script that only shares the `new String[]{` opening falls
 /// through instead of losing data silently.
 fn parse_bit_name_array(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     let tail = script.strip_prefix("String[] flags = new String[]{")?;
     let (names_raw, tail) = tail.split_once("};")?;
     let names: Vec<String> = names_raw
@@ -14795,8 +14651,6 @@ pub struct SplitKv {
 }
 
 fn parse_split_unquoted_kv(script: &str) -> Option<SplitKv> {
-    use crate::params::clean_path;
-
     let mut calls = script.split("splitUnquoted(").skip(1);
     // The definition, then the call that splits the whole payload into tokens.
     let _definition = calls.next()?;
@@ -15399,8 +15253,6 @@ fn quoted_first(text: &str) -> Option<String> {
 
 /// Join two optional fields, falling back to whichever one is present.
 fn try_join_optional(event: &mut Event, script: &str) -> bool {
-    use crate::params::clean_path;
-
     let bindings = string_bindings(script);
     let [(first, first_path), (second, second_path)] = bindings.as_slice() else {
         return false;
@@ -15548,8 +15400,6 @@ fn leading_quoted(text: &str) -> Option<(String, String)> {
 /// holds has to be one this reads, so a script that does the fold and then
 /// something else declines rather than having its extra work silently dropped.
 fn parse_key_value_fold(script: &str) -> Option<KeyValueFold> {
-    use crate::params::clean_path;
-
     // One loop. A second means the script folds more than this list, and
     // writing only the first fold would lose the rest.
     let (head, after_for) = script.split_once("for (")?;
@@ -15811,11 +15661,6 @@ fn index_keyed(value: &Value) -> Value {
     }
 }
 
-/// Flatten a field into an array field, one entry per element.
-///
-/// The vendor scripts write both branches of this and pick at runtime on the
-/// source's type, so this does the same rather than guessing from the text.
-///
 /// A field split or flattened into the list at another path.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AppendEach {
@@ -15830,8 +15675,6 @@ pub struct AppendEach {
 
 /// Read the paths, keys and separator the append uses, or decline.
 fn parse_append_each(script: &str) -> Option<AppendEach> {
-    use crate::params::ctx_path_before;
-
     let target = ctx_path_before(script, ".add(")?;
     let deduped = appends_are_deduped(script, &target);
     Some(AppendEach {
@@ -15846,9 +15689,11 @@ fn parse_append_each(script: &str) -> Option<AppendEach> {
     })
 }
 
+/// Flatten a field into an array field, one entry per element.
+///
+/// The vendor scripts write both branches of this and pick at runtime on the
+/// source's type, so this does the same rather than guessing from the text.
 fn try_append_each(event: &mut Event, pattern: &AppendEach) -> bool {
-    use crate::params::clean_path;
-
     let AppendEach {
         source,
         target,
@@ -15923,8 +15768,6 @@ fn is_indexed_element(argument: &str) -> bool {
 
 /// The field the append reads from -- the one the `instanceof` ladder tests.
 fn append_source_path(script: &str) -> Option<String> {
-    use crate::params::{clean_path, ctx_path_before};
-
     ctx_path_before(script, " instanceof List")
         .or_else(|| ctx_path_before(script, " instanceof String"))
         .or_else(|| ctx_path_before(script, ".splitOnToken("))
@@ -15938,7 +15781,7 @@ fn append_source_path(script: &str) -> Option<String> {
 /// ctx.<path>; ... m.splitOnToken("|")` -- so no `ctx.` path sits against the
 /// cut and every reader above finds nothing.
 fn local_cut_source(script: &str) -> Option<String> {
-    use crate::params::{clean_path, identifier_ending};
+    use crate::params::identifier_ending;
 
     // ONE cut only. tenable_io's package parser cuts five times into four
     // targets, and the local before its FIRST cut is the raw output blob --
@@ -16194,7 +16037,7 @@ pub(crate) fn for_each_in(script: &str) -> Option<(String, String, String)> {
     if item.is_empty() || !item.chars().all(|c| c.is_alphanumeric() || c == '_') {
         return None;
     }
-    let list = crate::params::clean_path(walked.trim().strip_prefix("ctx.")?.trim());
+    let list = clean_path(walked.trim().strip_prefix("ctx.")?.trim());
     if list.is_empty() {
         return None;
     }
@@ -16390,8 +16233,6 @@ pub struct RowLookup {
 /// text and no longer has to be claimed on a `for (def ` and a `" : ctx."`
 /// appearing somewhere in the same script.
 fn parse_row_lookup(script: &str) -> Option<RowLookup> {
-    use crate::params::clean_path;
-
     let (item, table) = for_binding(script)?;
     // `item.<key> == ctx.<subject>` names the column and the field to match.
     let (key, subject) = script
@@ -16457,8 +16298,6 @@ fn try_row_lookup_with_fallback(event: &mut Event, script: &str, pattern: &RowLo
 
 /// `for (def <item> : ctx.<table>)` -- the loop variable and what it walks.
 fn for_binding(script: &str) -> Option<(String, String)> {
-    use crate::params::clean_path;
-
     let (_, rest) = script.split_once("for (def ")?;
     let (item, rest) = rest.split_once(" : ctx.")?;
     let table = rest.split([')', ' ']).next()?;
@@ -16467,8 +16306,6 @@ fn for_binding(script: &str) -> Option<(String, String)> {
 
 /// The `ctx.` path assigned immediately before `marker`.
 fn ctx_assignment_target_before(script: &str, marker: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let head = &script[..script.find(marker)?];
     let start = head.rfind("ctx.")? + "ctx.".len();
     Some(clean_path(head[start..].trim_end_matches([' ', '='])))
@@ -16480,8 +16317,6 @@ fn ctx_assignment_target_before(script: &str, marker: &str) -> Option<String> {
 /// that field being present or on the target still being unset. Running them
 /// in order is what makes `UTC` the last resort rather than the first.
 fn apply_fallbacks(event: &mut Event, script: &str, target: Option<&str>) -> Option<String> {
-    use crate::params::clean_path;
-
     let mut named = None;
     for segment in script.split("if (").skip(1) {
         let Some((cond, body)) = segment.split_once(')') else {
@@ -16545,8 +16380,6 @@ fn apply_fallbacks(event: &mut Event, script: &str, target: Option<&str>) -> Opt
 /// returns above it mean: a timezone parsed off the line takes the first
 /// branch and returns before the default is ever reached.
 fn apply_tail_default(event: &mut Event, script: &str, target: &str) {
-    use crate::params::clean_path;
-
     if event.has_value(target) {
         return;
     }
@@ -16580,8 +16413,6 @@ fn apply_tail_default(event: &mut Event, script: &str, target: &str) {
 /// test as well -- `pat.matcher(entry.getKey()).find()` over `/\W+/` -- which
 /// drops every key holding a character a vendor never means as a field name.
 fn try_sentinel_removal_literal(event: &mut Event, script: &str) -> bool {
-    use crate::params::{clean_path, ctx_path_before};
-
     // The map is named inline, bound to a local read from ctx, or handed to a
     // HELPER the script then applies to one path per call.
     let paths = ctx_path_before(script, ".entrySet().removeIf(")
@@ -16760,12 +16591,6 @@ fn remove_if_predicate(script: &str) -> &str {
         .map_or(body, |(predicate, _)| predicate)
 }
 
-/// `if (ctx.<src> != null) { ctx.<dst> = ctx.<src>; }`
-///
-/// Azure's SAML claims arrive under URI keys, so the source is written with a
-/// bracket subscript rather than a dotted path; the destination is a plain
-/// ECS field. Nothing is written when the source is absent, which is what
-/// stops an explicit null propagating into the ECS field.
 /// Read the two ends and the field the direction lands on.
 ///
 /// The helper's own three ranges -- 10.0.0.0/8, 172.16.0.0/12 and
@@ -16867,6 +16692,12 @@ fn parse_branch_copies(script: &str) -> Option<Vec<BranchCopy>> {
 /// compares a field inline. gdacs reads the geometry into a local and tests a
 /// member of it --
 ///
+/// ```painless
+/// def polyGeom = ctx.polygon_geometry;
+/// String polyType = polyGeom.type;
+/// if (polyType == "Polygon") { ... }
+/// ```
+///
 /// -- where the nearest `ctx.` path is `polygon_geometry`, an OBJECT. Guarding
 /// on that compares a map against `"Polygon"` and no branch can ever hold, so
 /// every copy inside was silently dead.
@@ -16905,7 +16736,7 @@ fn resolve_subject(script: &str, expression: &str, depth: u8) -> Option<String> 
     Some(if suffix.is_empty() {
         base
     } else {
-        crate::params::clean_path(&format!("{base}.{suffix}"))
+        clean_path(&format!("{base}.{suffix}"))
     })
 }
 
@@ -16939,7 +16770,6 @@ fn branch_body(rest: &str) -> &str {
     ""
 }
 
-/// `if (ctx.<src> != null) { ctx.<dst> = ctx.<src>; }` pairs, as (dst, src).
 /// Split at the first `=` that ASSIGNS, skipping the comparison operators.
 ///
 /// A guard that says more than `!= null` -- gdacs writes
@@ -16960,6 +16790,11 @@ fn split_assignment_once(text: &str) -> Option<(&str, &str)> {
     None
 }
 
+/// `if (ctx.<src> != null) { ctx.<dst> = ctx.<src>; }` pairs, as (dst, src).
+///
+/// Azure's SAML claims arrive under URI keys, so the source is written with a
+/// bracket subscript rather than a dotted path; the destination is a plain
+/// ECS field.
 fn guarded_copies(body: &str) -> Vec<(String, String)> {
     let mut copies = Vec::new();
     for part in body.split("!= null").skip(1) {
@@ -17816,7 +17651,7 @@ fn parse_millisecond_ladder(script: &str) -> Option<MillisecondLadder> {
     }
 
     Some(MillisecondLadder {
-        root: crate::params::clean_path(root),
+        root: clean_path(root),
         suffixes,
     })
 }
@@ -18733,7 +18568,7 @@ fn parse_contains_ladder(script: &str) -> Option<ContainsLadder> {
         if local != subject_local || source != value_local {
             return None;
         }
-        arms.push((needle.to_string(), crate::params::clean_path(target)));
+        arms.push((needle.to_string(), clean_path(target)));
     }
 
     let subject_expression = declared_expression(script, &subject_local)?;
@@ -18835,7 +18670,7 @@ fn parse_item_slice(expression: &str, local: &str) -> Option<ItemSlice> {
 fn parse_slice_each_item(script: &str) -> Option<SliceEachItem> {
     let (head, tail) = script.split_once(" in ctx.")?;
     let local = head.rsplit_once("for (")?.1.trim();
-    let source = crate::params::clean_path(tail.split(')').next()?);
+    let source = clean_path(tail.split(')').next()?);
 
     // `<bucket>.add(<local>.substring(...));` then `ctx.<target> = <bucket>;`.
     let mut columns = Vec::new();
@@ -18910,7 +18745,7 @@ pub struct CollectColumns {
 fn parse_collect_columns(script: &str) -> Option<CollectColumns> {
     let (head, tail) = script.split_once(" : ctx.")?;
     let local = head.rsplit_once("for (def ")?.1.trim();
-    let source = crate::params::clean_path(tail.split(')').next()?);
+    let source = clean_path(tail.split(')').next()?);
 
     // `<bucket>.add(<local>.<member>)` names the member a bucket collects.
     let mut buckets: Vec<(&str, &str)> = Vec::new();
@@ -19385,8 +19220,6 @@ pub(crate) struct FirstOrSelf {
 }
 
 fn parse_first_or_self(script: &str) -> Option<FirstOrSelf> {
-    use crate::params::clean_path;
-
     let local = script
         .split_once(" instanceof List")?
         .0
@@ -19454,8 +19287,6 @@ fn run_first_or_self(event: &mut Event, pattern: &FirstOrSelf) -> bool {
 /// property: the `foreach` read a map, `{{{_ingest._value.Name}}}` rendered
 /// empty, and the set wrote a field with no name and no value.
 fn parse_wrap_map_in_list(script: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let local = script
         .split_once(" instanceof Map")?
         .0
@@ -19485,15 +19316,6 @@ fn parse_wrap_map_in_list(script: &str) -> Option<String> {
     (bound == assigned && !assigned.is_empty()).then_some(assigned)
 }
 
-/// Read `ctx.<target> = ctx.<source> / <n>;`, with an optional absent-guard.
-///
-/// `aws/ec2_metrics` and `aws/rds` turn a `CloudWatch` percentage into a
-/// fraction in place, and only when the agent has not already written the
-/// fraction itself -- that guard is the whole point there, so it is carried
-/// rather than assumed. cyberarkpas's monitor writes the same fraction to a
-/// DIFFERENT field, spells the divisor `100.0`, and puts no space either side
-/// of the slash; each of those alone was enough to miss it, which is why the
-/// statement is split apart rather than pattern-matched whole.
 /// A divisor literal read as an integer.
 ///
 /// `100` and `100.0` are the same divisor, and Painless allows a type suffix on
@@ -19509,9 +19331,16 @@ pub(crate) fn literal_divisor(text: &str) -> Option<i64> {
     literal.parse::<i64>().ok().filter(|n| *n != 0)
 }
 
+/// Read `ctx.<target> = ctx.<source> / <n>;`, with an optional absent-guard.
+///
+/// `aws/ec2_metrics` and `aws/rds` turn a `CloudWatch` percentage into a
+/// fraction in place, and only when the agent has not already written the
+/// fraction itself -- that guard is the whole point there, so it is carried
+/// rather than assumed. cyberarkpas's monitor writes the same fraction to a
+/// DIFFERENT field, spells the divisor `100.0`, and puts no space either side
+/// of the slash; each of those alone was enough to miss it, which is why the
+/// statement is split apart rather than pattern-matched whole.
 fn parse_guarded_divide(script: &str) -> Option<KnownPattern> {
-    use crate::params::clean_path;
-
     // The same divide written THROUGH A LOCAL, which is `rapid7_insightvm`'s
     // spelling of the rescale `darktrace` writes as a multiply. The statement
     // walk below wants one starting `ctx.`, and a `def` in front of it left
@@ -19871,8 +19700,6 @@ pub(crate) struct ClassifyLadder {
 
 /// Read the subject, the ladder and the trailing writes off the script.
 fn parse_classify_ladder(script: &str) -> Option<ClassifyLadder> {
-    use crate::params::{clean_path, skip_trivia};
-
     let (local, subject) = string_bindings(script).into_iter().next()?;
     let mut rest = skip_trivia(&script[script.find("if (")?..]);
 
@@ -19938,8 +19765,6 @@ fn parse_classify_ladder(script: &str) -> Option<ClassifyLadder> {
 /// The test, the block and the tail of the `if (...) { ... }` at the head of
 /// `text`, or `None` where `text` does not open with one.
 fn split_if(text: &str) -> Option<(&str, &str, &str)> {
-    use crate::params::{balanced, skip_trivia};
-
     let after = text.strip_prefix("if")?;
     let (guard, after) = balanced(skip_trivia(after), '(', ')')?;
     let (block, after) = balanced(skip_trivia(after), '{', '}')?;
@@ -20020,8 +19845,6 @@ pub(crate) struct QuotedKvScan {
 }
 
 fn parse_quoted_kv_scan(script: &str) -> Option<QuotedKvScan> {
-    use crate::params::{clean_path, subject_path};
-
     // The three locals the scanner needs, all of them named in one line.
     if !script.contains("kvStart") || !script.contains("kvSplit") || !script.contains("charAt(") {
         return None;
@@ -20254,8 +20077,6 @@ fn parse_name_strip(script: &str, counter: &str) -> Option<NameStrip> {
 }
 
 fn parse_parameter_fan_out(script: &str) -> Option<ParameterFanOut> {
-    use crate::params::clean_path;
-
     // The loop counts an index over a list's length, which is what separates
     // this from every enhanced-for pattern.
     let head = script.split_once("for (int ")?.1;
@@ -20456,8 +20277,6 @@ fn run_parameter_fan_out(event: &mut Event, pattern: &ParameterFanOut) -> bool {
 /// unread cost 1,968 fields on 54 events. Count is not value: the loop forms
 /// are a hundred times more common and worth a fraction of this.
 fn parse_put_all(script: &str) -> Option<MergeMapUp> {
-    use crate::params::{clean_path, subject_path};
-
     // A loop spells the merge out and is the other function's business.
     if script.contains("for (") {
         return None;
@@ -20486,8 +20305,6 @@ fn parse_put_all(script: &str) -> Option<MergeMapUp> {
 }
 
 fn parse_merge_map_up(script: &str) -> Option<MergeMapUp> {
-    use crate::params::{clean_path, ctx_path_before};
-
     // The loop names both locals: the entry it binds, and the map it walks.
     // Two spellings of one operation -- `m.entrySet()` reaching members
     // through `getKey`, and `new ArrayList(m.keySet())` subscripting instead.
@@ -20763,8 +20580,6 @@ pub(crate) struct EqualsLiteralFlag {
 }
 
 fn parse_equals_literal_flag(script: &str) -> Option<EqualsLiteralFlag> {
-    use crate::params::clean_path;
-
     // Two statements and a trailing newline; anything longer is a different
     // script that happens to compare against a literal somewhere.
     if script.split(';').filter(|s| !s.trim().is_empty()).count() > 2 {
@@ -20831,8 +20646,6 @@ pub(crate) struct RecordLookup {
 /// These scripts bind a subtree to a local before looping over it, so the
 /// table's real path is two or three `def`s away from the `for`.
 fn resolve_local_path(script: &str, expr: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     let mut expr = desubscript(expr.trim());
     // Bounded: a `def` that refers to itself would otherwise spin.
     for _ in 0..8 {
@@ -20874,8 +20687,6 @@ fn desubscript(expr: &str) -> String {
 
 /// `for (def i : <list>) { if (i.<key> == <subject>) { <target> = i.<value>; } }`
 fn parse_record_lookup(script: &str) -> Option<RecordLookup> {
-    use crate::params::{balanced, clean_path};
-
     let (head, rest) = script.split_once(" : ")?;
     let item = head.rsplit_once("def ")?.1.trim();
     let (table, after) = rest.split_once(')')?;
@@ -21038,7 +20849,7 @@ fn table_guarded_lookup(script: &str, rest: &str, name: &str) -> Option<(String,
     Some((
         source,
         lowered,
-        crate::params::clean_path(assignment.rsplit_once("ctx.")?.1.trim()),
+        clean_path(assignment.rsplit_once("ctx.")?.1.trim()),
     ))
 }
 
@@ -21069,7 +20880,7 @@ fn result_guarded_lookup(script: &str, name: &str) -> Option<(String, bool, Stri
     Some((
         source,
         lowered,
-        crate::params::clean_path(assignment.rsplit_once("ctx.")?.1.trim()),
+        clean_path(assignment.rsplit_once("ctx.")?.1.trim()),
     ))
 }
 
@@ -21088,10 +20899,7 @@ fn local_ctx_path(expression: &str) -> Option<(String, bool)> {
         .strip_suffix(".toLowerCase()")
         .map_or((value, false), |bare| (bare, true));
     let path = crate::params::subject_path(value);
-    Some((
-        crate::params::clean_path(path.strip_prefix("ctx.")?),
-        lowered,
-    ))
+    Some((clean_path(path.strip_prefix("ctx.")?), lowered))
 }
 
 fn run_local_map_lookup(event: &mut Event, pattern: &LocalMapLookup) -> bool {
@@ -21117,8 +20925,6 @@ fn run_local_map_lookup(event: &mut Event, pattern: &LocalMapLookup) -> bool {
 /// `for (v in ctx.<path>)`, and `for (def v : <list>)` where the list is
 /// either a `ctx.` path or a local bound to one above the loop.
 fn loop_head(script: &str) -> Option<(String, String, &str)> {
-    use crate::params::clean_path;
-
     if let Some((head, rest)) = script.split_once(" in ctx") {
         let var = head.rsplit_once('(')?.1.trim().to_string();
         let (source, after) = rest.split_once(')')?;
@@ -21146,8 +20952,6 @@ fn loop_head(script: &str) -> Option<(String, String, &str)> {
 
 /// The `ctx.` list a local walked by a loop was bound to.
 fn bound_list(script: &str, local: &str) -> Option<String> {
-    use crate::params::{clean_path, subject_path};
-
     if local.is_empty() || !local.chars().all(|c| c.is_alphanumeric() || c == '_') {
         return None;
     }
@@ -21174,8 +20978,6 @@ fn bound_list(script: &str, local: &str) -> Option<String> {
 /// `ctx.<target> = <local>;` after the loop. The name must match whole, or
 /// `names` would answer for `country_names`.
 fn assigned_to_ctx(script: &str, local: &str) -> Option<String> {
-    use crate::params::clean_path;
-
     if local.is_empty() || !local.chars().all(|c| c.is_alphanumeric() || c == '_') {
         return None;
     }
@@ -21270,8 +21072,6 @@ fn guard_path(arm: &str) -> String {
 /// `for (v in ctx.<list>) { if (v.<member> != null && !v.<member>.isEmpty())
 /// { ... ctx.<target>.add(...) } }`
 fn parse_collect_from_list(script: &str) -> Option<CollectFromList> {
-    use crate::params::{balanced, clean_path};
-
     let (var, source, after) = loop_head(script)?;
     let var = var.as_str();
     if var.is_empty() || source.is_empty() {
@@ -21435,8 +21235,6 @@ fn run_collect_from_list(event: &mut Event, pattern: &CollectFromList) -> bool {
 }
 
 fn parse_nest_under(script: &str) -> Option<NestUnder> {
-    use crate::params::{clean_path, subject_path};
-
     // `def dict = ['result': new HashMap()];` names the local and the member.
     let (head, rest) = script.split_once(": new HashMap()]")?;
     let (head, member) = head.rsplit_once("['")?;
@@ -21510,8 +21308,6 @@ pub(crate) struct PositionInList {
 }
 
 fn parse_position_in_list(script: &str) -> Option<PositionInList> {
-    use crate::params::{balanced, clean_path, literal_writes, skip_trivia};
-
     // `def evs = ctx.json.events;` and then `def ts = ctx.json.timestamp;`.
     let (head, rest) = script.split_once(" = ctx.")?;
     let items = head.rsplit(' ').next()?.trim().to_string();
@@ -21604,8 +21400,6 @@ pub(crate) struct SplitFirstLabel {
 }
 
 fn parse_split_first_label(script: &str) -> Option<SplitFirstLabel> {
-    use crate::params::{clean_path, ctx_path_before};
-
     let (bound, rest) = script.split_once(".splitOnToken(")?;
     let separator = quoted_first(rest)?;
     let source = clean_path(
@@ -21673,8 +21467,6 @@ pub(crate) struct MapEntryToBoolean {
 }
 
 fn parse_map_entry_to_boolean(script: &str) -> Option<MapEntryToBoolean> {
-    use crate::params::clean_path;
-
     let (head, rest) = script.split_once(" = ctx.")?;
     let local = head.rsplit(['\n', ';', ' ']).next()?.trim();
     let parent = clean_path(rest.split([';', '\n']).next()?.trim());
@@ -21755,8 +21547,6 @@ pub(crate) struct HashesByLength {
 }
 
 fn parse_hashes_by_length(script: &str) -> Option<HashesByLength> {
-    use crate::params::{balanced, clean_path, skip_trivia, subject_path};
-
     // The helper's declaration names all three of the locals its body spells.
     let declaration = script.split_once("void ")?.1;
     let open = declaration.find('(')?;
@@ -21860,8 +21650,6 @@ pub(crate) struct UnreservedKeyPayload {
 }
 
 fn parse_unreserved_key_payload(script: &str) -> Option<UnreservedKeyPayload> {
-    use crate::params::{balanced, clean_path, skip_trivia};
-
     // The envelope, and the local the rest of the script spells it as.
     let (head, tail) = script.split_once(" = ctx.")?;
     let doc_local = head.rsplit(['\n', ';', ' ']).next()?.trim();
@@ -22419,8 +22207,6 @@ pub(crate) struct ListFold {
 /// script folding one list into another field's value is a different one and is
 /// declined rather than half-read.
 fn parse_list_fold(script: &str) -> Option<ListFold> {
-    use crate::params::clean_path;
-
     let (guarded, caught) = script.split_once("catch (Exception")?;
     let body = guarded.split_once("try {")?.1;
 
@@ -22831,8 +22617,6 @@ fn tighten(script: &str) -> String {
 
 /// Read the source, the target, the separator and the weighted units, or decline.
 fn parse_duration_from_unit_tokens(script: &str) -> Option<DurationFromUnitTokens> {
-    use crate::params::{clean_path, ctx_path_between};
-
     let source = ctx_path_between(script, "= ctx.", ".toString()")?;
 
     // `String[] <list> = <text>.splitOnToken('<sep>');`
@@ -23018,8 +22802,6 @@ fn outside_quotes(text: &str, wanted: char) -> bool {
 /// element is a step in something larger, and reproducing the step alone would
 /// claim the script and drop the rest of it in silence.
 fn parse_split_element(script: &str) -> Option<SplitElement> {
-    use crate::params::clean_path;
-
     let statement = script.trim().trim_end_matches(';').trim();
     if outside_quotes(statement, ';') || statement.contains('\n') {
         return None;
@@ -23091,7 +22873,9 @@ fn run_split_element(event: &mut Event, pattern: &SplitElement) -> bool {
 /// names the matchers it triggers -- a decision that never changes for a given
 /// script, which is why [`crate::plan::PainlessPlan`] makes it once
 /// per call site. `run_known_pattern` then runs one matcher against one event.
-/// This entry point does both per call, for callers without a plan.
+/// This entry point does both per call, for callers without a plan, and is
+/// built for the script tests only.
+#[cfg(any(test, dfe_script_tests))]
 pub fn try_known_painless(event: &mut Event, script: &str) -> bool {
     let normalised = normalise(script);
     known_patterns(&normalised)
@@ -23634,7 +23418,7 @@ fn shallow_prune_root(normalised: &str) -> Option<String> {
         return None;
     }
     let root = match receiver.strip_prefix("ctx.") {
-        Some(path) => crate::params::clean_path(path),
+        Some(path) => clean_path(path),
         None => crate::params::ctx_locals(normalised)
             .into_iter()
             .find(|(name, _)| name == receiver)
@@ -23693,7 +23477,7 @@ fn stack_prune_root(normalised: &str) -> Option<String> {
     if root.is_empty() {
         return Some(String::new());
     }
-    let root = crate::params::clean_path(root.trim_start_matches(['?', '.']));
+    let root = clean_path(root.trim_start_matches(['?', '.']));
     (!root.is_empty()
         && root
             .chars()
@@ -23710,8 +23494,8 @@ fn stack_prune_root(normalised: &str) -> Option<String> {
 /// nothing could ever run. The runner walks the list until a matcher returns
 /// true, which reproduces the old chain exactly minus the per-event scans.
 ///
-/// The trigger order is load-bearing; each comment that says why a branch sits
-/// where it does travelled here with it.
+/// The trigger order decides which matcher claims a script, so each comment
+/// says why a branch sits where it does.
 #[allow(clippy::too_many_lines)] // A transliteration of the dispatch ladder; splitting it would hide the order.
 pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     let mut patterns = Vec::new();
@@ -23740,7 +23524,7 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         && let Some(source) = normalised
             .split_once("(int) (ctx.")
             .and_then(|(_, rest)| rest.split_once(" *"))
-            .map(|(path, _)| crate::params::clean_path(path))
+            .map(|(path, _)| clean_path(path))
     {
         patterns.push(KnownPattern::SecondsToSpan(source));
         return patterns;
@@ -24456,7 +24240,7 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         {
             patterns.push(KnownPattern::DropEmpty {
                 policy: DropPolicy::read(normalised),
-                root: Some(crate::params::clean_path(root)),
+                root: Some(clean_path(root)),
                 fills,
             });
             return patterns;
@@ -24572,9 +24356,7 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
             .rfind("ctx.")
             .map(|s| &normalised[s + 4..at])
     {
-        patterns.push(KnownPattern::ResourcesRenameDedup(
-            crate::params::clean_path(source),
-        ));
+        patterns.push(KnownPattern::ResourcesRenameDedup(clean_path(source)));
         return patterns;
     }
 
@@ -24832,9 +24614,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         && let Some(at) = normalised.find(".entrySet()")
         && let Some(start) = normalised[..at].rfind("ctx.")
     {
-        patterns.push(KnownPattern::KeysStripWhitespace(
-            crate::params::clean_path(&normalised[start + 4..at]),
-        ));
+        patterns.push(KnownPattern::KeysStripWhitespace(clean_path(
+            &normalised[start + 4..at],
+        )));
         return patterns;
     }
 
@@ -25504,14 +25286,6 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         return patterns;
     }
 
-    // Pattern: a base timestamp plus a duration whose LAST CHARACTER is the
-    // unit. Ahead of the two matchers whose triggers this script's text
-    // satisfies by coincidence: `JoinOptional` below counts two `String `
-    // declarations and an `else if`, which the `ti_abusech` interval streams
-    // spell exactly; `GuardedCopy` further down claims anything with
-    // `!= null` and then walks THIS partially -- deciding the unit ladder on a
-    // local it cannot resolve, taking the else arm, and writing the vendor's
-    // "invalid duration" message onto every event while writing no expiry.
     // Pattern: ti_misp's spelling of the same window -- an epoch base, the
     // LATER of two, and a flag saying it has already passed. Ahead of
     // `IocExpiry`, which declines it (its bases are locals, not ctx paths) and
@@ -25528,6 +25302,14 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         return patterns;
     }
 
+    // Pattern: a base timestamp plus a duration whose LAST CHARACTER is the
+    // unit. Ahead of the two matchers whose triggers this script's text
+    // satisfies by coincidence: `JoinOptional` below counts two `String `
+    // declarations and an `else if`, which the `ti_abusech` interval streams
+    // spell exactly; `GuardedCopy` further down claims anything with
+    // `!= null` and then walks THIS partially -- deciding the unit ladder on a
+    // local it cannot resolve, taking the else arm, and writing the vendor's
+    // "invalid duration" message onto every event while writing no expiry.
     if normalised.contains("plusDays(")
         && normalised.contains("plusHours(")
         && normalised.contains("plusMinutes(")
@@ -25752,9 +25534,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // `event.action` and nothing else. Ahead of `AppendEach`, whose arm is a
     // HARD STOP: doppler's classifier splits the action and then appends to two
     // lists, so it reaches that arm, `parse_append_each` declines it, and the
-    // `return` discards the whole script -- which is why it read `binding: []`
-    // rather than falling through to anything. Both triggers here are
-    // properties the parse requires anyway, so neither widens what it claims.
+    // `return` discards the whole script instead of falling through to a later
+    // arm. Both triggers here are properties the parse requires anyway, so
+    // neither widens what it claims.
     if normalised.contains(".splitOnToken(")
         && normalised.contains("new ArrayList()")
         && let Some(pattern) = parse_category_from_action(normalised)
@@ -25769,9 +25551,8 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // ABOVE the append arm below, whose `return patterns;` is a hard stop: the
     // merge spells `combined.add(` with an `instanceof Map` ahead of it, so
     // that arm claims it, `parse_append_each` declines, and the script binds to
-    // NOTHING. That is what the one call site read in the static census before
-    // this arm existed. The helper's own declaration is the trigger, which no
-    // other script in the tree spells, and the parse of its body decides.
+    // NOTHING. The helper's own declaration is the trigger, which no other
+    // script in the tree spells, and the parse of its body decides.
     if normalised.contains("def mergeListOfMaps(")
         && let Some(pattern) = parse_list_of_maps_merge(normalised)
     {
@@ -25839,9 +25620,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     }
 
     // Pattern: a value map written out as an if/else-if chain over one field.
-    // Now actually guarded by the parse, which the comment here used to claim
-    // while the code matched on `contains` alone and took 91 sites it never
-    // applied. No `return`, so declining changes nothing at run time.
+    // Guarded by the parse, not by the `contains` alone, which would claim
+    // sites it never applies. No `return`, so declining changes nothing at run
+    // time.
     if normalised.contains("else if (")
         && let Some(pattern) = parse_literal_value_map(normalised)
     {
@@ -26402,9 +26183,8 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // Pattern: copy one field to another when the source is set.
     //
     // Gated on the two reads the runner actually has: a tree holding at least
-    // one write, or the single-copy fallback.
-    //
-    // On `!= null` alone it claimed 112 sites it could do nothing with.
+    // one write, or the single-copy fallback. A bare `!= null` would claim
+    // scripts the runner can do nothing with.
     if normalised.contains("!= null") && !normalised.contains("for (") {
         let literals = Program::parse(normalised);
         if literals.can_write() || parse_single_copy(normalised).is_some() {
@@ -26420,8 +26200,7 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // BEFORE `PlainAssignments`, which shadows it: that walk's right-hand-side
     // grammar has no concatenation, so the assignment reads as an EMPTY block,
     // `is_whole()` still answers true, and the ladder returns on a matcher that
-    // then writes nothing -- which is why both scripts read `ran 0` in the
-    // runtime reach dump. Every narrower arm above keeps first refusal.
+    // then writes nothing. Every narrower arm above keeps first refusal.
     if normalised.contains('+')
         && let Some(pattern) = parse_concat_assignment(normalised)
     {
@@ -26508,11 +26287,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     }
 
     // Pattern: a value cut at the Nth separator counted from its END, the
-    // prefix kept -- gigamon's DNS subdomain. LAST, because nothing above
-    // claims it today (`binding: []` in the static census, `ran 0` in the
-    // runtime reach dump) and a reader placed here can only take what nothing
-    // else took. The trigger is the helper's own declaration, and the parse is
-    // what decides.
+    // prefix kept -- gigamon's DNS subdomain. LAST, so a reader placed here can
+    // only take what nothing above took. The trigger is the helper's own
+    // declaration, and the parse is what decides.
     if normalised.contains(".charAt(")
         && normalised.contains(".substring(")
         && let Some(pattern) = crate::nth_separator::parse_nth_separator_prefix(normalised)
@@ -26580,9 +26357,8 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     }
 
     // Pattern: named epoch fields rescaled to milliseconds by magnitude, which
-    // every cloudflare stream runs ahead of a `UNIX_MS` date processor. All
-    // ten spellings in the tree read `binding: []` before this arm, so it
-    // shadows nothing.
+    // every cloudflare stream runs ahead of a `UNIX_MS` date processor. No
+    // script above claims these spellings, so this arm shadows nothing.
     if normalised.contains("(long)(1e18)")
         && let Some(pattern) = parse_epoch_to_millis(normalised)
     {
@@ -26605,7 +26381,7 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // Pattern: the same rescale on a ladder the SCRIPT spells, over the fields
     // it names -- cisco_ise's TACACS+ accounting times and trend_micro's
     // network_activity event time. Last, so it takes only a script nothing
-    // above took; both spellings read `binding: []` before this arm.
+    // above took.
     if normalised.contains("Long.parseLong(")
         && let Some(pattern) = parse_epoch_rungs(normalised)
     {
@@ -26614,8 +26390,7 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     }
 
     // Pattern: one trailing character cut off every member of a list. Last, so
-    // it takes only a script nothing above took; both spellings in the tree read
-    // `binding: []` before this arm.
+    // it takes only a script nothing above took.
     if normalised.contains(".charAt(")
         && let Some(pattern) = parse_trim_list_suffix(normalised)
     {
@@ -26635,12 +26410,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     }
 
     // Pattern: fields copied into whichever destination the action names, the
-    // arm picked by membership in a literal vocabulary. LAST in the ladder,
-    // which is where the script this was written for already ended up:
-    // instrumenting all 233 `return patterns;` sites showed none of them fires
-    // for it, so this arm claims only what nothing above it claimed. Both
-    // triggers are properties the parse requires anyway, so neither widens what
-    // it takes.
+    // arm picked by membership in a literal vocabulary. LAST in the ladder, so
+    // this arm claims only what nothing above it claimed. Both triggers are
+    // properties the parse requires anyway, so neither widens what it takes.
     if normalised.contains("].contains(")
         && normalised.contains(".put(")
         && let Some(pattern) = parse_vocabulary_branch_copies(normalised)
@@ -26701,10 +26473,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         return patterns;
     }
 
-    // The three below sit LAST for the same measured reason: each of their
-    // scripts reaches the end of the ladder today -- `binding: []` in the static
-    // census -- and the only two arms that can return an EMPTY list once their
-    // trigger holds are gated on `.add(` and `.replace(`. `MemberTags` does
+    // The three below sit LAST for the same reason: each of their scripts
+    // reaches the end of the ladder, and the only two arms that can return an
+    // EMPTY list once their trigger holds are gated on `.add(` and `.replace(`. `MemberTags` does
     // spell `.add(`, and that arm asks for a `.splitOnToken(` or an
     // `instanceof Map` BEFORE it, which none of these scripts carries. Each
     // parse demands the WHOLE script, so no text can satisfy two of them and
@@ -26741,9 +26512,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     }
 
     // Pattern: a member of every record in a list moved to a new name, gated on
-    // the value's runtime type. Last for the reason the three above are: both
-    // its scripts read `binding: []`, and neither spells the `.add(` or
-    // `.replace(` the two emptying arms are gated on. The parse demands every
+    // the value's runtime type. Last for the reason the three above are:
+    // neither of its scripts spells the `.add(` or `.replace(` the two emptying
+    // arms are gated on. The parse demands every
     // guarded block in the walk, so a walk doing anything else declines whole.
     if normalised.contains(" instanceof ")
         && normalised.contains(".containsKey(")
@@ -26977,6 +26748,89 @@ impl KnownPattern {
     }
 }
 
+/// Rebuild the map at `source` with every key's whitespace removed.
+fn run_keys_strip_whitespace(event: &mut Event, source: &str) -> bool {
+    if let Some(Value::Object(entries)) = event.get(source).cloned() {
+        let mut rebuilt = Map::new();
+        for (key, value) in entries {
+            let stripped: String = key.chars().filter(|c| !c.is_whitespace()).collect();
+            rebuilt.insert(stripped, value);
+        }
+        let _ = event.set(source, Value::Object(rebuilt));
+    }
+    true
+}
+
+/// Copy the map at `source` to `target` with its keys snake-cased.
+fn run_snake_key_map_copy(event: &mut Event, source: &str, target: &str) -> bool {
+    if let Some(Value::Object(entries)) = event.get(source).cloned() {
+        let mut rebuilt = Map::new();
+        for (key, value) in entries {
+            // The helper breaks a word only where a lowercase run
+            // meets an uppercase one, so `memorySizeMB` becomes
+            // `memory_size_mb` and not `memory_size_m_b`.
+            rebuilt.insert(to_snake_case(&key, SnakeRule::OnWordBreak), value);
+        }
+        let _ = event.set(target, Value::Object(rebuilt));
+    }
+    true
+}
+
+/// Strip one pair of enclosing angle brackets from each scalar and each list
+/// element at the named paths.
+fn run_strip_angle_pairs(event: &mut Event, scalars: &[String], lists: &[String]) -> bool {
+    let strip = |text: &str| {
+        text.strip_prefix('<')
+            .and_then(|t| t.strip_suffix('>'))
+            .map(str::to_string)
+    };
+    for path in scalars {
+        if let Some(stripped) = event.get_str(path).and_then(strip) {
+            let _ = event.set(path, json!(stripped));
+        }
+    }
+    for path in lists {
+        if let Some(Value::Array(items)) = event.get(path).cloned() {
+            let rebuilt: Vec<Value> = items
+                .into_iter()
+                .map(|item| match item.as_str().and_then(strip) {
+                    Some(stripped) => Value::String(stripped),
+                    None => item,
+                })
+                .collect();
+            let _ = event.set(path, Value::Array(rebuilt));
+        }
+    }
+    true
+}
+
+/// Wrap each guarded source value in a one-element list at its target.
+fn run_wrap_value_in_list(event: &mut Event, wraps: &[ValueWrap]) -> bool {
+    for wrap in wraps {
+        let Some(value) = event.get(&wrap.source) else {
+            continue;
+        };
+        if !wrap.guards.admits(value) {
+            continue;
+        }
+        let wrapped = Value::Array(vec![value.clone()]);
+        let _ = event.set(&wrap.target, wrapped);
+        if wrap.remove_source {
+            event.remove(&wrap.source);
+        }
+    }
+    true
+}
+
+/// Wrap the map at `path` in a one-element list, leaving any other value alone.
+fn run_wrap_map_in_list(event: &mut Event, path: &str) -> bool {
+    if let Some(Value::Object(_)) = event.get(path) {
+        let held = event.get(path).cloned().unwrap_or(Value::Null);
+        let _ = event.set(path, Value::Array(vec![held]));
+    }
+    true
+}
+
 /// Run one matcher branch against one event.
 ///
 /// Returns whether the script counts as HANDLED, with each branch's semantics
@@ -27151,55 +27005,13 @@ pub(crate) fn run_known_pattern(
         }
         KnownPattern::CategoryTypeLadder(arms) => run_category_type_ladder(event, arms),
         KnownPattern::CategoryFromAction(pattern) => run_category_from_action(event, pattern),
-        KnownPattern::KeysStripWhitespace(source) => {
-            if let Some(Value::Object(entries)) = event.get(source).cloned() {
-                let mut rebuilt = Map::new();
-                for (key, value) in entries {
-                    let stripped: String = key.chars().filter(|c| !c.is_whitespace()).collect();
-                    rebuilt.insert(stripped, value);
-                }
-                let _ = event.set(source, Value::Object(rebuilt));
-            }
-            true
-        }
+        KnownPattern::KeysStripWhitespace(source) => run_keys_strip_whitespace(event, source),
         KnownPattern::RewriteKeys(pattern) => rewrite_keys(event, pattern),
         KnownPattern::SnakeKeyMapCopy { source, target } => {
-            if let Some(Value::Object(entries)) = event.get(source).cloned() {
-                let mut rebuilt = Map::new();
-                for (key, value) in entries {
-                    // The helper breaks a word only where a lowercase run
-                    // meets an uppercase one, so `memorySizeMB` becomes
-                    // `memory_size_mb` and not `memory_size_m_b`.
-                    rebuilt.insert(to_snake_case(&key, SnakeRule::OnWordBreak), value);
-                }
-                let _ = event.set(target, Value::Object(rebuilt));
-            }
-            true
+            run_snake_key_map_copy(event, source, target)
         }
         KnownPattern::StripAnglePairs { scalars, lists } => {
-            let strip = |text: &str| {
-                text.strip_prefix('<')
-                    .and_then(|t| t.strip_suffix('>'))
-                    .map(str::to_string)
-            };
-            for path in scalars {
-                if let Some(stripped) = event.get_str(path).and_then(strip) {
-                    let _ = event.set(path, json!(stripped));
-                }
-            }
-            for path in lists {
-                if let Some(Value::Array(items)) = event.get(path).cloned() {
-                    let rebuilt: Vec<Value> = items
-                        .into_iter()
-                        .map(|item| match item.as_str().and_then(strip) {
-                            Some(stripped) => Value::String(stripped),
-                            None => item,
-                        })
-                        .collect();
-                    let _ = event.set(path, Value::Array(rebuilt));
-                }
-            }
-            true
+            run_strip_angle_pairs(event, scalars, lists)
         }
         KnownPattern::NameValueFold {
             source,
@@ -27272,22 +27084,7 @@ pub(crate) fn run_known_pattern(
             separator,
             target,
         } => run_token_count(event, source, separator, target),
-        KnownPattern::WrapValueInList(wraps) => {
-            for wrap in wraps {
-                let Some(value) = event.get(&wrap.source) else {
-                    continue;
-                };
-                if !wrap.guards.admits(value) {
-                    continue;
-                }
-                let wrapped = Value::Array(vec![value.clone()]);
-                let _ = event.set(&wrap.target, wrapped);
-                if wrap.remove_source {
-                    event.remove(&wrap.source);
-                }
-            }
-            true
-        }
+        KnownPattern::WrapValueInList(wraps) => run_wrap_value_in_list(event, wraps),
         KnownPattern::ListOfMapsMerge(pattern) => run_list_of_maps_merge(event, pattern),
         KnownPattern::LastElement { array, target } => {
             if let Some(Value::Array(items)) = event.get(array)
@@ -27447,13 +27244,7 @@ pub(crate) fn run_known_pattern(
         KnownPattern::FlagsPresent(pattern) => run_flags_present(event, pattern),
         KnownPattern::ZipLists(pattern) => run_zip_lists(event, pattern),
         KnownPattern::FirstOrSelf(pattern) => run_first_or_self(event, pattern),
-        KnownPattern::WrapMapInList(path) => {
-            if let Some(Value::Object(_)) = event.get(path) {
-                let held = event.get(path).cloned().unwrap_or(Value::Null);
-                let _ = event.set(path, Value::Array(vec![held]));
-            }
-            true
-        }
+        KnownPattern::WrapMapInList(path) => run_wrap_map_in_list(event, path),
         KnownPattern::GuardedDivide {
             target,
             source,
@@ -27592,8 +27383,6 @@ pub(crate) struct EmailSplit {
 /// writes BOTH `user.*` and `source.user.*`, which cost it `user.name` on 437
 /// of its 543 events and `related.hosts` with it.
 fn parse_email_split(script: &str) -> Option<EmailSplit> {
-    use crate::params::{clean_path, ctx_path_before};
-
     let source = ctx_path_before(script, ".splitOnToken(")?;
     let mut split = EmailSplit {
         source,
@@ -27651,8 +27440,6 @@ fn parse_email_split(script: &str) -> Option<EmailSplit> {
 
 /// The list an `<path>.add(<local>[<n>])` statement appends one half to.
 fn parse_split_append(statement: &str) -> Option<(String, usize)> {
-    use crate::params::clean_path;
-
     let (lhs, rhs) = statement.split_once(".add(")?;
     let target = lhs
         .rsplit(['\n', '{', '}'])
@@ -27843,8 +27630,6 @@ fn try_azure_category_to_event_type(event: &mut Event) -> bool {
 /// script with their own prefix -- so platformlogs had its category written
 /// under activitylogs, where nothing downstream reads it.
 fn try_azure_event_category(event: &mut Event, script: &str) -> bool {
-    use crate::params::ctx_path_before;
-
     let Some(prefix) = ctx_path_before(script, ".event_category") else {
         return false;
     };
@@ -27883,7 +27668,7 @@ fn try_replace_dots_in_keys(event: &mut Event, script: &str) -> bool {
         let before = &script[..keyset_pos];
         if let Some(ctx_pos) = before.rfind("ctx.") {
             let path = &before[ctx_pos + 4..];
-            path.replace("?.", ".").replace('?', "")
+            clean_path(path)
         } else {
             return false;
         }
@@ -27941,7 +27726,6 @@ fn snake_rule_of(script: &str) -> SnakeRule {
     SnakeRule::BeforeEveryUpper
 }
 
-/// Try to extract a target field from a Painless script like `ctx.field_name`.
 /// The container a `keysToSnakeCase` script actually converts.
 ///
 /// [`extract_target_field`] looks for a bare `ctx.` line and skips any holding
@@ -27984,6 +27768,7 @@ fn snake_case_target(script: &str) -> Option<String> {
     target
 }
 
+/// Try to extract a target field from a Painless script like `ctx.field_name`.
 fn extract_target_field(script: &str) -> Option<String> {
     // Look for patterns like ctx.okta.request or ctx.field
     for line in script.lines() {
@@ -27994,7 +27779,7 @@ fn extract_target_field(script: &str) -> Option<String> {
                 .trim_end_matches(';')
                 .trim();
             if !field.is_empty() && !field.contains(' ') {
-                return Some(field.replace("?.", ".").replace('?', ""));
+                return Some(clean_path(field));
             }
         }
     }

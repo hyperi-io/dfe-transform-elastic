@@ -12,19 +12,6 @@ pub enum Error {
     #[error("unknown source '{0}' -- no transform registered")]
     UnknownSource(String),
 
-    /// A batch payload was not valid JSON.
-    #[error("payload parse failed: {0}")]
-    Parse(String),
-
-    /// A transform returned an error for an event.
-    #[error("transform '{transform}' failed: {message}")]
-    Transform {
-        /// Name of the transform that failed.
-        transform: String,
-        /// Underlying message.
-        message: String,
-    },
-
     /// The Kafka transport failed.
     #[error("transport: {0}")]
     Transport(String),

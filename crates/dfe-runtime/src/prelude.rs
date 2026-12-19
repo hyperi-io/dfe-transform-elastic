@@ -8,18 +8,16 @@
 
 pub use crate::error::{Result, TransformError};
 pub use crate::event::Event;
-pub use crate::transform::{Transform, TransformChain, TransformResult};
+pub use crate::transform::{Transform, TransformResult};
 
 pub use serde_json::{Map, Value, json};
-
-pub use chrono::{DateTime, FixedOffset, NaiveDateTime, Utc};
 
 // Compiled once per process, then looked up once per call site. A
 // `#[macro_export]` macro sits at its own crate's root, so these come from the
 // three crates that define them rather than one.
 pub use crate::{cached_csv, cached_dissect, cached_grok, cached_grok_mapped};
 pub use dfe_core::cached_regex;
-pub use dfe_painless::{cached_painless, cached_params, cached_script, compiled_painless};
+pub use dfe_painless::{cached_params, cached_script, compiled_painless};
 
 pub use crate::grok_cache::{extract_first_match, extract_first_match_traced};
 
@@ -109,9 +107,6 @@ pub use crate::painless_threat_artifacts::{ThreatArtifacts, run_threat_artifacts
 pub use crate::painless_time_order_flag::{TimeOrderFlag, time_order_flag};
 pub use crate::painless_totals::{SumTotals, Total, sum_totals};
 pub use crate::painless_typed_member_rename::{MemberType, TypedMemberRename, typed_member_rename};
-// `lookup_normalise` is NOT here: it now takes the call site's parsed literal
-// tail, which is a runtime detail rather than something a generator resolves.
-pub use crate::painless_params::{Fold, LookupNormaliseScript};
 
 pub use crate::date_formats::{parse_date, parse_date_out};
 
@@ -119,9 +114,9 @@ pub use crate::codegen_api::{
     RegisteredDomainResult, append_templated, community_id_v1, condition_eq, convert_value,
     csv_close_quote_gap, dot_expand, fingerprint_default, fingerprint_with, foreach_array,
     geoip_lookup, gsub_field, html_strip, ip_in_networks, join_values, kv_put, map_strings,
-    painless_exec, painless_exec_params, parse_json_field, parse_json_field_to_root,
-    parse_json_str, parse_user_agent, registered_domain_lookup, remove_templated, resolve_path,
-    set_templated, sort_values, uri_parts, url_decode,
+    parse_json_field, parse_json_field_to_root, parse_json_str, parse_user_agent,
+    registered_domain_lookup, remove_templated, resolve_path, set_templated, sort_values,
+    uri_parts, url_decode,
 };
 
 pub use crate::painless_helpers::{

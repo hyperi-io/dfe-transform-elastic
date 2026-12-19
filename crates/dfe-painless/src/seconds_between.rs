@@ -70,7 +70,6 @@ fn declaration(statement: &str) -> Option<(&str, &str)> {
         .then_some((name, value))
 }
 
-/// A `ctx.<path>` term as a dotted path, declining a call or a subscript.
 /// The value bound to `local`, from a list of `(local, value)` pairs.
 fn bound_to(pairs: &[(String, String)], local: &str) -> Option<String> {
     pairs

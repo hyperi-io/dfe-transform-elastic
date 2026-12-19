@@ -183,7 +183,6 @@ classDiagram
         FieldNotFound
         TypeMismatch
         ParseError
-        ProcessorError
     }
     Transform --> Event : mutates
     Transform --> TransformResult : returns
@@ -193,7 +192,7 @@ classDiagram
 *Figure 2. L4 Detail -- Event and Transform types. The enumerations list the main variants, not all of them.* Up: [L4 Detail -- Transform](transform.md).
 
 - The map under `serde_json::Value` is an `IndexMap`, because `preserve_order` is on. Elasticsearch's ingest documents keep insertion order, and parity rests on it.
-- `Event::from_bytes` parses with `serde_json`, not simd-json. Getting a `serde_json::Value` out of simd-json builds two trees for one document, and `crates/dfe-runtime/benches/json_parse.rs` shows it slower.
+- `Event::from_json` parses with `serde_json`, not simd-json. Getting a `serde_json::Value` out of simd-json builds two trees for one document, and `crates/dfe-runtime/benches/json_parse.rs` shows it slower.
 
 ## Scaling and failure
 

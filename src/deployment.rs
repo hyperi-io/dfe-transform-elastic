@@ -574,15 +574,18 @@ mod tests {
         }
     }
 
-    /// The shipped config must also be one `Config::load` accepts through the
+    /// The shipped config must also be one `load_typed` accepts through the
     /// `--config` path, which is stricter than deserialising it.
     #[test]
     fn the_shipped_config_survives_the_config_file_path() {
         let dir = tempfile::tempdir().expect("temp dir");
         let path = dir.path().join("config.yaml");
         std::fs::write(&path, default_config_yaml()).expect("write config");
-        crate::config::Config::load(Some(path.to_str().expect("utf-8 path")))
-            .expect("the shipped config must load through --config");
+        scalo::config::load_typed::<crate::config::Config>(
+            Some(path.to_str().expect("utf-8 path")),
+            crate::config::ENV_PREFIX,
+        )
+        .expect("the shipped config must load through --config");
     }
 
     /// The catalogue's enumeration is what an operator reads before writing a

@@ -37,10 +37,7 @@ dfe-transforms-symantec = { workspace = true }
 dfe-transforms-sysdig-traefik = { workspace = true }
 dfe-transforms-trellix-zoom = { workspace = true }
 dfe-transforms-zscaler = { workspace = true }
-serde = { workspace = true }
 serde_json = { workspace = true }
-regex = { workspace = true }
-sha2 = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }

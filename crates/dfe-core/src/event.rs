@@ -55,25 +55,6 @@ impl Event {
         Ok(Self::new(value))
     }
 
-    /// Parse from a byte buffer. The primary Kafka ingestion path.
-    ///
-    /// `serde_json`, not simd-json. Building a simd-json `OwnedValue` and then
-    /// converting it with `serde_json::to_value` is two complete trees for one
-    /// document, and it measures 1.7x slower on an okta payload and 2.7x on a
-    /// small one (`benches/json_parse.rs`). simd-json's advantage is its own
-    /// tape; it does not survive the conversion into the `IndexMap`-backed
-    /// tree `preserve_order` requires.
-    ///
-    /// Takes `&mut [u8]` still, so a caller holding a scratch buffer needs no
-    /// change.
-    pub fn from_bytes(buf: &mut [u8]) -> Result<Self> {
-        let value: Value = serde_json::from_slice(buf).map_err(|e| TransformError::ParseError {
-            path: String::new(),
-            message: e.to_string(),
-        })?;
-        Ok(Self::new(value))
-    }
-
     /// Append the event to `out` as one JSON document, keys in insertion order.
     /// The record path's encode, measured with the decode in `benches/codec.rs`.
     ///
@@ -107,11 +88,6 @@ impl Event {
             .iter()
             .find(|(recorded, _)| recorded == path)
             .map(|(_, entries)| *entries)
-    }
-
-    /// Whether any map's table survived a prune that shrank it.
-    pub fn has_map_capacities(&self) -> bool {
-        !self.capacities.is_empty()
     }
 
     /// Record that `name` is a SECOND name for the subtree already at `of`.
@@ -599,19 +575,6 @@ impl Event {
             _ => self.append(path, value),
         }
     }
-
-    /// Merge another event into this one.
-    ///
-    /// With `deep = false`, top-level keys from `other` overwrite this event.
-    /// With `deep = true`, nested objects are merged recursively.
-    pub fn merge(&mut self, other: &Event, deep: bool) -> Result<()> {
-        if deep {
-            deep_merge(&mut self.inner, &other.inner);
-        } else {
-            shallow_merge(&mut self.inner, &other.inner);
-        }
-        Ok(())
-    }
 }
 
 // -- Conversions ---------------------------------------------------------
@@ -830,30 +793,6 @@ fn type_name(value: &Value) -> String {
     }
 }
 
-/// Deep merge: recursively merge objects, overwrite non-object values.
-fn deep_merge(target: &mut Value, source: &Value) {
-    match (target, source) {
-        (Value::Object(target_map), Value::Object(source_map)) => {
-            for (key, source_val) in source_map {
-                let target_val = target_map.entry(key.clone()).or_insert(Value::Null);
-                deep_merge(target_val, source_val);
-            }
-        }
-        (target, source) => {
-            *target = source.clone();
-        }
-    }
-}
-
-/// Shallow merge: overwrite top-level keys only.
-fn shallow_merge(target: &mut Value, source: &Value) {
-    if let (Value::Object(target_map), Value::Object(source_map)) = (target, source) {
-        for (key, val) in source_map {
-            target_map.insert(key.clone(), val.clone());
-        }
-    }
-}
-
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
@@ -958,13 +897,6 @@ mod tests {
         assert_eq!(event.get("tags.name"), None);
     }
 
-    #[test]
-    fn from_bytes_valid() {
-        let mut buf = br#"{"key": "value"}"#.to_vec();
-        let event = Event::from_bytes(&mut buf).unwrap();
-        assert_eq!(event.get_str("key"), Some("value"));
-    }
-
     /// `levels` objects nested inside one another, each under key `a`.
     fn nested(levels: usize) -> String {
         format!("{}1{}", r#"{"a":"#.repeat(levels), "}".repeat(levels))
@@ -1014,8 +946,7 @@ mod tests {
     /// come back out with the same digits; a one-ulp misread writes `...444`.
     #[test]
     fn a_long_float_literal_leaves_with_the_digits_it_arrived_with() {
-        let mut buf = br#"{"score":0.10617876052856445}"#.to_vec();
-        let event = Event::from_bytes(&mut buf).unwrap();
+        let event = Event::from_json(r#"{"score":0.10617876052856445}"#).unwrap();
         assert_eq!(
             serde_json::to_string(event.as_value()).unwrap(),
             r#"{"score":0.10617876052856445}"#
@@ -1444,7 +1375,7 @@ mod tests {
         assert!(event.rename("raw", "dest").is_err());
     }
 
-    // -- Array + merge tests ---------------------------------------------
+    // -- Array tests -----------------------------------------------------
 
     #[test]
     fn append_to_existing_array() {
@@ -1470,40 +1401,6 @@ mod tests {
         assert_eq!(arr.len(), 2);
         assert_eq!(arr[0].as_str().unwrap(), "existing");
         assert_eq!(arr[1].as_str().unwrap(), "new_value");
-    }
-
-    #[test]
-    fn merge_shallow() {
-        let mut event = Event::new(json!({"a": 1, "b": {"x": 1}}));
-        let other = Event::new(json!({"b": {"y": 2}, "c": 3}));
-        event.merge(&other, false).unwrap();
-
-        assert_eq!(event.get_i64("a"), Some(1));
-        // Shallow merge: b is overwritten entirely
-        assert!(!event.has("b.x"));
-        assert_eq!(event.get_i64("b.y"), Some(2));
-        assert_eq!(event.get_i64("c"), Some(3));
-    }
-
-    #[test]
-    fn merge_deep() {
-        let mut event = Event::new(json!({"a": 1, "b": {"x": 1}}));
-        let other = Event::new(json!({"b": {"y": 2}, "c": 3}));
-        event.merge(&other, true).unwrap();
-
-        assert_eq!(event.get_i64("a"), Some(1));
-        // Deep merge: b.x preserved, b.y added
-        assert_eq!(event.get_i64("b.x"), Some(1));
-        assert_eq!(event.get_i64("b.y"), Some(2));
-        assert_eq!(event.get_i64("c"), Some(3));
-    }
-
-    #[test]
-    fn merge_deep_overwrites_non_object() {
-        let mut event = Event::new(json!({"a": {"b": "old"}}));
-        let other = Event::new(json!({"a": {"b": "new"}}));
-        event.merge(&other, true).unwrap();
-        assert_eq!(event.get_str("a.b"), Some("new"));
     }
 
     // --- Failure paths and boundary values ---

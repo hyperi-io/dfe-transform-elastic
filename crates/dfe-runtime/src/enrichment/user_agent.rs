@@ -9,10 +9,6 @@
 use std::sync::OnceLock;
 
 use regex::Regex;
-use serde_json::json;
-
-use crate::error::{Result, TransformError};
-use crate::event::Event;
 
 // Pre-compiled regexes -- compiled once on first use, reused for all events.
 macro_rules! static_regex {
@@ -175,50 +171,6 @@ pub fn parse(ua: &str) -> UserAgentResult {
     result
 }
 
-/// Enrich an event with parsed user agent data.
-pub fn enrich(
-    event: &mut Event,
-    ua_field: &str,
-    target_prefix: &str,
-    ignore_missing: bool,
-) -> Result<()> {
-    let ua_str = match event.get_str(ua_field) {
-        Some(v) => v.to_string(),
-        None if ignore_missing => return Ok(()),
-        None => {
-            return Err(TransformError::FieldNotFound {
-                path: ua_field.into(),
-            });
-        }
-    };
-
-    let ua = parse(&ua_str);
-
-    event.set(&format!("{target_prefix}.original"), json!(ua_str))?;
-
-    if let Some(name) = &ua.name {
-        event.set(&format!("{target_prefix}.name"), json!(name))?;
-    }
-    if let Some(version) = &ua.version {
-        event.set(&format!("{target_prefix}.version"), json!(version))?;
-    }
-    if let Some(os_name) = &ua.os_name {
-        event.set(&format!("{target_prefix}.os.name"), json!(os_name))?;
-        if let Some(os_version) = &ua.os_version {
-            event.set(&format!("{target_prefix}.os.version"), json!(os_version))?;
-            event.set(
-                &format!("{target_prefix}.os.full"),
-                json!(format!("{os_name} {os_version}")),
-            )?;
-        }
-    }
-    if let Some(device) = &ua.device {
-        event.set(&format!("{target_prefix}.device.name"), json!(device))?;
-    }
-
-    Ok(())
-}
-
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
@@ -283,38 +235,5 @@ mod tests {
         assert!(ua.name.is_none());
         assert!(ua.os_name.is_none());
         assert!(ua.device.is_none());
-    }
-
-    #[test]
-    fn enrich_event() {
-        let mut event = Event::new(serde_json::json!({
-            "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/51.0.2704.103 Safari/537.36"
-        }));
-
-        enrich(&mut event, "agent", "user_agent", false).unwrap();
-
-        assert_eq!(event.get_str("user_agent.name").unwrap(), "Chrome");
-        assert_eq!(
-            event.get_str("user_agent.version").unwrap(),
-            "51.0.2704.103"
-        );
-        assert_eq!(event.get_str("user_agent.os.name").unwrap(), "Mac OS X");
-        assert_eq!(event.get_str("user_agent.device.name").unwrap(), "pc");
-    }
-
-    #[test]
-    fn enrich_ignore_missing() {
-        let mut event = Event::new(serde_json::json!({}));
-
-        let result = enrich(&mut event, "agent", "user_agent", true);
-        assert!(result.is_ok());
-    }
-
-    #[test]
-    fn enrich_missing_error() {
-        let mut event = Event::new(serde_json::json!({}));
-
-        let result = enrich(&mut event, "agent", "user_agent", false);
-        assert!(result.is_err());
     }
 }

@@ -1,138 +1,23 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! Reading the configuration: an explicit file, or scalo's cascade.
+//! What a loaded [`Config`] gets on top of its file: the flat env spellings.
 //!
-//! An explicit file is scalo's cascade's settings layer, so the sections scalo
-//! resolves for itself apply from it, and [`Config`] is read from a cascade over
-//! it, so nested env reaches its fields too.
+//! The file or the cascade, nested env and the global cascade's setup are
+//! `scalo::config::load_typed`'s, which `ServiceApp::load_config` calls with
+//! [`ENV_PREFIX`]. It then applies the [`ApplyFlatEnv`] impls below.
 
 use scalo::config::flat_env::{
-    ApplyFlatEnv, flat_env_bool, flat_env_list, flat_env_parsed, flat_env_string,
+    ApplyFlatEnv, Normalize, flat_env_bool, flat_env_list, flat_env_parsed, flat_env_string,
 };
-use scalo::config::{self, ConfigOptions};
 
 use super::{Config, DetectConfig, SinkConfig, SourceConfig};
 
 /// Environment prefix for the config cascade.
 pub const ENV_PREFIX: &str = "DFE_TRANSFORM_ELASTIC";
 
-/// Sections scalo resolves for itself, from its cascade or the environment.
-///
-/// A `--config` file is a layer of that cascade, so each section here applies
-/// when written in it. They are not [`Config`] fields, so the parse skips them,
-/// and the unread-key warning leaves them out because scalo does read them.
-///
-/// `batch_processing` configures the runtime's own batch engine, which the
-/// service loop does not run -- its engine takes the record cap from
-/// `source.batch_size` -- so it stays inert in the file, though scalo still
-/// refuses one that does not parse.
-///
-/// `geoip` is deliberately absent: it is declared on [`Config`] and handed to
-/// `scalo::geoip_download` explicitly.
-pub const SCALO_SECTIONS: &[&str] = &[
-    "batch_processing",
-    "http_client",
-    "logger",
-    "memory",
-    "metrics",
-    "otel_tracing",
-    "scaling",
-    "secrets",
-    "self_regulation",
-    "version_check",
-    "worker_pool",
-];
-
-/// Warn for every key the parse skipped that the service does not read.
-///
-/// serde drops an unknown field in silence, so a typo costs the whole setting
-/// with no message -- `source.topic` for `source.topics` leaves the instance
-/// idle and says nothing about why.
-fn warn_ignored_keys(path: &str, unknown_keys: &[String]) {
-    for key in ignored_keys(unknown_keys) {
-        tracing::warn!(
-            key = %key,
-            path = path,
-            "config key is not read by this service, so setting it does nothing"
-        );
-    }
-}
-
-/// The dotted paths no [`Config`] field took, less the [`SCALO_SECTIONS`]
-/// entries, which scalo reads.
-fn ignored_keys(unknown_keys: &[String]) -> Vec<&str> {
-    unknown_keys
-        .iter()
-        .map(String::as_str)
-        .filter(|key| {
-            let section = key.split('.').next().unwrap_or_default();
-            !SCALO_SECTIONS.contains(&section)
-        })
-        .collect()
-}
-
-/// The cascade's options: a named file is its settings layer, and then the
-/// standard locations are not searched, as scalo's own `--config` handling does.
-fn cascade_options(config_path: Option<&str>) -> ConfigOptions {
-    ConfigOptions {
-        env_prefix: ENV_PREFIX.to_string(),
-        load_dotenv: true,
-        config_paths: config_path
-            .map(std::path::PathBuf::from)
-            .into_iter()
-            .collect(),
-        search_standard_paths: config_path.is_none(),
-        ..Default::default()
-    }
-}
-
-impl Config {
-    /// Load from an explicit path, or from scalo's config cascade.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`crate::Error::Config`] if the file is missing or unreadable,
-    /// or if the cascade cannot be unmarshalled into this shape.
-    pub fn load(config_path: Option<&str>) -> crate::Result<Self> {
-        // Installed whichever branch runs: `version_check`, `logger`, `scaling`
-        // and the rest read the cascade themselves, and they get defaults rather
-        // than an error if nothing set it up. An explicit file is its settings
-        // layer, so a scalo section written in it applies. Installing twice is
-        // a no-op, not a failure -- the cascade is a process-wide `OnceLock`.
-        match config::setup(cascade_options(config_path)) {
-            Ok(()) | Err(config::ConfigError::AlreadyInitialised) => {}
-            Err(e) => {
-                return Err(crate::Error::Config(format!("cascade setup failed: {e}")));
-            }
-        }
-
-        let mut config: Self = if let Some(path) = config_path {
-            let text = std::fs::read_to_string(path).map_err(|e| {
-                crate::Error::Config(format!("config file not found at '{path}': {e}"))
-            })?;
-            // The file parse gives located errors and the unread keys.
-            let loaded =
-                scalo::yaml::from_str_reporting::<Self>(&text, path, scalo::yaml::Profile::Config)
-                    .map_err(|e| crate::Error::Config(format!("invalid config: {e}")))?;
-            warn_ignored_keys(path, &loaded.unknown_keys);
-            // A cascade per call, as the global one keeps the first file a process loaded.
-            config::Config::new(cascade_options(config_path))
-                .map_err(|e| crate::Error::Config(format!("invalid config: {e}")))?
-                .unmarshal()
-                .map_err(|e| crate::Error::Config(format!("invalid config: {e}")))?
-        } else {
-            config::get()
-                .unmarshal()
-                .map_err(|e| crate::Error::Config(format!("cascade unmarshal failed: {e}")))?
-        };
-
-        // Applied on both branches, so the flat form keeps working beside nested env.
-        config.apply_flat_env(ENV_PREFIX);
-
-        Ok(config)
-    }
-}
+/// No setting implies another, so scalo's default `normalize` stands.
+impl Normalize for Config {}
 
 /// Flat, single-underscore env overrides -- `DFE_TRANSFORM_ELASTIC_SOURCE_TOPICS`.
 ///
@@ -277,12 +162,24 @@ mod tests {
     const FILE_BASE: &str = "source:\n  name: filebeat.okta.default\n  topics: [in]\n  \
                              group_id: g\n  brokers: [b:9092]\nsink:\n  topic: out\n";
 
+    /// Load the file at `path` the way `--config` does.
+    fn load_path(path: &str) -> Result<Config, String> {
+        scalo::config::load_typed::<Config>(Some(path), ENV_PREFIX).map_err(|e| e.to_string())
+    }
+
     /// Write `body` to a file and load it the way `--config` does.
-    fn load_file(body: &str) -> crate::Result<Config> {
+    fn load_file(body: &str) -> Result<Config, String> {
         let dir = tempfile::tempdir().expect("temp dir");
         let path = dir.path().join("config.yaml");
         std::fs::write(&path, body).expect("write config");
-        Config::load(Some(path.to_str().expect("utf-8 path")))
+        load_path(path.to_str().expect("utf-8 path"))
+    }
+
+    /// The keys a file carries that no [`Config`] field takes.
+    fn unread_in(body: &str) -> Vec<String> {
+        scalo::yaml::from_str_reporting::<Config>(body, "config.yaml", scalo::yaml::Profile::Config)
+            .expect("the body parses")
+            .unknown_keys
     }
 
     /// A nested env var reaches its field beside a `--config` file, over what
@@ -294,7 +191,7 @@ mod tests {
     fn nested_env_reaches_a_field_under_a_config_file() {
         const PROBE: &str = "TRANSFORM_ELASTIC_NESTED_ENV_PROBE";
         if let Ok(path) = std::env::var(PROBE) {
-            let loaded = Config::load(Some(&path)).expect("the file loads");
+            let loaded = load_path(&path).expect("the file loads");
             assert_eq!(loaded.source.group_id, "from-env");
             assert_eq!(loaded.sink.endpoint, "http://env:6000");
             assert_eq!(loaded.source.name, "filebeat.okta.default");
@@ -331,7 +228,7 @@ mod tests {
     fn the_plaintext_opt_ins_reach_the_config_from_the_env() {
         const PROBE: &str = "TRANSFORM_ELASTIC_OPT_IN_ENV_PROBE";
         if let Ok(path) = std::env::var(PROBE) {
-            let loaded = Config::load(Some(&path)).expect("the file loads");
+            let loaded = load_path(&path).expect("the file loads");
             assert!(loaded.source.allow_insecure_transport);
             assert!(loaded.kafka.allow_insecure_transport);
             return;
@@ -340,7 +237,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("temp dir");
         let path = dir.path().join("config.yaml");
         std::fs::write(&path, FILE_BASE).expect("write config");
-        let unset = Config::load(Some(path.to_str().expect("utf-8 path"))).expect("the file loads");
+        let unset = load_path(path.to_str().expect("utf-8 path")).expect("the file loads");
         assert!(!unset.source.allow_insecure_transport);
         assert!(!unset.kafka.allow_insecure_transport);
 
@@ -383,37 +280,13 @@ mod tests {
         assert_eq!(loaded.sink.topic, "out");
     }
 
-    /// No name on the list stops a config from loading, so adding one to the
-    /// list is the whole job of covering a new scalo section.
-    #[test]
-    fn no_cascade_only_section_stops_a_config_loading() {
-        // A floor, so an emptied list cannot make this pass by looping zero
-        // times. It moves only when scalo gains or loses a section.
-        assert!(
-            SCALO_SECTIONS.len() >= 11,
-            "the scalo section list lost entries: {}",
-            SCALO_SECTIONS.len()
-        );
-
-        for section in SCALO_SECTIONS {
-            let body = format!("{FILE_BASE}{section}:\n  enabled: true\n");
-            let loaded = load_file(&body)
-                .unwrap_or_else(|e| panic!("`{section}` must load from a file: {e}"));
-            assert_eq!(loaded.source.name, "filebeat.okta.default", "{section}");
-        }
-    }
-
-    /// The other half of the rule: a section this service declares and hands to
-    /// scalo itself DOES work from a file, and must not be caught by the sweep.
+    /// `geoip` is a [`Config`] field, so a file sets it and the service hands it
+    /// to scalo itself.
     #[test]
     fn geoip_still_loads_from_a_config_file() {
         let loaded = load_file(&format!("{FILE_BASE}geoip:\n  enabled: false\n"))
             .expect("geoip is declared on Config, so a file may set it");
         assert!(!loaded.geoip.enabled);
-        assert!(
-            !SCALO_SECTIONS.contains(&"geoip"),
-            "geoip reaches scalo explicitly, so refusing it would be wrong"
-        );
     }
 
     /// dfe-engine renders a side's transport by its mechanism, so a config file
@@ -443,16 +316,9 @@ mod tests {
                 .is_err()
         );
 
-        // An alias is a value, not a key, so it is never warned about as unread.
-        let aliased = format!(
-            "{}  transport: kafka\n",
-            FILE_BASE.replace("topics: [in]", "transport: grpc\n  topics: [in]")
-        );
-        assert!(
-            ignored_in(&aliased).is_empty(),
-            "{:?}",
-            ignored_in(&aliased)
-        );
+        // An alias is a value, not a key, so it is never reported as unread.
+        let aliased = FILE_BASE.replace("topics: [in]", "transport: grpc\n  topics: [in]");
+        assert!(unread_in(&aliased).is_empty(), "{:?}", unread_in(&aliased));
 
         // Written back, a transport always takes its own name.
         assert_eq!(
@@ -462,52 +328,23 @@ mod tests {
         assert_eq!(serde_json::to_value(bus.source.transport).unwrap(), "bus");
     }
 
-    /// Collect the ignored keys a file would be warned about.
-    fn ignored_in(body: &str) -> Vec<String> {
-        let loaded = scalo::yaml::from_str_reporting::<Config>(
-            body,
-            "config.yaml",
-            scalo::yaml::Profile::Config,
-        )
-        .expect("the body parses");
-        ignored_keys(&loaded.unknown_keys)
-            .into_iter()
-            .map(String::from)
-            .collect()
-    }
-
-    /// A typo costs the whole setting and serde says nothing, so the warning is
-    /// the only thing between a misspelled key and an instance that idles for
-    /// no stated reason.
+    /// Every key the service DOES read stays out of scalo's unread-key log, or
+    /// the warning trains an operator to ignore it.
     #[test]
-    fn a_misspelled_key_is_reported() {
-        // Written out in full rather than appended to FILE_BASE, which ends
-        // inside the `sink:` block -- an appended key would nest under the
-        // wrong section.
-        let ignored = ignored_in(
-            "source:\n  name: filebeat.okta.default\n  topic: singular\n  \
-             topics: [in]\n  group_id: g\n  brokers: [b:9092]\nsink:\n  topic: out\n",
-        );
-        assert_eq!(ignored, ["source.topic"], "got {ignored:?}");
-    }
-
-    /// The other half: every key the service DOES read must stay silent, or the
-    /// warning trains an operator to ignore it.
-    #[test]
-    fn a_config_the_service_reads_warns_about_nothing() {
-        assert_eq!(ignored_in(FILE_BASE), [] as [std::string::String; 0]);
+    fn a_config_the_service_reads_has_no_unread_keys() {
+        assert_eq!(unread_in(FILE_BASE), [] as [String; 0]);
         assert_eq!(
-            ignored_in(&crate::deployment::default_config_yaml()),
-            [] as [std::string::String; 0]
+            unread_in(&crate::deployment::default_config_yaml()),
+            [] as [String; 0]
         );
     }
 
     /// `sink.brokers` is an `Option` that defaults to `None`, and a broker list a
-    /// file sets is read, so it is not reported as ignored.
+    /// file sets is read, so it is not reported as unread.
     #[test]
-    fn an_optional_field_a_file_sets_is_not_called_ignored() {
-        let ignored = ignored_in(&format!("{FILE_BASE}  brokers: [b:9092]\n"));
-        assert!(ignored.is_empty(), "got {ignored:?}");
+    fn an_optional_field_a_file_sets_is_not_called_unread() {
+        let unread = unread_in(&format!("{FILE_BASE}  brokers: [b:9092]\n"));
+        assert!(unread.is_empty(), "got {unread:?}");
     }
 
     /// The refusal must not fire on the configuration the service actually

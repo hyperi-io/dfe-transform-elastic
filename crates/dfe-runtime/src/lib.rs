@@ -62,11 +62,7 @@ pub use dfe_painless::{
 };
 
 pub use dfe_core::{Event, Result, TransformError};
-pub use transform::{Transform, TransformChain, TransformResult};
-
-// Re-export scalo types used by the runtime and downstream consumers
-pub use scalo::kafka_config::{KafkaSource, ServiceRole};
-pub use scalo::memory::{MemoryGuard, MemoryGuardConfig, MemoryPressure};
+pub use transform::{Transform, TransformResult};
 
 #[cfg(feature = "testutil")]
 pub mod testutil;
