@@ -6236,16 +6236,9 @@ impl RenameMapKeys {
 /// key in place.
 ///
 /// ONE intent, two spellings. `juniper_srx` writes the stream fold
-/// [`parse_rename_map_keys`] reads; `workday` writes:
-///
-/// ```painless
-/// def signon = ctx.workday.sign_on;
-/// for (def key : new ArrayList(signon.keySet())) {
-///   if (key.contains('-')) {
-///     signon.put(key.replace('-', '_'), signon.remove(key));
-///   }
-/// }
-/// ```
+/// [`parse_rename_map_keys`] reads. `workday` loops over a copy of the map's
+/// keys and, for each key holding the `from` character, puts the removed value
+/// back under the key with `from` replaced by `to`.
 ///
 /// The `put` and the `remove` must name the SAME map: a rewritten key written
 /// into a different one is a copy, and the vendor's own spelling survives it.
@@ -6620,19 +6613,10 @@ pub fn member_from_variant_key(event: &mut Event, pattern: &MemberFromVariantKey
 }
 
 /// Lift one member out of each named variant key of a map into a sibling
-/// container, in the vendor's `run(ctx)` helper:
-///
-/// ```painless
-/// void run(Map map) {
-///   for (def k : map?.a?.b?.keySet()) {
-///     if (k == "one" || k == "two") {
-///       if (map?._tmp_ == null) { map["_tmp_"] = new HashMap(); }
-///       map["_tmp_"]["process"] = map.a.b[k].process;
-///     }
-///   }
-/// }
-/// run(ctx);
-/// ```
+/// container. The script defines a `run(Map)` helper that loops over the keys
+/// of one map and, for each key in a fixed set of names, creates the sibling
+/// container if absent and copies the key's member into it. It then calls
+/// `run(ctx)`.
 ///
 /// Every write is read, and a write this cannot read declines the whole script:
 /// lifting one member and not another leaves the renames after it half fed,
