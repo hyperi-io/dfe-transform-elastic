@@ -27,6 +27,8 @@ config:
     htmlLabels: true
   elk:
     preset: modelOrder
+    nodePlacementStrategy: BRANDES_KOEPF
+    nodePlacementAlignment: BALANCED
   themeVariables:
     fontSize: 15px
     lineColor: "#64748B"
@@ -50,6 +52,7 @@ config:
     .labelBkg{background:transparent!important}
     span.edgeLabel{display:inline-block;background:#FFFFFF!important;color:#1E293B;border:1px solid #94A3B8;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500}
     span.edgeLabel p{background:transparent!important}
+    span.edgeLabel:empty{display:none}
     .label-icon{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
     .icon-shape path[stroke-width="0"][fill="none"]{fill:#FFFFFF;stroke:#FFFFFF;stroke-width:12px;stroke-linejoin:round}
     .icon-shape p{background:transparent!important;color:#0F172A}
@@ -63,33 +66,30 @@ config:
 ---
 flowchart TB
     accTitle: L4 Detail -- Unwrap envelope
-    accDescr: Events arrive in one of three producer envelopes: Beats, dfe-receiver or dfe-fetcher. Unwrap envelope resolves the family, per event under auto or pinned by config, and unwraps it into the bare event. The bare event goes to the transform.
+    accDescr: Events arrive in one of three producer envelopes, from Beats, dfe-receiver or dfe-fetcher. Unwrap envelope resolves the family, per event under auto or pinned by config, and unwraps it into the bare event. The bare event goes to the transform.
 
-    subgraph PATH["Event path"]
-        direction TB
-        subgraph FAM["Producer envelopes"]
-            direction LR
-            beats("<b>Beats</b><br/><span>payload in message</span>")
-            receiver("<b>dfe-receiver</b><br/><span>any transport</span>")
-            fetcher("<b>dfe-fetcher</b><br/><span>top-level payload</span>")
-            beats ~~~ receiver ~~~ fetcher
-        end
-
-        subgraph UW["Unwrap envelope"]
-            direction LR
-            resolve("<b>Resolve family</b><br/><span>per event, or pinned</span>")
-            unwrap("<b>Unwrap</b><br/><span>to the bare event</span>")
-            resolve --> unwrap
-        end
-
-        subgraph NEXT["Next step"]
-            direction LR
-            transform("<b>Transform</b><br/><span>the source's pipeline</span>")
-        end
-
-        FAM --> UW
-        UW --> NEXT
+    subgraph FAM["Producer envelopes"]
+        direction LR
+        beats("<b>Beats</b><br/><span>payload in message</span>")
+        receiver("<b>dfe-receiver</b><br/><span>any transport</span>")
+        fetcher("<b>dfe-fetcher</b><br/><span>top-level payload</span>")
+        beats ~~~ receiver ~~~ fetcher
     end
+
+    subgraph UW["Unwrap envelope"]
+        direction LR
+        resolve("<b>Resolve family</b><br/><span>per event, or pinned</span>")
+        unwrap("<b>Unwrap</b><br/><span>to the bare event</span>")
+        resolve --> unwrap
+    end
+
+    subgraph NEXT["Next step"]
+        direction LR
+        transform("<b>Transform</b><br/><span>the source's pipeline</span>")
+    end
+
+    FAM --> UW
+    UW --> NEXT
   class beats ext
   class receiver,fetcher ingest
   class resolve,unwrap,transform part
@@ -104,7 +104,6 @@ flowchart TB
   classDef error fill:#FFFFFF,stroke:#C2410C,stroke-width:3px,color:#0F172A
   classDef control fill:#FFFFFF,stroke:#334155,stroke-width:3px,color:#0F172A
   classDef part fill:#FFFFFF,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
-  style PATH fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
   style FAM fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
   style UW fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
   style NEXT fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
