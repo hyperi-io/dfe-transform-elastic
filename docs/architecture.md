@@ -17,6 +17,8 @@ config:
     htmlLabels: true
   elk:
     preset: modelOrder
+    nodePlacementStrategy: BRANDES_KOEPF
+    nodePlacementAlignment: BALANCED
   themeVariables:
     fontSize: 15px
     lineColor: "#64748B"
@@ -40,6 +42,7 @@ config:
     .labelBkg{background:transparent!important}
     span.edgeLabel{display:inline-block;background:#FFFFFF!important;color:#1E293B;border:1px solid #94A3B8;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500}
     span.edgeLabel p{background:transparent!important}
+    span.edgeLabel:empty{display:none}
     .label-icon{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
     .icon-shape path[stroke-width="0"][fill="none"]{fill:#FFFFFF;stroke:#FFFFFF;stroke-width:12px;stroke-linejoin:round}
     .icon-shape p{background:transparent!important;color:#0F172A}
@@ -54,62 +57,37 @@ config:
 flowchart TB
     accTitle: L3 Components -- dfe-transform-elastic
     accDescr: Producers send events over Kafka or a direct push. Inside the service each batch is parsed, unwrapped, transformed and serialised in that order. Events go to Kafka or dfe-loader, and dead letters go to the DLQ.
-
-    subgraph IN["Producers"]
-        direction LR
-        producers("<b>Beats, Agent, receiver, fetcher</b><br/><span>Kafka or a direct push</span>")
-    end
-
+    producers("<b>Beats, Agent, receiver, fetcher</b><br/><span>Kafka or a direct push</span>")
     subgraph SVC["dfe-transform-elastic"]
-        direction TB
-        subgraph S1["Read"]
-            direction LR
-            parse("<b>Parse NDJSON</b><br/><span>one event per line</span>")
-            unwrap("<b>Unwrap envelope</b><br/><span>beats, receiver, fetcher</span>")
-            parse --> unwrap
-        end
-        subgraph S2["Process"]
-            direction LR
-            transform("<b>Transform</b><br/><span>the source's pipeline</span>")
-            serialise("<b>Serialise</b><br/><span>one record per event</span>")
-            transform --> serialise
-        end
-        S1 --> S2
-    end
-
-    subgraph OUT["Next stage"]
         direction LR
-        sink("<b>Kafka or dfe-loader</b><br/><span>*_load topic or Push</span>")
+        parse("<b>Parse NDJSON</b><br/><span>one event per line</span>")
+        unwrap("<b>Unwrap envelope</b><br/><span>beats, receiver, fetcher</span>")
+        transform("<b>Transform</b><br/><span>the source's pipeline</span>")
+        serialise("<b>Serialise</b><br/><span>one record per event</span>")
+        parse --> unwrap --> transform --> serialise
     end
-
-    subgraph DL["Dead letters"]
-        direction LR
-        dlq[("<b>DLQ</b><br/><span>file by default</span>")]
-    end
-
-    IN -->|events| SVC
-    SVC -->|events| OUT
-    SVC -.->|dead letters| DL
+    sink("<b>Kafka or dfe-loader</b><br/><span>*_load topic or Push</span>")
+    dlq("<b>DLQ</b><br/><span>file by default</span>")
+    producers -->|events| SVC
+    SVC -->|events| sink
+    SVC -.->|dead letters| dlq
   class producers ext
   class parse,unwrap,transform,serialise part
   class sink,dlq bus
-  classDef ext fill:#F4F6F8,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:5 4,color:#0F172A
-  classDef ingest fill:#FFFFFF,stroke:#0E8A7D,stroke-width:3px,color:#0F172A
-  classDef xform fill:#FFFFFF,stroke:#7B4FB0,stroke-width:3px,color:#0F172A
-  classDef load fill:#FFFFFF,stroke:#0072B2,stroke-width:3px,color:#0F172A
-  classDef bus fill:#FFFFFF,stroke:#A8517F,stroke-width:3px,color:#0F172A
-  classDef store fill:#FFFFFF,stroke:#00785A,stroke-width:3px,color:#0F172A
-  classDef ui fill:#FFFFFF,stroke:#D9480F,stroke-width:3px,color:#0F172A
-  classDef decision fill:#FFFFFF,stroke:#9A6700,stroke-width:3px,color:#0F172A
-  classDef error fill:#FFFFFF,stroke:#C2410C,stroke-width:3px,color:#0F172A
-  classDef control fill:#FFFFFF,stroke:#334155,stroke-width:3px,color:#0F172A
-  classDef part fill:#FFFFFF,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
-  style IN fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
-  style SVC fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
-  style S1 fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
-  style S2 fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
-  style OUT fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
-  style DL fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
+    %% merrow:begin
+    classDef ingest fill:#FFFFFF,stroke:#0E8A7D,stroke-width:3px,color:#0F172A
+    classDef xform fill:#FFFFFF,stroke:#7B4FB0,stroke-width:3px,color:#0F172A
+    classDef load fill:#FFFFFF,stroke:#0072B2,stroke-width:3px,color:#0F172A
+    classDef bus fill:#FFFFFF,stroke:#A8517F,stroke-width:3px,color:#0F172A
+    classDef store fill:#FFFFFF,stroke:#00785A,stroke-width:3px,color:#0F172A
+    classDef ui fill:#FFFFFF,stroke:#D9480F,stroke-width:3px,color:#0F172A
+    classDef ext fill:#F4F6F8,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:5 4,color:#0F172A
+    classDef decision fill:#FFFFFF,stroke:#9A6700,stroke-width:3px,color:#0F172A
+    classDef error fill:#FFFFFF,stroke:#C2410C,stroke-width:3px,color:#0F172A
+    classDef control fill:#FFFFFF,stroke:#334155,stroke-width:3px,color:#0F172A
+    classDef part fill:#FFFFFF,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
+    style SVC fill:none,stroke:#0072B2,stroke-width:1.5px,stroke-dasharray:6 4
+    %% merrow:end
 ```
 
 *Figure 1. L3 Components -- dfe-transform-elastic. Of the producers, Beats and Agent are outside DFE.* Up: [L2 Services -- DFE deployment](https://github.com/hyperi-io/dfe-infra/blob/main/docs/architecture.md). Down: [L4 Detail -- Unwrap envelope](envelopes.md), [L4 Detail -- Transform](transform.md), [L4 Detail -- One batch through the service](delivery.md#how-it-works).
@@ -177,6 +155,7 @@ An instance with no source name or no topics starts and idles. The chart scales 
   - [L4 Detail -- Unwrap envelope](envelopes.md)
   - [L4 Detail -- Transform](transform.md)
     - [L4 Detail -- A failed processor](transform.md#scaling-and-failure)
+      - L4 Detail -- A failed processor, pipeline handler (same page)
     - [L4 Detail -- Event and Transform types](transform.md#interfaces)
     - [L4 Detail -- Grok dispatch](parsers.md)
     - [L4 Detail -- Enrichers](enrichment.md)
