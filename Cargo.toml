@@ -215,6 +215,8 @@ scalo = { version = ">=2.14.81, <3", features = [
     "memory",
     "metrics",
     "scaling",
+    # `scalo::secrets`: a `file:` or `env:` reference in `source.conf` resolves at start.
+    "secrets",
     "service-metrics",
     # The transport types the config and loop name, whichever transport is compiled in.
     "transport",

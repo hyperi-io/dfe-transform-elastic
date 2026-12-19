@@ -27,4 +27,6 @@ regexes = [
     '''8021x_eap_failure''',
     # Confluent's public signing-key fingerprint, which the Dockerfile verifies.
     '''CBBB821E8FAF364F79835C438B1DA6120C2BF624''',
+    # The value the refusal tests in src/conf.rs check is never quoted back.
+    '''hunter2-pasted''',
 ]

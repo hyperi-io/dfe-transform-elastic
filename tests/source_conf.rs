@@ -11,8 +11,9 @@
 // Tests assert by panicking, which the workspace lints ban in library code.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use dfe_runtime::Event;
+use dfe_runtime::{Event, TransformResult};
 use dfe_transform_elastic::conf::SourceConf;
+use dfe_transform_elastic::config::Config;
 use dfe_transform_elastic::envelope::{EnvelopeSetting, Resolver};
 use dfe_transform_elastic::pipeline::{BatchOutcome, transform_batch_resolved};
 use dfe_transform_elastic::registry;
@@ -142,4 +143,86 @@ fn empty_settings_are_the_same_as_no_conf() {
         let (same, _) = run(&empty, EnvelopeSetting::Beats, beats(line));
         assert_eq!(none.as_value().to_string(), same.as_value().to_string());
     }
+}
+
+const MERAKI_EVENTS: &str = "filebeat.cisco_meraki_events.default";
+
+/// A Meraki dashboard alert as the events pipeline reads it, carrying `secret` as its shared secret.
+fn meraki_alert(secret: &str) -> Event {
+    Event::new(json!({
+        "json": {
+            "sharedSecret": secret,
+            "occurredAt": "2026-03-04T05:06:07.000000Z",
+            "deviceSerial": "Q2XX-0000-0000"
+        }
+    }))
+}
+
+/// Run one alert through the Meraki events transform with `conf` set.
+fn meraki_result(conf: &SourceConf, secret: &str) -> TransformResult {
+    let transform = registry::lookup(MERAKI_EVENTS).expect("registered");
+    let mut event = meraki_alert(secret);
+    conf.apply(&mut event);
+    transform
+        .transform(&mut event)
+        .expect("the alert transforms")
+}
+
+/// The shared secret is a reference in the config, so the operator sets it from a
+/// mounted file and the config never holds it. An alert carrying that secret is kept, one
+/// carrying another is dropped, and with no secret set every alert that carries one is dropped.
+#[tokio::test]
+async fn a_meraki_shared_secret_comes_from_a_reference_and_is_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("shared");
+    std::fs::write(&path, "meraki-shared\n").unwrap();
+
+    let yaml = format!(
+        "source:\n  name: {MERAKI_EVENTS}\n  topics: [in]\n  group_id: g\n  \
+         brokers: [b:9092]\n  conf:\n    secret: 'file:{}'\nsink:\n  topic: out\n",
+        path.display()
+    );
+    let config: Config =
+        scalo::yaml::from_str(&yaml, "config.yaml", scalo::yaml::Profile::Config).unwrap();
+    config.validate().expect("a reference validates");
+    assert!(
+        !serde_json::to_string(&config)
+            .unwrap()
+            .contains("meraki-shared"),
+        "the config holds the reference and not the secret"
+    );
+
+    let conf = SourceConf::resolve(&config.source.conf).await.unwrap();
+    assert!(matches!(
+        meraki_result(&conf, "meraki-shared"),
+        TransformResult::Continue
+    ));
+    assert!(matches!(
+        meraki_result(&conf, "someone-elses"),
+        TransformResult::Drop
+    ));
+    assert!(matches!(
+        meraki_result(&SourceConf::default(), "meraki-shared"),
+        TransformResult::Drop
+    ));
+}
+
+/// A plain `secret` stays refused, at validation and again where it is resolved.
+#[tokio::test]
+async fn a_plain_meraki_secret_is_refused() {
+    let yaml = format!(
+        "source:\n  name: {MERAKI_EVENTS}\n  topics: [in]\n  group_id: g\n  \
+         brokers: [b:9092]\n  conf:\n    secret: meraki-shared\nsink:\n  topic: out\n"
+    );
+    let config: Config =
+        scalo::yaml::from_str(&yaml, "config.yaml", scalo::yaml::Profile::Config).unwrap();
+    let refused = config.validate().expect_err("a plain secret is refused");
+    assert!(
+        refused
+            .to_string()
+            .contains("source.conf.secret names a secret")
+    );
+    assert!(!refused.to_string().contains("meraki-shared"));
+    let refused = SourceConf::resolve(&config.source.conf).await.unwrap_err();
+    assert!(!refused.to_string().contains("meraki-shared"));
 }

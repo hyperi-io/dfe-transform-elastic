@@ -38,7 +38,10 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      # No requirements file or lockfile to key a cache on, so the cache step only warns.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
 
       # GitHub's runner image has no PyYAML, which scripts/sources.py imports.
       - name: Generate the variant registry

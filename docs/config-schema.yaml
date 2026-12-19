@@ -229,12 +229,17 @@ $defs:
           ```
 
           Empty by default, and an empty map costs nothing per event. Startup
-          refuses a top-level key the selected transform never reads, a key named
-          `secret`, `password`, `token`, `api_key` or `client_secret` at any depth,
-          and a map over 16 KiB. In agentless mode every detected source gets the
-          map and ignores the keys it does not read, and a key none of the
-          candidates read is refused. A `_conf` an event already carries keeps the
-          keys this does not name.
+          refuses a top-level key the selected transform never reads, a map over
+          16 KiB, and a key named `secret`, `password`, `token`, `api_key` or
+          `client_secret` that holds a plain value or sits below the top level.
+          A top-level key of those names holds a secret reference instead,
+          `file:PATH` or `env:NAME`, which is read once at start and set as `_conf`
+          without being written back, so a rotated secret takes a restart.
+          `cisco_meraki_events` takes its shared secret as
+          `secret: file:/run/secrets/meraki/shared`. In agentless mode every
+          detected source gets the map and ignores the keys it does not read, and a
+          key none of the candidates read is refused. A `_conf` an event already
+          carries keeps the keys this does not name.
         type: object
         additionalProperties: true
   Mode:

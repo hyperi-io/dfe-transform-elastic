@@ -101,9 +101,9 @@ pub struct ScalingSignals {
     pub pressure: std::sync::Arc<scalo::ScalingPressure>,
     /// The cgroup-aware guard feeding the never-OOM hard gate.
     pub memory: std::sync::Arc<scalo::MemoryGuard>,
-    /// The byte budget the engine's receives are capped by, which batch
-    /// saturation is measured against. `None` where the engine has none.
-    pub budget: Option<std::sync::Arc<scalo::ByteBudgetController>>,
+    /// The byte budget the engine's receives are capped by. The engine records
+    /// each receive's fill on it, and batch saturation is read back from there.
+    pub budget: std::sync::Arc<scalo::ByteBudgetController>,
 }
 
 /// Build the transports and run until the shutdown token is cancelled.
@@ -160,7 +160,7 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
         pressure: std::sync::Arc::clone(pressure),
         memory: std::sync::Arc::clone(&runtime.memory_guard),
         // The same controller `batch_engine` wires into the engine.
-        budget: Some(Arc::clone(&budget)),
+        budget: Arc::clone(&budget),
     });
     log_effective_scaling(runtime.scaling.as_deref());
 
@@ -536,25 +536,27 @@ pub async fn run_loop<S: TransportSender>(
     metrics: &TransformMetrics,
     scaling: Option<&ScalingSignals>,
 ) -> crate::Result<()> {
-    let (work, transform_name) = if let Some(agentless) = Agentless::new(&config.source, metrics)? {
-        (Work::Agentless(Box::new(agentless)), "agentless")
-    } else {
-        let transform = crate::registry::lookup(&config.source.name)
-            .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
-        let intake = crate::registry::intake(&config.source.name)
-            .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
-        let dataset = crate::registry::dataset(&config.source.name)
-            .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
-        let resolver = crate::envelope::Resolver::new(config.source.envelope, intake, dataset);
-        (
-            Work::One {
-                transform,
-                resolver,
-                conf: SourceConf::new(&config.source.conf),
-            },
-            transform.name(),
-        )
-    };
+    let conf = SourceConf::resolve(&config.source.conf).await?;
+    let (work, transform_name) =
+        if let Some(agentless) = Agentless::new(&config.source, &conf, metrics)? {
+            (Work::Agentless(Box::new(agentless)), "agentless")
+        } else {
+            let transform = crate::registry::lookup(&config.source.name)
+                .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
+            let intake = crate::registry::intake(&config.source.name)
+                .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
+            let dataset = crate::registry::dataset(&config.source.name)
+                .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
+            let resolver = crate::envelope::Resolver::new(config.source.envelope, intake, dataset);
+            (
+                Work::One {
+                    transform,
+                    resolver,
+                    conf,
+                },
+                transform.name(),
+            )
+        };
 
     let stage = Stage {
         config,
@@ -813,14 +815,10 @@ impl Stage<'_> {
             "batch transformed"
         );
 
-        // Batch saturation: how full the pull came back. A consistently full
-        // batch means the transform is the constraint, not the topic.
-        let saturation = batch_saturation(
-            records.len(),
-            received_bytes,
-            self.config.source.batch_size,
-            self.scaling.and_then(|s| s.budget.as_deref()),
-        );
+        // Batch saturation: how full the latest pull came back, which scalo's engine
+        // records on the budget. A consistently full batch means the transform is
+        // the constraint, not the topic.
+        let saturation = self.scaling.map_or(0.0, |s| s.budget.saturation());
         push_scaling_signals(self.scaling, self.consumer, saturation);
 
         if serialised.oversize > 0 {
@@ -906,32 +904,6 @@ impl Stage<'_> {
             push_scaling_signals(self.scaling, self.consumer, 0.0);
         }
     }
-}
-
-/// How full a received block came back, from 0.0 to 1.0, against the cap
-/// that bounded the receive.
-///
-/// With a byte budget the engine receives at most
-/// `min(batch_size, record_cap())` records and about `byte_budget()` bytes, so
-/// the block is measured against whichever of the two it came nearer. Without
-/// one, `batch_size` is the only cap.
-// Block and byte counts are bounded far below 2^53, so the f64 casts are exact.
-#[allow(clippy::cast_precision_loss)]
-fn batch_saturation(
-    records: usize,
-    bytes: usize,
-    batch_size: usize,
-    budget: Option<&scalo::ByteBudgetController>,
-) -> f64 {
-    let saturation = match budget {
-        None => records as f64 / batch_size as f64,
-        Some(budget) => {
-            let by_records = records as f64 / batch_size.min(budget.record_cap()) as f64;
-            let by_bytes = bytes as f64 / budget.byte_budget() as f64;
-            by_records.max(by_bytes)
-        }
-    };
-    saturation.min(1.0)
 }
 
 /// One event's payload, addressed at the sink topic.
@@ -1738,34 +1710,43 @@ mod tests {
         }
     }
 
-    /// Saturation is measured against the cap that bounded the receive: the
-    /// governor's record cap or `batch_size`, whichever is tighter, or the byte
-    /// budget when the block reached that first. With no governor it is
-    /// `batch_size` alone.
+    /// A controller as `bound_intake` builds it, with no receive seen yet.
+    fn fresh_budget() -> Arc<scalo::ByteBudgetController> {
+        let mut engine = BatchEngine::new(engine_config(&config()));
+        bound_intake(&mut engine, &config(), None)
+    }
+
+    /// The reading is the larger of the record fill and the byte fill, each
+    /// against the limits the receive was called with. A receive keeps the record
+    /// that crosses the byte budget, so the byte fill stops at 1.
     #[test]
-    fn saturation_is_measured_against_the_cap_that_bounded_the_receive() {
-        let equal = |actual: f64, expected: f64| (actual - expected).abs() < f64::EPSILON;
-
-        let guard = Arc::new(scalo::MemoryGuard::new(scalo::MemoryGuardConfig::default()));
-        let governor = scalo::SelfRegulationConfig::default()
-            .build(guard)
-            .expect("self-regulation is on by default");
-        let budget = governor.budget();
-        let governed = Some(budget.as_ref());
-        let cap = budget.record_cap();
-        let bytes = usize::try_from(budget.byte_budget()).unwrap();
-        assert!(cap < 20_000, "the default profile caps below batch_size");
-
-        assert!(equal(batch_saturation(2_000, 0, 20_000, None), 0.1));
-        assert!(equal(batch_saturation(cap, 0, 20_000, governed), 1.0));
-        assert!(equal(batch_saturation(cap / 2, 0, 20_000, governed), 0.5));
-        // A batch_size under the record cap is the tighter bound.
-        assert!(equal(batch_saturation(100, 0, 100, governed), 1.0));
-        // A few large records reach the byte budget long before the record cap.
-        assert!(equal(batch_saturation(1, bytes, 20_000, governed), 1.0));
-        assert!(equal(batch_saturation(1, bytes / 2, 20_000, governed), 0.5));
-        // A receive keeps the record that crosses the byte budget.
-        assert!(equal(batch_saturation(2, bytes * 2, 20_000, governed), 1.0));
+    fn saturation_reads_empty_half_and_full() {
+        const MAX_RECORDS: usize = 1_000;
+        const MAX_BYTES: u64 = 1_000_000;
+        // (records, bytes, expected reading)
+        let rows: [(usize, u64, f64); 8] = [
+            (0, 0, 0.0),
+            (100, 0, 0.1),
+            (500, 0, 0.5),
+            (MAX_RECORDS, 0, 1.0),
+            (0, MAX_BYTES / 2, 0.5),
+            (0, MAX_BYTES, 1.0),
+            (100, MAX_BYTES * 2, 1.0),
+            (1, MAX_BYTES / 2, 0.5),
+        ];
+        for (records, bytes, expected) in rows {
+            let budget = fresh_budget();
+            assert!(
+                budget.saturation().abs() < f64::EPSILON,
+                "no receive yet reads empty"
+            );
+            budget.note_receive(records, bytes, MAX_RECORDS, MAX_BYTES);
+            let read = budget.saturation();
+            assert!(
+                (read - expected).abs() < f64::EPSILON,
+                "{records} records and {bytes} bytes read as {read}, not {expected}"
+            );
+        }
     }
 
     // -- What the sink answers --------------------------------------------
@@ -2483,12 +2464,10 @@ mod tests {
         }
     }
 
-    /// With the governor on, the engine receives at most the governor's record
-    /// cap -- 2,000 on the default profile -- however large `batch_size` is,
-    /// so a receive that reached that cap is a full one and reads as 1.0,
-    /// not as 2,000 of the 20,000 configured.
-    #[tokio::test(start_paused = true)]
-    async fn a_full_governed_receive_reads_as_saturated() {
+    /// The batch saturation the loop pushed for the first block, with the
+    /// governor on and `queued` records waiting. `batch_size` is 20,000, so only
+    /// the governor's record cap, 2,000 on the default profile, bounds a receive.
+    async fn first_saturation(queued: usize) -> f64 {
         let mut config = config();
         config.source.batch_size = 20_000;
         let guard = Arc::new(scalo::MemoryGuard::new(scalo::MemoryGuardConfig::default()));
@@ -2505,9 +2484,9 @@ mod tests {
         let scaling = ScalingSignals {
             pressure: Arc::clone(&pressure),
             memory: guard,
-            budget: Some(governor.budget()),
+            budget: governor.budget(),
         };
-        let consumer = memory_source(vec![okta_event("governed", 0); 5_000]).await;
+        let consumer = memory_source(vec![okta_event("governed", 0); queued]).await;
         let sink = Sampling::new(Arc::clone(&pressure));
         let shutdown = CancellationToken::new();
         let metrics = test_metrics();
@@ -2528,13 +2507,20 @@ mod tests {
         }
         shutdown.cancel();
         run.await.expect("the loop stops cleanly on shutdown");
+        sink.saturations()[0]
+    }
 
-        // The first receive takes 2,000 of the 5,000 queued: the record cap.
-        let first = sink.saturations()[0];
-        assert!(
-            (first - 1.0).abs() < f64::EPSILON,
-            "a full governed receive read as {first}"
-        );
+    /// A receive that reached the governor's record cap is a full one and reads
+    /// as 1.0, not as 2,000 of the 20,000 configured, and half the cap reads 0.5.
+    #[tokio::test(start_paused = true)]
+    async fn a_governed_receive_reads_as_its_fill() {
+        for (queued, expected) in [(5_000, 1.0), (1_000, 0.5)] {
+            let read = first_saturation(queued).await;
+            assert!(
+                (read - expected).abs() < f64::EPSILON,
+                "{queued} queued read as {read}, not {expected}"
+            );
+        }
     }
 
     /// A sink that notes how many records each send carried.

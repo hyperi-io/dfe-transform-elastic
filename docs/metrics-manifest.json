@@ -393,6 +393,30 @@
       "group": "platform"
     },
     {
+      "name": "secrets_cache_hits_total",
+      "type": "counter",
+      "description": "Secret reads served from the cache",
+      "unit": "",
+      "labels": [],
+      "group": "platform"
+    },
+    {
+      "name": "secrets_cache_misses_total",
+      "type": "counter",
+      "description": "Secret reads the cache could not serve",
+      "unit": "",
+      "labels": [],
+      "group": "platform"
+    },
+    {
+      "name": "secrets_fetch_total",
+      "type": "counter",
+      "description": "Secrets fetched from a backend",
+      "unit": "",
+      "labels": [],
+      "group": "platform"
+    },
+    {
       "name": "grippo_strmatch_regex_fallback_total",
       "type": "counter",
       "description": "Matches that fell back to the regex engine",
