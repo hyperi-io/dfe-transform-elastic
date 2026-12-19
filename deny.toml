@@ -39,7 +39,7 @@ confidence-threshold = 0.8
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
-# Path dependencies between workspace crates have no version.
+# Path dependencies between workspace crates have no version. The bench harness is a git dev-dependency with no version.
 allow-wildcard-paths = true
 highlight = "all"
 
@@ -47,3 +47,4 @@ highlight = "all"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/hyperi-io/bench-harness-rs"]

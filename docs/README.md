@@ -12,7 +12,7 @@ Everything deeper than the [README](../README.md). Start at [architecture.md](ar
 | [parity.md](parity.md) | What the transform does in place of Elastic's ingest pipeline, what each source pays for, and what runs elsewhere in DFE |
 | [parsers.md](parsers.md) | The grok dispatch, every ingest processor the transforms use, and how far the Painless matchers reach |
 | [enrichment.md](enrichment.md) | GeoIP, user agent and community ID, the three runtime enrichers |
-| [performance.md](performance.md) | SIMD, borrowed values, the release profile, the benchmarks and the key dependencies |
+| [performance.md](performance.md) | Instruction counts, SIMD, borrowed values, the release profile, the benchmarks and the key dependencies |
 | [testing.md](testing.md) | The floors, the scanners and the shared Kafka broker |
 | [compat.md](compat.md) | The compare policy this repository holds, and the known limits |
 | [compat-policy.md](compat-policy.md) | What counts as a difference: the `compare-policy.yaml` sections and the divergences kept on purpose |
