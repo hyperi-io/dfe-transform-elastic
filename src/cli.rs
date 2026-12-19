@@ -120,8 +120,8 @@ impl ServiceApp for App {
     }
 
     fn load_config(&self, path: Option<&str>) -> Result<Config, CliError> {
-        let config =
-            Config::load(path).map_err(|e| CliError::Config(format!("failed to load: {e}")))?;
+        let config: Config = scalo::config::load_typed(path, self.env_prefix())
+            .map_err(|e| CliError::Config(format!("failed to load: {e}")))?;
         config
             .validate()
             .map_err(|e| CliError::Config(format!("validation failed: {e}")))?;

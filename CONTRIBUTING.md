@@ -180,7 +180,7 @@ The generated transforms reach the Painless matchers through `dfe-runtime`, whic
 | `main.rs` | Entry point, hands off to `cli.rs` |
 | `cli.rs` | Subcommands: `sources`, `emit-dockerfile`, `emit-compose` and `emit-config`, plus scalo's `run`, `version`, `config-check`, `config-schema`, `generate-artefacts` and `metrics-manifest` |
 | `config.rs` | The config fields: `source.*`, `sink.*` and `geoip`, read once at startup, and `work_state`, which decides whether an instance has work or idles. Also `Transport`, the `bus`/`direct` selector on each side |
-| `config/loader.rs` | Loading, from the scalo cascade or an explicit `--config` file, and `SCALO_SECTIONS`, the sections scalo reads for itself, which the unread-key warning skips |
+| `config/loader.rs` | The flat env spellings of every setting, applied by scalo's `load_typed`, which reads the cascade or an explicit `--config` file |
 | `config/validate.rs` | Rejecting a configuration that cannot work. The range checks run ahead of the idle gate, so an out-of-range value fails even on an instance with no work |
 | `registry.rs` | Source name to `Transform`, plus each source's `Intake` (the envelopes it accepts), `Framing` and dataset |
 | `envelope.rs` | Detects which of the three producer families wrapped an event and unwraps it into the bare event every transform expects |

@@ -141,6 +141,7 @@ impl GatheredColumn {
     }
 
     /// Admit only these literal values.
+    #[cfg(any(test, dfe_script_tests))]
     #[must_use]
     pub fn allowing(mut self, allowed: &[&str]) -> Self {
         self.allowed = allowed.iter().map(|held| (*held).to_owned()).collect();
@@ -148,6 +149,7 @@ impl GatheredColumn {
     }
 
     /// Gather the piece at `index` after cutting the member on `separator`.
+    #[cfg(any(test, dfe_script_tests))]
     #[must_use]
     pub fn cut_on(mut self, separator: impl Into<String>, index: usize) -> Self {
         self.split = Some(Split {
@@ -179,6 +181,7 @@ impl GatheredColumn {
     }
 
     /// Take only records whose `key` member carries `value`.
+    #[cfg(any(test, dfe_script_tests))]
     #[must_use]
     pub fn selected_on(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.selector = Some(Selector {
@@ -189,6 +192,7 @@ impl GatheredColumn {
     }
 
     /// Write the same list to a further target.
+    #[cfg(any(test, dfe_script_tests))]
     #[must_use]
     pub fn also_into(mut self, target: impl Into<String>) -> Self {
         self.targets.push(target.into());
@@ -196,6 +200,7 @@ impl GatheredColumn {
     }
 
     /// Stamp a literal beside the list when the walk came to something.
+    #[cfg(any(test, dfe_script_tests))]
     #[must_use]
     pub fn with_literal(mut self, path: impl Into<String>, value: impl Into<String>) -> Self {
         self.literals.push((path.into(), value.into()));
@@ -230,6 +235,7 @@ impl GatherMembers {
     }
 
     /// Add the boolean this walk also folds.
+    #[cfg(any(test, dfe_script_tests))]
     #[must_use]
     pub fn with_flag(
         mut self,

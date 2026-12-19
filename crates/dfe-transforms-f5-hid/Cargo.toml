@@ -27,7 +27,4 @@ all = "warn"
 
 [dependencies]
 dfe-runtime = { workspace = true }
-serde = { workspace = true }
 serde_json = { workspace = true }
-regex = { workspace = true }
-sha2 = { workspace = true }

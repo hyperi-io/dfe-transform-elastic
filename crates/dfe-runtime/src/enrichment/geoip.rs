@@ -13,9 +13,6 @@ use std::path::Path;
 use maxminddb::Reader;
 use serde_json::{Value, json};
 
-use crate::error::{Result, TransformError};
-use crate::event::Event;
-
 /// `GeoIP` lookup result as a flat map of property -> value.
 pub type GeoIpResult = HashMap<String, Value>;
 
@@ -49,14 +46,6 @@ impl GeoIpEnrichment {
         Ok(Self { reader, db_type })
     }
 
-    /// Look up an IP address and return matching properties.
-    pub fn lookup(&self, ip_str: &str) -> std::result::Result<GeoIpResult, String> {
-        let ip: IpAddr = ip_str
-            .parse()
-            .map_err(|e| format!("invalid IP '{ip_str}': {e}"))?;
-        self.lookup_addr(ip)
-    }
-
     /// Look up an address that is already parsed.
     ///
     /// The caller on the hot path has to parse before it can decide whether the
@@ -84,46 +73,6 @@ impl GeoIpEnrichment {
         }
 
         Ok(result)
-    }
-
-    /// Enrich an event with `GeoIP` data.
-    pub fn enrich(
-        &self,
-        event: &mut Event,
-        ip_field: &str,
-        target_prefix: &str,
-        properties: Option<&[String]>,
-        ignore_missing: bool,
-    ) -> Result<()> {
-        let ip_str = match event.get_str(ip_field) {
-            Some(v) => v.to_string(),
-            None if ignore_missing => return Ok(()),
-            None => {
-                return Err(TransformError::FieldNotFound {
-                    path: ip_field.into(),
-                });
-            }
-        };
-
-        match self.lookup(&ip_str) {
-            Ok(geo) => {
-                for (key, value) in &geo {
-                    // Filter by properties if specified
-                    if let Some(props) = properties
-                        && !props.iter().any(|p| p == key)
-                    {
-                        continue;
-                    }
-                    let field_path = format!("{target_prefix}.{key}");
-                    event.set(&field_path, value.clone())?;
-                }
-                Ok(())
-            }
-            Err(msg) => Err(TransformError::EnrichmentError {
-                enrichment: "geoip".into(),
-                message: msg,
-            }),
-        }
     }
 }
 

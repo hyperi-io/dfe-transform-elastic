@@ -229,12 +229,6 @@ fn for_the_log(error: &TransformError) -> Cow<'_, str> {
             "Provided Grok expressions do not match field value: [{}]",
             elided(value)
         )),
-        // The wrapper renders its source, so an unwrapped one would leak the
-        // same value through a different variant.
-        TransformError::ProcessorError { processor, source } => Cow::Owned(format!(
-            "processor '{processor}' failed: {}",
-            for_the_log(source)
-        )),
         other => Cow::Owned(other.to_string()),
     }
 }

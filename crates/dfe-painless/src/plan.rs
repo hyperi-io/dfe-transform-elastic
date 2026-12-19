@@ -4,12 +4,12 @@
 //! The per-call-site plan for a Painless script.
 //!
 //! A generated call site's script text is a literal that never changes, yet
-//! [`painless_exec`] was re-deciding WHICH matcher runs on every event -- up
-//! to 116 substring scans over constant text, at 20k events a batch. The
-//! decision is a property of the text alone, so [`PainlessPlan`] makes it
-//! once: `cached_painless!` holds the plan in a site-local `OnceLock`, the
-//! same pattern as `cached_grok`, and per event only the matchers the text
-//! actually triggers are run.
+//! the string-typed entry point `painless_exec` re-decided WHICH matcher runs
+//! on every event -- up to 116 substring scans over constant text, at 20k
+//! events a batch. The decision is a property of the text alone, so
+//! [`PainlessPlan`] makes it once: `compiled_painless!` holds the plan in a
+//! site-local `OnceLock`, the same pattern as `cached_grok`, and per event
+//! only the matchers the text actually triggers are run.
 //!
 //! What the plan carries beyond the routing: whatever the trigger's own parse
 //! already recovered -- a drop-empty script's [`DropPolicy`], an equality
@@ -172,12 +172,14 @@ impl PainlessPlan {
 /// Execute a Painless script against an event, deciding its matcher here.
 ///
 /// The unplanned path: it re-scans the text every call, which is why a
-/// generated call site uses [`painless_exec_plan`] instead. Kept because the
-/// two must agree, and the equivalence test below is what says they do.
+/// generated call site uses [`painless_exec_plan`] instead. Built for the
+/// script tests only, where the equivalence test holds the two paths to the
+/// same answer.
 ///
 /// # Errors
 ///
 /// Never fails today: an unrecognised script is counted and skipped.
+#[cfg(any(test, dfe_script_tests))]
 pub fn painless_exec(event: &mut Event, script: &str) -> Result<()> {
     painless_exec_params(event, script, &Value::Null)
 }
@@ -192,6 +194,7 @@ pub fn painless_exec(event: &mut Event, script: &str) -> Result<()> {
 /// # Errors
 ///
 /// Never fails today: an unrecognised script is counted and skipped.
+#[cfg(any(test, dfe_script_tests))]
 pub fn painless_exec_params(event: &mut Event, script: &str, params: &Value) -> Result<()> {
     let hash = bespoke::script_hash(&normalise(script));
     if let Some(entry) = bespoke::lookup_hash(&hash) {
@@ -222,7 +225,7 @@ pub fn painless_exec_params(event: &mut Event, script: &str, params: &Value) -> 
 /// # Errors
 ///
 /// Never fails today: an unrecognised script is counted and skipped, exactly
-/// as [`painless_exec`] behaves.
+/// as `painless_exec` behaves.
 pub fn painless_exec_plan(event: &mut Event, plan: &PainlessPlan) -> Result<()> {
     painless_exec_plan_params(event, plan, &Value::Null)
 }
@@ -298,6 +301,7 @@ macro_rules! compiled_painless {
 }
 
 /// A Painless script's [`PainlessPlan`] built from its text, once per call site.
+#[cfg(any(test, dfe_script_tests))]
 #[macro_export]
 macro_rules! cached_painless {
     ($script:literal $(,)?) => {{

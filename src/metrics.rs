@@ -76,10 +76,10 @@ pub struct TransformMetrics {
     /// steady rate means the sink, not the transform, is the constraint.
     pub send_backpressure: Counter,
 
-    /// Sends the sink transport dead-lettered. This service has no DLQ, so
-    /// their records are dropped and not counted delivered. The pipeline
-    /// screens out what the producer would refuse, so a value here is a broker
-    /// or topic ceiling below `sink.max_message_bytes`.
+    /// Sends the sink transport dead-lettered. Their records go to the DLQ
+    /// `dlq` configures and are not counted delivered. The pipeline screens
+    /// out what the producer would refuse, so a value here is a broker or
+    /// topic ceiling below `sink.max_message_bytes`.
     pub send_filtered_dlq: Counter,
 
     /// Events too large for one Kafka record even on their own. Dead-lettered:

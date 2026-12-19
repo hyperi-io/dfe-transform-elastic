@@ -54,18 +54,6 @@ pub enum TransformError {
     #[error("path of {depth} segments is deeper than the {limit} allowed")]
     PathTooDeep { depth: usize, limit: usize },
 
-    /// An enrichment module (geoip, `user_agent`, `community_id`) failed.
-    #[error("enrichment '{enrichment}' failed: {message}")]
-    EnrichmentError { enrichment: String, message: String },
-
-    /// A named processor failed.
-    #[error("processor '{processor}' failed: {source}")]
-    ProcessorError {
-        processor: String,
-        #[source]
-        source: Box<TransformError>,
-    },
-
     /// JSON serialisation/deserialisation error.
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
@@ -73,17 +61,6 @@ pub enum TransformError {
     /// Wrapped I/O error.
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
-}
-
-impl TransformError {
-    /// Wrap this error with processor context.
-    #[must_use]
-    pub fn with_processor(self, processor: impl Into<String>) -> Self {
-        TransformError::ProcessorError {
-            processor: processor.into(),
-            source: Box::new(self),
-        }
-    }
 }
 
 #[cfg(test)]
@@ -108,15 +85,6 @@ mod tests {
         };
         assert!(err.to_string().contains("event.duration"));
         assert!(err.to_string().contains("expected i64"));
-    }
-
-    #[test]
-    fn with_processor_wraps_error() {
-        let inner = TransformError::FieldNotFound {
-            path: "host.name".into(),
-        };
-        let wrapped = inner.with_processor("set");
-        assert!(wrapped.to_string().contains("processor 'set' failed"));
     }
 
     #[test]

@@ -9,8 +9,8 @@
 //! text alone cannot execute any of them, because the text says only *that* a
 //! param is read, never what it holds.
 //!
-//! [`try_params_painless`] is tried before the text-only matchers in
-//! [`crate::common::try_known_painless`], so a pattern with a params
+//! `try_params_painless` is tried before the text-only matchers in
+//! `crate::common::try_known_painless`, so a pattern with a params
 //! block runs against the pipeline's real table rather than a transcribed copy.
 
 use std::borrow::Cow;
@@ -43,7 +43,8 @@ const FILETIME_LITERAL: &str = "0x0100000000000000L";
 /// Run a Painless script whose behaviour is carried by its `params` block.
 ///
 /// Returns false when nothing matched, so the caller falls through to the
-/// text-only matchers.
+/// text-only matchers. Built for the script tests only.
+#[cfg(any(test, dfe_script_tests))]
 pub fn try_params_painless(event: &mut Event, script: &str, params: &Value) -> bool {
     let Some(params) = params.as_object() else {
         return false;
@@ -55,13 +56,6 @@ pub fn try_params_painless(event: &mut Event, script: &str, params: &Value) -> b
     }
 }
 
-/// The matcher a params script's text routes to.
-///
-/// Every branch of the params dispatch is terminal -- the first trigger that
-/// holds names the matcher, whatever that matcher then returns -- so the whole
-/// decision is a property of the script TEXT and is made once per call site by
-/// [`crate::plan::PainlessPlan`] rather than once per event. A pattern
-/// whose trigger is itself a parse carries the parse's result.
 /// The case a script folds a lookup key to before reading the table.
 ///
 /// Painless folds the key, never the table, so a fold the parse misses does
@@ -373,11 +367,17 @@ pub(crate) enum TableDefault {
     Row(String),
 }
 
-/// The one matcher this script's text triggers, or `None`.
+/// The matcher a params script's text routes to, or `None`.
 ///
-/// The trigger order is load-bearing and each comment says why a branch sits
-/// where it does; a script can spell several triggers and the FIRST wins,
-/// exactly as the old inline dispatch behaved.
+/// Every branch of the params dispatch is terminal -- the first trigger that
+/// holds names the matcher, whatever that matcher then returns -- so the whole
+/// decision is a property of the script TEXT and is made once per call site by
+/// [`crate::plan::PainlessPlan`] rather than once per event. A pattern
+/// whose trigger is itself a parse carries the parse's result.
+///
+/// The trigger order decides which matcher claims a script, and each comment
+/// says why a branch sits where it does; a script can spell several triggers
+/// and the FIRST wins.
 pub(crate) fn params_pattern(normalised: &str) -> Option<ParamsPattern> {
     // Pattern: NAMED MEMBERS of a params row, each to its own target. FIRST,
     // because every reader below takes a row WHOLE and so writes the members as
@@ -1607,9 +1607,7 @@ pub struct KeyedByLookup {
 }
 
 impl KeyedByLookup {
-    /// Build one from resolved parts, for a caller that already knows them.
-    #[must_use]
-    pub fn new(selector: String, value: String, target: String) -> Self {
+    fn new(selector: String, value: String, target: String) -> Self {
         Self {
             selector,
             value,
@@ -2100,9 +2098,7 @@ pub struct GuardedLookupScript {
 }
 
 impl GuardedLookupScript {
-    /// Build one from resolved parts, for a caller that already knows them.
-    #[must_use]
-    pub fn new(key: impl Into<String>, target: impl Into<String>) -> Self {
+    fn new(key: impl Into<String>, target: impl Into<String>) -> Self {
         Self {
             key: key.into(),
             target: target.into(),
@@ -2160,7 +2156,7 @@ fn parse_guarded_lookup(script: &str) -> Option<GuardedLookupScript> {
 }
 
 /// Write the table's row for the key, and nothing at all when it misses.
-pub fn guarded_lookup(
+fn guarded_lookup(
     event: &mut Event,
     pattern: &GuardedLookupScript,
     params: &Map<String, Value>,
@@ -3087,11 +3083,6 @@ impl PutWrite {
     }
 }
 
-/// Every `ctx.<c>.put("<m>", ...)` whose value the event supplies.
-///
-/// A put whose value is a fresh `HashMap` is the script building its own
-/// container and is skipped -- taking it wrote a description into
-/// `winlog.logon`, the map that put was creating.
 /// `def <local> = params[ctx.<source>.toUpperCase()];` then `ctx.<target> = <local>`.
 ///
 /// The lookup is bound to a local and copied out under a null check, so an
@@ -3258,7 +3249,6 @@ fn run_stringified_lookup(
     true
 }
 
-///
 /// The `?:` is what separates this from [`parse_stringified_lookup`]: an
 /// absent source is the elvis literal rather than a null, so the script always
 /// reaches one arm or the other and the target is always written.
@@ -3382,6 +3372,11 @@ fn run_stringified_lookup_or_literal(
     true
 }
 
+/// Every `ctx.<c>.put("<m>", ...)` whose value the event supplies.
+///
+/// A put whose value is a fresh `HashMap` is the script building its own
+/// container and is skipped -- taking it wrote a description into
+/// `winlog.logon`, the map that put was creating.
 fn parse_put_lookup(script: &str) -> Option<ParamsPattern> {
     let mut writes = Vec::new();
     let mut cursor = 0usize;
@@ -3589,12 +3584,6 @@ impl KeyedRowMembers {
     }
 }
 
-/// securityhub's threat-intel indicators mapped to their STIX type names.
-///
-/// The vendor type is the params key, so `HASH_MD5` becomes `file` and the
-/// hash's own name is the tail of that key lowercased. Each indicator
-/// OVERWRITES `threat.indicator.type`, so the last one in the list wins, while
-/// the `file` enrichments accumulate.
 /// One row of a NAMED params table, selected by a field, with a fallback.
 ///
 /// `def m = params.<table>.get(ctx.<subject>)`, then each of the row's members
@@ -4911,6 +4900,12 @@ fn run_evidence_categories(
     true
 }
 
+/// securityhub's threat-intel indicators mapped to their STIX type names.
+///
+/// The vendor type is the params key, so `HASH_MD5` becomes `file` and the
+/// hash's own name is the tail of that key lowercased. Each indicator
+/// OVERWRITES `threat.indicator.type`, so the last one in the list wins, while
+/// the `file` enrichments accumulate.
 fn try_threat_indicator_type(event: &mut Event, source: &str, params: &Map<String, Value>) -> bool {
     let Some(Value::Array(indicators)) = event.get(source).cloned() else {
         return true;
@@ -6771,18 +6766,6 @@ pub struct LookupNormaliseScript {
     key: String,
     fold: Fold,
     target: String,
-}
-
-impl LookupNormaliseScript {
-    /// Build one from resolved parts, for a caller that already knows them.
-    #[must_use]
-    pub fn new(key: impl Into<String>, fold: Fold, target: impl Into<String>) -> Self {
-        Self {
-            key: key.into(),
-            fold,
-            target: target.into(),
-        }
-    }
 }
 
 /// Read the key path, its fold and the target out of the script once.
@@ -8998,7 +8981,6 @@ fn whole_number(text: &str) -> Option<i64> {
 /// travels as a flag. `.toUpperCase()` is deliberately NOT read: the members it
 /// would be tested against are upper case too, and lowering the value there
 /// would stop every one of them matching. It stays unreadable, as it is today.
-///
 fn strip_case_fold(text: &str) -> (&str, bool) {
     text.strip_suffix(".toLowerCase()")
         .map_or((text, false), |bare| (bare, true))
@@ -10137,11 +10119,6 @@ impl Argument {
     }
 }
 
-/// One statement that writes a value the script already has to hand.
-///
-/// Four patterns, and the value is either a literal or another `ctx.` field:
-/// `ctx.a.add(v)`, `ctx.a.put('k', v)`, `ctx.a = v`, and the `.put` and `.add`
-/// forms with a copied source. Anything else is left alone.
 /// The field a `ctx.<base>.remove('<leaf>')` prunes.
 ///
 /// One reader for the gate and the handler both, because two hand-written
@@ -10167,6 +10144,11 @@ fn removed_path(statement: &str) -> Option<String> {
     }
 }
 
+/// One statement that writes a value the script already has to hand.
+///
+/// Four patterns, and the value is either a literal or another `ctx.` field:
+/// `ctx.a.add(v)`, `ctx.a.put('k', v)`, `ctx.a = v`, and the `.put` and `.add`
+/// forms with a copied source. Anything else is left alone.
 fn parse_literal_statement(statement: &str) -> Option<Literal> {
     if let Some(path) = removed_path(statement) {
         return Some(Literal::Remove { path });
@@ -11087,8 +11069,9 @@ fn is_painless_empty(value: &Value) -> bool {
 }
 
 /// Write `value` at `path`, growing a list where one is already there.
-/// `.add()` on a list the script created above it, so the first member lands
-/// in a ONE-ELEMENT ARRAY.
+///
+/// This is `.add()` on a list the script created above it, so the first member
+/// lands in a ONE-ELEMENT ARRAY.
 ///
 /// Different from [`append_or_create`], which is cisco's own `appendOrCreate`
 /// helper and stores the first value BARE. Sharing one of them left
@@ -11398,8 +11381,6 @@ fn expand_locals(script: &str) -> String {
     out
 }
 
-/// The local a `def x = <marker>...` or typed `Integer x = <marker>...`
-/// statement binds -- either way the name is the last word before the `=`.
 /// A params row that is a LIST OF INSTRUCTIONS, each naming a destination and
 /// either a literal value or a field to copy from.
 ///
@@ -11578,6 +11559,8 @@ fn run_row_column_appends(
     true
 }
 
+/// The local a `def x = <marker>...` or typed `Integer x = <marker>...`
+/// statement binds -- either way the name is the last word before the `=`.
 fn local_bound_to(script: &str, marker: &str) -> Option<String> {
     let head = &script[..script.find(marker)?];
     let statement = head.rsplit(';').next()?.trim();

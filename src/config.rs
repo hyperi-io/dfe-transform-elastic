@@ -7,13 +7,13 @@
 //! the batch loop by reference, and scalo's `config-reload` feature is not
 //! enabled. Every value here needs a pod restart to change.
 //!
-//! Two ways in. With no `--config` the whole scalo cascade applies. With
-//! `--config` -- which is what the container passes -- `loader` reads the named
-//! file directly into [`Config`] and also hands it to scalo's cascade as its
-//! settings layer, so the sections scalo resolves for itself (`logger`,
-//! `metrics`, `scaling` and the rest in [`SCALO_SECTIONS`]) take their values
-//! from that file. Kafka credentials are unaffected: `KafkaConfig::from_env`
-//! reads `KAFKA_*` separately.
+//! Two ways in, both through `scalo::config::load_typed`. With no `--config`
+//! the whole scalo cascade applies. With `--config` -- which is what the
+//! container passes -- the named file is read once into [`Config`] and is also
+//! scalo's cascade's settings layer, so the sections scalo resolves for itself
+//! (`logger`, `metrics`, `scaling` and the rest) take their values from that
+//! file. Kafka credentials are unaffected: `KafkaConfig::from_env` reads
+//! `KAFKA_*` separately.
 //!
 //! **Two env spellings.** The FLAT, single-underscore form --
 //! `DFE_TRANSFORM_ELASTIC_SOURCE_TOPICS` -- is applied by `loader`'s
@@ -22,18 +22,19 @@
 //! (`DFE_TRANSFORM_ELASTIC_SCALING__ENABLED`) is resolved from the cascade and
 //! outranks the file there.
 //!
-//! The sections in [`SCALO_SECTIONS`] are not [`Config`] fields, so the parse
-//! skips them without a warning. `geoip` is the exception: it is declared here
-//! and handed to `scalo::geoip_download` explicitly.
+//! The sections scalo reads for itself are not [`Config`] fields, so the parse
+//! skips them and `load_typed` logs each top-level one at INFO. `geoip` is the
+//! exception: it is declared here and handed to `scalo::geoip_download`
+//! explicitly.
 //!
-//! The module is split three ways: the shape lives here, reading a file or the
-//! cascade lives in `loader`, and refusing a configuration that cannot work
+//! The module is split three ways: the shape lives here, the flat env
+//! spellings live in `loader`, and refusing a configuration that cannot work
 //! lives in `validate`.
 
 mod loader;
 mod validate;
 
-pub use loader::{ENV_PREFIX, SCALO_SECTIONS};
+pub use loader::ENV_PREFIX;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

@@ -17,7 +17,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use dfe_transform_elastic::conf::SourceConf;
-use dfe_transform_elastic::config::Config;
+use dfe_transform_elastic::config::{Config, ENV_PREFIX};
 use dfe_transform_elastic::envelope::Resolver;
 use dfe_transform_elastic::metrics::TransformMetrics;
 use dfe_transform_elastic::pipeline::{parse_batch, serialise_events, transform_batch_resolved};
@@ -26,7 +26,7 @@ use dfe_transform_elastic::registry;
 /// The file the chart mounts and the image points `--config` at.
 fn shipped_config() -> Config {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/config.example.yaml");
-    Config::load(Some(path)).expect("the shipped config loads")
+    scalo::config::load_typed(Some(path), ENV_PREFIX).expect("the shipped config loads")
 }
 
 /// One event for the shipped source, Beats-wrapped: the raw vendor payload as a

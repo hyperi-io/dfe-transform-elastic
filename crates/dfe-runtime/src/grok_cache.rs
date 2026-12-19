@@ -78,18 +78,6 @@ enum AliasWhy {
 /// Pattern names pipelines use that grippo's stock library lacks or reads
 /// narrower than the pipeline means. A test holds each row to its reason.
 const ALIAS_TABLE: &[(&str, &str, AliasWhy)] = &[
-    // The Azure resource-id segments.
-    (
-        "SUBID",
-        r"(?:\{)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?:\})?",
-        AliasWhy::Missing,
-    ),
-    ("GROUPID", r"[^/]+", AliasWhy::Missing),
-    ("PROVIDERNAME", r"[^/]+", AliasWhy::Missing),
-    ("PROVIDER", r"[^/]+", AliasWhy::Missing),
-    ("NAMESPACE", r"[^/]+", AliasWhy::Missing),
-    ("RULE", r"[^/]+", AliasWhy::Missing),
-    ("NAME", r"[^/]+", AliasWhy::Missing),
     // Elasticsearch's own. postgresql reads its log timestamp with it.
     ("ISO8601_HOUR", "%{HOUR}", AliasWhy::Missing),
     // `log.syslog.priority` is a number, and sophos_xg sends `<01>`.
@@ -1251,7 +1239,7 @@ mod tests {
     fn an_unknown_name_compiles_on_the_catch_all() {
         assert!(!is_known_grok_pattern("NO_SUCH_NAME"));
         assert!(is_known_grok_pattern("IPV4"));
-        assert!(is_known_grok_pattern("SUBID"));
+        assert!(is_known_grok_pattern("ISO8601_HOUR"));
         let (matched, event) = extract(grok("^%{NO_SUCH_NAME:x}$"), "abc");
         assert!(matched);
         assert_eq!(event.get_str("x"), Some("abc"));

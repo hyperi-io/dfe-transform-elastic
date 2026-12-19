@@ -12,7 +12,7 @@ The common half, by crate:
 | Error types | Yes | |
 | Date formats and syslog priority | Yes | |
 | Regex cache and `cached_regex!` | Yes | |
-| `Transform` trait and `TransformChain` | | Yes |
+| `Transform` trait | | Yes |
 | Enrichment (GeoIP, user agent, community ID) | | Yes |
 | Grok cache | | Yes |
 | Prelude re-exports | | Yes |

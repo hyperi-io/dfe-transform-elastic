@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! `Config::load` hands the named file to scalo's cascade as its settings
+//! `load_typed` hands the named file to scalo's cascade as its settings
 //! layer, so a `logger.level` and a `scaling` block written in it take effect
 //! where scalo reads them. The cascade is set once per process, so this test
 //! has a process of its own under `cargo test` as well as nextest.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use dfe_transform_elastic::config::Config;
+use dfe_transform_elastic::config::{Config, ENV_PREFIX};
 
 #[test]
 fn a_config_file_is_a_layer_of_the_scalo_cascade() {
@@ -21,7 +21,8 @@ fn a_config_file_is_a_layer_of_the_scalo_cascade() {
          scaling:\n  enabled: false\n  memory_gate_threshold: 0.5\n",
     )
     .expect("write config");
-    Config::load(Some(path.to_str().expect("utf-8 path"))).expect("the file loads");
+    scalo::config::load_typed::<Config>(Some(path.to_str().expect("utf-8 path")), ENV_PREFIX)
+        .expect("the file loads");
 
     let cascade = scalo::config::try_get().expect("load installs the cascade");
     assert!(

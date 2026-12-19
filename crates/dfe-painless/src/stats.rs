@@ -3,7 +3,7 @@
 
 //! How much Painless the runtime actually executes.
 //!
-//! [`crate::plan::painless_exec`] runs the scripts it recognises and
+//! [`crate::plan::painless_exec_plan`] runs the scripts it recognises and
 //! skips the rest. Skipping is the right behaviour -- a script the runtime
 //! cannot execute must not fail the event -- but until it was counted the
 //! skips were invisible, and an invisible skip is indistinguishable from a

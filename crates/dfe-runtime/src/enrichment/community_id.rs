@@ -11,15 +11,10 @@ use std::net::IpAddr;
 use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
 use sha1::{Digest, Sha1};
 
-use crate::error::{Result, TransformError};
-use crate::event::Event;
-
 /// IANA protocol numbers by the ELEVEN names Elasticsearch's processor knows.
 ///
-/// ONE table, read by both [`protocol_number`] and the ICMP branch of
-/// [`enrich`]. A second list would disagree with this one -- a spelling missing
-/// from the port switch hashes `source.port` where the spec wants the ICMP
-/// message type.
+/// ONE table behind [`protocol_number`], so the hash and the ICMP port switch
+/// the generator emits read the same names.
 ///
 /// The list is CLOSED, and matching it is the whole point: a name off it makes
 /// Elasticsearch's processor throw, so a flow logged as `esp` carries no
@@ -200,92 +195,6 @@ pub fn community_id_v1(
     Ok(format!("1:{}", BASE64.encode(hash)))
 }
 
-/// Configuration for Community ID enrichment.
-pub struct CommunityIdConfig<'a> {
-    pub src_ip_field: &'a str,
-    pub src_port_field: &'a str,
-    pub dst_ip_field: &'a str,
-    pub dst_port_field: &'a str,
-    pub target_field: &'a str,
-    pub seed: u16,
-    pub ignore_missing: bool,
-}
-
-/// Enrich an event with Community ID v1 hash.
-///
-/// Reads source/destination IP and port fields, computes the hash,
-/// and sets the target field (typically `network.community_id`).
-pub fn enrich(event: &mut Event, config: &CommunityIdConfig<'_>) -> Result<()> {
-    let CommunityIdConfig {
-        src_ip_field,
-        src_port_field,
-        dst_ip_field,
-        dst_port_field,
-        target_field,
-        seed,
-        ignore_missing,
-    } = config;
-    let src_ip = match event.get_str(src_ip_field) {
-        Some(v) => v.to_string(),
-        None if *ignore_missing => return Ok(()),
-        None => {
-            return Err(TransformError::FieldNotFound {
-                path: (*src_ip_field).into(),
-            });
-        }
-    };
-
-    let dst_ip = match event.get_str(dst_ip_field) {
-        Some(v) => v.to_string(),
-        None if *ignore_missing => return Ok(()),
-        None => {
-            return Err(TransformError::FieldNotFound {
-                path: (*dst_ip_field).into(),
-            });
-        }
-    };
-
-    // Without a transport there is nothing to hash -- Elastic's own processor
-    // skips, so defaulting to tcp would invent an id for the flow.
-    let transport = match event
-        .get_as_string("network.transport")
-        .or_else(|| event.get_as_string("network.iana_number"))
-    {
-        Some(v) => v,
-        None if *ignore_missing => return Ok(()),
-        None => {
-            return Err(TransformError::FieldNotFound {
-                path: "network.transport".into(),
-            });
-        }
-    };
-
-    // ICMP carries no ports; the spec hashes the message type and code. Read
-    // through the same table `community_id_v1` reads, so the two cannot
-    // disagree about how a vendor spells ICMP6.
-    let (src_port_field, dst_port_field) =
-        if matches!(protocol_number(&transport), Some(PROTO_ICMP | PROTO_ICMPV6)) {
-            ("icmp.type", "icmp.code")
-        } else {
-            (*src_port_field, *dst_port_field)
-        };
-
-    // A port outside 0-65535 is malformed input, not a value to wrap around.
-    let src_port = u16::try_from(event.get_as_i64(src_port_field).unwrap_or(0)).unwrap_or(0);
-    let dst_port = u16::try_from(event.get_as_i64(dst_port_field).unwrap_or(0)).unwrap_or(0);
-
-    match community_id_v1(&src_ip, &dst_ip, src_port, dst_port, &transport, *seed) {
-        Ok(cid) => {
-            event.set(target_field, serde_json::json!(cid))?;
-            Ok(())
-        }
-        Err(msg) => Err(TransformError::EnrichmentError {
-            enrichment: "community_id".into(),
-            message: msg,
-        }),
-    }
-}
-
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
@@ -401,35 +310,6 @@ mod tests {
         assert_eq!(protocol_number("255"), None);
     }
 
-    /// An `ICMPv6` flow hashes its message type rather than its ports, whichever
-    /// of the two accepted spellings the vendor writes.
-    #[test]
-    fn icmpv6_hashes_its_message_type_not_its_ports() {
-        let config = CommunityIdConfig {
-            ignore_missing: true,
-            ..default_config()
-        };
-        let event = |transport: &str| {
-            let mut event = Event::new(serde_json::json!({
-                "source": { "ip": "2001:db8::1", "port": 12345 },
-                "destination": { "ip": "2001:db8::2", "port": 80 },
-                "icmp": { "type": 128, "code": 0 },
-                "network": { "transport": transport }
-            }));
-            enrich(&mut event, &config).unwrap();
-            event.get_str("network.community_id").map(str::to_string)
-        };
-
-        let spelled = event("ipv6-icmp").expect("ipv6-icmp hashes");
-        assert_eq!(spelled, event("icmpv6").expect("icmpv6 hashes"));
-        // Type 128 is the echo request, whose counterpart is 129, so the id is
-        // the one the reply produces too.
-        assert_eq!(
-            spelled,
-            community_id_v1("2001:db8::2", "2001:db8::1", 129, 0, "icmpv6", 0).unwrap()
-        );
-    }
-
     /// Verbatim from `testdata/compat/system/security/test-5152`: Windows logs
     /// the source as an IPv4-mapped IPv6 address, and Elasticsearch hashes the
     /// four bytes it stands for.
@@ -449,61 +329,5 @@ mod tests {
             mapped,
             community_id_v1("10.47.0.122", "255.255.255.255", 58231, 1947, "udp", 0).unwrap()
         );
-    }
-
-    fn default_config() -> CommunityIdConfig<'static> {
-        CommunityIdConfig {
-            src_ip_field: "source.ip",
-            src_port_field: "source.port",
-            dst_ip_field: "destination.ip",
-            dst_port_field: "destination.port",
-            target_field: "network.community_id",
-            seed: 0,
-            ignore_missing: false,
-        }
-    }
-
-    #[test]
-    fn enrich_event() {
-        let mut event = Event::new(serde_json::json!({
-            "source": { "ip": "123.124.125.126", "port": 12345 },
-            "destination": { "ip": "55.56.57.58", "port": 80 },
-            "network": { "transport": "TCP" }
-        }));
-
-        enrich(&mut event, &default_config()).unwrap();
-
-        assert_eq!(
-            event.get_str("network.community_id").unwrap(),
-            "1:9qr9Z1LViXcNwtLVOHZ3CL8MlyM="
-        );
-    }
-
-    #[test]
-    fn enrich_ignore_missing() {
-        let mut event = Event::new(serde_json::json!({
-            "source": { "port": 12345 },
-            "destination": { "ip": "55.56.57.58", "port": 80 }
-        }));
-
-        let config = CommunityIdConfig {
-            ignore_missing: true,
-            ..default_config()
-        };
-        let result = enrich(&mut event, &config);
-        assert!(result.is_ok());
-        // Should not set community_id since source.ip is missing
-        assert!(event.get_str("network.community_id").is_none());
-    }
-
-    #[test]
-    fn enrich_missing_field_error() {
-        let mut event = Event::new(serde_json::json!({
-            "source": { "port": 12345 },
-            "destination": { "ip": "55.56.57.58", "port": 80 }
-        }));
-
-        let result = enrich(&mut event, &default_config());
-        assert!(result.is_err());
     }
 }
