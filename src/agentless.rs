@@ -85,12 +85,17 @@ pub struct Agentless {
 }
 
 impl Agentless {
-    /// The agentless stage for `config`, or `None` in agent mode.
+    /// The agentless stage for `source` with `conf` set as `_conf` on every event,
+    /// or `None` in agent mode.
     ///
     /// # Errors
     ///
     /// When a candidate or the fallback names no registered, labelled source.
-    pub fn new(source: &SourceConfig, metrics: &TransformMetrics) -> crate::Result<Option<Self>> {
+    pub fn new(
+        source: &SourceConfig,
+        conf: &SourceConf,
+        metrics: &TransformMetrics,
+    ) -> crate::Result<Option<Self>> {
         if source.mode != Mode::Agentless {
             return Ok(None);
         }
@@ -129,7 +134,7 @@ impl Agentless {
             targets,
             unmatched: source.detect.unmatched,
             fallback,
-            conf: SourceConf::new(&source.conf),
+            conf: conf.clone(),
             events_unmatched: metrics.events_unmatched.clone(),
             events_fallback: metrics.events_fallback.clone(),
         }))
@@ -273,7 +278,7 @@ mod tests {
             ..SourceConfig::default()
         };
         let metrics = TransformMetrics::register(&MetricsManager::new("test"), "0", "0");
-        Agentless::new(&config, &metrics)
+        Agentless::new(&config, &SourceConf::new(&config.conf), &metrics)
             .expect("the config builds")
             .expect("agentless mode")
     }
@@ -376,7 +381,7 @@ mod tests {
             .into_iter()
             .map(|settings| {
                 config.conf = settings;
-                let agentless = Agentless::new(&config, &metrics)
+                let agentless = Agentless::new(&config, &SourceConf::new(&config.conf), &metrics)
                     .expect("the config builds")
                     .expect("agentless mode");
                 // The receiver keeps the original line in `_raw`, which the nexus

@@ -88,7 +88,14 @@ Elastic Agent sets an integration's settings on every event as `_conf`, and the 
 - A `_conf` an event already carries keeps the keys `source.conf` does not name. Where both name a key, `source.conf` wins.
 - Startup refuses a top-level key the selected transform never reads, and names the keys it does read. `src/conf_keys.rs` holds the table, which `scripts/gen_conf_keys.py` reads off the generated transforms, and `tests/scripts_suite.rs` runs it with `--check`. A transform that reads no `_conf` refuses every key.
 - In agentless mode every detected source gets the map and ignores the keys it does not read. Startup refuses a key that none of the candidates and the fallback read.
-- A key named `secret`, `password`, `token`, `api_key` or `client_secret` is refused at any depth, in any case. The map is written into the deployment's config in plain text, and there is no machine-readable list of which keys the integrations mark secret. cisco_meraki's events source reads `secret`, so it takes no plain value.
+- A key named `secret`, `password`, `token`, `api_key` or `client_secret` is refused when it holds a plain value or sits below the top level, in any case. The map is written into the deployment's config in plain text, and there is no machine-readable list of which keys the integrations mark secret.
+- A top-level key of those names holds a secret reference instead: `file:PATH` (a mounted Secret) or `env:NAME`. scalo reads it once at start, so a rotated secret takes a restart, and a trailing newline is dropped. A reference that does not resolve, or resolves to nothing, stops the start. The value reaches `_conf` and nowhere else: `Debug` leaves it out, and a refused value is never quoted. `vault:` and `aws:` references are refused, because this build compiles only scalo's `secrets` feature.
+- cisco_meraki's events source reads `secret` and drops an alert whose `sharedSecret` differs, so it takes the shared secret this way:
+
+      source:
+        name: filebeat.cisco_meraki_events.default
+        conf:
+          secret: file:/run/secrets/meraki/shared
 - The map may serialise to 16 KiB at most and nest 16 levels. Only the file form sets it, with no flat env variable.
 
 ## `source.acknowledgements` holds the source until delivery

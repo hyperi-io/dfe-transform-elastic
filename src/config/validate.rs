@@ -502,6 +502,7 @@ mod tests {
     fn source_conf_is_checked_against_the_selected_source() {
         use crate::config::{Mode, Unmatched};
         let nexus = "filebeat.cisco_nexus.default";
+        let meraki = "filebeat.cisco_meraki_events.default";
         let tz_map = r#"{"tz_map": [{"tz_short": "AEST", "tz_long": "Australia/Sydney"}]}"#;
         let oversize = format!(r#"{{"tz_offset": "{}"}}"#, "x".repeat(20_000));
         let rows: &[(&str, &str, &str, Mode, Option<&str>)] = &[
@@ -555,6 +556,34 @@ mod tests {
                 r#"{"token": "t"}"#,
                 Mode::Agentless,
                 Some("source.conf.token names a secret"),
+            ),
+            (
+                "meraki events, a plain secret",
+                meraki,
+                r#"{"secret": "pasted-value"}"#,
+                Mode::Agent,
+                Some("source.conf.secret names a secret"),
+            ),
+            (
+                "meraki events, a secret reference",
+                meraki,
+                r#"{"secret": "file:/run/secrets/meraki/shared"}"#,
+                Mode::Agent,
+                None,
+            ),
+            (
+                "meraki events, a reference scalo cannot read",
+                meraki,
+                r#"{"secret": "vault:kv/meraki:shared"}"#,
+                Mode::Agent,
+                Some("source.conf.secret is a secret reference this build cannot read"),
+            ),
+            (
+                "a secret reference for a source that reads none",
+                nexus,
+                r#"{"secret": "file:/run/secrets/meraki/shared"}"#,
+                Mode::Agent,
+                Some("source.conf.secret is read by no part of filebeat.cisco_nexus.default"),
             ),
         ];
         for (name, source, conf, mode, refusal) in rows {
