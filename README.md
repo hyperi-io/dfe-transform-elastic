@@ -16,6 +16,8 @@ Turns Beats and Elastic Agent events into DFE-normalised events.
 
 Use dfe-transform-vrl instead when the transform has to change without a release.
 
+Grok, regex, dissect and csv run on [grippo](https://github.com/hyperi-io/grippo-rs), which grew out of this repository's parser work ([what moved](docs/architecture.md#built-on-grippo)).
+
 ## Quick start
 
 ```bash

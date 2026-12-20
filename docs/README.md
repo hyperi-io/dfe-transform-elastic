@@ -4,7 +4,7 @@ Everything deeper than the [README](../README.md). Start at [architecture.md](ar
 
 | Page | What it is for |
 |---|---|
-| [architecture.md](architecture.md) | The parts, how data flows, and why it is built this way |
+| [architecture.md](architecture.md) | The parts, how data flows, the grippo dependency, and why |
 | [envelopes.md](envelopes.md) | Unwrap envelope: the three producer envelopes and the syslog framing |
 | [transform.md](transform.md) | Transform: the generated pipeline, the `Event` model and what a failed processor does |
 | [delivery.md](delivery.md) | One batch through the service, the sink's answers and the dead letters |
