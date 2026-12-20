@@ -1395,6 +1395,104 @@ mod tests {
         );
     }
 
+    /// A year-less syslog time with milliseconds, read in the processor's zone.
+    ///
+    /// A year-less reading takes its year from the clock, so those rows give it as
+    /// `YYYY`. `AEST` stays unparsed because `ZoneId.of` does not know it either,
+    /// and Elasticsearch fails the processor with `Unknown time-zone ID: AEST`.
+    #[test]
+    fn a_year_less_time_with_milliseconds_reads_in_the_processors_zone() {
+        const NEXUS: &[&str] = &[
+            "MMM  d HH:mm:ss",
+            "MMM dd HH:mm:ss",
+            "MMM d HH:mm:ss",
+            "MMM  d HH:mm:ss.SSS",
+            "MMM dd HH:mm:ss.SSS",
+            "MMM d HH:mm:ss.SSS",
+        ];
+        const PANW: &[&str] = &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"];
+        const SYDNEY: Option<&str> = Some("Australia/Sydney");
+
+        let table: &[(&[&str], &str, Option<&str>, Option<&str>)] = &[
+            // Read in the named zone, and printed in its offset.
+            (
+                NEXUS,
+                "May 3 13:20:48.739",
+                SYDNEY,
+                Some("YYYY-05-03T13:20:48.739+10:00"),
+            ),
+            (
+                NEXUS,
+                "May  3 13:20:48.739",
+                SYDNEY,
+                Some("YYYY-05-03T13:20:48.739+10:00"),
+            ),
+            (
+                NEXUS,
+                "May 13 13:20:48.739",
+                SYDNEY,
+                Some("YYYY-05-13T13:20:48.739+10:00"),
+            ),
+            (
+                NEXUS,
+                "May 3 13:20:48",
+                SYDNEY,
+                Some("YYYY-05-03T13:20:48.000+10:00"),
+            ),
+            (
+                NEXUS,
+                "May 3 13:20:48.739",
+                Some("UTC"),
+                Some("YYYY-05-03T13:20:48.739Z"),
+            ),
+            // The same hour in summer time carries the other offset.
+            (
+                NEXUS,
+                "Jan 3 13:20:48.739",
+                SYDNEY,
+                Some("YYYY-01-03T13:20:48.739+11:00"),
+            ),
+            // The two layouts the panw date step lists.
+            (
+                PANW,
+                "2024/05/03 13:20:48",
+                None,
+                Some("2024-05-03T13:20:48.000Z"),
+            ),
+            (
+                PANW,
+                "2024-05-03T13:20:48.739123456Z",
+                None,
+                Some("2024-05-03T13:20:48.739Z"),
+            ),
+            // Bad data stays unparsed.
+            (NEXUS, "May 3 13:20:48.739", Some("AEST"), None),
+            (NEXUS, "Foo 3 13:20:48.739", SYDNEY, None),
+            (NEXUS, "May 32 13:20:48.739", SYDNEY, None),
+            (NEXUS, "May 3 25:20:48.739", SYDNEY, None),
+            (NEXUS, "May 3 13:20:48.739 AEST", SYDNEY, None),
+            (NEXUS, "", SYDNEY, None),
+            (NEXUS, "   ", SYDNEY, None),
+            (PANW, "2024/13/03 13:20:48", None, None),
+            (PANW, "2024/05/03", None, None),
+            (PANW, "", None, None),
+        ];
+
+        for (formats, input, zone, expected) in table {
+            let year_less = expected.is_some_and(|text| text.starts_with("YYYY"));
+            let got = parse_date_out(input, formats, *zone, None).map(|out| {
+                if year_less {
+                    let (year, rest) = out.split_at(4);
+                    assert!(year.chars().all(|c| c.is_ascii_digit()), "{input}: {out}");
+                    format!("YYYY{rest}")
+                } else {
+                    out
+                }
+            });
+            assert_eq!(got.as_deref(), *expected, "{input:?} in {zone:?}");
+        }
+    }
+
     #[test]
     fn java_patterns_translate() {
         assert_eq!(
