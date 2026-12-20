@@ -75,6 +75,8 @@ config:
     htmlLabels: true
   elk:
     preset: modelOrder
+    nodePlacementStrategy: BRANDES_KOEPF
+    nodePlacementAlignment: BALANCED
   themeVariables:
     fontSize: 15px
     lineColor: "#64748B"
@@ -98,6 +100,7 @@ config:
     .labelBkg{background:transparent!important}
     span.edgeLabel{display:inline-block;background:#FFFFFF!important;color:#1E293B;border:1px solid #94A3B8;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500}
     span.edgeLabel p{background:transparent!important}
+    span.edgeLabel:empty{display:none}
     .label-icon{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
     .icon-shape path[stroke-width="0"][fill="none"]{fill:#FFFFFF;stroke:#FFFFFF;stroke-width:12px;stroke-linejoin:round}
     .icon-shape p{background:transparent!important;color:#0F172A}
@@ -114,21 +117,21 @@ flowchart LR
     accDescr: The service depends on dfe-transforms, which re-exports the generated transform crates. They depend on dfe-runtime, which depends on dfe-painless and dfe-core.
 
     subgraph ALL["Crate graph"]
-        direction TB
+        direction LR
         subgraph TOP["Service"]
-            direction LR
+            direction TB
             service("<b>dfe-transform-elastic</b>")
             transforms("<b>dfe-transforms</b>")
             service --> transforms
         end
         subgraph MID["Transforms and runtime"]
-            direction LR
+            direction TB
             generated("<b>dfe-transforms-*</b>")
             runtime("<b>dfe-runtime</b>")
             generated --> runtime
         end
         subgraph base["Base crates"]
-            direction LR
+            direction TB
             painless("<b>dfe-painless</b>")
             core("<b>dfe-core</b>")
             painless ~~~ core
@@ -178,7 +181,7 @@ The generated transforms reach the Painless matchers through `dfe-runtime`, whic
 | Module | Responsibility |
 |---|---|
 | `main.rs` | Entry point, hands off to `cli.rs` |
-| `cli.rs` | Subcommands: `sources`, `emit-dockerfile`, `emit-compose` and `emit-config`, plus scalo's `run`, `version`, `config-check`, `config-schema`, `generate-artefacts` and `metrics-manifest` |
+| `cli.rs` | Subcommands: `sources` and `emit-config`, plus scalo's `run`, `version`, `config-check`, `config-schema`, `generate-artefacts`, `metrics-manifest`, `emit-dockerfile`, `emit-compose` and `emit-contract` |
 | `config.rs` | The config fields: `source.*`, `sink.*` and `geoip`, read once at startup, and `work_state`, which decides whether an instance has work or idles. Also `Transport`, the `bus`/`direct` selector on each side |
 | `config/loader.rs` | The flat env spellings of every setting, applied by scalo's `load_typed`, which reads the cascade or an explicit `--config` file |
 | `config/validate.rs` | Rejecting a configuration that cannot work. The range checks run ahead of the idle gate, so an out-of-range value fails even on an instance with no work |

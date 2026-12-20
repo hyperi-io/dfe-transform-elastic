@@ -81,7 +81,7 @@
     {
       "name": "pod_eviction_received_total",
       "type": "counter",
-      "description": "SIGTERMs received while running in Kubernetes",
+      "description": "SIGTERMs or SIGINTs received while running in Kubernetes",
       "unit": "",
       "labels": [],
       "group": "platform"
@@ -90,6 +90,16 @@
       "name": "log_lines_dropped_total",
       "type": "counter",
       "description": "Log lines dropped because the log writer's queue was full",
+      "unit": "",
+      "labels": [
+        "level"
+      ],
+      "group": "platform"
+    },
+    {
+      "name": "log_write_errors_total",
+      "type": "counter",
+      "description": "Writes of log lines to stderr that failed",
       "unit": "",
       "labels": [],
       "group": "platform"
