@@ -6,7 +6,6 @@
 use clap::{Parser, Subcommand};
 use scalo::ScalingComponent;
 use scalo::cli::{CliError, CommonArgs, ServiceApp, StandardCommand, VersionInfo};
-use scalo::deployment::{generate_compose_fragment, generate_dockerfile};
 
 use crate::config::Config;
 
@@ -23,21 +22,13 @@ pub struct App {
 
 #[derive(Subcommand, Clone, Debug)]
 enum AppCommand {
-    /// Standard scalo commands: run, version, config-check, generate-artefacts.
+    /// Standard scalo commands: run, version, config-check, generate-artefacts, emit-*.
     #[command(flatten)]
     Standard(StandardCommand),
 
     /// List the source names this build can transform.
     #[command(name = "sources")]
     Sources,
-
-    /// Print the deployment contract's Dockerfile to stdout.
-    #[command(name = "emit-dockerfile")]
-    EmitDockerfile,
-
-    /// Print the deployment contract's docker-compose fragment to stdout.
-    #[command(name = "emit-compose")]
-    EmitCompose,
 
     /// Print the shipped default configuration as YAML.
     #[command(name = "emit-config")]
@@ -58,30 +49,6 @@ impl App {
                 }
                 Some(0)
             }
-            AppCommand::EmitDockerfile => Some(
-                match generate_dockerfile(&crate::deployment::contract(), None) {
-                    Ok(dockerfile) => {
-                        println!("{dockerfile}");
-                        0
-                    }
-                    Err(e) => {
-                        eprintln!("fatal: the deployment contract is invalid: {e}");
-                        1
-                    }
-                },
-            ),
-            AppCommand::EmitCompose => Some(
-                match generate_compose_fragment(&crate::deployment::contract()) {
-                    Ok(compose) => {
-                        println!("{compose}");
-                        0
-                    }
-                    Err(e) => {
-                        eprintln!("fatal: the deployment contract is invalid: {e}");
-                        1
-                    }
-                },
-            ),
             AppCommand::EmitConfig => {
                 print!("{}", crate::deployment::default_config_yaml());
                 Some(0)
