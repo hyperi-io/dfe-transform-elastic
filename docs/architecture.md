@@ -120,6 +120,28 @@ The source name in the config picks one transform at startup. In agentless mode 
 | Dead-letter queue | Non-JSON input and oversize records | A file DLQ by default, or Kafka, through `dlq` |
 | GeoIP database (MMDB) | The `geoip` processor | Downloaded from DB-IP Lite by default, or any MMDB scalo's `geoip` config names ([enrichment.md](enrichment.md)) |
 
+## Built on grippo
+
+grippo is HyperI's Rust library for parsing and matching log data: grok, regex, field scanners and the common formats. This app has no direct dependency on it. The `scalo` entry in [Cargo.toml](../Cargo.toml) turns on the `grippo-*` features the app needs, the code calls it as `scalo::grippo`, and scalo's version range on grippo bounds the release that builds.
+
+| Capability | Where it lived | grippo module |
+|---|---|---|
+| IP, network, number, string and time field scanners | `crates/dfe-parse`, removed | `field` |
+| Grok dispatch, dialect rules and pattern library | `dfe-runtime`'s `grok_cache.rs` and `codegen_api.rs` | `grok`, `backtracking` |
+| Java-dialect regex for `cached_regex!`, `gsub` and `split` | `crates/dfe-core/src/regex_cache.rs` | `strmatch` |
+| Agentless source detection | `src/detect/{mod,signatures,verify}.rs` | `strmatch::SignatureSet` |
+| Syslog facility and severity tables | `crates/dfe-core/src/syslog_pri.rs` | `format::syslog` |
+| Dissect and csv processors | Grok-lowered dissect and the `csv` crate, in generated code | `format::dissect`, `format::csv` |
+| `convert`, `registered_domain`, `uri_parts` and `urldecode` | `crates/dfe-runtime/src/codegen_api.rs` | `convert`, `domain`, `uri` |
+| `network_direction` range lists | `crates/dfe-runtime/src/codegen_api.rs` | `ip::IpSet` |
+| Painless `epoch_to_timestamp` | `crates/dfe-painless/src/common.rs` | `time` |
+
+The swaps landed in `3d6bfcd5` (syslog tables), `63d89c2a` (grok, regex, detection, field scanners, `convert`, `domain`, `uri` and the epoch parse), `7d7348e9` (dissect and csv) and `abd17056` (`IpSet`). The caches and `codegen_api` functions keep their names and call grippo. `grok_cache.rs` holds a short alias table where grippo's stock pattern names read narrower ([compat-policy.md](compat-policy.md)).
+
+grippo's parsing code started here. The nine modules in grippo's [provenance table](https://github.com/hyperi-io/grippo-rs/blob/main/docs/provenance.md) are files in this repository at revision `a3b4d62dca`. grippo carried forward the field scanners, the grok dispatch, the regex cache and the detect scan. It left the composite parser and the DFA wrapper behind (its planner and regex tier replace them), and the generated detect tables stay here. Its provenance page doesn't list the other rows as carried from this repository.
+
+The method is the one in the suite's [design principles](https://github.com/hyperi-io/dfe-infra/blob/main/docs/design-principles.md#break-the-parser-down-by-usage-pattern): count the patterns a corpus uses, give each capture a native parser, keep the regex as the fallback, and test every native form against it. grippo's [origins page](https://github.com/hyperi-io/grippo-rs/blob/main/docs/origins.md) names this repository as the source of most of its primitives. What this app needed went back into grippo as options, and the app turns them on: Java's `$`, `.` and empty-match rules in `regex_cache.rs`, and an uncapped, every-hit verify on the detect scan in `src/detect/mod.rs`.
+
 ## Deployment variants
 
 | Variant | What runs |
@@ -137,7 +159,7 @@ An instance with no source name or no topics starts and idles. The chart scales 
 
 **Operations.** Invalid UTF-8 is decoded with replacements and counted. An event that won't transform is dropped and counted, and the batch carries on. `dfe-transform-elastic sources` lists every source a build has, and a config naming one it lacks fails at startup.
 
-**Performance.** The transform is resolved once, so there's no lookup per event. Grok runs on compiled regex, with a native path for three whole-pattern forms ([parsers.md](parsers.md)). [performance.md](performance.md) has the benchmarks.
+**Performance.** The transform is resolved once, so there's no lookup per event. Grok runs on grippo's grok parser, which lowers a pattern to native steps where it can and falls back to a regex ([parsers.md](parsers.md), [Built on grippo](#built-on-grippo)). [performance.md](performance.md) has the benchmarks.
 
 ## Why it's built this way
 
