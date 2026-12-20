@@ -67,19 +67,15 @@ macro_rules! cached_grok_mapped {
 /// parity is never one (docs/compat-policy.md, "Correct beats bug-compatible").
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AliasWhy {
-    /// grippo's library has no pattern by this name.
-    Missing,
     /// grippo's pattern rejects input the pipeline means to accept.
     Narrower,
     /// grippo's pattern writes as text a capture the pipeline reads as a number.
     Typed,
 }
 
-/// Pattern names pipelines use that grippo's stock library lacks or reads
-/// narrower than the pipeline means. A test holds each row to its reason.
+/// Pattern names grippo's stock library reads narrower than the pipeline
+/// means, or types differently. A test holds each row to its reason.
 const ALIAS_TABLE: &[(&str, &str, AliasWhy)] = &[
-    // Elasticsearch's own. postgresql reads its log timestamp with it.
-    ("ISO8601_HOUR", "%{HOUR}", AliasWhy::Missing),
     // `log.syslog.priority` is a number, and sophos_xg sends `<01>`.
     (
         "SYSLOG5424PRI",
@@ -1028,17 +1024,13 @@ mod tests {
         }
     }
 
-    /// Each alias earns its row: a `Missing` name is absent from grippo's
-    /// library, a `Narrower` one accepts a sample grippo's own rejects, and a
-    /// `Typed` one writes a number where grippo's writes text.
+    /// Each alias earns its row: a `Narrower` one accepts a sample grippo's own
+    /// rejects, and a `Typed` one writes a number where grippo's writes text.
     #[test]
     fn every_alias_holds_to_its_reason() {
         let stock = Library::default();
         for (name, _, why) in ALIAS_TABLE {
             match why {
-                AliasWhy::Missing => {
-                    assert!(stock.get(name).is_none(), "{name} is in grippo's library");
-                }
                 AliasWhy::Typed => {
                     let (matched, event) = extract(grok(&format!("^%{{{name}}}$")), "<188>");
                     assert!(matched, "{name} alias rejects <188>");

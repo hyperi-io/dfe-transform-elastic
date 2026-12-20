@@ -121,15 +121,23 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
     // sides are direct.
     #[cfg(feature = "kafka")]
     if !config.source.transport.is_direct() || !config.sink.transport.is_direct() {
-        let transport = transport_defaults(&config);
-        check_credentials(&transport)?;
+        check_credentials(&transport_defaults(&config))?;
         // scalo's own floor: SASL PLAIN over a plaintext transport is refused
         // in every environment, and in production so are a certificate check
         // turned off in `librdkafka_overrides` and an unencrypted protocol without `allow_insecure_transport`. The dev
         // escape hatch is `APP_ENV`, which decides the profile everywhere else.
-        transport
-            .validate(scalo::env::is_production())
-            .map_err(crate::Error::Config)?;
+        // Each client's own config is checked, as only it carries the brokers.
+        let production = scalo::env::is_production();
+        if !config.source.transport.is_direct() {
+            consumer_config(&config)
+                .validate(production)
+                .map_err(crate::Error::Config)?;
+        }
+        if !config.sink.transport.is_direct() {
+            producer_config(&config)
+                .validate(production)
+                .map_err(crate::Error::Config)?;
+        }
     }
 
     // Beside the loop, so a slow download delays enrichment and never consumption.
@@ -1623,23 +1631,20 @@ mod tests {
             assert!(error.contains("allow_insecure_transport"), "{error}");
         }
 
-        /// `kafka.allow_insecure_transport` reaches the startup check and both
-        /// clients, so production then starts over plaintext.
+        /// `kafka.allow_insecure_transport` reaches both clients, which the
+        /// startup check validates, so production then starts over plaintext.
         #[test]
         fn the_kafka_opt_in_lets_production_start_over_plaintext() {
             let file: Config = scalo::yaml::from_str(
-                "kafka:\n  allow_insecure_transport: true\n",
+                "kafka:\n  allow_insecure_transport: true\nsource:\n  brokers: [localhost:9092]\n",
                 "config.yaml",
                 scalo::yaml::Profile::Config,
             )
             .expect("the opt-in parses");
-            for kc in [
-                transport_defaults(&file),
-                consumer_config(&file),
-                producer_config(&file),
-            ] {
+            assert!(transport_defaults(&file).allow_insecure_transport);
+            for kc in [consumer_config(&file), producer_config(&file)] {
                 assert!(kc.allow_insecure_transport);
-                assert!(kc.validate(true).is_ok());
+                assert_eq!(kc.validate(true), Ok(()));
             }
             assert!(!transport_defaults(&config()).allow_insecure_transport);
         }
