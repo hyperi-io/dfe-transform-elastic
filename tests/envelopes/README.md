@@ -1,28 +1,28 @@
 # Envelope fixtures
 
-One file per inbound shape the service must recognise, one directory per
+One file per inbound envelope the service must recognise, one directory per
 family. Each is the wrapper a producer writes, taken from that producer's own
 tests or built from the keys the producer documents, because a detector
-asserted against a guessed shape proves nothing.
+asserted against a guessed envelope proves nothing.
 
 Every file is the same object:
 
 | key | holds |
 |---|---|
-| `provenance` | the file the shape was read from, and what fixes it there |
+| `provenance` | the file the envelope was read from, and what fixes it there |
 | `shape` | what the event actually is |
 | `detect` | what `envelope::detect` must return for it |
 | `event` | the event itself, as the producer emits it |
 
 `shape` and `detect` differ only where a producer writes no marker. Splitting
 them is the point: a fixture recording only the truth would make an undetectable
-shape look like a bug, and one recording only the detector's answer would hide
-which shapes we are blind to.
+envelope look like a bug, and one recording only the detector's answer would hide
+which envelopes we are blind to.
 
 `tests/envelope_detection.rs` walks this directory and asserts `detect`, so
-adding a shape is adding a file.
+adding an envelope is adding a file.
 
-The `beats` shapes are under `beats/`, written for this repository from the keys a Beats shipper or Elastic Agent writes around a vendor line: `agent`, `data_stream`, `input` and `message`. The line is an invented Cisco IOS message. `the_beats_shapes_load` fails a run that finds fewer than five.
+The `beats` envelopes are under `beats/`, written for this repository from the keys a Beats shipper or Elastic Agent writes around a vendor line: `agent`, `data_stream`, `input` and `message`. The line is an invented Cisco IOS message. `the_beats_shapes_load` fails a run that finds fewer than five.
 
 ## The families
 
@@ -32,10 +32,10 @@ The `beats` shapes are under `beats/`, written for this repository from the keys
 | `receiver` | dfe-receiver, on any transport | `_source`, `_signal`, `_vector_type`, `sourcetype` |
 | `fetcher` | dfe-fetcher | `_source_fetcher` |
 
-`beats` is the family name the code uses for everything Elastic-shaped, agent
+`beats` is the family name the code uses for everything in the Elastic wrapper, agent
 output included -- see `Envelope` in `src/envelope.rs`.
 
-## Three findings the shapes forced
+## Three findings the envelopes forced
 
 **The Elastic wrapper does not vary by version -- it varies by input
 mechanism.** A filebeat 8.13.2 module event still carries

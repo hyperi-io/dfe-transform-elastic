@@ -210,7 +210,7 @@ const DEFAULT_SEVERITY: u8 = 5;
 ///
 /// `auto` is the default: the family is read off each event, so a deployment
 /// that changes producer needs no config change. Naming one
-/// pins it, which is the way through for a shape that carries no marker.
+/// pins it, which is the way through for an envelope that carries no marker.
 #[derive(
     Debug,
     Clone,
