@@ -32,7 +32,7 @@ scalo = { workspace = true }
 [dev-dependencies]
 criterion = { workspace = true }
 # `benches/hashing.rs` only.
-indexmap = { version = "2.14.2", default-features = false, features = ["std"] }
+indexmap = { version = "2.15.0", default-features = false, features = ["std"] }
 
 # The dotted-path accessors, the hottest path.
 [[bench]]
