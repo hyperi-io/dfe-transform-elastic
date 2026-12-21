@@ -235,7 +235,7 @@ schemars = { version = ">=1.2.3, <2", default-features = false, features = [
     "preserve_order",
 ] }
 
-tokio = { version = ">=1.54.1", features = ["full"] }
+tokio = { version = ">=1.54.2", features = ["full"] }
 tokio-util = ">=0.7.20, <0.8"
 
 bytes = ">=1.12.2, <2"
@@ -261,7 +261,7 @@ parking_lot = ">=0.13.0, <0.14"
 regex = ">=1.13.2"
 
 # chrono-tz has the IANA database chrono lacks, for a zone's offset at the event.
-chrono = { version = ">=0.4.45, <0.5", features = ["serde"] }
+chrono = { version = ">=0.4.46, <0.5", features = ["serde"] }
 chrono-tz = { version = ">=0.10.4, <0.11" }
 
 # Bounded because 0.x minors break.
