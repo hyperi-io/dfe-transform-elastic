@@ -156,7 +156,7 @@ fn run_batch(
         if let Err(e) = unwrapped {
             outcome.errored += 1;
             if unwrap_failure.is_none() {
-                unwrap_failure = Some(e.to_string());
+                unwrap_failure = Some(shortened(e.to_string()));
             }
             continue;
         }
@@ -217,6 +217,10 @@ fn report_failures(
 /// could not export a batch of customer data into the service log.
 const GROK_VALUE_LOG_MAX: usize = 120;
 
+/// Bytes of any other transform error that may reach a log line. A date or
+/// url-decode error quotes the value it could not read.
+const ERROR_LOG_MAX: usize = 512;
+
 /// One transform error, rendered for an operator rather than for the document.
 ///
 /// [`TransformError::GrokNoMatch`] carries the WHOLE field value, which on a
@@ -229,8 +233,20 @@ fn for_the_log(error: &TransformError) -> Cow<'_, str> {
             "Provided Grok expressions do not match field value: [{}]",
             elided(value)
         )),
-        other => Cow::Owned(other.to_string()),
+        other => Cow::Owned(shortened(other.to_string())),
     }
+}
+
+/// `text`, or where it is longer than [`ERROR_LOG_MAX`] its head and its full
+/// length. The cut falls on the last white space, so no part of a longer value
+/// is left for the log scrubber to miss.
+fn shortened(text: String) -> String {
+    if text.len() <= ERROR_LOG_MAX {
+        return text;
+    }
+    let head = &text[..text.floor_char_boundary(ERROR_LOG_MAX)];
+    let kept = head.rfind(char::is_whitespace).unwrap_or(0);
+    format!("{}... ({} bytes)", &head[..kept], text.len())
 }
 
 /// The head of a value, with the full length named where it was cut.
@@ -531,6 +547,35 @@ mod tests {
 
     fn three() -> Vec<Event> {
         parse_batch(b"{\"a\":1}\n{\"a\":2}\n{\"a\":3}\n").0
+    }
+
+    #[test]
+    fn a_logged_error_quotes_a_short_value_and_drops_a_long_one() {
+        let date = |value: &str| TransformError::ParseError {
+            path: "json.timestamp".into(),
+            message: format!("unable to parse date [{value}]"),
+        };
+        for (error, expected) in [
+            (
+                date("yesterday"),
+                "parse error at 'json.timestamp': unable to parse date [yesterday]",
+            ),
+            (
+                date(&"\u{e9}k".repeat(1 << 18)),
+                "parse error at 'json.timestamp': unable to parse date... (786488 bytes)",
+            ),
+            (
+                TransformError::GrokNoMatch {
+                    value: "k".repeat(200),
+                },
+                &format!(
+                    "Provided Grok expressions do not match field value: [{}... (200 bytes)]",
+                    "k".repeat(GROK_VALUE_LOG_MAX)
+                ),
+            ),
+        ] {
+            assert_eq!(for_the_log(&error), expected);
+        }
     }
 
     #[test]
