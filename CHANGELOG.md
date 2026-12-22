@@ -3,6 +3,46 @@
 Rendered by CI and committed back at the end of a release -- do not edit by
 hand. Release notes also appear on the GitHub Releases page, one per tag.
 
+## [1.1.37](https://github.com/hyperi-io/dfe-transform-elastic/compare/v1.1.36...v1.1.37) (2026-12-22)
+
+### What's Changed
+* fix(ci): pass the blocked-words list to hyperi-ci by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/235
+* fix(ci): grant id-token write for release signing by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/236
+* fix(build): add pclmulqdq to the local x86_64 CPU floor by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/237
+* fix(deps): move to scalo 2.14.68 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/241
+* fix: read a --config file through scalo's cascade by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/239
+* fix: add TLS to the gRPC Push listener and sink by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/238
+* fix(kafka): read the client TLS section from the config file by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/240
+* fix(geoip): consume without waiting for the download by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/243
+* fix(security): move serde_json to 1.0.157 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/245
+* fix: add production plaintext opt-ins by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/246
+* fix(docs): say nested env keys apply under --config by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/247
+* fix(tls): move to scalo 2.14.73 and cnsa2 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/249
+* fix(deps): move to scalo 2.14.74 and grippo 0.4.0 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/250
+* fix(ci): pick variant sync runner by repo visibility by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/251
+* fix(grippo): use grippo 0.4.0 and drop duplicate parsing code by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/253
+* fix(grok): read SYSLOG5424SD escapes and zoom's ISO_INSTANT by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/254
+* fix(runtime): use grippo for dissect and csv by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/255
+* fix(deps): update actions/create-github-app-token action to v3.4.0 by @renovate[bot] in https://github.com/hyperi-io/dfe-transform-elastic/pull/225
+* fix: use Rust 1.98-1.99 std helpers in dfe-painless by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/256
+* fix(deps): update redpandadata/redpanda Docker tag to v26.2.8 by @renovate[bot] in https://github.com/hyperi-io/dfe-transform-elastic/pull/258
+* fix: move to scalo 2.14.81 and grippo 0.5 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/259
+* fix(deps): move to grippo 0.5.4 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/260
+* fix: remove dead code and unused dependencies by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/261
+* fix: write control characters as escapes by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/262
+* fix(docs): clear the envelopes diagram warning by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/263
+* fix(docs): redraw five diagrams to the house style by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/264
+* test(bench): add the instr bench on bench-harness by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/266
+* fix: read the Meraki shared secret by reference by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/265
+* fix(painless): describe two scripts in words by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/267
+* fix(test): pin year-less fractional dates and zone rejection by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/268
+* fix(deps): take scalo 2.14.83 and grippo 0.5.7 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/270
+* fix(docs): document the grippo dependency by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/271
+* fix(docs): call an unmarked producer output an envelope by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/272
+* fix(deps): update rust-dependencies by @renovate[bot] in https://github.com/hyperi-io/dfe-transform-elastic/pull/273
+* fix(deps): move to scalo 2.14.84 and grippo 0.5.10 by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/274
+* fix(pipeline): keep logged transform errors short by @catinspace-au in https://github.com/hyperi-io/dfe-transform-elastic/pull/275
+
 ## [1.1.36](https://github.com/hyperi-io/dfe-transform-elastic/compare/v1.1.35...v1.1.36) (2026-12-01)
 
 ### What's Changed
