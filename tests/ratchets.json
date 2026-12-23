@@ -12,7 +12,7 @@
   },
   "detect_raw_own_missed": 642,
   "detect_raw_foreign_claimed": 7012,
-  "detect_parsed_own_missed": 881,
+  "detect_parsed_own_missed": 993,
   "detect_parsed_foreign_claimed": 7012,
   "detect_raw_missed_per_source": {
     "filebeat.barracuda_waf.default": 1,
@@ -44,6 +44,7 @@
     "filebeat.zscaler_zia_alerts.default": 1
   },
   "detect_parsed_missed_per_source": {
+    "filebeat.arista_ngfw_log.default": 141,
     "filebeat.barracuda_waf.default": 1,
     "filebeat.bluecoat_director.default": 51,
     "filebeat.carbonblack_edr_log.default": 1,
@@ -53,11 +54,10 @@
     "filebeat.cisco_ftd.default": 312,
     "filebeat.cisco_ios.default": 4,
     "filebeat.cisco_meraki.default": 7,
-    "filebeat.cisco_nexus.default": 22,
+    "filebeat.cisco_nexus.default": 16,
     "filebeat.cisco_secure_email_gateway_log.default": 143,
     "filebeat.citrix_adc_log.default": 13,
     "filebeat.citrix_waf_log.default": 22,
-    "filebeat.cyberark_pta_events.default": 2,
     "filebeat.eset_protect_event.default": 3,
     "filebeat.forescout_event.default": 7,
     "filebeat.fortinet.default": 4,
@@ -70,12 +70,9 @@
     "filebeat.netscout_sightline.default": 5,
     "filebeat.netskope_events.default": 1,
     "filebeat.pfsense_log.default": 90,
-    "filebeat.pps_log.default": 14,
     "filebeat.prisma_access_event.default": 2,
     "filebeat.proxysg_log.default": 1,
     "filebeat.snort_log.default": 3,
-    "filebeat.thycotic_ss_logs.default": 1,
-    "filebeat.trendmicro_deep_security.default": 6,
     "filebeat.vsphere_log.default": 22,
     "filebeat.zscaler_zia_alerts.default": 3
   }
