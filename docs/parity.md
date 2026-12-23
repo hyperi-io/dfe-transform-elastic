@@ -10,22 +10,27 @@ Each level costs more CPU than the one above it, and each source sits at whichev
 
 - No transform: the source names none, and its events land as sent. Nothing is parsed, so this costs least.
 - One integration: the source names it, such as `filebeat.cisco_asa.default`, and every event runs that one compiled pipeline.
-- Agentless: one syslog stream carries many device types. A detector reads a marker off each line, runs the matching integration and stamps the source. A line no marker claims passes through unparsed ([configuration.md](configuration.md#agentless-mode-serves-one-syslog-stream-of-many-device-types)).
+- Agentless: one syslog stream carries many device types. A detector reads a marker off each line, runs the matching integration and stamps the source. By default a line no marker claims passes through unparsed ([configuration.md](configuration.md#agentless-mode-serves-one-syslog-stream-of-many-device-types)).
 
 ## How each part of an ingest pipeline runs
 
-| In Elastic | In dfe-transform-elastic |
-|---|---|
-| Ingest processors | Compiled Rust per processor, in the pipeline's order. Every processor a shipped pipeline uses is covered ([parsers.md](parsers.md#processor-taxonomy)) |
-| Grok | Each pattern is compiled once and reused. Whole-line patterns skip the regex for a native parser: 29 ns against 214 ns for an IPv4 address, 11 ns against 1,098 ns for a whole line ([parsers.md](parsers.md)) |
-| Painless scripts | A script with a Rust equivalent runs as Rust. One without is skipped, so the fields it would set are missing. `painless_handled_total` and `painless_unhandled_total` count both ([parsers.md](parsers.md#painless-coverage)) |
-| Pipeline calls | The called pipeline is built into the caller, so there is no call per event |
-| `foreach` | A loop |
-| Conditions | A native `if`. A condition with no Rust equivalent never runs the processor it guards |
-| `on_failure` | Runs as Elastic runs it, beside `ignore_failure` ([transform.md](transform.md#scaling-and-failure)) |
-| GeoIP | One MMDB lookup with a bounded cache, on DB-IP Lite in place of MaxMind GeoLite2, so geo fields can differ from Elastic's |
-| User agent | Compiled regexes, with small differences from Elastic's parser |
-| Community ID | The same flow hash |
+Each line names the part in Elastic, then what runs here.
+
+### Parsing and logic
+
+- Ingest processors -- Compiled Rust per processor, in the pipeline's order. Every processor a shipped pipeline uses is covered ([parsers.md](parsers.md#processor-taxonomy)).
+- Grok -- Each pattern is compiled once and reused. grippo lowers a pattern to native steps where it can, and runs the rest on its regex ([parsers.md](parsers.md)).
+- Painless scripts -- A script with a Rust equivalent runs as Rust. One without is skipped, so the fields it would set are missing. `painless_handled_total` and `painless_unhandled_total` count both ([parsers.md](parsers.md#painless-coverage)).
+- Pipeline calls -- The called pipeline is built into the caller, so there is no call per event.
+- `foreach` -- A loop.
+- Conditions -- A native `if`. A condition with no Rust equivalent never runs the processor it guards.
+- `on_failure` -- Runs as Elastic runs it, beside `ignore_failure` ([transform.md](transform.md#scaling-and-failure)).
+
+### Enrichment
+
+- GeoIP -- One MMDB lookup with a bounded cache, by default on DB-IP Lite in place of MaxMind GeoLite2, so geo fields can differ from Elastic's.
+- User agent -- Compiled regexes, with small differences from Elastic's parser.
+- Community ID -- The same flow hash.
 
 Elastic keeps the raw line in `event.original` beside the parsed fields. Here it is kept once:
 

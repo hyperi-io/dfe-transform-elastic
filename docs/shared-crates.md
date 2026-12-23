@@ -8,15 +8,15 @@ The common half, by crate:
 
 | Component | dfe-core | dfe-runtime |
 |---|---|---|
-| `Event` (dotted-path JSON wrapper) | Yes | |
-| Error types | Yes | |
-| Date formats and syslog priority | Yes | |
-| Regex cache and `cached_regex!` | Yes | |
-| `Transform` trait | | Yes |
-| Enrichment (GeoIP, user agent, community ID) | | Yes |
-| Grok cache | | Yes |
-| Prelude re-exports | | Yes |
-| Test utilities (harness, diff, flatten) | | Yes |
+| `Event` (dotted-path JSON wrapper) | Yes | - |
+| Error types | Yes | - |
+| Date formats and syslog priority | Yes | - |
+| Regex cache and `cached_regex!` | Yes | - |
+| `Transform` trait | - | Yes |
+| Enrichment (GeoIP, user agent, community ID) | - | Yes |
+| Grok cache | - | Yes |
+| Prelude re-exports | - | Yes |
+| Test utilities (harness, diff, flatten) | - | Yes |
 
 splack's `dfe-parse` parsers (IP, timestamp, numeric, string and network, the composite builder and the DFA fallback) have no counterpart here. grippo's `field` scanners are the nearest, and they are a dependency rather than a copy.
 

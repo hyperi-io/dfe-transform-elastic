@@ -4,13 +4,13 @@ Unwrap envelope is the step in [dfe-transform-elastic](architecture.md) that rea
 
 | | |
 |---|---|
-| Repo | [hyperi-io/dfe-transform-elastic](https://github.com/hyperi-io/dfe-transform-elastic), `src/envelope.rs` and `src/registry.rs` |
-| Image and chart | `ghcr.io/hyperi-io/dfe-transform-elastic`, and the thin chart each release assembles from `src/deployment.rs` |
-| Config reference | `source.envelope` in [config.example.yaml](../config.example.yaml) |
+| Source | `src/envelope.rs`, `src/registry.rs` |
+| Image | `ghcr.io/hyperi-io/dfe-transform-elastic` |
+| Config | `source.envelope` |
 | Endpoints | None of its own |
-| Metrics | `envelope_unaccepted_total`, `envelope_contradicted_total` on `:9090/metrics` |
+| Metrics | On `:9090/metrics`, listed below |
 
-`source.envelope` is `auto` (the default), `beats`, `receiver` or `fetcher`.
+The code is in [the repository](https://github.com/hyperi-io/dfe-transform-elastic), and each release assembles the thin chart from `src/deployment.rs`. `source.envelope` is `auto` (the default), `beats`, `receiver` or `fetcher`, as in [config.example.yaml](../config.example.yaml). The metrics are `envelope_unaccepted_total` and `envelope_contradicted_total`.
 
 ```mermaid
 ---
@@ -126,18 +126,20 @@ A bare payload with no producer marker is the one quiet failure. Detection falls
 `registry.rs` records a syslog framing for every source the receiver can deliver:
 
 - `Body` sources, such as `panw` and `cisco_meraki`, read `message` as CSV or key-value, so the body goes through with no header. A tagless PAN-OS line arrives with its first CSV field in `appname`, and when that is not a valid tag the body is rebuilt from `appname`, `procid` and `message`.
-- `Line` sources, such as `fortinet`, `cisco_ios` and `cisco_nexus`, grok the header out of `message`. The line is the receiver's opt-in `_raw` where present, else an RFC 3164 line rebuilt from the parsed fields. That is enough for `fortinet`, which wants `<PRI>`, and not for `cisco_ios` or `cisco_nexus`, which want a source IP and a sequence number the receiver does not keep.
+- `Line` sources, such as `fortinet`, `cisco_ios` and `cisco_nexus`, grok the header out of `message`. The line is the receiver's opt-in `_raw` where present, else an RFC 3164 line rebuilt from the parsed fields. That is enough for `fortinet`, which wants `<PRI>`, and not for `cisco_ios` or `cisco_nexus`, which want a source IP and a sequence number the receiver doesn't keep.
 
 ## Scaling and failure
 
-A pinned envelope a source cannot arrive in is rejected at startup against the source's `Intake`. okta is pulled from an API, so it accepts `beats` and `fetcher` and rejects `receiver`. `auto` has no event to check at startup, so the same mismatch is counted per batch on `envelope_unaccepted_total`.
+A pinned envelope a source can't arrive in is rejected at startup against the source's `Intake`. okta is pulled from an API, so it accepts `beats` and `fetcher` and rejects `receiver`. `auto` has no event to check at startup, so the same mismatch is counted per batch on `envelope_unaccepted_total`.
 
 ## Key metrics
+
+Each counter, and what a healthy value looks like.
 
 | Metric | Healthy when |
 |---|---|
 | `envelope_unaccepted_total` | Zero. A count is an envelope the source can't arrive in |
-| `envelope_contradicted_total` | Zero. A count is a batch that did not look like the pinned envelope |
+| `envelope_contradicted_total` | Zero. A count is a batch unlike the pinned envelope |
 
 ## Related
 

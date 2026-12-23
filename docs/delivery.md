@@ -4,11 +4,13 @@ Delivery is how [dfe-transform-elastic](architecture.md) takes a block from its 
 
 | | |
 |---|---|
-| Repo | [hyperi-io/dfe-transform-elastic](https://github.com/hyperi-io/dfe-transform-elastic), `src/pipeline.rs` and `src/service.rs` |
-| Image and chart | `ghcr.io/hyperi-io/dfe-transform-elastic`, and the thin chart each release assembles from `src/deployment.rs` |
-| Config reference | `source`, `sink`, `dlq` and `source.acknowledgements` in [config.example.yaml](../config.example.yaml) and [configuration.md](configuration.md) |
-| Endpoints | Push listener on 6000 on the direct transport. Metrics and health on 9090 |
-| Metrics | `events_transformed_total`, `events_errored_total`, `events_oversize_total`, `send_filtered_dlq_total`, `pipeline_dead_letters_dropped_total{reason}` on `:9090/metrics` |
+| Source | `src/pipeline.rs`, `src/service.rs` |
+| Image | `ghcr.io/hyperi-io/dfe-transform-elastic` |
+| Config | `source`, `sink`, `dlq` |
+| Endpoints | 6000 push on direct, 9090 metrics and health |
+| Metrics | On `:9090/metrics`, listed below |
+
+The code is in [the repository](https://github.com/hyperi-io/dfe-transform-elastic), and each release assembles the thin chart from `src/deployment.rs`. `source.acknowledgements` and the other keys are in [config.example.yaml](../config.example.yaml) and [configuration.md](configuration.md). This step's metrics are `events_transformed_total`, `events_errored_total`, `events_oversize_total`, `send_filtered_dlq_total` and `pipeline_dead_letters_dropped_total{reason}`.
 
 With `source.acknowledgements` on, the default, the source is acknowledged after the sink takes the batch.
 
@@ -67,14 +69,13 @@ An event that fails to unwrap or transform is counted on `events_errored_total` 
 
 Each event goes out as a separate record. `pipeline.rs::serialise_events_with_oversize` gives each one a payload, and `service.rs::send_blocks` sends them in blocks through `TransportSender::send_batch`, because dfe-loader parses one JSON document per message ([#67](https://github.com/hyperi-io/dfe-transform-elastic/issues/67)). `sink.max_message_bytes`, 8,000,000 bytes by default, bounds each payload under the 16 MiB producer ceiling and each block under gRPC's 16 MiB. An event over the budget goes to the DLQ, with its size and the budget as the reason, and is counted on `events_oversize_total`. No broker would take it, and retrying would block the partition.
 
-The sink's answer decides what happens to the block:
+The sink's `SendResult` decides what happens to the block:
 
-| `SendResult` | Meaning | Response |
-|---|---|---|
-| `Ok` | The sink took it | Counted delivered |
-| `Backpressured` | A full producer queue, or a broker or listener out of reach | Retried until the sink takes it |
-| `Fatal` | A timeout is retried like `Backpressured`. Anything else, such as authorisation, a missing topic or a closed transport, is not | Stop, block unreleased |
-| `FilteredDlq` | The sink transport sent a block's records and dead-lettered at least one, without naming it | Its records are sent one at a time, each counted delivered or, for the one answered `FilteredDlq`, filtered on `send_filtered_dlq_total` and `records_filtered_total` and written to the DLQ, then the block is released |
+- `Ok` -- The sink took it. Counted delivered.
+- `Backpressured`, `RetryAfter` -- A full producer queue, a missing topic, or a broker or listener out of reach. Retried until the sink takes it.
+- `Fatal` -- A timeout is retried like `Backpressured`. Anything else, such as authorisation or a closed transport, is not. Stop, block unreleased.
+- `Reject` -- The sink rejected a record for good. The block's records are sent one at a time, and each rejected one is written to the DLQ and counted on `send_failures_total` and `records_filtered_total`.
+- `FilteredDlq` -- The sink transport sent a block's records and dead-lettered at least one, without naming it. Its records are sent one at a time, each counted delivered or, for the one answered `FilteredDlq`, filtered on `send_filtered_dlq_total` and `records_filtered_total` and written to the DLQ, then the block is released.
 
 ## Scaling and failure
 
@@ -84,9 +85,11 @@ A push is held at most the hold of this stage's rung on scalo's hold ladder (`pu
 
 Duplicates are the accepted cost: a retried block re-sends the records that landed, so every consumer downstream must be idempotent.
 
-A record the sink transport would reject, over its `message.max.bytes` or matched by an outbound `dlq` filter, is screened out before the send. Input that is not JSON is a dead letter with the reason `payload is not JSON`: the whole record when no line parses, else the bad line. Both go to the DLQ `dlq` configures, a file DLQ by default, and the block is released once the DLQ holds them. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total{reason}` and `dlq_dropped_total`.
+A record the sink transport would reject, over its `message.max.bytes`, is screened out before the send. Input that is not JSON is a dead letter with the reason `payload is not JSON`: the whole record when no line parses, else the bad line. Both go to the DLQ `dlq` configures, a file DLQ by default, and the block is released once the DLQ holds them. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total{reason}` and `dlq_dropped_total`.
 
 ## Key metrics
+
+Each metric, and what a healthy value looks like.
 
 | Metric | Healthy when |
 |---|---|
