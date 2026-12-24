@@ -105,8 +105,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "d7d627b949ac9712d3bbc1cf04c31f4a13a74c40dc6afebaa012bf1bc340213b",
-                            r#"{"params":"IndexedLookup","known":[]}"#,
-                            r#"def OrganizationUserTypeValue = Integer.parseInt(ctx.bitwarden.member.type.value);\nif (OrganizationUserTypeValue >= 0 && OrganizationUserTypeValue < params.OrganizationUserType.length) {\n  ctx.bitwarden.member.type.put('name', params['OrganizationUserType'][OrganizationUserTypeValue]);\n}"#
+                            r#"{"params":{"IndexedLookup":{"table":"OrganizationUserType","index":"bitwarden.member.type.value","offset":0,"target":"bitwarden.member.type.name"}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"OrganizationUserType\":[\"Owner\",\"Admin\",\"User\",\"Manager\",\"Custom\"]}"
@@ -381,7 +380,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "529441cfbb7d5620c8a7550d158e35a84dde5b0c331192ce2595cbfd00a6c00d",
-                            r#"{"params":"IndexedLookup","known":[]}"#
+                            r#"{"params":{"IndexedLookup":{"table":"OrganizationUserStatusType","index":"bitwarden.member.status.value","offset":0,"target":"bitwarden.member.status.name"}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"OrganizationUserStatusType\":[\"Revoked\",\"Invited\",\"Accepted\",\"Confirmed\"]}"

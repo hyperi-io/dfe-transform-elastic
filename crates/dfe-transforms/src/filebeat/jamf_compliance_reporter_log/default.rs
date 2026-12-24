@@ -2435,7 +2435,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "35fdc6c0fa8eb1c48c1b42e4a76d129fe0bf1e49dd3a2cbcc7c2c9dd94e2a4ff",
-                    r#"{"params":"IndexedLookup","known":[]}"#
+                    r#"{"params":{"IndexedLookup":null},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"allowed\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"],\"replacements\":{\"macintosh\":\"macos\"}}"

@@ -31,8 +31,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "46de568aa0d0bae7f2c7f161130f7bdd17645af1e92d11bc8e69106d916618a2",
-                        r#"{"params":"Replace","known":[]}"#,
-                        r#"ctx.message = ctx.message.replace(params.empty_field_name, '')"#
+                        r#"{"params":{"Replace":{"path":"message","marker":"empty_field_name","replacement":""}},"known":[]}"#
                     ),
                     cached_params!("{\"empty_field_name\":\"\\\"\\\":\\\"\\\",\"}"),
                 )?;
@@ -410,8 +409,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "582928c192d0fd9ce5e1ed7573402b0796aee30e313bb9f0e97c40aad870636e",
-                        r#"{"params":null,"known":["AzureEventCategory"]}"#,
-                        r#"if (ctx?.azure?.springcloudlogs?.properties?.eventCategory != null) {\n  ctx.azure.springcloudlogs.event_category = ctx.azure.springcloudlogs.properties.eventCategory;\n} else if (ctx?.azure?.springcloudlogs?.properties?.policies != null)  {\n  ctx.azure.springcloudlogs.event_category = 'Policy';\n} else {\n  ctx.azure.springcloudlogs.event_category = 'Administrative';\n}"#
+                        r#"{"params":null,"known":[{"AzureEventCategory":{"source":"azure.springcloudlogs.properties.eventCategory","policies":["azure.springcloudlogs.properties.policies","Policy"],"default":"Administrative","target":"azure.springcloudlogs.event_category"}}]}"#
                     ),
                 )?;
                 Ok(())

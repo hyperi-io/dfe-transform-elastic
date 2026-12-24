@@ -31,8 +31,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "46de568aa0d0bae7f2c7f161130f7bdd17645af1e92d11bc8e69106d916618a2",
-                        r#"{"params":"Replace","known":[]}"#,
-                        r#"ctx.message = ctx.message.replace(params.empty_field_name, '')"#
+                        r#"{"params":{"Replace":{"path":"message","marker":"empty_field_name","replacement":""}},"known":[]}"#
                     ),
                     cached_params!("{\"empty_field_name\":\"\\\"\\\":\\\"\\\",\"}"),
                 )?;
@@ -260,8 +259,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e593e7cb0aeae65328f0c64b65323795cb63f38d7fce1ae1ab4ced1fb405f46d",
-                        r#"{"params":null,"known":["AzureEventCategory"]}"#,
-                        r#"if (ctx?.azure?.activitylogs?.properties?.eventCategory != null) {\n  ctx.azure.activitylogs.event_category = ctx.azure.activitylogs.properties.eventCategory;\n} else if (ctx?.azure?.activitylogs?.properties?.policies != null)  {\n  ctx.azure.activitylogs.event_category = 'Policy';\n} else {\n  ctx.azure.activitylogs.event_category = 'Administrative';\n}"#
+                        r#"{"params":null,"known":[{"AzureEventCategory":{"source":"azure.activitylogs.properties.eventCategory","policies":["azure.activitylogs.properties.policies","Policy"],"default":"Administrative","target":"azure.activitylogs.event_category"}}]}"#
                     ),
                 )?;
                 Ok(())
@@ -536,8 +534,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "be7a5d33927d9fb0bd30eee1df0e5d84ff5ce1d4dc15591e310bb13103691cda",
-                        r#"{"params":null,"known":["ReplaceDotsInKeys"]}"#,
-                        r#"if (ctx.azure.activitylogs.identity.claims != null) {\n  ctx.temp_claims = new HashMap();\n  for (String key : ctx.azure.activitylogs.identity.claims.keySet()) {\n    ctx.temp_claims[key.replace('.', '_')] = ctx.azure.activitylogs.identity.claims.get(key);\n  }\n  ctx.azure.activitylogs.identity.claims = ctx.temp_claims; ctx.remove('temp_claims');\n}"#
+                        r#"{"params":null,"known":[{"ReplaceDotsInKeys":"/azure/activitylogs/identity/claims"}]}"#
                     ),
                 )?;
                 Ok(())

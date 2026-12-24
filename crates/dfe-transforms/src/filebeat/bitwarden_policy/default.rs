@@ -1102,8 +1102,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "eaaec64ca82ff5f05ca38783bd2f5eec54f2f736072b1ab584fa316175b46c84",
-                        r#"{"params":"IndexedLookup","known":[]}"#,
-                        r#"def PolicyTypeValue = Integer.parseInt(ctx.bitwarden.policy.type.value);\nif (PolicyTypeValue >= 0 && PolicyTypeValue < params.PolicyType.length) {\n  ctx.bitwarden.policy.type.put('name', params['PolicyType'][PolicyTypeValue]);\n}"#
+                        r#"{"params":{"IndexedLookup":{"table":"PolicyType","index":"bitwarden.policy.type.value","offset":0,"target":"bitwarden.policy.type.name"}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"PolicyType\":[\"TwoFactorAuthentication\",\"MasterPassword\",\"PasswordGenerator\",\"SingleOrg\",\"RequireSso\",\"PersonalOwnership\",\"DisableSend\",\"SendOptions\",\"ResetPassword\",\"MaximumVaultTimeout\",\"DisablePersonalVaultExport\",\"ActivateAutofill\"]}"

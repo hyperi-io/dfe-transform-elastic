@@ -821,7 +821,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "0e077699fc5fe7da655be519e41c8fb49a60ceed30fdec106af35fa3601bf7f0",
-                r#"{"params":"IndexedLookup","known":[]}"#
+                r#"{"params":{"IndexedLookup":null},"known":[]}"#
             ),
         )?;
     }

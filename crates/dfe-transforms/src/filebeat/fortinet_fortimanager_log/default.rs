@@ -132,7 +132,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "2861d68db742e9cb94e4325d586dd1f25cee7666967b2fecfc920a83a42d1770",
-            r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
+            r#"{"params":{"SentinelRemoval":null},"known":["SentinelRemovalLiteral"]}"#,
             r#"def fw = ctx._temp;\nif (fw != null) {\n    // We will remove any keys that are non-words to avoid polluting documents\n    def pat = /\\W+/; \n    fw.entrySet().removeIf(entry -> entry.getValue() == \"N/A\" || pat.matcher(entry.getKey()).find());\n}\n"#
         ),
     )?;

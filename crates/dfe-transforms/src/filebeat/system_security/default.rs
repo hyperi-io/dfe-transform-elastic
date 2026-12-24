@@ -39,7 +39,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "cb6e7a51906a4b9d3d1af5385b0d3b046068f8045e61f40b9cd1e7f94a6b6b75",
-                        r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
+                        r#"{"params":{"SentinelRemoval":null},"known":["SentinelRemovalLiteral"]}"#,
                         r#"ctx.winlog?.event_data?.entrySet().removeIf(entry -> [null, \"\", \"-\", \"{00000000-0000-0000-0000-000000000000}\"].contains(entry.getValue()))"#
                     ),
                 )?;
