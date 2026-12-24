@@ -1732,9 +1732,9 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "itertools"
-version = "0.15.0"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
+checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
 dependencies = [
  "either",
 ]
@@ -3352,9 +3352,9 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "scalo"
-version = "2.14.84"
+version = "2.14.86"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "515a7762ce4c88a407fc1b4a6787675c84b74a52f89d5a3b5e4bc22e6638a684"
+checksum = "c10ad9905079110be51558331af445d9e0b5ca11c2b8d89db4c7e944ae3d6e3c"
 dependencies = [
  "aes-gcm",
  "arc-swap",
