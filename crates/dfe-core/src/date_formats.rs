@@ -2318,17 +2318,18 @@ mod tests {
         }
     }
 
-    /// Elasticsearch wants exactly three digits for `SSS`. A shorter fraction
-    /// still names one instant.
+    /// Elasticsearch 9.2.2 takes exactly three digits for `SSS`.
     #[test]
-    fn a_short_fraction_reads_against_a_three_digit_pattern() {
-        for (input, expected) in [
-            ("2024-12-15 09:30:40.250", "2024-12-15T09:30:40.250Z"),
-            ("2024-12-15 09:30:40.25", "2024-12-15T09:30:40.250Z"),
+    fn a_three_digit_pattern_takes_three_digits() {
+        for (input, elastic) in [
+            ("2024-12-15 09:30:40.250", Some("2024-12-15T09:30:40.250Z")),
+            ("2024-12-15 09:30:40.25", None),
+            ("2024-12-15 09:30:40.2", None),
+            ("2024-12-15 09:30:40.2500", None),
         ] {
             assert_eq!(
                 parse_date_out(input, &["yyyy-MM-dd HH:mm:ss.SSS"], None, None).as_deref(),
-                Some(expected),
+                elastic,
                 "{input}"
             );
         }
