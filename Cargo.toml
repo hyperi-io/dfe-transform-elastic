@@ -58,8 +58,9 @@ scalo = { workspace = true, features = [
 tempfile = { workspace = true }
 temp-env = { workspace = true }
 criterion = { workspace = true }
-# The parser dfe-receiver runs, so the detector is scored on what it delivers.
+# The parsers dfe-receiver runs, for tests/support/receiver_syslog.rs.
 syslog_loose = { workspace = true }
+jiff = { workspace = true }
 
 # Instruction counts for benches/instr only. Its perf mode runs on Linux alone.
 # A git rev with no version, so cargo publish drops it. It re-exports gungraun.
@@ -252,8 +253,9 @@ serde_json = { version = ">=1.0.157", features = ["preserve_order", "float_round
 
 memchr = ">=2.8.4"
 
-# Test only: dfe-receiver's syslog parser.
+# Test only: what dfe-receiver's syslog parser is built on.
 syslog_loose = ">=0.24.0, <0.25"
+jiff = ">=1.1.1, <2"
 
 # std's RwLock poisons and is slower uncontended, and the GeoIP cache takes this per event.
 parking_lot = ">=0.13.0, <0.14"
