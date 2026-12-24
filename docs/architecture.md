@@ -67,7 +67,7 @@ flowchart TB
         parse --> unwrap --> transform --> serialise
     end
     sink("<b>Kafka or dfe-loader</b><br/><span>*_load topic or Push</span>")
-    dlq("<b>DLQ</b><br/><span>file by default</span>")
+    dlq("<b>DLQ</b><br/><span>Kafka topic or file</span>")
     producers -->|events| SVC
     SVC -->|events| sink
     SVC -.->|dead letters| dlq
@@ -121,7 +121,7 @@ What the service talks to or reads, and what can stand in for it.
 |---|---|---|
 | Kafka | The bus transport, in and out | Any broker the scalo transport reaches. Direct needs none |
 | A DFE service over gRPC | The direct sink | dfe-loader or another stage's Push listener |
-| Dead-letter queue | Non-JSON input and oversize records | No. File only, this build has no Kafka DLQ backend |
+| Dead-letter queue | Non-JSON input and oversize records | The `dfe_transform_dlq` topic on the bus, files on direct |
 | GeoIP database (MMDB) | [The `geoip` processor](enrichment.md) | DB-IP Lite by default, or another provider or file |
 
 ### Built on grippo

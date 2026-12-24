@@ -85,7 +85,7 @@ A push is held at most the hold of this stage's rung on scalo's hold ladder (`pu
 
 Duplicates are the accepted cost: a retried block re-sends the records that landed, so every consumer downstream must be idempotent.
 
-A record the sink transport would reject, over its `message.max.bytes`, is screened out before the send. Input that is not JSON is a dead letter with the reason `payload is not JSON`: the whole record when no line parses, else the bad line. Both go to the DLQ `dlq` configures, a file DLQ by default, and the block is released once the DLQ holds them. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total{reason}` and `dlq_dropped_total`.
+A record the sink transport would reject, over its `message.max.bytes`, is screened out before the send. Input that is not JSON is a dead letter with the reason `payload is not JSON`: the whole record when no line parses, else the bad line. Both go to the DLQ `dlq` configures, the `dfe_transform_dlq` topic with a transport on the bus and files otherwise ([configuration.md](configuration.md#a-record-that-will-not-parse-goes-to-the-dlq-one-that-will-not-transform-is-counted)). The block is released once the DLQ holds them. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total{reason}` and `dlq_dropped_total`.
 
 ## Key metrics
 
