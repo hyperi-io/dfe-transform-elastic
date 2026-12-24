@@ -1183,9 +1183,7 @@ fn strip_one_construct(text: &str, open: usize, out: &mut String) -> usize {
     // A comment carries no element, so no newline. Lucene swallows the rest of
     // the input when the comment never closes.
     if let Some(body) = rest.strip_prefix("!--") {
-        return body
-            .find("-->")
-            .map_or_else(|| text.len(), |at| after + 3 + at + 3);
+        return body.find("-->").map_or(text.len(), |at| after + 3 + at + 3);
     }
 
     // A CDATA section is text, delimiters aside.
@@ -1257,7 +1255,7 @@ fn skip_whitespace(text: &str, from: usize) -> usize {
     text[from..]
         .char_indices()
         .find(|(_, ch)| !ch.is_whitespace())
-        .map_or_else(|| text.len(), |(idx, _)| from + idx)
+        .map_or(text.len(), |(idx, _)| from + idx)
 }
 
 /// The element name starting at `from`, with the byte index just past it.
@@ -1275,7 +1273,7 @@ fn read_element_name(text: &str, from: usize) -> Option<(&str, usize)> {
     }
     let end = chars
         .find(|(_, ch)| !(ch.is_alphanumeric() || matches!(ch, '-' | '.' | ':' | '_')))
-        .map_or_else(|| rest.len(), |(idx, _)| idx);
+        .map_or(rest.len(), |(idx, _)| idx);
     Some((&rest[..end], from + end))
 }
 

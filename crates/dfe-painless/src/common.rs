@@ -11283,47 +11283,6 @@ pub fn epoch_to_timestamp(event: &mut Event, source_field: &str, target_field: &
     Ok(())
 }
 
-#[cfg(test)]
-#[allow(clippy::unwrap_used)]
-mod epoch_tests {
-    use super::*;
-
-    /// Each unit `Auto` reads, and the counts that write nothing.
-    #[test]
-    fn epoch_to_timestamp_sizes_the_unit_by_the_count() {
-        for (value, want) in [
-            (json!(1_700_000_000), Some("2023-11-14T22:13:20.000Z")),
-            (json!("1700000000.5"), Some("2023-11-14T22:13:20.500Z")),
-            (json!(1_700_000_000.5), Some("2023-11-14T22:13:20.500Z")),
-            (
-                json!(1_700_000_000_123_i64),
-                Some("2023-11-14T22:13:20.123Z"),
-            ),
-            (
-                json!(1_700_000_000_123_456_i64),
-                Some("2023-11-14T22:13:20.123Z"),
-            ),
-            (
-                json!("1700000000123456789"),
-                Some("2023-11-14T22:13:20.123Z"),
-            ),
-            (
-                json!(1_700_000_000_123_456_789_i64),
-                Some("2023-11-14T22:13:20.123Z"),
-            ),
-            (json!("170000000012345678"), None),
-            (json!(0), None),
-            (json!(-5), None),
-            (json!("soon"), None),
-            (json!(true), None),
-        ] {
-            let mut event = Event::new(json!({ "t": value }));
-            epoch_to_timestamp(&mut event, "t", "out").unwrap();
-            assert_eq!(event.get_str("out"), want, "{value}");
-        }
-    }
-}
-
 /// Whether the script assigns `ctx.network` itself, rather than only a member
 /// of it.
 ///
@@ -28227,6 +28186,47 @@ fn extract_target_field(script: &str) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod epoch_tests {
+    use super::*;
+
+    /// Each unit `Auto` reads, and the counts that write nothing.
+    #[test]
+    fn epoch_to_timestamp_sizes_the_unit_by_the_count() {
+        for (value, want) in [
+            (json!(1_700_000_000), Some("2023-11-14T22:13:20.000Z")),
+            (json!("1700000000.5"), Some("2023-11-14T22:13:20.500Z")),
+            (json!(1_700_000_000.5), Some("2023-11-14T22:13:20.500Z")),
+            (
+                json!(1_700_000_000_123_i64),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (
+                json!(1_700_000_000_123_456_i64),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (
+                json!("1700000000123456789"),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (
+                json!(1_700_000_000_123_456_789_i64),
+                Some("2023-11-14T22:13:20.123Z"),
+            ),
+            (json!("170000000012345678"), None),
+            (json!(0), None),
+            (json!(-5), None),
+            (json!("soon"), None),
+            (json!(true), None),
+        ] {
+            let mut event = Event::new(json!({ "t": value }));
+            epoch_to_timestamp(&mut event, "t", "out").unwrap();
+            assert_eq!(event.get_str("out"), want, "{value}");
+        }
+    }
 }
 
 #[cfg(all(test, dfe_script_tests))]
