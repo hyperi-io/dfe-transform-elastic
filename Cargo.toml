@@ -200,7 +200,7 @@ scalo = { version = ">=2.14.84, <3", features = [
     "dlq",
     "geoip-download",
     "governor",
-    # `scalo::grippo`: `convert`, `registered_domain`, `network_direction`'s range sets, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
+    # `scalo::grippo`: `convert`, `registered_domain`, `user_agent`, `network_direction`'s range sets, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
     "grippo-convert",
     "grippo-domain",
     "grippo-field",
@@ -210,6 +210,7 @@ scalo = { version = ">=2.14.84, <3", features = [
     "grippo-backtracking",
     "grippo-grok",
     "grippo-time",
+    "grippo-ua",
     "grippo-uri",
     "http-server",
     "logger",
@@ -222,6 +223,8 @@ scalo = { version = ">=2.14.84, <3", features = [
     # The transport types the config and loop name, whichever transport is compiled in.
     "transport",
     "version-check",
+    # `scalo::yaml`: the User-Agent rule table.
+    "yaml",
     # BatchEngine and its pipeline builder, which runs the service loop.
     "worker-batch",
 ] }

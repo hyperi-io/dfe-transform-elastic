@@ -24,7 +24,7 @@ Each level costs more CPU than the one above it, and each source sits at whichev
 | Conditions | A native `if`. A condition with no Rust equivalent never runs the processor it guards |
 | `on_failure` | Runs as Elastic runs it, beside `ignore_failure` ([transform.md](transform.md#scaling-and-failure)) |
 | GeoIP | One MMDB lookup with a bounded cache, on DB-IP Lite in place of MaxMind GeoLite2, so geo fields can differ from Elastic's |
-| User agent | Compiled regexes, with small differences from Elastic's parser |
+| User agent | uap-core's rule table, a newer release than the one Elasticsearch ships |
 | Community ID | The same flow hash |
 
 Elastic keeps the raw line in `event.original` beside the parsed fields. Here it is kept once:
