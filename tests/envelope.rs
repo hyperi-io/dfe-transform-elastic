@@ -17,6 +17,7 @@
 #[path = "support/receiver_syslog.rs"]
 mod receiver;
 
+use dfe_transform_elastic::detect::{Detector, detectable};
 use dfe_transform_elastic::envelope::{self, Delivery, Envelope};
 use dfe_transform_elastic::pipeline::transform_batch_with;
 use dfe_transform_elastic::registry;
@@ -256,6 +257,60 @@ fn a_syslog_line_is_delivered_as_dfe_receiver_splits_it() {
     ];
     for (line, record) in rows {
         assert_eq!(receiver_delivery(line, "syslog"), record, "{line}");
+    }
+}
+
+/// The split drops a run of spaces and the `: ` after a tag, and both detection and the grok have to
+/// read what is left. The lines are made up in each product's format.
+#[test]
+fn a_line_the_split_shortened_is_still_detected_and_parsed() {
+    const ARISTA: &str = "filebeat.arista_ngfw_log.default";
+    const ESA: &str = "filebeat.cisco_secure_email_gateway_log.default";
+    // Each row names fields the transform writes, which both routes have to agree on.
+    let esa: &[&str] = &["/cisco_secure_email_gateway"];
+    let rows: [(&str, &[&str], &str); 4] = [
+        (
+            ARISTA,
+            &["/source/ip", "/user/name"],
+            r#"<174>May 24 13:09:53 INFO  uvm[0]:  {"timeStamp":"2023-05-24 13:09:53.477","login":"ops","clientAddress":"192.0.2.10","class":"class com.untangle.uvm.event.AdminLoginEvent","local":false,"succeeded":true}"#,
+        ),
+        (
+            ESA,
+            esa,
+            "<166>Mar  7 09:15:02 consolidated_event: CEF:0|Cisco|C100V Email Security Virtual Appliance|14.0.2-020|ESA_CONSOLIDATED_LOG_EVENT|Consolidated Log Event|5|deviceExternalId=EXAMPLE-0001 ESAMID=1001 ESADCID=2002 act=DELIVERED",
+        ),
+        (
+            ESA,
+            esa,
+            "<166>Mar  7 09:15:02 amp: Info: File reputation query initiating. File Name = 'sample.txt', MID = 1001, File Size = 12 bytes",
+        ),
+        (
+            ESA,
+            esa,
+            "<166>Mar  7 09:15:02 gui_logs: Info: User admin logged out.",
+        ),
+    ];
+    let detector = Detector::new(&[]).expect("the detector table builds");
+    let mut scratch = String::new();
+    for (source, fields, line) in rows {
+        let record = receiver_delivery(line, "syslog");
+        let detected = detector
+            .detect_event(&dfe_runtime::Event::new(record.clone()), &mut scratch)
+            .map(|i| detectable()[i]);
+        assert_eq!(detected, Some(source), "{line}");
+
+        let received = run(source, Envelope::Receiver, record).expect("an event out");
+        let via_beats =
+            run(source, Envelope::Beats, json!({ "message": line })).expect("an event out");
+        assert_eq!(received.pointer("/error/message"), None, "{line}");
+        for field in fields {
+            assert!(via_beats.pointer(field).is_some(), "{field} of {line}");
+            assert_eq!(
+                received.pointer(field),
+                via_beats.pointer(field),
+                "{field} of {line}"
+            );
+        }
     }
 }
 
