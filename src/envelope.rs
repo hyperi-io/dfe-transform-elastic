@@ -36,6 +36,10 @@ use serde_json::{Map, Value, json};
 
 use crate::registry::{Framing, Intake};
 
+#[cfg(test)]
+#[path = "../tests/support/receiver_syslog.rs"]
+mod receiver;
+
 /// The receiver's own field names, removed once they have been lifted.
 ///
 /// `_source` is deliberately NOT here. It carries the receiver's variant id,
@@ -1935,10 +1939,9 @@ mod tests {
         }
     }
 
-    /// A `syslog_loose` stand-in for the event dfe-receiver builds from `line`,
-    /// with only the fields it writes when they are set. dfe-receiver reads
-    /// RFC 3164 with its own parser, so the two differ on a tagless line, where
-    /// `syslog_loose` takes the first body word as the tag.
+    /// `line` split as `syslog_loose` reads it, which on a tagless line takes the first body word
+    /// as the tag. dfe-receiver's own RFC 3164 split does not, so this is the split the repair is
+    /// for.
     fn parsed_event(line: &str) -> Event {
         use syslog_loose::{ProcId, Variant};
         let m = syslog_loose::parse_message(line, Variant::Either);
@@ -2111,14 +2114,21 @@ mod tests {
             rows.push((format!("cisco_ios fixture {line:.30}"), line.into(), None));
         }
 
-        for (name, line, want) in &rows {
-            let mut event = parsed_event(line);
+        let splits: [(&str, fn(&str) -> Event); 2] = [
+            ("first-word", parsed_event),
+            ("receiver", |line| Event::new(receiver::record(line))),
+        ];
+        for ((split, parse), (name, line, want)) in
+            splits.iter().flat_map(|s| rows.iter().map(move |r| (s, r)))
+        {
+            let mut event = parse(line);
             let parsed = event.get_str("appname").map(str::to_owned);
+            let name = format!("{split}: {name}");
             Envelope::Receiver
                 .unwrap_into_beats(&mut event, Some(Framing::Body), "syslog")
                 .unwrap();
             let got = event.get_str("log.syslog.appname");
-            if name.starts_with("cisco_ios") {
+            if name.contains(": cisco_ios") {
                 // The receiver's own parse decides which of these carry a tag.
                 assert_eq!(
                     got.is_some(),

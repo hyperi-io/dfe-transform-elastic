@@ -14,7 +14,9 @@
 // A test asserts by panicking; the workspace lints ban that in library code.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use dfe_runtime::syslog_pri;
+#[path = "support/receiver_syslog.rs"]
+mod receiver;
+
 use dfe_transform_elastic::envelope::{self, Delivery, Envelope};
 use dfe_transform_elastic::pipeline::transform_batch_with;
 use dfe_transform_elastic::registry;
@@ -176,27 +178,89 @@ fn the_variant_id_survives_a_whole_transform() {
     assert_eq!(out.get("_source").and_then(Value::as_str), Some("syslog"));
 }
 
-/// A `syslog_loose` stand-in for what dfe-receiver delivers for `line` once a
-/// routing rule has relabelled `_source`, with no `_raw`: the tagless PAN-OS
-/// line split at its first space, so `appname` holds the first CSV field.
-/// dfe-receiver's own RFC 3164 parser keeps that field in `message`.
-fn relabelled_panw_delivery(label: &str) -> Value {
-    let line = format!("<134>Mar  3 10:30:00 fw01 {PANW_BODY}");
-    let m = syslog_loose::parse_message(&line, syslog_loose::Variant::Either);
-    json!({
-        "message": m.msg,
-        "hostname": m.hostname,
-        "appname": m.appname,
-        "facility": "local0",
-        "severity": "info",
-        "timestamp": "2026-03-03T10:30:00+11:00",
-        "_source": label,
-    })
+/// What dfe-receiver delivers for `line` once a routing rule has relabelled `_source`.
+fn receiver_delivery(line: &str, label: &str) -> Value {
+    let mut event = receiver::record(line);
+    event["_source"] = json!(label);
+    event
 }
 
-/// A routing rule turns `_source: "syslog"` into the catalogue label, and the
-/// receiver's split of a tagless line puts the first CSV field in `appname`.
-/// The panw CSV must still parse, and the label must still reach the loader.
+/// The expected records are what dfe-receiver v1.15.74's `syslog_to_json` returns for each line,
+/// with raw capture off.
+#[test]
+fn a_syslog_line_is_delivered_as_dfe_receiver_splits_it() {
+    let rows = [
+        (
+            // A tagless line's first word stays in the message.
+            "<189>2026-03-03T10:30:00+11:00 fw01 date=2016-08-05 time=10:00:00",
+            json!({
+                "message": "date=2016-08-05 time=10:00:00",
+                "facility": "local7",
+                "severity": "notice",
+                "timestamp": "2026-03-03T10:30:00+11:00",
+                "hostname": "fw01",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<189>2026-03-03T10:30:00+11:00 host tag: x",
+            json!({
+                "message": "x",
+                "facility": "local7",
+                "severity": "notice",
+                "timestamp": "2026-03-03T10:30:00+11:00",
+                "hostname": "host",
+                "appname": "tag",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<189>Mar  3 2026 10:30:00 host : %ASA-6-302013: x",
+            json!({
+                "message": ": %ASA-6-302013: x",
+                "facility": "local7",
+                "severity": "notice",
+                "timestamp": "2026-03-03T10:30:00+00:00",
+                "hostname": "host",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<189>2026 Mar  3 10:30:00 AEST: %X-1-Y: z",
+            json!({
+                "message": "2026 Mar  3 10:30:00 AEST: %X-1-Y: z",
+                "facility": "local7",
+                "severity": "notice",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            r#"<134>1 2026-03-03T10:30:00.5+10:00 web01 app 1234 ID47 [a@1 x="1" x="2"] body"#,
+            json!({
+                "message": "body",
+                "facility": "local0",
+                "severity": "info",
+                "timestamp": "2026-03-03T10:30:00.500+10:00",
+                "hostname": "web01",
+                "appname": "app",
+                "procid": "1234",
+                "msgid": "ID47",
+                "structured_data": [{"id": "a@1", "params": {"x": "2"}}],
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<999>Oct 26 16:27:11 h x",
+            json!({ "message": "<999>Oct 26 16:27:11 h x", "_source": "syslog" }),
+        ),
+    ];
+    for (line, record) in rows {
+        assert_eq!(receiver_delivery(line, "syslog"), record, "{line}");
+    }
+}
+
+/// A routing rule turns `_source: "syslog"` into the catalogue label. The panw CSV of a tagless
+/// line must still parse, and the label must still reach the loader.
 #[test]
 fn a_relabelled_panw_delivery_parses_without_raw_capture() {
     let via_beats = run(
@@ -210,7 +274,7 @@ fn a_relabelled_panw_delivery_parses_without_raw_capture() {
         let via_relabel = run(
             "filebeat.panw.traffic",
             Envelope::Receiver,
-            relabelled_panw_delivery(label),
+            receiver_delivery(&format!("<134>Mar  3 10:30:00 fw01 {PANW_BODY}"), label),
         )
         .expect("relabelled path emitted");
 
@@ -231,51 +295,6 @@ fn a_relabelled_panw_delivery_parses_without_raw_capture() {
             "{label}: {via_relabel}"
         );
     }
-}
-
-/// `line` as dfe-receiver delivers it over syslog, under the `_source` the
-/// event carries.
-///
-/// The header comes from `syslog_loose`, a stand-in: dfe-receiver reads RFC 3164
-/// with its own parser (`parse_3164` in `convert.rs`) and RFC 5424 with
-/// `syslog_loose`. Where `syslog_loose` reads no header, the receiver still
-/// takes the PRI off the front and delivers the rest as `message` with the
-/// PRI's facility and severity and no timestamp, which is how a year-first
-/// NX-OS line arrives. Where it reads one, the receiver differs: it keeps a
-/// tagless line's first word in `message` and writes no `appname`.
-fn receiver_delivery(line: &str, label: &str) -> Value {
-    let m = syslog_loose::parse_message(line, syslog_loose::Variant::Either);
-    let headerless = m.timestamp.is_none() && m.hostname.is_none() && m.appname.is_none();
-    if headerless {
-        let pri = line
-            .strip_prefix('<')
-            .and_then(|rest| rest.split_once('>'))
-            .and_then(|(code, rest)| Some((code.parse::<u8>().ok()?, rest)));
-        let mut event = json!({ "message": pri.map_or(line, |(_, rest)| rest), "_source": label });
-        if let Some((code, _)) = pri {
-            event["facility"] = json!(syslog_pri::facility_name(code >> 3));
-            event["severity"] = json!(syslog_pri::severity_name(code & 7));
-        }
-        return event;
-    }
-
-    let mut event = json!({
-        "message": m.msg,
-        "facility": "local0",
-        "severity": "info",
-        "timestamp": "2026-03-03T10:30:00+11:00",
-        "_source": label,
-    });
-    for (key, value) in [
-        ("hostname", m.hostname),
-        ("appname", m.appname),
-        ("msgid", m.msgid),
-    ] {
-        if let Some(value) = value {
-            event[key] = json!(value);
-        }
-    }
-    event
 }
 
 /// A routing rule relabels `_source` to the catalogue name, and the unwrap must

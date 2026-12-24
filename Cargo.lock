@@ -815,6 +815,7 @@ dependencies = [
  "criterion",
  "dfe-runtime",
  "dfe-transforms",
+ "jiff",
  "memchr",
  "metrics",
  "parking_lot 0.13.0",
