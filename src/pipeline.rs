@@ -471,12 +471,12 @@ pub fn serialise_events_with_oversize(events: &[Event], max_bytes: usize) -> Ser
                 budget,
                 "event exceeds the per-message budget and cannot be produced, dead-lettered"
             );
-            serialised.oversize.push(scratch.to_vec());
+            serialised.oversize.push(scratch.clone());
             continue;
         }
 
         serialised.outcome.serialised += 1;
-        serialised.payloads.push(scratch.to_vec());
+        serialised.payloads.push(scratch.clone());
     }
 
     serialised
