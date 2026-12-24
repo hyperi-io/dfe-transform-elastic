@@ -15,6 +15,7 @@ use chrono::{
     TimeZone, Utc,
 };
 use chrono_tz::Tz;
+use scalo::grippo::time::{self, IsoProfile, TimeDefaults, TimeFormat};
 
 /// The output shape: ISO 8601 with milliseconds, ending in `Z`.
 ///
@@ -196,21 +197,17 @@ fn parse_one(input: &str, format: &str, timezone: Option<&str>) -> Option<DateTi
         // Elasticsearch's own named formats, not Java patterns; every one of
         // them is ISO 8601 with a different optionality, and nanosecond
         // precision renders back at Elastic's milliseconds.
-        // `iso8601` is the only one of them with a COMMA branch of its own --
-        // its builder appends the fraction twice, once behind a `.` and once
-        // behind a `,` -- so a keycloak line stamped `2024-07-17T12:05:32,104`
-        // parses there and nowhere else.
-        "ISO8601" => parse_iso8601(input).or_else(|| parse_iso8601(&comma_fraction_as_dot(input)?)),
-        "strict_date_optional_time_nanos"
+        "ISO8601"
+        | "strict_date_optional_time_nanos"
         | "strict_date_optional_time"
         | "date_optional_time"
         | "date_time"
         | "date_time_no_millis"
         | "strict_date_time"
-        | "strict_date_time_no_millis" => parse_iso8601(input),
+        | "strict_date_time_no_millis" => parse_iso8601(input, timezone.and_then(resolve_zone)),
         // Java's `ISO_INSTANT` constant, which Elasticsearch rejects as a
         // pattern. zoom_webhook means an ISO 8601 instant, so it needs a zone.
-        "ISO_INSTANT" => parse_iso8601(input).filter(|_| offset_in_text(input)),
+        "ISO_INSTANT" => parse_iso8601(input, None).filter(|_| offset_in_text(input)),
         // Two more of Elasticsearch's own names, and DATE-ONLY: `strict_date`
         // is `yyyy-MM-dd` and `basic_date` the same without separators, both
         // resolved to a `LocalDate` and stored at midnight UTC. Unnamed they
@@ -224,45 +221,40 @@ fn parse_one(input: &str, format: &str, timezone: Option<&str>) -> Option<DateTi
     }
 }
 
-/// The same text with a fraction-separating comma respelt as a dot, or `None`
-/// where there is no comma to respell.
+/// The ISO 8601 forms Elasticsearch reads, and RFC 3339's lower-case `t` and
+/// `z`, second 60 and a space for the `T` or ahead of the offset.
+static ISO8601: TimeFormat = {
+    let mut profile = IsoProfile::GROK;
+    profile.one_digit_second = false;
+    profile.time_optional = true;
+    TimeFormat::Iso(profile)
+};
+
+/// `input` as ISO 8601, a text that names no offset being local time in `zone`.
 ///
-/// Allocates only for a text that carries one, which is the rare case -- and
-/// only the SECONDS separator is rewritten, so a comma anywhere else leaves the
-/// text alone and the parse declines the way it did.
-fn comma_fraction_as_dot(input: &str) -> Option<String> {
-    let at = input.find(',')?;
-    let bytes = input.as_bytes();
-    let before = bytes[..at].last()?;
-    let after = bytes.get(at + 1)?;
-    if !before.is_ascii_digit() || !after.is_ascii_digit() {
+/// Only a text with an offset may separate date and time by anything but `T`,
+/// so `2026-11-30 10:00:00` is left for the pipeline's next format.
+fn parse_iso8601(input: &str, zone: Option<ProcessorZone>) -> Option<DateTime<FixedOffset>> {
+    let stamp = time::parse(&ISO8601, input.as_bytes(), &TimeDefaults::default()).ok()?;
+    let (mut seconds, mut nanos) = (
+        stamp.timestamp.as_second(),
+        stamp.timestamp.subsec_nanosecond(),
+    );
+    // jiff signs the fraction with the whole, and chrono counts it upwards.
+    if nanos < 0 {
+        seconds -= 1;
+        nanos += 1_000_000_000;
+    }
+    let instant = DateTime::from_timestamp(seconds, u32::try_from(nanos).ok()?)?;
+
+    if let Some(offset) = stamp.offset {
+        return Some(instant.with_timezone(&FixedOffset::east_opt(offset.seconds())?));
+    }
+    if input.as_bytes().get(10).is_some_and(|&mark| mark != b'T') {
         return None;
     }
-    let mut out = String::with_capacity(input.len());
-    out.push_str(&input[..at]);
-    out.push('.');
-    out.push_str(&input[at + 1..]);
-    Some(out)
-}
-
-fn parse_iso8601(input: &str) -> Option<DateTime<FixedOffset>> {
-    DateTime::parse_from_rfc3339(input)
-        .or_else(|_| DateTime::parse_from_str(input, "%Y-%m-%dT%H:%M:%S%.f%:z"))
-        .or_else(|_| DateTime::parse_from_str(input, "%Y-%m-%dT%H:%M:%S%z"))
-        .ok()
-        .or_else(|| {
-            NaiveDateTime::parse_from_str(input, "%Y-%m-%dT%H:%M:%S%.f")
-                .ok()
-                .and_then(|naive| Utc.from_utc_datetime(&naive).fixed_offset().into())
-        })
-        // "optional_time": the time is optional, so a bare date is still valid
-        // ISO 8601 and Elasticsearch reads it as midnight UTC.
-        .or_else(|| {
-            NaiveDate::parse_from_str(input, "%Y-%m-%d")
-                .ok()
-                .and_then(|date| date.and_hms_opt(0, 0, 0))
-                .and_then(|naive| Utc.from_utc_datetime(&naive).fixed_offset().into())
-        })
+    zone.unwrap_or(ProcessorZone::Fixed(UTC_OFFSET))
+        .read_local(&instant.naive_utc())
 }
 
 /// Parse against a Java pattern, expanding its optional sections first.
@@ -790,7 +782,7 @@ fn parse_offset_for_zone_name(input: &str, chrono: &str) -> Option<DateTime<Fixe
 /// `2/20/25, 4:27:59 PM UTC+01:00` names a zone the trailing-alphabetic split
 /// cannot see, because the offset digits come after the letters.
 fn prefixed_zone_start(text: &str) -> Option<usize> {
-    ["UTC", "GMT", "UT"].into_iter().find_map(|prefix| {
+    GMT_NAMES.into_iter().find_map(|prefix| {
         let at = text.rfind(prefix)?;
         let rest = &text[at + prefix.len()..];
         (rest.starts_with(['+', '-']) && zone_offset(rest).is_some()).then_some(at)
@@ -1010,31 +1002,26 @@ impl ProcessorZone {
 /// The zone a PROCESSOR's `timezone` setting names, or `None` if `ZoneId.of`
 /// would throw on it.
 ///
-/// Stricter than [`zone_offset`] for the bare abbreviations, because this is
-/// `ZoneId.of` rather than a format's zone-name parse. Wider for region ids,
-/// because `ZoneId.of` accepts every IANA name and reading one as unknown
-/// failed the date and ran the processor's `on_failure` -- which for arista
-/// removes `event.timezone` and re-parses as UTC, losing the field
-/// Elasticsearch keeps.
+/// `ZoneId.of` takes every tzdb id, `CET` and `PST8PDT` among them, and none of
+/// the abbreviations, `EST`, `MST` and `HST` included. Reading a tzdb id as
+/// unknown fails the date and runs the processor's `on_failure`, which for
+/// arista removes `event.timezone` and re-parses as UTC.
 fn resolve_zone(zone: &str) -> Option<ProcessorZone> {
-    let trimmed = zone.trim();
-    if trimmed.contains('/') {
-        return trimmed.parse::<Tz>().ok().map(ProcessorZone::Named);
+    let zone = zone.trim();
+    if JAVA_SHORT_ZONE_IDS.iter().any(|(name, _)| *name == zone) {
+        return None;
     }
-    let alphabetic = trimmed.chars().all(|c| c.is_ascii_alphabetic());
-    if alphabetic
-        && !matches!(trimmed, "UTC" | "GMT" | "Z" | "UT" | "Zulu")
-        && !JAVA_SHORT_ZONE_IDS.iter().any(|(name, _)| *name == trimmed)
-    {
-        // `ZoneId.of` takes every zone tzdb ships, and CET, EET, MET and WET
-        // are zones in their own right rather than `SHORT_IDS` aliases -- so
-        // `ZoneId.of("CET")` succeeds where reading it as unknown failed the
-        // date and ran sophos's `on_failure`. Each carries summer-time rules,
-        // so it stays a zone until an instant picks the offset.
-        return trimmed.parse::<Tz>().ok().map(ProcessorZone::Named);
+    let spells_offset = zone == "Z"
+        || zone.starts_with(['+', '-'])
+        || GMT_NAMES.iter().any(|name| zone.starts_with(name));
+    if spells_offset && let Some(offset) = zone_offset(zone) {
+        return Some(ProcessorZone::Fixed(offset));
     }
-    zone_offset(trimmed).map(ProcessorZone::Fixed)
+    zone.parse::<Tz>().ok().map(ProcessorZone::Named)
 }
+
+/// The names Java reads as offset zero, alone or ahead of a signed offset.
+const GMT_NAMES: [&str; 3] = ["UTC", "GMT", "UT"];
 
 /// The offset a zone spelling names, for the spellings that carry one.
 fn zone_offset(zone: &str) -> Option<FixedOffset> {
@@ -1044,7 +1031,7 @@ fn zone_offset(zone: &str) -> Option<FixedOffset> {
     }
     // `GMT+03:30` and `UTC-05:00` are Java zone ids, and zscaler's tunnel
     // events carry the first of them in `event.timezone`.
-    for prefix in ["GMT", "UTC", "UT"] {
+    for prefix in GMT_NAMES {
         if let Some(rest) = zone.strip_prefix(prefix)
             && rest.starts_with(['+', '-'])
         {
@@ -1059,7 +1046,7 @@ fn zone_offset(zone: &str) -> Option<FixedOffset> {
     let sign = if zone.starts_with('-') { -1 } else { 1 };
     let digits: String = digits.chars().filter(char::is_ascii_digit).collect();
     let (hours, minutes) = match digits.len() {
-        2 => (digits.parse::<i32>().ok()?, 0),
+        1 | 2 => (digits.parse::<i32>().ok()?, 0),
         4 => (
             digits[..2].parse::<i32>().ok()?,
             digits[2..].parse::<i32>().ok()?,
@@ -1089,7 +1076,7 @@ pub fn iso8601_plus(input: &str, unit: char, count: i64, back: i64) -> Option<St
         _ => None,
     }?;
     Some(
-        parse_iso8601(input.trim())?
+        parse_iso8601(input.trim(), None)?
             .checked_add_signed(delta)?
             .checked_sub_signed(TimeDelta::try_seconds(back)?)?
             .with_timezone(&Utc)
@@ -1108,7 +1095,8 @@ pub fn iso8601_plus(input: &str, unit: char, count: i64, back: i64) -> Option<St
 /// Returns `None` for a timestamp this cannot read.
 #[must_use]
 pub fn iso8601_plus_nanos(input: &str, nanos: i64) -> Option<String> {
-    let at = parse_iso8601(input.trim())?.checked_add_signed(TimeDelta::nanoseconds(nanos))?;
+    let at =
+        parse_iso8601(input.trim(), None)?.checked_add_signed(TimeDelta::nanoseconds(nanos))?;
     Some(if at.offset().local_minus_utc() == 0 {
         at.format(ISO_OUT).to_string()
     } else {
@@ -1134,7 +1122,7 @@ pub fn epoch_seconds_to_iso8601(seconds: i64) -> Option<String> {
 /// claiming an ordering it could not establish.
 #[must_use]
 pub fn iso8601_is_before(one: &str, two: &str) -> Option<bool> {
-    Some(parse_iso8601(one.trim())? < parse_iso8601(two.trim())?)
+    Some(parse_iso8601(one.trim(), None)? < parse_iso8601(two.trim(), None)?)
 }
 
 /// Translate a Java `DateTimeFormatter` pattern into a chrono one.
@@ -2218,26 +2206,136 @@ mod tests {
         }
     }
 
-    /// `ZoneId.of` takes its own `SHORT_IDS` map and nothing else, so a
-    /// processor configured with an abbreviation outside it FAILS its date
-    /// rather than falling back to UTC.
+    /// Elasticsearch 9.2.2's answers for a configured `timezone`, from
+    /// `_ingest/pipeline/_simulate`. `None` is a zone it throws on.
     #[test]
-    fn a_configured_abbreviation_resolves_only_where_zone_id_of_would() {
+    fn a_configured_zone_resolves_only_where_zone_id_of_would() {
         const FORMATS: [&str; 1] = ["yyyy-MM-dd HH:mm:ss"];
 
-        assert!(resolve_zone("EST").is_some());
-        assert!(resolve_zone("EDT").is_none());
-
-        assert_eq!(
-            parse_date_out("2023-06-20 18:06:08", &FORMATS, Some("EST"), None).as_deref(),
-            Some("2023-06-20T18:06:08.000-05:00")
-        );
-        assert!(parse_date_out("2023-06-20 18:06:08", &FORMATS, Some("EDT"), None).is_none());
+        for (zone, elastic) in [
+            ("PST", None),
+            ("EST", None),
+            ("MST", None),
+            ("HST", None),
+            ("JST", None),
+            ("BST", None),
+            ("CST", None),
+            ("IST", None),
+            ("EDT", None),
+            ("AEST", None),
+            ("ACT", None),
+            ("utc", None),
+            ("Middle/Earth", None),
+            ("CET", Some("+02:00")),
+            ("PST8PDT", Some("-07:00")),
+            ("PRC", Some("+08:00")),
+            ("UT", Some("Z")),
+            ("Zulu", Some("Z")),
+            ("Z", Some("Z")),
+            ("+10", Some("+10:00")),
+            ("+1000", Some("+10:00")),
+            ("-5", Some("-05:00")),
+            ("GMT+03:30", Some("+03:30")),
+        ] {
+            assert_eq!(
+                parse_date_out("2023-07-15 12:00:00", &FORMATS, Some(zone), None),
+                elastic.map(|offset| format!("2023-07-15T12:00:00.000{offset}")),
+                "{zone}"
+            );
+        }
     }
 
-    /// Elasticsearch's `iso8601` appends its fraction twice, once behind a dot
-    /// and once behind a comma, and it is the only named format that does --
-    /// keycloak stamps `2024-07-17T12:05:32,104`.
+    /// Elasticsearch 9.2.2's answers for `ISO8601` and
+    /// `strict_date_optional_time`, which read alike.
+    #[test]
+    fn iso8601_reads_what_elasticsearch_reads() {
+        for (input, zone, elastic) in [
+            ("2026-11-30T10:00Z", None, Some("2026-11-30T10:00:00.000Z")),
+            ("2026-11-30T10:00", None, Some("2026-11-30T10:00:00.000Z")),
+            (
+                "2026-11-30T10:00+10:00",
+                None,
+                Some("2026-11-30T00:00:00.000Z"),
+            ),
+            (
+                "2026-11-30T10:00:00+10",
+                None,
+                Some("2026-11-30T00:00:00.000Z"),
+            ),
+            (
+                "2026-11-30T10:00:00+1000",
+                None,
+                Some("2026-11-30T00:00:00.000Z"),
+            ),
+            (
+                "2026-11-30T10:00:00,5Z",
+                None,
+                Some("2026-11-30T10:00:00.500Z"),
+            ),
+            ("2026-11-30T24:00:00Z", None, None),
+            ("2026-02-30T10:00:00Z", None, None),
+            ("2026-11-30 10:00:00", None, None),
+            // A text with no offset is local time in the processor's zone.
+            (
+                "2026-11-30T10:00:00",
+                Some("+10:00"),
+                Some("2026-11-30T10:00:00.000+10:00"),
+            ),
+            (
+                "2026-11-30",
+                Some("+10:00"),
+                Some("2026-11-30T00:00:00.000+10:00"),
+            ),
+            (
+                "2026-07-30T10:00:00",
+                Some("America/Denver"),
+                Some("2026-07-30T10:00:00.000-06:00"),
+            ),
+        ] {
+            for format in ["ISO8601", "strict_date_optional_time"] {
+                assert_eq!(
+                    parse_date_out(input, &[format], zone, None).as_deref(),
+                    elastic,
+                    "{input} in {zone:?} as {format}"
+                );
+            }
+        }
+    }
+
+    /// Elasticsearch rejects these, and each names one instant.
+    #[test]
+    fn iso8601_reads_the_looser_rfc_3339_spellings() {
+        for input in [
+            "2026-11-30 10:00:00Z",
+            "2026-11-30t10:00:00z",
+            "2026-11-30T20:00:00 +1000",
+        ] {
+            assert_eq!(
+                parse_date_out(input, &["ISO8601"], None, None).as_deref(),
+                Some("2026-11-30T10:00:00.000Z"),
+                "{input}"
+            );
+        }
+    }
+
+    /// Elasticsearch wants exactly three digits for `SSS`. A shorter fraction
+    /// still names one instant.
+    #[test]
+    fn a_short_fraction_reads_against_a_three_digit_pattern() {
+        for (input, expected) in [
+            ("2024-12-15 09:30:40.250", "2024-12-15T09:30:40.250Z"),
+            ("2024-12-15 09:30:40.25", "2024-12-15T09:30:40.250Z"),
+        ] {
+            assert_eq!(
+                parse_date_out(input, &["yyyy-MM-dd HH:mm:ss.SSS"], None, None).as_deref(),
+                Some(expected),
+                "{input}"
+            );
+        }
+    }
+
+    /// A fraction behind a comma reads as one behind a dot: keycloak stamps
+    /// `2024-07-17T12:05:32,104`.
     #[test]
     fn iso8601_reads_a_comma_as_the_fraction_separator() {
         assert_eq!(
