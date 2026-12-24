@@ -10869,6 +10869,11 @@ fn loop_source(script: &str, local: &str) -> Option<String> {
     None
 }
 
+/// The field the script binds as `rdata`.
+fn parse_dns_rdata_source(script: &str) -> Option<String> {
+    ctx_path_bound_to(script, "rdata")
+}
+
 /// Parse Google's DNS `RData` into `dns.answers`.
 ///
 /// One answer per line, five tab-separated columns:
@@ -10881,11 +10886,8 @@ fn loop_source(script: &str, local: &str) -> Option<String> {
 /// Trailing dots come off the name and the data, and the type is uppercased.
 /// A line with fewer than five columns is where Painless throws on the index,
 /// so the whole answer set is abandoned rather than half-built.
-fn try_dns_rdata_answers(event: &mut Event, script: &str) -> bool {
-    let Some(source) = ctx_path_bound_to(script, "rdata") else {
-        return false;
-    };
-    let Some(rdata) = event.get_str(&source) else {
+fn run_dns_rdata_answers(event: &mut Event, source: &str) -> bool {
+    let Some(rdata) = event.get_str(source) else {
         return false;
     };
 
@@ -11976,21 +11978,17 @@ pub fn float_seconds_to_nanos(event: &mut Event, pattern: &FloatSecondsToNanos) 
     true
 }
 
+/// The field a seconds-to-nanoseconds script parses.
+fn parse_duration_seconds(script: &str) -> Option<String> {
+    let rest = script.split("Long.parseLong(ctx.").nth(1)?;
+    rest.split(')').next().map(str::to_owned)
+}
+
 /// `event.duration = <field> * 1_000_000_000`, seconds to nanoseconds.
 ///
-/// Returns false when the field name cannot be read out of the SCRIPT: that is
-/// a pattern this code does not actually understand, and counting it as handled
-/// would inflate the coverage figure. A field the script names but the EVENT
-/// lacks is a different thing -- the script would have done nothing either.
-fn try_duration_to_nanos(event: &mut Event, script: &str) -> bool {
-    let Some(field) = script
-        .split("Long.parseLong(ctx.")
-        .nth(1)
-        .and_then(|rest| rest.split(')').next())
-    else {
-        return false;
-    };
-
+/// A field the EVENT lacks still counts as handled, because the script would
+/// have done nothing either.
+fn run_duration_to_nanos(event: &mut Event, field: &str) -> bool {
     let seconds = event
         .get_i64(field)
         .or_else(|| event.get_str(field).and_then(|s| s.parse::<i64>().ok()));
@@ -13316,32 +13314,45 @@ pub(crate) fn strip_case_fold(path: &str) -> (String, bool) {
 
 /// A version string split at its first digit -- `tls1.3` into the protocol
 /// `tls` and the version `1.3`.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct VersionSplit {
+    source: String,
+    /// The script folds the string to lower case before it splits.
+    folded: bool,
+    protocol: String,
+    version: String,
+    /// The script writes a bare major version with `.0` after it.
+    pads_minor: bool,
+}
+
+/// Read the source, both targets and how the script spells the version.
 ///
 /// Both targets are read off the `substring` assignments rather than named, so
 /// the same pattern over another vendor's version field lands the same way.
-fn try_version_split(event: &mut Event, script: &str) -> bool {
+fn parse_version_split(script: &str) -> Option<VersionSplit> {
     const HEAD: &str = ".substring(0, matcher.start())";
     const TAIL: &str = ".substring(matcher.start(),";
 
-    let (Some((protocol_path, local)), Some((version_path, _))) = (
-        ctx_target_assigned_from(script, HEAD),
-        ctx_target_assigned_from(script, TAIL),
-    ) else {
-        return false;
-    };
-    let Some(source) = ctx_path_bound_to(script, &local) else {
-        return false;
-    };
+    let (protocol, local) = ctx_target_assigned_from(script, HEAD)?;
+    let (version, _) = ctx_target_assigned_from(script, TAIL)?;
+    let source = ctx_path_bound_to(script, &local)?;
+    Some(VersionSplit {
+        source: strip_trailing_call(&source).to_owned(),
+        folded: script.contains(".toLowerCase()"),
+        protocol,
+        version,
+        pads_minor: script.contains(r#"+= ".0""#),
+    })
+}
 
+/// Split the string and write both halves.
+fn run_version_split(event: &mut Event, pattern: &VersionSplit) -> bool {
     // The processor's own guard is `tlsver instanceof String`, so a field that
     // is absent or not a string is a no-op rather than a failure.
-    let Some(raw) = event
-        .get_str(strip_trailing_call(&source))
-        .map(str::to_owned)
-    else {
+    let Some(raw) = event.get_str(&pattern.source).map(str::to_owned) else {
         return true;
     };
-    let subject = if script.contains(".toLowerCase()") {
+    let subject = if pattern.folded {
         raw.to_lowercase()
     } else {
         raw
@@ -13353,12 +13364,12 @@ fn try_version_split(event: &mut Event, script: &str) -> bool {
         return true;
     };
     let mut version = subject[digit..].to_string();
-    if !version.contains('.') && script.contains(r#"+= ".0""#) {
+    if !version.contains('.') && pattern.pads_minor {
         version.push_str(".0");
     }
 
-    let _ = event.set(&protocol_path, subject[..digit].to_string());
-    let _ = event.set(&version_path, version);
+    let _ = event.set(&pattern.protocol, subject[..digit].to_string());
+    let _ = event.set(&pattern.version, version);
     true
 }
 
@@ -13434,44 +13445,42 @@ fn try_split_trim_collect(event: &mut Event, script: &str) -> bool {
 }
 
 /// One nested key collected out of every entry of a map, deduplicated.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct CollectMapValues {
+    map: String,
+    /// The key read off each entry.
+    leaf: String,
+    target: String,
+}
+
+/// Read the map walked, the key read off each entry and the list it lands in.
+fn parse_collect_map_values(script: &str) -> Option<CollectMapValues> {
+    let (head, argument) = script.split_once(".add(")?;
+    let target_at = head.rfind("ctx.")? + "ctx.".len();
+    // `<binding>.id` -- the leaf is whatever is read off each entry.
+    let (_, leaf) = argument.split(')').next()?.split_once('.')?;
+    let (_, walked) = script.split_once(" : ctx.")?;
+    let (map, _) = walked.split_once(".keySet()")?;
+    Some(CollectMapValues {
+        map: clean_path(map),
+        leaf: clean_path(leaf),
+        target: clean_path(&head[target_at..]),
+    })
+}
+
+/// Collect the key off every entry into the target.
 ///
 /// The array is seeded unconditionally, so an event with no target resources
 /// still gets an empty one -- that is the script's first two lines, not an
 /// oversight, and a later drop-empty pass is what removes it.
-fn try_collect_map_values(event: &mut Event, script: &str) -> bool {
-    let Some((head, argument)) = script.split_once(".add(") else {
-        return false;
-    };
-    let Some(target_at) = head.rfind("ctx.") else {
-        return false;
-    };
-    let target = clean_path(&head[target_at + "ctx.".len()..]);
-
-    // `<binding>.id` -- the leaf is whatever is read off each entry.
-    let Some(leaf) = argument
-        .split(')')
-        .next()
-        .and_then(|arg| arg.split_once('.'))
-        .map(|(_, leaf)| clean_path(leaf))
-    else {
-        return false;
-    };
-
-    let Some(map_path) = script
-        .split_once(" : ctx.")
-        .and_then(|(_, rest)| rest.split_once(".keySet()"))
-        .map(|(path, _)| clean_path(path))
-    else {
-        return false;
-    };
-
-    let mut collected: Vec<Value> = match event.get(&target) {
+fn run_collect_map_values(event: &mut Event, pattern: &CollectMapValues) -> bool {
+    let mut collected: Vec<Value> = match event.get(&pattern.target) {
         Some(Value::Array(items)) => items.clone(),
         _ => Vec::new(),
     };
-    if let Some(Value::Object(entries)) = event.get(&map_path) {
+    if let Some(Value::Object(entries)) = event.get(&pattern.map) {
         for entry in entries.values() {
-            let Some(value) = entry.get(&leaf).and_then(Value::as_str) else {
+            let Some(value) = entry.get(&pattern.leaf).and_then(Value::as_str) else {
                 continue;
             };
             if value.is_empty() || collected.iter().any(|held| held.as_str() == Some(value)) {
@@ -13480,7 +13489,7 @@ fn try_collect_map_values(event: &mut Event, script: &str) -> bool {
             collected.push(Value::String(value.to_string()));
         }
     }
-    let _ = event.set(&target, Value::Array(collected));
+    let _ = event.set(&pattern.target, Value::Array(collected));
     true
 }
 
@@ -14159,26 +14168,29 @@ fn append_unique_fields(script: &str) -> Option<(&'static str, &'static str)> {
 ///
 /// Every rename in it is `to_snake_case`, and every guard is "skip a null", so
 /// the loop is those two rules applied recursively.
-fn try_array_to_indexed_object(event: &mut Event, script: &str) -> bool {
-    let Some(source) = ctx_path_before(script, " != null") else {
-        return false;
-    };
-    let Some(target) = ctx_path_before(script, " = new HashMap()") else {
-        return false;
-    };
-    let (source, target) = (clean_path(&source), clean_path(&target));
-    if source == target {
-        return false;
-    }
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ArrayToIndexedObject {
+    source: String,
+    target: String,
+}
 
+/// Read the array and the object it becomes, declining one field as both.
+fn parse_array_to_indexed_object(script: &str) -> Option<ArrayToIndexedObject> {
+    let source = clean_path(&ctx_path_before(script, " != null")?);
+    let target = clean_path(&ctx_path_before(script, " = new HashMap()")?);
+    (source != target).then_some(ArrayToIndexedObject { source, target })
+}
+
+/// Move the array to the target, keyed by position.
+fn run_array_to_indexed_object(event: &mut Event, pattern: &ArrayToIndexedObject) -> bool {
     // A missing source is not a failure -- the script's own `if` guards it.
-    let Some(Value::Array(items)) = event.get(&source).cloned() else {
+    let Some(Value::Array(items)) = event.get(&pattern.source).cloned() else {
         return true;
     };
 
     let rekeyed = index_keyed(&Value::Array(items));
-    event.remove(&source);
-    let _ = event.set(&target, rekeyed);
+    event.remove(&pattern.source);
+    let _ = event.set(&pattern.target, rekeyed);
     true
 }
 
@@ -17100,17 +17112,26 @@ fn run_vocabulary_branch_copies(event: &mut Event, pattern: &VocabularyBranchCop
     true
 }
 
-fn try_guarded_copy(event: &mut Event, script: &str, literals: &Program) -> bool {
+/// A script of guarded copies, with the one copy it falls back to.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct GuardedCopy {
+    literals: Program,
+    /// Run only where `literals` writes nothing.
+    fallback: Option<SingleCopy>,
+}
+
+/// Run every guarded copy the script makes, or its fallback copy.
+fn run_guarded_copy(event: &mut Event, pattern: &GuardedCopy) -> bool {
     // Every guarded copy in the script, not just the first. Windows'
     // `security_standard` is four hundred lines of them -- one per winlog
     // field, each in its own `if (... != null) { ... }` with a null-guard
     // preamble -- and taking only the first claimed the script and lost the
     // rest.
-    if literals.run(event) {
+    if pattern.literals.run(event) {
         return true;
     }
 
-    let Some(copy) = parse_single_copy(script) else {
+    let Some(copy) = &pattern.fallback else {
         return false;
     };
 
@@ -17123,16 +17144,13 @@ fn try_guarded_copy(event: &mut Event, script: &str, literals: &Program) -> bool
 }
 
 /// One `if (ctx.<source> != null) { ctx.<target> = ctx.<source>; }`.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 struct SingleCopy {
     source: String,
     target: String,
 }
 
 /// Read the one copy the fallback path handles, or decline.
-///
-/// Split out so the ladder arm can ask the same question the runner would,
-/// rather than claiming a script and discovering per event that it cannot read
-/// it.
 fn parse_single_copy(script: &str) -> Option<SingleCopy> {
     let (cond, rest) = script.split_once("!= null")?;
     let source = painless_path(cond)?;
@@ -22873,6 +22891,9 @@ pub fn try_known_painless(event: &mut Event, script: &str) -> bool {
 /// The variants up to `KeysToSnakeCase` recognise what a script DOES and work
 /// for any source that writes the pattern; the rest are keyed on a vendor's
 /// FIELD NAMES and recognise whose script it is, ending in the two catch-alls.
+///
+/// An `Option` payload is `None` where the trigger claims a script the parse
+/// cannot read, and that runner declines every event.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum KnownPattern {
     /// A scalar written from arithmetic over other fields.
@@ -23142,7 +23163,8 @@ pub(crate) enum KnownPattern {
     ClassifyMembers,
     FlattenedDuplicates,
     CollectEntities,
-    DnsRdataAnswers,
+    /// The field holding the answer lines.
+    DnsRdataAnswers(Option<String>),
     StructuredRdataAnswers,
     RelatedFromDnsAnswers,
     AnswersFromResolvedIp,
@@ -23167,7 +23189,8 @@ pub(crate) enum KnownPattern {
         creates_parent: bool,
     },
     CombineFields(Box<CombineFields>),
-    DurationToNanos,
+    /// The field holding the seconds.
+    DurationToNanos(Option<String>),
     DedupeMapValues(Box<DedupeMapValues>),
     EmailsToRelatedUsers(Box<EmailsToRelatedUsers>),
     SnakeCaseListElements(Box<SnakeCaseListElements>),
@@ -23195,14 +23218,14 @@ pub(crate) enum KnownPattern {
     ListMemberSelect(Box<ListMemberSelect>),
     RowLookupWithFallback(Box<RowLookup>),
     SchemelessUrl,
-    VersionSplit,
+    VersionSplit(Option<Box<VersionSplit>>),
     SyslogPriority(SyslogPriorityScript),
     AppendUnique {
         from: String,
         into: String,
     },
     SplitUnquotedKv(Box<SplitKv>),
-    ArrayToIndexedObject,
+    ArrayToIndexedObject(Option<Box<ArrayToIndexedObject>>),
     ListRenameTable(Box<ListRenameTable>),
     KeyValuePairs(Box<KeyValueFold>),
     JoinOptional,
@@ -23216,11 +23239,12 @@ pub(crate) enum KnownPattern {
     EmailSplit(Box<EmailSplit>),
     RiskBehaviors,
     AzureCategoryEventType,
-    AzureEventCategory,
-    ReplaceDotsInKeys,
+    AzureEventCategory(Option<Box<AzureEventCategory>>),
+    /// The JSON pointer to the map.
+    ReplaceDotsInKeys(Option<String>),
     OktaTargetRename,
     KeysBySuffix(Box<KeysBySuffix>),
-    CollectMapValues,
+    CollectMapValues(Option<Box<CollectMapValues>>),
     StringOps(Box<StringOps>),
     GuardedReplace(Box<GuardedReplace>),
     ScaleField(Box<ScaleField>),
@@ -23254,7 +23278,7 @@ pub(crate) enum KnownPattern {
     NeedleTable(Box<crate::needle_table::NeedleTable>),
     /// Both catch-alls carry the guarded-literal tail already parsed, so the
     /// four-hundred-line bodies are read once per call site, not per event.
-    GuardedCopy(Program),
+    GuardedCopy(Box<GuardedCopy>),
     PlainAssignments(Program),
     ClassifyLadder(Box<ClassifyLadder>),
     MoveKeys(Vec<(String, String)>),
@@ -24909,7 +24933,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: DNS RData as tab-separated columns, one answer per line.
     if normalised.contains("answer_parts[") && normalised.contains("dns_answers.add(") {
-        patterns.push(KnownPattern::DnsRdataAnswers);
+        patterns.push(KnownPattern::DnsRdataAnswers(parse_dns_rdata_source(
+            normalised,
+        )));
         return patterns;
     }
 
@@ -24975,7 +25001,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         && normalised.contains("Long.parseLong")
         && normalised.contains("1000000000")
     {
-        patterns.push(KnownPattern::DurationToNanos);
+        patterns.push(KnownPattern::DurationToNanos(parse_duration_seconds(
+            normalised,
+        )));
         return patterns;
     }
 
@@ -25189,7 +25217,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: split a version string at its first digit.
     if normalised.contains("matcher.start()") {
-        patterns.push(KnownPattern::VersionSplit);
+        patterns.push(KnownPattern::VersionSplit(
+            parse_version_split(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: decompose a syslog PRI into ECS facility and severity.
@@ -25246,7 +25276,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: re-key an array of maps into an object indexed by position.
     if normalised.contains("new HashMap()") && normalised.contains("String.valueOf(") {
-        patterns.push(KnownPattern::ArrayToIndexedObject);
+        patterns.push(KnownPattern::ArrayToIndexedObject(
+            parse_array_to_indexed_object(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -25678,14 +25710,18 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: Azure event_category assignment, in whichever module's subtree.
     if normalised.contains("event_category") && normalised.contains("eventCategory") {
-        patterns.push(KnownPattern::AzureEventCategory);
+        patterns.push(KnownPattern::AzureEventCategory(
+            parse_azure_event_category(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
     // Pattern: replace dots in map keys (Azure identity claims)
     // Matches: ctx.temp_claims[key.replace('.', '_')] = ...
     if normalised.contains("replace('.'") && normalised.contains("keySet()") {
-        patterns.push(KnownPattern::ReplaceDotsInKeys);
+        patterns.push(KnownPattern::ReplaceDotsInKeys(parse_dotted_map_pointer(
+            normalised,
+        )));
         return patterns;
     }
 
@@ -25726,7 +25762,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: collect one nested key out of every entry of a map.
     if normalised.contains(".keySet()") && normalised.contains(".add(") {
-        patterns.push(KnownPattern::CollectMapValues);
+        patterns.push(KnownPattern::CollectMapValues(
+            parse_collect_map_values(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -26171,8 +26209,12 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // scripts the runner can do nothing with.
     if normalised.contains("!= null") && !normalised.contains("for (") {
         let literals = Program::parse(normalised);
-        if literals.can_write() || parse_single_copy(normalised).is_some() {
-            patterns.push(KnownPattern::GuardedCopy(literals));
+        let fallback = parse_single_copy(normalised);
+        if literals.can_write() || fallback.is_some() {
+            patterns.push(KnownPattern::GuardedCopy(Box::new(GuardedCopy {
+                literals,
+                fallback,
+            })));
             return patterns;
         }
     }
@@ -27081,7 +27123,9 @@ pub(crate) fn run_known_pattern(
         KnownPattern::ClassifyMembers => try_classify_members(event, normalised),
         KnownPattern::FlattenedDuplicates => try_flattened_duplicates(event, normalised),
         KnownPattern::CollectEntities => try_collect_entities(event, normalised),
-        KnownPattern::DnsRdataAnswers => try_dns_rdata_answers(event, normalised),
+        KnownPattern::DnsRdataAnswers(source) => source
+            .as_deref()
+            .is_some_and(|source| run_dns_rdata_answers(event, source)),
         KnownPattern::StructuredRdataAnswers => try_structured_rdata_answers(event),
         KnownPattern::RelatedFromDnsAnswers => try_related_from_dns_answers(event),
         KnownPattern::AnswersFromResolvedIp => try_answers_from_resolved_ip(event),
@@ -27136,7 +27180,9 @@ pub(crate) fn run_known_pattern(
             }
         }
         KnownPattern::CombineFields(pattern) => combine_fields(event, pattern),
-        KnownPattern::DurationToNanos => try_duration_to_nanos(event, normalised),
+        KnownPattern::DurationToNanos(field) => field
+            .as_deref()
+            .is_some_and(|field| run_duration_to_nanos(event, field)),
         KnownPattern::FloatSecondsToNanos(pattern) => float_seconds_to_nanos(event, pattern),
         KnownPattern::FirstPresentKeyName(pattern) => first_present_key_name(event, pattern),
         KnownPattern::SumMemberOverList(pattern) => sum_member_over_list(event, pattern),
@@ -27167,11 +27213,15 @@ pub(crate) fn run_known_pattern(
             try_row_lookup_with_fallback(event, normalised, pattern)
         }
         KnownPattern::SchemelessUrl => try_schemeless_url(event),
-        KnownPattern::VersionSplit => try_version_split(event, normalised),
+        KnownPattern::VersionSplit(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_version_split(event, pattern)),
         KnownPattern::SyslogPriority(pattern) => syslog_priority(event, pattern),
         KnownPattern::AppendUnique { from, into } => try_append_unique(event, from, into),
         KnownPattern::SplitUnquotedKv(split) => run_split_unquoted_kv(event, split),
-        KnownPattern::ArrayToIndexedObject => try_array_to_indexed_object(event, normalised),
+        KnownPattern::ArrayToIndexedObject(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_array_to_indexed_object(event, pattern)),
         KnownPattern::ListRenameTable(pattern) => run_list_rename_table(event, pattern),
         KnownPattern::KeyValuePairs(pattern) => run_key_value_fold(event, pattern),
         KnownPattern::JoinOptional => try_join_optional(event, normalised),
@@ -27213,11 +27263,17 @@ pub(crate) fn run_known_pattern(
         KnownPattern::EmailSplit(pattern) => run_email_split(event, pattern),
         KnownPattern::RiskBehaviors => try_risk_behaviors(event),
         KnownPattern::AzureCategoryEventType => try_azure_category_to_event_type(event),
-        KnownPattern::AzureEventCategory => try_azure_event_category(event, normalised),
-        KnownPattern::ReplaceDotsInKeys => try_replace_dots_in_keys(event, normalised),
+        KnownPattern::AzureEventCategory(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_azure_event_category(event, pattern)),
+        KnownPattern::ReplaceDotsInKeys(pointer) => pointer
+            .as_deref()
+            .is_some_and(|pointer| run_replace_dots_in_keys(event, pointer)),
         KnownPattern::OktaTargetRename => try_okta_target_rename(event),
         KnownPattern::KeysBySuffix(pattern) => run_keys_by_suffix(event, pattern),
-        KnownPattern::CollectMapValues => try_collect_map_values(event, normalised),
+        KnownPattern::CollectMapValues(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_collect_map_values(event, pattern)),
         KnownPattern::StringOps(pattern) => string_ops(event, pattern),
         KnownPattern::GuardedReplace(pattern) => guarded_replace(event, pattern),
         KnownPattern::ScaleField(pattern) => scale_field(event, pattern),
@@ -27272,7 +27328,7 @@ pub(crate) fn run_known_pattern(
         KnownPattern::StripSurroundingPair(pattern) => run_strip_surrounding_pair(event, pattern),
         KnownPattern::HashByWidthOrPrefix(pattern) => run_hash_by_width_or_prefix(event, pattern),
         KnownPattern::IocExpiry(pattern) => run_ioc_expiry(event, pattern),
-        KnownPattern::GuardedCopy(literals) => try_guarded_copy(event, normalised, literals),
+        KnownPattern::GuardedCopy(pattern) => run_guarded_copy(event, pattern),
         KnownPattern::PlainAssignments(literals) => literals.run(event),
         KnownPattern::BranchCopies(branches) => run_branch_copies(event, branches),
         KnownPattern::PrivateCidrDirection {
@@ -27613,58 +27669,66 @@ fn try_azure_category_to_event_type(event: &mut Event) -> bool {
 /// hardcoded to `azure.activitylogs`, and azure's four modules share this
 /// script with their own prefix -- so platformlogs had its category written
 /// under activitylogs, where nothing downstream reads it.
-fn try_azure_event_category(event: &mut Event, script: &str) -> bool {
-    let Some(prefix) = ctx_path_before(script, ".event_category") else {
-        return false;
-    };
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct AzureEventCategory {
+    source: String,
+    /// The field whose presence selects the first literal, and that literal.
+    policies: Option<(String, String)>,
+    default: String,
+    target: String,
+}
+
+/// Read the subtree and the literal each fallback branch assigns.
+fn parse_azure_event_category(script: &str) -> Option<AzureEventCategory> {
+    let prefix = ctx_path_before(script, ".event_category")?;
 
     // Each fallback branch assigns a literal; the last is the default and any
     // before it belongs to the `policies` test.
-    let literals: Vec<String> = script
+    let mut literals: Vec<String> = script
         .split(".event_category = ")
         .skip(1)
         .filter(|branch| branch.trim_start().starts_with(['\'', '"']))
         .filter_map(quoted_first)
         .collect();
-    let Some(default) = literals.last() else {
-        return false;
-    };
+    let default = literals.pop()?;
+    Some(AzureEventCategory {
+        source: format!("{prefix}.properties.eventCategory"),
+        policies: literals
+            .pop()
+            .map(|literal| (format!("{prefix}.properties.policies"), literal)),
+        default,
+        target: format!("{prefix}.event_category"),
+    })
+}
 
-    let category = if let Some(v) = event.get_str(&format!("{prefix}.properties.eventCategory")) {
-        v.to_string()
-    } else if literals.len() >= 2 && event.has(&format!("{prefix}.properties.policies")) {
-        literals[literals.len() - 2].clone()
-    } else {
-        default.clone()
-    };
+/// Write the category the event names, or the fallback its branch assigns.
+fn run_azure_event_category(event: &mut Event, pattern: &AzureEventCategory) -> bool {
+    let category = event
+        .get_str(&pattern.source)
+        .or_else(|| {
+            let (path, literal) = pattern.policies.as_ref()?;
+            event.has(path).then_some(literal.as_str())
+        })
+        .unwrap_or(&pattern.default)
+        .to_owned();
 
-    let _ = event.set(&format!("{prefix}.event_category"), json!(category));
+    let _ = event.set(&pattern.target, Value::String(category));
     true
+}
+
+/// The map whose keys the script walks, as a JSON pointer because a claim name
+/// can hold a dot of its own.
+fn parse_dotted_map_pointer(script: &str) -> Option<String> {
+    let (head, _) = script.split_once(".keySet()")?;
+    let (_, path) = head.rsplit_once("ctx.")?;
+    Some(format!("/{}", clean_path(path).replace('.', "/")))
 }
 
 /// Replace dots with underscores in map keys at a given field path.
 ///
 /// Common Azure pattern -- identity claims have dots in URLs that Elastic normalises.
-fn try_replace_dots_in_keys(event: &mut Event, script: &str) -> bool {
-    // Extract the field path by finding `ctx.<path>.keySet()`
-    let field_path = if let Some(keyset_pos) = script.find(".keySet()") {
-        // Walk backwards from .keySet() to find `ctx.`
-        let before = &script[..keyset_pos];
-        if let Some(ctx_pos) = before.rfind("ctx.") {
-            let path = &before[ctx_pos + 4..];
-            clean_path(path)
-        } else {
-            return false;
-        }
-    } else {
-        return false;
-    };
-
-    // Navigate to the parent object via JSON pointer to avoid dotted-path
-    // issues with keys that contain literal dots (e.g., URL-like claim names)
-    let pointer = format!("/{}", field_path.replace('.', "/"));
-    let inner = event.as_value_mut();
-    let resolved = inner.pointer_mut(&pointer);
+fn run_replace_dots_in_keys(event: &mut Event, pointer: &str) -> bool {
+    let resolved = event.as_value_mut().pointer_mut(pointer);
     // Field missing or not an object -- skip.
     let Some(Value::Object(obj)) = resolved else {
         return true;
@@ -27783,27 +27847,19 @@ impl KnownPattern {
     pub(crate) fn reads_text(&self) -> bool {
         matches!(
             self,
-            Self::ArrayToIndexedObject
-                | Self::AzureEventCategory
-                | Self::CaseInsensitiveLadder
+            Self::CaseInsensitiveLadder
                 | Self::ClassifyMembers
                 | Self::CollectEntities
-                | Self::CollectMapValues
                 | Self::CollectingLadder
                 | Self::ConcatMessage
-                | Self::DnsRdataAnswers
-                | Self::DurationToNanos
                 | Self::FlattenedDuplicates
                 | Self::FlowDuration
-                | Self::GuardedCopy(..)
                 | Self::JoinOptional
                 | Self::ParallelDispatch
-                | Self::ReplaceDotsInKeys
                 | Self::RowLookupWithFallback(..)
                 | Self::SentinelRemovalLiteral
                 | Self::SplitTrimCollect
                 | Self::SwapSubtrees
-                | Self::VersionSplit
         )
     }
 }

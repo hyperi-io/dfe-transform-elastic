@@ -103,7 +103,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "ae92e77b6a0d8b047a0ae9a2276f2aa0fc36622db9bac933332e4a4d48a5c28d",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"swimlane.audit_log.sourceIp","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[[{"InstanceOf":{"path":"swimlane.audit_log.sourceIp","kind":"List"}},{"Magnitude":{"path":"swimlane.audit_log.sourceIp.size()","than":0,"greater":true}}]],"then":[{"Literal":{"Set":{"path":"swimlane.audit_log.sourceIp","value":{"Field":"swimlane.audit_log.sourceIp.0"}}}}],"alt":[{"If":{"test":[[{"InstanceOf":{"path":"swimlane.audit_log.sourceIp","kind":"Text"}}]],"then":[{"Literal":{"Set":{"path":"swimlane.audit_log.sourceIp","value":{"Field":"swimlane.audit_log.sourceIp"}}}}],"alt":[]}}]}}],"alt":[]}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"swimlane.audit_log.sourceIp","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[[{"InstanceOf":{"path":"swimlane.audit_log.sourceIp","kind":"List"}},{"Magnitude":{"path":"swimlane.audit_log.sourceIp.size()","than":0,"greater":true}}]],"then":[{"Literal":{"Set":{"path":"swimlane.audit_log.sourceIp","value":{"Field":"swimlane.audit_log.sourceIp.0"}}}}],"alt":[{"If":{"test":[[{"InstanceOf":{"path":"swimlane.audit_log.sourceIp","kind":"Text"}}]],"then":[{"Literal":{"Set":{"path":"swimlane.audit_log.sourceIp","value":{"Field":"swimlane.audit_log.sourceIp"}}}}],"alt":[]}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
 

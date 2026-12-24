@@ -440,8 +440,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "192929b5a7391f7c34e84e5325643159d73e35ffc11fdc2580c48f4f09ca713b",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Magnitude":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses.size()","than":0,"greater":true}},{"Compare":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses[0]","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"user.email","value":{"Field":"crowdstrike.idp.timeline.user_entity.email_addresses.0"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                        r#"def emails = ctx.crowdstrike.idp.timeline.user_entity.email_addresses;\nif (emails.size() > 0 && emails[0] != null) {\n  ctx.user = ctx.user ?: [:];\n  ctx.user.email = emails[0];\n}\n"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Magnitude":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses.size()","than":0,"greater":true}},{"Compare":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses[0]","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"user.email","value":{"Field":"crowdstrike.idp.timeline.user_entity.email_addresses.0"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                     ),
                 )?;
             }

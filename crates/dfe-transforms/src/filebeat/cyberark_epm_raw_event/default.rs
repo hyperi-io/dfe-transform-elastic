@@ -549,8 +549,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "36c427c808e9256fcfffd2250c15841db315eb025447aed65d0be893d1c10187",
-                            r#"{"params":"IndexedLookup","known":[]}"#,
-                            r#"def value = (int) ctx.cyberark_epm.raw_event.deception_type;\nif (value >= 1 && value <= params.DeceptionType.length) {\n  ctx.cyberark_epm.raw_event.put('deception_type_value', params['DeceptionType'][value - 1]);\n}"#
+                            r#"{"params":{"IndexedLookup":{"table":"DeceptionType","index":"cyberark_epm.raw_event.deception_type","offset":1,"target":"cyberark_epm.raw_event.deception_type_value"}},"known":[]}"#
                         ),
                         cached_params!("{\"DeceptionType\":[\"Lsass lure\",\"Browser lure\"]}"),
                     )?;
@@ -642,8 +641,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "af4bfc9306496472e89a701802043b1c93d0c0b1c254b664b518161e144074ec",
-                            r#"{"params":"IndexedLookup","known":[]}"#,
-                            r#"def value = (int) ctx.cyberark_epm.raw_event.defence_action_id;\nif (value >= 0 && value < params.DefenceAction.length) {\n  ctx.cyberark_epm.raw_event.put('defence_action_value', params['DefenceAction'][value]);\n}"#
+                            r#"{"params":{"IndexedLookup":{"table":"DefenceAction","index":"cyberark_epm.raw_event.defence_action_id","offset":0,"target":"cyberark_epm.raw_event.defence_action_value"}},"known":[]}"#
                         ),
                         cached_params!("{\"DefenceAction\":[\"No action\",\"Detect\",\"Block\"]}"),
                     )?;

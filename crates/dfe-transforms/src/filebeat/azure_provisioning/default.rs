@@ -31,8 +31,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "46de568aa0d0bae7f2c7f161130f7bdd17645af1e92d11bc8e69106d916618a2",
-                        r#"{"params":"Replace","known":[]}"#,
-                        r#"ctx.message = ctx.message.replace(params.empty_field_name, '')"#
+                        r#"{"params":{"Replace":{"path":"message","marker":"empty_field_name","replacement":""}},"known":[]}"#
                     ),
                     cached_params!("{\"empty_field_name\":\"\\\"\\\":\\\"\\\",\"}"),
                 )?;

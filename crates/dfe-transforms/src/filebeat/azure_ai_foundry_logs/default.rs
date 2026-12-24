@@ -123,8 +123,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "5815cd6dff27dceba87c0d81d46caef34031bb1f7d76de045087568bcdf26868",
-                    r#"{"params":null,"known":["ReplaceDotsInKeys"]}"#,
-                    r#"if (ctx.azure.ai_foundry.properties.backend_request != null) {\n  ctx.temp_request = new HashMap();\n  for (String key : ctx.azure.ai_foundry.properties.backend_request.keySet()) {\n    ctx.temp_request[key.replace('.', '_')] = ctx.azure.ai_foundry.properties.backend_request.get(key);\n  }\n  ctx.azure.ai_foundry.properties.backend_request = ctx.temp_request; ctx.remove('temp_request');\n}"#
+                    r#"{"params":null,"known":[{"ReplaceDotsInKeys":"/azure/ai_foundry/properties/backend_request"}]}"#
                 ),
             )?;
 
@@ -152,8 +151,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "1d21355617fbbb1488bb1dd6d23bb9db8d98c327ace18da4fb7e6b66bbfd7531",
-                        r#"{"params":null,"known":["ReplaceDotsInKeys"]}"#,
-                        r#"if (ctx.azure.ai_foundry.properties.backend_response != null) {\n  ctx.temp_response = new HashMap();\n  for (String key : ctx.azure.ai_foundry.properties.backend_response.keySet()) {\n    ctx.temp_response[key.replace('.', '_')] = ctx.azure.ai_foundry.properties.backend_response.get(key);\n  }\n  ctx.azure.ai_foundry.properties.backend_response = ctx.temp_response; ctx.remove('temp_response');\n}"#
+                        r#"{"params":null,"known":[{"ReplaceDotsInKeys":"/azure/ai_foundry/properties/backend_response"}]}"#
                     ),
                 )?;
                 Ok(())

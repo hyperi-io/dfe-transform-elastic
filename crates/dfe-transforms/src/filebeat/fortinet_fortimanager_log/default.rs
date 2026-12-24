@@ -132,7 +132,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "2861d68db742e9cb94e4325d586dd1f25cee7666967b2fecfc920a83a42d1770",
-            r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
+            r#"{"params":{"SentinelRemoval":null},"known":["SentinelRemovalLiteral"]}"#,
             r#"def fw = ctx._temp;\nif (fw != null) {\n    // We will remove any keys that are non-words to avoid polluting documents\n    def pat = /\\W+/; \n    fw.entrySet().removeIf(entry -> entry.getValue() == \"N/A\" || pat.matcher(entry.getKey()).find());\n}\n"#
         ),
     )?;
@@ -1583,8 +1583,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "121344a177e8206e8b7bb243661249efd661c3d231773949e8f243905093acf5",
-            r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"_temp.time","wanted":"Null","negated":true,"lowered":false}},{"Compare":{"path":"_temp.date","wanted":"Null","negated":true,"lowered":false}},{"Compare":{"path":"_temp.tz","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"_temp.date","value":{"Concat":{"pieces":[{"Field":"_temp.date"},{"Literal":"T"},{"Field":"_temp.time"},{"Field":"_temp.tz"}],"fold":"None"}}}}}],"alt":[]}}],"whole":true}}]}"#,
-            r#"if (ctx._temp?.time != null && ctx._temp?.date != null && ctx._temp?.tz != null) {\n  ctx._temp.date = ctx._temp.date + 'T' + ctx._temp.time + ctx._temp.tz;\n}"#
+            r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"_temp.time","wanted":"Null","negated":true,"lowered":false}},{"Compare":{"path":"_temp.date","wanted":"Null","negated":true,"lowered":false}},{"Compare":{"path":"_temp.tz","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"_temp.date","value":{"Concat":{"pieces":[{"Field":"_temp.date"},{"Literal":"T"},{"Field":"_temp.time"},{"Field":"_temp.tz"}],"fold":"None"}}}}}],"alt":[]}}],"whole":true},"fallback":null}}]}"#
         ),
     )?;
 

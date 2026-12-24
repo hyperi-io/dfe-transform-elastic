@@ -1071,7 +1071,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "295a7a73633b659f12db40f18b056ba4b019507a72f277b8738fb1605fa22b97",
-                            r#"{"params":null,"known":["CollectMapValues"]}"#
+                            r#"{"params":null,"known":[{"CollectMapValues":null}]}"#
                         ),
                     )?;
                     Ok(())

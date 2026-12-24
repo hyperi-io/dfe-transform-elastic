@@ -501,7 +501,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "b0d96cef2c3a53d6576a15d645ddfe31320d8adc28fdbda41caec72ccca1a002",
-            r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
+            r#"{"params":{"SentinelRemoval":{"path":"sophos.xg","list":"values","sweep":null}},"known":["SentinelRemovalLiteral"]}"#,
             r#"ctx.sophos?.xg.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));"#
         ),
         cached_params!("{\"values\":[\"\",\"-\",\"N/A\"]}"),
@@ -3112,8 +3112,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "3d6cc63c400b4b56455de9bae2e9e36f0ec02260960156266892fc182af8e66f",
-                r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"sophos.xg.responsetime","wanted":"Null","negated":true,"lowered":false}},{"Magnitude":{"path":"sophos.xg.responsetime","than":0,"greater":true}}]],"then":[{"Literal":{"Set":{"path":"event.duration","value":{"Scaled":{"path":"sophos.xg.responsetime","factor":1000,"divide":false}}}}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.sophos?.xg?.responsetime != null && ctx.sophos.xg.responsetime > 0) {\n  ctx.event.duration = ctx.sophos.xg.responsetime * 1000; \n}\n"#
+                r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"sophos.xg.responsetime","wanted":"Null","negated":true,"lowered":false}},{"Magnitude":{"path":"sophos.xg.responsetime","than":0,"greater":true}}]],"then":[{"Literal":{"Set":{"path":"event.duration","value":{"Scaled":{"path":"sophos.xg.responsetime","factor":1000,"divide":false}}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         let _cond = { event.has_value("sophos.xg.localip") };

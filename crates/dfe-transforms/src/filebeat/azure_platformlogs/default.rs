@@ -31,8 +31,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "46de568aa0d0bae7f2c7f161130f7bdd17645af1e92d11bc8e69106d916618a2",
-                        r#"{"params":"Replace","known":[]}"#,
-                        r#"ctx.message = ctx.message.replace(params.empty_field_name, '')"#
+                        r#"{"params":{"Replace":{"path":"message","marker":"empty_field_name","replacement":""}},"known":[]}"#
                     ),
                     cached_params!("{\"empty_field_name\":\"\\\"\\\":\\\"\\\",\"}"),
                 )?;
@@ -479,8 +478,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "7c40201410316320edaf7b7a5f2dd3b46eea875b52ba682ebc6e8c887d4cc408",
-                        r#"{"params":null,"known":["AzureEventCategory"]}"#,
-                        r#"if (ctx?.azure?.platformlogs?.properties?.eventCategory != null) {\n  ctx.azure.platformlogs.event_category = ctx.azure.platformlogs.properties.eventCategory;\n} else if (ctx?.azure?.platformlogs?.properties?.policies != null)  {\n  ctx.azure.platformlogs.event_category = 'Policy';\n} else {\n  ctx.azure.platformlogs.event_category = 'Administrative';\n}"#
+                        r#"{"params":null,"known":[{"AzureEventCategory":{"source":"azure.platformlogs.properties.eventCategory","policies":["azure.platformlogs.properties.policies","Policy"],"default":"Administrative","target":"azure.platformlogs.event_category"}}]}"#
                     ),
                 )?;
                 Ok(())

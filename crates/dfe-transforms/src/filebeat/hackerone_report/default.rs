@@ -382,7 +382,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "3577a82b26c6d9c47825d4fc9bb81bae1944e7993c2f4c32acf6ca740fbf9725",
-                    r#"{"params":null,"known":["ArrayToIndexedObject"]}"#
+                    r#"{"params":null,"known":[{"ArrayToIndexedObject":{"source":"user.name","target":"related"}}]}"#
                 ),
             )?;
 
@@ -623,7 +623,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "cc7ca1400b23119604e65b98156527fd05eb1632b5448176673b352f0e26dea9",
-                        r#"{"params":"IndexedLookup","known":["ArrayToIndexedObject"]}"#
+                        r#"{"params":{"IndexedLookup":null},"known":[{"ArrayToIndexedObject":null}]}"#
                     ),
                     cached_params!(
                         "{\"new\":{\"outcome\":\"unknown\",\"action\":\"report-new\"},\"pending-program-review\":{\"outcome\":\"unknown\",\"action\":\"report-pending-program-review\"},\"triaged\":{\"outcome\":\"unknown\",\"action\":\"report-triaged\"},\"needs-more-info\":{\"outcome\":\"unknown\",\"action\":\"report-needs-more-info\"},\"resolved\":{\"outcome\":\"success\",\"action\":\"report-resolved\"},\"not-applicable\":{\"outcome\":\"failure\",\"action\":\"report-not-applicable\"},\"informative\":{\"outcome\":\"unknown\",\"action\":\"report-informative\"},\"duplicate\":{\"outcome\":\"failure\",\"action\":\"report-duplicate\"},\"spam\":{\"outcome\":\"failure\",\"action\":\"report-spam\"},\"retesting\":{\"outcome\":\"unknown\",\"action\":\"report-retesting\"}}"
