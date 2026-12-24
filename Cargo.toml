@@ -269,6 +269,9 @@ regex = ">=1.13.2"
 chrono = { version = ">=0.4.46, <0.5", features = ["serde"] }
 chrono-tz = { version = ">=0.10.4, <0.11" }
 
+# The User-Agent answers, bounded by bytes. Bounded because 0.x minors break.
+quick_cache = ">=0.8.0, <0.9"
+
 # Bounded because 0.x minors break.
 maxminddb = { version = ">=0.33.0, <0.34", features = ["mmap"] }
 

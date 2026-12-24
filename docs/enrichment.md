@@ -105,4 +105,6 @@ GeoIP provisioning, storage, cache, output and failure:
 
 The user agent parser reads the string with uap-core's rule table (`crates/dfe-runtime/data/uap-core/regexes.yaml`), compiled by grippo on the first string a process reads, and writes `original`, `name`, `version`, `os.name`, `os.version`, `os.full`, `device.name` and, where the processor asks for it, `device.type`. Elasticsearch ships an older release of the same table, so it writes `Other` for some newer clients that this names. The device type is this crate's own reading.
 
+The parsed answers are cached on the whole string, up to 4 MiB counting the string, the answer's text and a fixed cost an entry. A string over 1 KiB is parsed every time and never kept.
+
 Community ID is v1, a SHA-1 hash of the flow, read from `source.ip`, `destination.ip`, `source.port`, `destination.port` and `network.transport` or `network.iana_number`, with `icmp.type` and `icmp.code` for ICMP. It writes `network.community_id`, such as `1:LQU9qZlK+B5F3KDmev6m5PMibrg=`.
