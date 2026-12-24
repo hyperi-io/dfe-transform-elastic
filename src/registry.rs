@@ -18,9 +18,18 @@ use crate::envelope::Envelope;
 /// line pipeline fails its first grok.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Framing {
-    /// The whole syslog line, header included -- the pipeline groks it out.
+    /// The whole syslog line under an RFC 3164 header, which the pipeline groks out.
     /// `fortinet` wants `<PRI>`; `cisco_ios` and `cisco_nexus` want more.
     Line,
+    /// The whole line, from a pipeline that reads no RFC 3164 header after a `<PRI>`,
+    /// so a line with one is rebuilt as RFC 5424.
+    Rfc5424,
+    /// The whole line, from a pipeline that reads both headers, so the record
+    /// decides which one is rebuilt.
+    Mixed,
+    /// The whole line, from a pipeline that reads RFC 5424 or an RFC 3164
+    /// header with a `Mmm dd` stamp, so an RFC 3339 stamp marks the first.
+    Bsd5424,
     /// The MSG body alone. `panw` reads it as CSV and `cisco_meraki` as
     /// key-value, so a prefixed header would corrupt the first field.
     Body,
@@ -1297,7 +1306,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.checkpoint.default",
         &filebeat::checkpoint::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Rfc5424),
         "checkpoint.firewall",
     ),
     (
@@ -1489,7 +1498,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.citrix_adc_log.default",
         &filebeat::citrix_adc_log::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Rfc5424),
         "citrix_adc.log",
     ),
     (
@@ -1513,7 +1522,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.citrix_waf_log.default",
         &filebeat::citrix_waf_log::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Rfc5424),
         "citrix_waf.log",
     ),
     (
@@ -2407,7 +2416,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.fortinet_fortiedr_log.default",
         &filebeat::fortinet_fortiedr_log::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Rfc5424),
         "fortinet_fortiedr.log",
     ),
     (
@@ -2923,7 +2932,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.hpe_aruba_cx_log.default",
         &filebeat::hpe_aruba_cx_log::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Rfc5424),
         "hpe_aruba_cx.log",
     ),
     (
@@ -3133,7 +3142,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.juniper_srx_log.default",
         &filebeat::juniper_srx_log::default::Default,
-        pushed(Framing::Body),
+        pushed(Framing::Mixed),
         "juniper_srx.log",
     ),
     (
@@ -4486,7 +4495,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.pfsense_log.default",
         &filebeat::pfsense_log::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Bsd5424),
         "pfsense.log",
     ),
     (
@@ -4678,7 +4687,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.pulse_connect_secure_log.default",
         &filebeat::pulse_connect_secure_log::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Mixed),
         "pulse_connect_secure.log",
     ),
     (
@@ -6046,7 +6055,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.vsphere_log.default",
         &filebeat::vsphere_log::default::Default,
-        pushed(Framing::Line),
+        pushed(Framing::Mixed),
         "vsphere.log",
     ),
     (

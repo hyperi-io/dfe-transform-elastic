@@ -255,7 +255,7 @@ impl Detector {
 /// Render RFC 5424 structured data as `[id key="value"]` text.
 ///
 /// The receiver delivers it as an array of `{id, params}` objects.
-fn render_structured(data: &Value, out: &mut String) {
+pub(crate) fn render_structured(data: &Value, out: &mut String) {
     let Some(elements) = data.as_array() else {
         return;
     };

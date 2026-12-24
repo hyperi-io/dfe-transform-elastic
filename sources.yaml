@@ -516,7 +516,7 @@ sources:
     fixtures: checkpoint/firewall
     beats: {module: checkpoint, fileset: firewall}
     intakes: [beats, receiver]
-    framing: line
+    framing: rfc5424
     transforms: [default]
 
   # `entity-analytics` is a pure transport -- it pages the Graph API and hands
@@ -1770,7 +1770,7 @@ sources:
     pipelines: pfsense/log
     fixtures: pfsense/log
     intakes: [beats, receiver]
-    framing: line
+    framing: bsd5424
     transforms: [default]
 
   # The manifest input is filestream, which is neither a pure transport nor
@@ -2086,7 +2086,7 @@ sources:
     pipelines: juniper_srx/log
     fixtures: juniper_srx/log
     intakes: [beats, receiver]
-    framing: body
+    framing: mixed
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
@@ -3037,7 +3037,7 @@ sources:
     pipelines: pulse_connect_secure/log
     fixtures: pulse_connect_secure/log
     intakes: [beats, receiver]
-    framing: line
+    framing: mixed
     transforms: [default]
 
   # The manifest input is cel/httpjson -- a pure transport, so the pipeline
@@ -3412,7 +3412,7 @@ sources:
     pipelines: fortinet_fortiedr/log
     fixtures: fortinet_fortiedr/log
     intakes: [beats, receiver]
-    framing: line
+    framing: rfc5424
     transforms: [default]
 
   # The manifest input is aws-s3 -- a pure transport, so the pipeline does all
@@ -3522,7 +3522,7 @@ sources:
     pipelines: citrix_waf/log
     fixtures: citrix_waf/log
     intakes: [beats, receiver]
-    framing: line
+    framing: rfc5424
     transforms: [default]
 
   # The manifest input is filestream, which is neither a pure transport nor
@@ -6500,7 +6500,7 @@ sources:
     pipelines: citrix_adc/log
     fixtures: citrix_adc/log
     intakes: [beats, receiver]
-    framing: line
+    framing: rfc5424
     transforms: [default]
 
   # The manifest input is httpjson -- a pure transport, so the pipeline does
@@ -7635,7 +7635,7 @@ sources:
     pipelines: hpe_aruba_cx/log
     fixtures: hpe_aruba_cx/log
     intakes: [beats, receiver]
-    framing: line
+    framing: rfc5424
     transforms: [default]
 
   # The manifest input is prometheus/metrics, which is neither a pure
@@ -10204,7 +10204,7 @@ sources:
     pipelines: vsphere/log
     fixtures: vsphere/log
     intakes: [beats, receiver]
-    framing: line
+    framing: mixed
     transforms: [default]
 
   # The manifest input is vsphere/metrics, which is neither a pure transport

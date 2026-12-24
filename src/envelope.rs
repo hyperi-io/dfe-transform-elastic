@@ -34,6 +34,7 @@ use std::borrow::Cow;
 use dfe_runtime::{Event, syslog_pri};
 use serde_json::{Map, Value, json};
 
+use crate::detect::render_structured;
 use crate::registry::{Framing, Intake};
 
 #[cfg(test)]
@@ -66,6 +67,10 @@ pub const RECEIVER_KEYS: &[&str] = &[
     "timestamp",
     "structured_data",
 ];
+
+/// The fields a Cisco header adds, removed from a syslog record alone because
+/// another transport's payload may own either name.
+const CISCO_KEYS: &[&str] = &["sequence", "timezone"];
 
 /// What one dfe-receiver transport calls things, and what ECS calls them.
 ///
@@ -1001,23 +1006,26 @@ fn epoch_stamp(value: &Value, per_milli: f64) -> Option<Value> {
 /// corrupt the first field of a CSV or key-value pipeline. It comes from the
 /// receiver's parsed fields with a wrong tag split repaired (`repaired_body`).
 /// `_raw`, which is opt-in, is read only when those fields hold no message at
-/// all. [`Framing::Line`] prefers `_raw` when present, because a rebuilt line
+/// all. Every other framing prefers `_raw` when present, because a rebuilt line
 /// loses what the parse dropped (`cisco_nexus` sequence numbers, the `cisco_ios`
-/// source IP), and otherwise rebuilds from the same repaired fields.
+/// source IP), and otherwise rebuilds from the same repaired fields. A line the
+/// receiver split no header off is restored whole under either.
 fn unwrap_syslog(event: &mut Event, framing: Framing) -> crate::Result<()> {
     let message = match framing {
         Framing::Body if event.get_str("message").is_some_and(|m| !m.is_empty()) => {
-            repaired_body(event)
+            unsplit_line(event).or_else(|| repaired_body(event))
         }
         Framing::Body => {
             raw_line(event).and_then(|raw| strip_syslog_header(&raw).map(str::to_owned))
         }
-        Framing::Line => Some(raw_line(event).unwrap_or_else(|| reconstruct(event))),
+        Framing::Line | Framing::Rfc5424 | Framing::Mixed | Framing::Bsd5424 => {
+            Some(raw_line(event).unwrap_or_else(|| reconstruct(event, framing)))
+        }
     };
 
     lift_to_ecs(event)?;
 
-    for key in RECEIVER_KEYS {
+    for key in RECEIVER_KEYS.iter().chain(CISCO_KEYS) {
         event.remove(key);
     }
 
@@ -1067,7 +1075,9 @@ fn is_tag(app: &str) -> bool {
 ///
 /// With no `hostname` or `appname` the parse found no header at all: either
 /// `message` is the whole line, or it starts with the tail of a Cisco stamp
-/// (`.838 EST: `) the parse left behind.
+/// (`.838 EST: `) the parse left behind. A `hostname` that is not a host name,
+/// with no `appname`, is the first token of a line that had no host, such as
+/// PAN-OS CSV.
 ///
 /// `None` leaves `message` as it is.
 fn repaired_body(event: &Event) -> Option<String> {
@@ -1088,11 +1098,65 @@ fn repaired_body(event: &Event) -> Option<String> {
             }
             Some(body)
         }
-        None if event.get_str("hostname").is_some() => None,
-        None => strip_syslog_header(message)
-            .or_else(|| strip_stamp_tail(message))
-            .map(str::to_owned),
+        None => match event.get_str("hostname") {
+            Some(host) if !is_host_name(host) && message.is_empty() => Some(host.to_owned()),
+            Some(host) if !is_host_name(host) => Some(format!("{host} {message}")),
+            Some(_) => None,
+            None => strip_syslog_header(message)
+                .or_else(|| strip_stamp_tail(message))
+                .map(str::to_owned),
+        },
     }
+}
+
+/// Whether `host` can be a host name or address. None holds a CSV or key-value
+/// separator, a quote or an angle bracket (RFC 1123 section 2.1).
+fn is_host_name(host: &str) -> bool {
+    !host.contains([',', '=', '|', '"', '<', '>'])
+}
+
+/// `<PRI>` as the line opened, or `None` where the receiver read none.
+fn pri(event: &Event) -> Option<String> {
+    let facility = event
+        .get_str("facility")
+        .and_then(syslog_pri::facility_code);
+    let severity = event
+        .get_str("severity")
+        .and_then(syslog_pri::severity_code);
+    (facility.is_some() || severity.is_some()).then(|| {
+        let value = syslog_pri::compose(
+            facility.unwrap_or(DEFAULT_FACILITY),
+            severity.unwrap_or(DEFAULT_SEVERITY),
+        );
+        format!("<{value}>")
+    })
+}
+
+/// The line as sent, when the receiver read a PRI and split no header off it, so
+/// `message` is everything after the PRI.
+fn unsplit_line(event: &Event) -> Option<String> {
+    const HEADER: [&str; 5] = [
+        "timestamp",
+        "hostname",
+        "appname",
+        "msgid",
+        "structured_data",
+    ];
+    if HEADER.iter().any(|field| event.has(field)) {
+        return None;
+    }
+    let message = event.get_str("message")?;
+    Some(format!("{}{message}", pri(event)?))
+}
+
+/// Whether the record shows an RFC 5424 line: that header alone has a message id
+/// or structured data, or leaves a colon on the end of an app name.
+fn is_rfc5424(event: &Event) -> bool {
+    event.has("msgid")
+        || event.has("structured_data")
+        || event
+            .get_str("appname")
+            .is_some_and(|app| app.ends_with(':'))
 }
 
 /// `.838 EST: body` or `.838: body`, the tail of a Cisco stamp.
@@ -1314,31 +1378,77 @@ fn host_and_tag(s: &str) -> Option<&str> {
     Some(rest)
 }
 
-/// Rebuild an RFC 3164 line from the receiver's parsed fields.
+/// Rebuild the line from the receiver's parsed fields, as close to what was sent
+/// as they allow.
 ///
-/// `<PRI>TIMESTAMP HOSTNAME APPNAME[PROCID]: BODY`, which is what a syslogd
-/// would have written and what the vendor groks are built against.
-fn reconstruct(event: &Event) -> String {
-    let mut line = String::with_capacity(128);
-
-    let facility = event
-        .get_str("facility")
-        .and_then(syslog_pri::facility_code)
-        .unwrap_or(DEFAULT_FACILITY);
-    let severity = event
-        .get_str("severity")
-        .and_then(syslog_pri::severity_code)
-        .unwrap_or(DEFAULT_SEVERITY);
-    line.push('<');
-    line.push_str(&syslog_pri::compose(facility, severity).to_string());
-    line.push('>');
-
-    if let Some(ts) = event.get_str("timestamp").and_then(rfc3164_timestamp) {
-        line.push_str(&ts);
-        line.push(' ');
+/// RFC 3164, `<PRI>TIMESTAMP HOSTNAME APPNAME[PROCID]: BODY`, unless the source's
+/// pipeline reads RFC 5424 and the line was one.
+fn reconstruct(event: &Event, framing: Framing) -> String {
+    if let Some(line) = unsplit_line(event) {
+        return line;
+    }
+    // A `Mmm dd` stamp is read with whole seconds, in UTC unless the receiver is told otherwise.
+    let rfc3339 = event
+        .get_str("timestamp")
+        .is_some_and(|ts| ts.contains('.') || !ts.ends_with("+00:00"));
+    let five = match framing {
+        Framing::Rfc5424 => true,
+        Framing::Mixed => is_rfc5424(event),
+        // A `Mmm dd` line may lack the host or tag the 5424 layout needs.
+        Framing::Bsd5424 => {
+            is_rfc5424(event) || rfc3339 && event.has("hostname") && event.has("appname")
+        }
+        Framing::Line | Framing::Body => false,
+    };
+    if let Some(pri) = pri(event).filter(|_| five) {
+        return rfc5424_line(event, pri);
     }
 
-    if let Some(host) = event.get_str("hostname") {
+    let mut line = match pri(event) {
+        Some(pri) => pri,
+        // A grok behind an RFC 3164 header may require `<PRI>`, so one is written there.
+        None if framing == Framing::Line => {
+            format!(
+                "<{}>",
+                syslog_pri::compose(DEFAULT_FACILITY, DEFAULT_SEVERITY)
+            )
+        }
+        None => String::new(),
+    };
+
+    let sequence = event.get_str("sequence");
+    let zone = event.get_str("timezone");
+    let cisco = sequence.is_some() || zone.is_some();
+    if let Some(sequence) = sequence {
+        line.push_str(sequence);
+        line.push_str(": ");
+    }
+
+    if let Some(ts) = event.get_str("timestamp") {
+        // A pipeline that reads an RFC 3339 stamp gets back one that was sent.
+        let sent_as_is = !cisco && rfc3339 && matches!(framing, Framing::Rfc5424 | Framing::Mixed);
+        let stamp = if sent_as_is {
+            Some(ts.to_owned())
+        } else {
+            rfc3164_timestamp(ts, cisco)
+        };
+        if let Some(stamp) = stamp {
+            line.push_str(&stamp);
+            if let Some(zone) = zone {
+                line.push(' ');
+                line.push_str(zone);
+            }
+            // Cisco closes its stamp with a colon where it names no host.
+            if zone.is_some()
+                || sequence.is_some() && !event.has("hostname") && !event.has("appname")
+            {
+                line.push(':');
+            }
+            line.push(' ');
+        }
+    }
+
+    if let Some(host) = event.get_str("hostname").filter(|h| is_host_name(h)) {
         line.push_str(host);
         line.push(' ');
     }
@@ -1367,11 +1477,41 @@ fn reconstruct(event: &Event) -> String {
     line
 }
 
-/// RFC 3339 from the receiver to the `MMM dd HH:mm:ss` the vendor groks match.
-fn rfc3164_timestamp(rfc3339: &str) -> Option<String> {
+/// `<PRI>1 TIMESTAMP HOSTNAME APPNAME PROCID MSGID SD MSG`, a nil field as `-`.
+fn rfc5424_line(event: &Event, pri: String) -> String {
+    let mut line = pri;
+    line.push('1');
+    for field in ["timestamp", "hostname", "appname", "procid", "msgid"] {
+        line.push(' ');
+        line.push_str(event.get_str(field).unwrap_or("-"));
+    }
+    let message = event.get_str("message").unwrap_or_default();
+    if let Some(data) = event.get("structured_data") {
+        line.push(' ');
+        render_structured(data, &mut line);
+    } else if !message.starts_with('[') {
+        // The receiver keeps structured data it could not parse at the head of
+        // the message, where it already stands in the SD field.
+        line.push_str(" -");
+    }
+    if !message.is_empty() {
+        line.push(' ');
+        line.push_str(message);
+    }
+    line
+}
+
+/// RFC 3339 from the receiver to the `MMM dd HH:mm:ss` the vendor groks match,
+/// with the fraction of a second where `fraction` is set.
+fn rfc3164_timestamp(rfc3339: &str, fraction: bool) -> Option<String> {
+    let layout = if fraction {
+        "%b %e %H:%M:%S%.f"
+    } else {
+        "%b %e %H:%M:%S"
+    };
     chrono::DateTime::parse_from_rfc3339(rfc3339)
         .ok()
-        .map(|dt| dt.format("%b %e %H:%M:%S").to_string())
+        .map(|dt| dt.format(layout).to_string())
 }
 
 /// The receiver's field names against the ECS ones they belong under.
@@ -1396,10 +1536,16 @@ const SYSLOG_TO_ECS: &[(&str, &str)] = &[
 /// The transform's own grok sets the same fields when it matches. Setting them
 /// here as well means the header survives a grok that does not.
 ///
-/// A tag that fails [`is_tag`] is the receiver taking the first word of a
-/// tagless line, which `repaired_body` has already put back in the message. It
-/// and the `procid` split from it are dropped rather than lifted.
+/// A tag that fails [`is_tag`], or a host that fails [`is_host_name`] with no
+/// tag after it, is the receiver taking the first word of a line that had none,
+/// which `repaired_body` has already put back in the message. It and the
+/// `procid` split from a tag are dropped rather than lifted.
 fn lift_to_ecs(event: &mut Event) -> crate::Result<()> {
+    if event.get_str("appname").is_none()
+        && event.get_str("hostname").is_some_and(|h| !is_host_name(h))
+    {
+        event.remove("hostname");
+    }
     if event.get_str("appname").is_some_and(|app| !is_tag(app)) {
         event.remove("appname");
         event.remove("procid");
@@ -1799,6 +1945,214 @@ mod tests {
                 .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
                 .unwrap();
             assert_eq!(event.get_str("message"), Some(want), "{name}");
+        }
+    }
+
+    /// The header each framing rebuilds, for records as dfe-receiver splits them.
+    #[test]
+    fn a_rebuilt_line_keeps_the_header_the_pipeline_reads() {
+        let five = json!({
+            "message": "the body", "facility": "local4", "severity": "notice",
+            "timestamp": "2026-03-03T10:30:00+00:00", "hostname": "web01",
+            "appname": "nginx", "procid": "1234", "msgid": "ID47",
+        });
+        let rows: [(&str, Framing, Value, &str); 12] = [
+            (
+                "5424 for a pipeline that reads no 3164 header",
+                Framing::Rfc5424,
+                five.clone(),
+                "<165>1 2026-03-03T10:30:00+00:00 web01 nginx 1234 ID47 - the body",
+            ),
+            (
+                "5424 for a mixed pipeline, shown by its message id",
+                Framing::Mixed,
+                five,
+                "<165>1 2026-03-03T10:30:00+00:00 web01 nginx 1234 ID47 - the body",
+            ),
+            (
+                "a mixed pipeline's BSD line stays BSD",
+                Framing::Mixed,
+                json!({
+                    "message": "hello", "facility": "local0", "severity": "info",
+                    "timestamp": "2026-03-03T10:30:00+00:00",
+                    "hostname": "fw01", "appname": "filterlog", "procid": "12",
+                }),
+                "<134>Mar  3 10:30:00 fw01 filterlog[12]: hello",
+            ),
+            (
+                "5424 structured data goes back before the message",
+                Framing::Mixed,
+                json!({
+                    "message": "", "facility": "user", "severity": "info",
+                    "timestamp": "2026-03-03T10:30:00.330-07:00", "hostname": "srx",
+                    "appname": "RT_FLOW", "msgid": "SESSION",
+                    "structured_data": [{"id": "junos@1", "params": {"a": "1", "b": "x y"}}],
+                }),
+                r#"<14>1 2026-03-03T10:30:00.330-07:00 srx RT_FLOW - SESSION [junos@1 a="1" b="x y"]"#,
+            ),
+            (
+                "structured data the receiver could not parse stays in its place",
+                Framing::Rfc5424,
+                json!({
+                    "message": "[flags:\"1\"; product:\"x\"]", "facility": "local0",
+                    "severity": "info", "timestamp": "2026-03-03T10:30:00+00:00",
+                    "hostname": "gw", "appname": "CheckPoint", "procid": "1930",
+                }),
+                r#"<134>1 2026-03-03T10:30:00+00:00 gw CheckPoint 1930 - [flags:"1"; product:"x"]"#,
+            ),
+            (
+                "an RFC 3339 stamp with no PRI comes back as sent",
+                Framing::Rfc5424,
+                json!({
+                    "message": "body", "timestamp": "2026-03-03T10:30:00.228730-04:00",
+                    "hostname": "sw1", "appname": "lldpd", "procid": "7",
+                }),
+                "2026-03-03T10:30:00.228730-04:00 sw1 lldpd[7]: body",
+            ),
+            (
+                "a BSD line with no PRI gets none",
+                Framing::Rfc5424,
+                json!({
+                    "message": "192.0.2.1 CEF:0|a|b", "timestamp": "2026-06-12T23:37:17+00:00",
+                    "hostname": "<local0.info>",
+                }),
+                "Jun 12 23:37:17 <local0.info> 192.0.2.1 CEF:0|a|b",
+            ),
+            (
+                "a line-framed source keeps the BSD header",
+                Framing::Line,
+                json!({
+                    "message": "body", "facility": "local0", "severity": "info",
+                    "timestamp": "2026-03-03T10:30:00.5+10:00", "hostname": "h",
+                    "appname": "app", "msgid": "ID1",
+                }),
+                "<134>Mar  3 10:30:00 h app: body",
+            ),
+            (
+                "a body framing with no header split keeps the PRI",
+                Framing::Body,
+                json!({ "message": "date=2026-03-03,time=10:30:00", "facility": "local7", "severity": "info" }),
+                "<190>date=2026-03-03,time=10:30:00",
+            ),
+            (
+                "a CSV field read as the host goes back into the body",
+                Framing::Body,
+                json!({
+                    "message": "10:30:00,x,CONFIG", "timestamp": "2026-03-25T23:58:57+00:00",
+                    "hostname": "1,2026/03/25",
+                }),
+                "1,2026/03/25 10:30:00,x,CONFIG",
+            ),
+            (
+                "a split header still leaves a body framing its body",
+                Framing::Body,
+                json!({
+                    "message": "1,2026/03/25,x", "facility": "user", "severity": "info",
+                    "timestamp": "2026-03-25T23:58:57+00:00", "hostname": "fw01",
+                }),
+                "1,2026/03/25,x",
+            ),
+            (
+                "a line framing with no header split is the line",
+                Framing::Mixed,
+                json!({ "message": "2026-03-03T10:30:00Z host x", "facility": "user", "severity": "err" }),
+                "<11>2026-03-03T10:30:00Z host x",
+            ),
+        ];
+        assert_rebuilt(&rows);
+    }
+
+    /// A Cisco line's sequence number and zone go back into its header, and a
+    /// `Mmm dd` pipeline takes an RFC 3339 record as RFC 5424 only with a host and a tag.
+    #[test]
+    fn a_cisco_or_dated_header_is_rebuilt_as_sent() {
+        let rows: [(&str, Framing, Value, &str); 7] = [
+            (
+                "a Cisco sequence number goes back, with a colon after the stamp",
+                Framing::Line,
+                json!({
+                    "message": "%X-5-Y: text", "facility": "local7", "severity": "notice",
+                    "timestamp": "2026-06-02T15:54:02+00:00", "sequence": "31174977",
+                }),
+                "<189>31174977: Jun  2 15:54:02: %X-5-Y: text",
+            ),
+            (
+                "a Cisco zone and fraction go back",
+                Framing::Line,
+                json!({
+                    "message": "%X-4-Y: text", "facility": "local6", "severity": "warning",
+                    "timestamp": "2026-06-02T15:54:02.964+00:00",
+                    "sequence": "3188044", "timezone": "GMT",
+                }),
+                "<180>3188044: Jun  2 15:54:02.964 GMT: %X-4-Y: text",
+            ),
+            (
+                "a Cisco zone alone, on a mixed pipeline",
+                Framing::Mixed,
+                json!({
+                    "message": "%X-5-Y: text", "facility": "local7", "severity": "notice",
+                    "timestamp": "2026-03-01T18:46:11+10:00", "timezone": "EST",
+                }),
+                "<189>Mar  1 18:46:11 EST: %X-5-Y: text",
+            ),
+            (
+                "a Cisco sequence number ahead of a host takes no colon",
+                Framing::Line,
+                json!({
+                    "message": "text", "facility": "local7", "severity": "notice",
+                    "timestamp": "2026-06-02T15:54:02+00:00", "sequence": "7", "hostname": "sw1",
+                }),
+                "<189>7: Jun  2 15:54:02 sw1 text",
+            ),
+            (
+                "an RFC 3339 stamp marks 5424 where the 3164 header takes none",
+                Framing::Bsd5424,
+                json!({
+                    "message": "08[CFG] x", "facility": "daemon", "severity": "info",
+                    "timestamp": "2026-07-03T23:01:56.547105-05:00",
+                    "hostname": "fw01", "appname": "charon", "procid": "18610",
+                }),
+                "<30>1 2026-07-03T23:01:56.547105-05:00 fw01 charon 18610 - - 08[CFG] x",
+            ),
+            (
+                "the same pipeline's hostless line stays 3164",
+                Framing::Bsd5424,
+                json!({
+                    "message": "hello", "facility": "local0", "severity": "info",
+                    "timestamp": "2026-03-03T10:30:00+10:00",
+                    "appname": "filterlog", "procid": "12",
+                }),
+                "<134>Mar  3 10:30:00 filterlog[12]: hello",
+            ),
+            (
+                "and so does one with a host and no tag",
+                Framing::Bsd5424,
+                json!({
+                    "message": "(squid-1)[12]: hello", "facility": "local4", "severity": "info",
+                    "timestamp": "2026-03-03T10:30:00+10:00", "hostname": "fw01",
+                }),
+                "<166>Mar  3 10:30:00 fw01 (squid-1)[12]: hello",
+            ),
+        ];
+        assert_rebuilt(&rows);
+    }
+
+    /// Each row's record unwraps to the line wanted, with no receiver field left
+    /// behind and no first CSV field lifted as a host.
+    fn assert_rebuilt(rows: &[(&str, Framing, Value, &str)]) {
+        for (name, framing, delivered, want) in rows {
+            let mut event = Event::new(delivered.clone());
+            event.set("_source", json!("syslog")).unwrap();
+            Envelope::Receiver
+                .unwrap_into_beats(&mut event, Some(*framing), "syslog")
+                .unwrap();
+            assert_eq!(event.get_str("message"), Some(*want), "{name}");
+            assert!(!event.has("sequence") && !event.has("timezone"), "{name}");
+            assert_ne!(
+                event.get_str("host.hostname"),
+                Some("1,2026/03/25"),
+                "{name}"
+            );
         }
     }
 
