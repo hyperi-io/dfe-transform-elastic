@@ -1827,7 +1827,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "b89fb8ee527fb568dad33d03f591aa62f83430cbddf6259dc24b7951d8bd4cdc",
-                    r#"{"params":"Scale","known":[]}"#
+                    r#"{"params":{"Scale":{"source":"json.periods","target":"json.periods","factor":"NANOS_IN_A_MILLI_SECOND","rounded":false,"end":null}},"known":[]}"#
                 ),
                 cached_params!("{\"NANOS_IN_A_MILLI_SECOND\":1000000}"),
             )?;

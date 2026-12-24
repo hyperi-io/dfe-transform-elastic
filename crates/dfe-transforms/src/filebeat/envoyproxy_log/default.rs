@@ -141,8 +141,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "95f2db4fdfb0951de6881a6a08e1bcd17f261d9a66a3ddd36bf81422823689dc",
-                            r#"{"params":"Scale","known":[]}"#,
-                            r#"ctx.event.duration = Math.round(ctx.duration * params.scale)"#
+                            r#"{"params":{"Scale":{"source":"duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"scale\":1000000}"),
                     )?;
@@ -217,8 +216,7 @@ impl Transform for Default {
                             event,
                             compiled_painless!(
                                 "984c23f5ef0f658e4376ee8f12b661d57a89c540b09b3b49774c37e65cb97385",
-                                r#"{"params":"Scale","known":[]}"#,
-                                r#"ctx.envoyproxy.log.upstream_service_time = Math.round(Double.parseDouble(ctx.upstream_service_time) * params.scale)"#
+                                r#"{"params":{"Scale":{"source":"upstream_service_time","target":"envoyproxy.log.upstream_service_time","factor":"scale","rounded":true,"end":null}},"known":[]}"#
                             ),
                             cached_params!("{\"scale\":1000000}"),
                         )?;
@@ -494,8 +492,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "95f2db4fdfb0951de6881a6a08e1bcd17f261d9a66a3ddd36bf81422823689dc",
-                            r#"{"params":"Scale","known":[]}"#,
-                            r#"ctx.event.duration = Math.round(ctx.duration * params.scale)"#
+                            r#"{"params":{"Scale":{"source":"duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"scale\":1000000}"),
                     )?;
@@ -570,8 +567,7 @@ impl Transform for Default {
                             event,
                             compiled_painless!(
                                 "984c23f5ef0f658e4376ee8f12b661d57a89c540b09b3b49774c37e65cb97385",
-                                r#"{"params":"Scale","known":[]}"#,
-                                r#"ctx.envoyproxy.log.upstream_service_time = Math.round(Double.parseDouble(ctx.upstream_service_time) * params.scale)"#
+                                r#"{"params":{"Scale":{"source":"upstream_service_time","target":"envoyproxy.log.upstream_service_time","factor":"scale","rounded":true,"end":null}},"known":[]}"#
                             ),
                             cached_params!("{\"scale\":1000000}"),
                         )?;

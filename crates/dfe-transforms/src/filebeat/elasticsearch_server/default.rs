@@ -145,8 +145,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "fb2f77383e3453184488c61bc48b176fe1e7cc4d3ba02e861c41519427d6b247",
-                    r#"{"params":"Scale","known":[]}"#,
-                    r#"def gc = ctx?.elasticsearch?.server?.gc; def observationDuration = gc?.observation_duration; if (observationDuration != null) {\n  if (observationDuration.unit == params.seconds_unit) {\n    observationDuration.ms = observationDuration.time * params.ms_in_one_s;\n  }\n  if (observationDuration.unit == params.milliseconds_unit) {\n    observationDuration.ms = observationDuration.time;\n  }\n  if (observationDuration.unit == params.minutes_unit) {\n    observationDuration.ms = observationDuration.time * params.ms_in_one_m;\n  }\n} def collectionDuration = gc?.collection_duration; if (collectionDuration != null) {\n  if (collectionDuration.unit == params.seconds_unit) {\n    collectionDuration.ms = collectionDuration.time * params.ms_in_one_s;\n  }\n  if (collectionDuration.unit == params.milliseconds_unit) {\n    collectionDuration.ms = collectionDuration.time;\n  }\n  if (collectionDuration.unit == params.minutes_unit) {\n    collectionDuration.ms = collectionDuration.time * params.ms_in_one_m;\n  }\n}"#
+                    r#"{"params":{"Scale":null},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"minutes_unit\":\"m\",\"seconds_unit\":\"s\",\"milliseconds_unit\":\"ms\",\"ms_in_one_s\":1000,\"ms_in_one_m\":60000}"

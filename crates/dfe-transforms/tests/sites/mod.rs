@@ -82,9 +82,9 @@ fn raw_literal(src: &str, at: usize) -> Option<(&str, usize)> {
     Some((&src[body_at..end], end + close.len()))
 }
 
-/// The hash, plan and optional text of the site whose arguments start at `at`,
-/// and the index just past the last of them.
-fn arguments(src: &str, at: usize) -> Option<(&str, &str, Option<&str>, usize)> {
+/// The hash and plan of the site whose arguments start at `at`, and the index
+/// just past the last of them.
+fn arguments(src: &str, at: usize) -> Option<(&str, &str, usize)> {
     let at = skip_space(src, at);
     let hash = src.get(at..)?.strip_prefix('"')?.get(..64)?;
     let comma = skip_space(src, at + 66);
@@ -92,13 +92,7 @@ fn arguments(src: &str, at: usize) -> Option<(&str, &str, Option<&str>, usize)> 
         return None;
     }
     let (plan, end) = raw_literal(src, skip_space(src, comma + 1))?;
-    let after = skip_space(src, end);
-    if src.as_bytes().get(after) == Some(&b',')
-        && let Some((text, end)) = raw_literal(src, skip_space(src, after + 1))
-    {
-        return Some((hash, plan, Some(text), end));
-    }
-    Some((hash, plan, None, end))
+    Some((hash, plan, end))
 }
 
 /// Every call site in the generated tree, in file order.
@@ -121,14 +115,14 @@ pub fn sites() -> Vec<Site> {
             let mut from = 0;
             while let Some(hit) = src[from..].find(SITE) {
                 let after = from + hit + SITE.len();
-                let Some((hash, plan, text, end)) = arguments(&src, after) else {
+                let Some((hash, plan, end)) = arguments(&src, after) else {
                     panic!("{name}: compiled_painless! at byte {after} does not read back");
                 };
                 found.push(Site {
                     file: name.clone(),
                     line: src[..after].matches('\n').count() + 1,
                     hash: hash.to_string(),
-                    plan: PainlessPlan::compiled(hash, plan, text),
+                    plan: PainlessPlan::compiled(hash, plan),
                 });
                 from = end;
             }

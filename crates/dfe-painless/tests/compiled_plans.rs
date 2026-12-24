@@ -34,6 +34,13 @@ fn rows() -> Vec<Row> {
     let contained = r#"{"params":{"FirstContainedMember":{"subjects":[["absent",false],["os",true]],"list":"names","target":"type","tail":[[["centos","rhel"],"linux"]]}},"known":[]}"#;
     let reversible = r#"{"params":{"ReversibleLookup":{"source":"t","forward":"number","reverse":[["number",true],["t",false]]}},"known":[]}"#;
     let row_columns = r#"{"params":{"RowColumns":{"key":"act","columns":[["event.kind","kind"],["event.type","type"]],"tail":{"statements":[],"whole":false},"removes":["act"]}},"known":[]}"#;
+    let scale = r#"{"params":{"Scale":{"source":"took","target":"event.duration","factor":"ns","rounded":false,"end":{"start":"start","target":"end"}}},"known":[]}"#;
+    let rounded = r#"{"params":{"Scale":{"source":"took","target":"took","factor":"ns","rounded":true,"end":null}},"known":[]}"#;
+    let merge = r#"{"params":{"LookupMerge":{"literals":{"statements":[],"whole":false},"keys":[["code","None"],["result","Lower"]],"fallback":null,"target":"event","routes":[["name",{"At":"rule.name"}],["group",{"Under":"user"}],["type",{"Collect":{"seed":["info"],"target":"event.type"}}]],"absent":[["event.outcome","unknown"]]}},"known":[]}"#;
+    let columns = r#"{"params":{"LookupColumns":{"table":"map","key":["sub","None"],"columns":[{"column":"action","target":"event.action","appends":false},{"column":"type","target":"event.type","appends":true}],"fallback":"event.action"}},"known":[]}"#;
+    let flow = r#"{"params":null,"known":[{"FlowDuration":{"source":"took","arms":{"Test":{"guard":[[{"Compare":{"path":"start","wanted":"Null","negated":false,"lowered":false}}]],"holds":{"Writes":[["event.duration","Nanos"],["event.end","Anchor"],["event.start","Before"]]},"fails":{"Writes":[["event.end","After"]]}}}}}]}"#;
+    let row_lookup = r#"{"params":null,"known":[{"RowLookupWithFallback":{"table":"zones","key":"abbr","subject":"tz","value_col":"offset","target":"zone","fallbacks":[{"path":"tz","present":true,"target":"zone","value":{"Field":"tz"}}],"default":{"target":"zone","literal":"UTC","guards":["tz"]}}}]}"#;
+    let concat = r#"{"params":null,"known":[{"ConcatMessage":{"target":"message","fallback":"nothing","locals":{"who":["user","host"],"what":["action"]},"parts":[{"Local":"who"},{"Literal":" did "},{"Local":"what"}]}}]}"#;
     vec![
         (
             "guarded copy falls back to its one copy",
@@ -384,6 +391,138 @@ fn rows() -> Vec<Row> {
             })),
         ),
         (
+            "a field scaled into another, and the end it implies",
+            scale,
+            json!({"ns": 1_000_000}),
+            json!({"took": "1.5", "start": "2026-01-01T00:00:00Z"}),
+            Some(json!({
+                "took": "1.5", "start": "2026-01-01T00:00:00Z",
+                "event": {"duration": 1_500_000}, "end": "2026-01-01T00:00:00.001+00:00"
+            })),
+        ),
+        (
+            "a scaled half rounds up",
+            rounded,
+            json!({"ns": 1}),
+            json!({"took": -2.5}),
+            Some(json!({"took": -2})),
+        ),
+        (
+            "a scale without its factor declines",
+            rounded,
+            json!({}),
+            json!({"took": 1}),
+            None,
+        ),
+        (
+            "a row two levels down merged by its routes",
+            merge,
+            json!({"4": {"ok": {"action": "login", "name": "n", "group": "g", "type": ["start"]}}}),
+            json!({"code": 4, "result": "OK"}),
+            Some(json!({
+                "code": 4, "result": "OK", "rule": {"name": "n"}, "user": {"group": "g"},
+                "event": {"action": "login", "type": ["info", "start"]}
+            })),
+        ),
+        (
+            "no row writes what the script writes for none",
+            merge,
+            json!({"4": {}}),
+            json!({"code": 4, "result": "OK"}),
+            Some(json!({"code": 4, "result": "OK", "event": {"outcome": "unknown"}})),
+        ),
+        (
+            "a key the event lacks leaves it alone",
+            merge,
+            json!({"4": {}}),
+            json!({"code": 4}),
+            Some(json!({"code": 4})),
+        ),
+        (
+            "a row's columns set and appended",
+            columns,
+            json!({"map": {"up": {"action": "vpn-up", "type": ["start"]}}}),
+            json!({"sub": "up", "event": {"type": ["info"]}}),
+            Some(json!({"sub": "up", "event": {"type": ["info", "start"], "action": "vpn-up"}})),
+        ),
+        (
+            "a table without the row falls back to its key",
+            columns,
+            json!({"map": {}}),
+            json!({"sub": "up"}),
+            Some(json!({"sub": "up", "event": {"action": "up"}})),
+        ),
+        (
+            "a duration counted back from the timestamp",
+            flow,
+            Value::Null,
+            json!({"took": "1:07", "@timestamp": "2026-01-01T00:02:00Z"}),
+            Some(json!({
+                "took": "1:07", "@timestamp": "2026-01-01T00:02:00Z",
+                "event": {
+                    "duration": 67_000_000_000_i64,
+                    "end": "2026-01-01T00:02:00Z", "start": "2026-01-01T00:00:53.000Z"
+                }
+            })),
+        ),
+        (
+            "a duration counted on where the start is known",
+            flow,
+            Value::Null,
+            json!({"took": "1:07", "@timestamp": "2026-01-01T00:02:00Z", "start": 1}),
+            Some(json!({
+                "took": "1:07", "@timestamp": "2026-01-01T00:02:00Z", "start": 1,
+                "event": {"end": "2026-01-01T00:03:07.000Z"}
+            })),
+        ),
+        (
+            "the row an event table holds",
+            row_lookup,
+            Value::Null,
+            json!({"tz": "AEST", "zones": [{"abbr": "AEST", "offset": "+10:00"}]}),
+            Some(
+                json!({"tz": "AEST", "zones": [{"abbr": "AEST", "offset": "+10:00"}], "zone": "+10:00"}),
+            ),
+        ),
+        (
+            "a missed row takes the fallback field",
+            row_lookup,
+            Value::Null,
+            json!({"tz": "AEST"}),
+            Some(json!({"tz": "AEST", "zone": "AEST"})),
+        ),
+        (
+            "nothing to look up takes the default",
+            row_lookup,
+            Value::Null,
+            json!({"a": 1}),
+            Some(json!({"a": 1, "zone": "UTC"})),
+        ),
+        (
+            "a sentence built from the first field that is set",
+            concat,
+            Value::Null,
+            json!({"user": "", "host": "h1", "action": "login"}),
+            Some(json!({"user": "", "host": "h1", "action": "login", "message": "h1 did login"})),
+        ),
+        (
+            "a sentence with none of its fields",
+            concat,
+            Value::Null,
+            json!({"a": 1}),
+            Some(json!({"a": 1, "message": "nothing"})),
+        ),
+        (
+            "entities sorted and listed once",
+            r#"{"params":null,"known":[{"CollectEntities":{"target":"entity","sources":[{"Field":"user"},{"Members":{"list":"people","pointer":"/id"}}]}}]}"#,
+            Value::Null,
+            json!({"user": "b", "people": [{"id": "c"}, {"id": "a"}, {"id": "b"}, {"id": ""}]}),
+            Some(json!({
+                "user": "b", "people": [{"id": "c"}, {"id": "a"}, {"id": "b"}, {"id": ""}],
+                "entity": ["a", "b", "c"]
+            })),
+        ),
+        (
             "an unread text pattern declines",
             r#"{"params":null,"known":[{"VersionSplit":null}]}"#,
             Value::Null,
@@ -403,11 +542,7 @@ fn rows() -> Vec<Row> {
 #[test]
 fn a_plan_runs_without_its_script() {
     for (name, plan, params, input, expected) in rows() {
-        let plan = PainlessPlan::compiled("0", plan, None);
-        assert!(
-            !plan.reads_text(),
-            "{name}: the plan still wants the script"
-        );
+        let plan = PainlessPlan::compiled("0", plan);
 
         let mut event = Event::new(input.clone());
         let before = stats::handled();

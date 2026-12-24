@@ -219,8 +219,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "0b81247eeb281ba9ea475dc5f840aa3ce987bd43cd67fc3aab5cd4abd767e295",
-                    r#"{"params":{"LookupMerge":{"statements":[{"Literal":{"Set":{"path":"event.kind","value":{"Literal":"event"}}}},{"Literal":{"Set":{"path":"event.type","value":{"Literal":["info"]}}}},{"If":{"test":[[{"Compare":{"path":"swimlane.audit_log.ActionType","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false}},"known":[]}"#,
-                    r#"ctx.event.kind = 'event'; ctx.event.type = ['info']; if (ctx.swimlane?.audit_log?.ActionType == null) {\n  return;\n} if (params.get(ctx.swimlane?.audit_log?.ActionType) == null) {\n    return;\n} def hm = new HashMap(params.get(ctx.swimlane?.audit_log?.ActionType)); hm.forEach((k, v) -> ctx.event[k] = v);"#
+                    r#"{"params":{"LookupMerge":{"literals":{"statements":[{"Literal":{"Set":{"path":"event.kind","value":{"Literal":"event"}}}},{"Literal":{"Set":{"path":"event.type","value":{"Literal":["info"]}}}},{"If":{"test":[[{"Compare":{"path":"swimlane.audit_log.ActionType","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false},"keys":[["swimlane.audit_log.ActionType","None"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"Create\":{\"type\":[\"creation\"]},\"Read\":{\"type\":[\"access\"]},\"Update\":{\"type\":[\"change\"]},\"Delete\":{\"type\":[\"deletion\"]},\"Login\":{\"type\":[\"start\"]},\"Logout\":{\"type\":[\"end\"]}}"

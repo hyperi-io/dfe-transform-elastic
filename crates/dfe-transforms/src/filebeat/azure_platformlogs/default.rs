@@ -459,8 +459,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "9f9c90e4f91775fe67ee2632e8c138fcb8957f6e350220f240467745e1aed012",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"if (ctx.event.duration!= null) {ctx.event.duration = ctx.event.duration * params.param_nano;}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"param_nano\":1000000}"),
                 )?;
@@ -654,8 +653,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "725c50e866685e1406e2c5509ab4289bf64d308e287bc7885e2236c8f46da7d6",
-                    r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.platformlogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false}},"known":[]}"#,
-                    r#"if (ctx?.azure?.platformlogs?.category == null) {\n  return;\n} def category = ctx.azure.platformlogs.category.toLowerCase(); if (params.get(category) == null) {\n  return;\n} def hm = new HashMap(params.get(category)); hm.forEach((k, v) -> ctx.event[k] = v);"#
+                    r#"{"params":{"LookupMerge":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.platformlogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false},"keys":[["azure.platformlogs.category","Lower"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"write\":{\"type\":[\"change\"]},\"read\":{\"type\":[\"access\"]},\"delete\":{\"type\":[\"deletion\"]},\"action\":{\"type\":[\"change\"]}}"

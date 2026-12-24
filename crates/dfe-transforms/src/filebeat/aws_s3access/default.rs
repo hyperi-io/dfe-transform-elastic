@@ -292,8 +292,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "b4315345f6c63d4cd48864a3c785f53584103e4da490bb7b709b523452dd0f07",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"ctx.event.duration *= params.MS_TO_NS;"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"MS_TO_NS","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"MS_TO_NS\":1000000}"),
                 )?;

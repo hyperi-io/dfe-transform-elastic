@@ -10449,8 +10449,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "b4b59b0a231cc804bc3781c5721462fd7f39b73903bf2dfadb3e3fb644e2586d",
-                r#"{"params":"Scale","known":[]}"#,
-                r#"long nanos = ctx['event']['duration'] * params.NANOS_IN_A_SECOND; ctx['event']['duration'] = nanos; def start = ctx.event?.start; if (start != null) {\n  ctx.event['end'] = ZonedDateTime.parse(start).plusNanos(nanos);\n}\n"#
+                r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"NANOS_IN_A_SECOND","rounded":false,"end":{"start":"event.start","target":"event.end"}}},"known":[]}"#
             ),
             cached_params!("{\"NANOS_IN_A_SECOND\":1000000000}"),
         )?;

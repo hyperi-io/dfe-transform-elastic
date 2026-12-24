@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 
 use crate::helpers::{SnakeRule, camel_break, to_snake_case};
 use crate::params::{
-    Program, balanced, clean_path, ctx_path_before, ctx_path_between, ctx_path_plain, guard_holds,
+    Guard, Program, balanced, clean_path, ctx_path_before, ctx_path_between, ctx_path_plain,
     is_ctx_path, literal_writes, skip_trivia, subject_path,
 };
 use dfe_core::error::Result;
@@ -10844,79 +10844,89 @@ fn run_flattened_duplicates(event: &mut Event, pattern: &FlattenedDuplicates) ->
 /// into a `TreeSet` and writes it to `related.entity`. The paths are read off
 /// the script's own `addValue(...)` calls rather than transcribed, so a
 /// vendor adding one is picked up by regenerating.
-///
-/// Three argument patterns appear, and all three resolve to a value on the
-/// event: a `ctx.` path, a local bound to one, and a member of a local -- the
-/// loops walk a list and add `i.principalSubject` from each element. A
-/// `TreeSet` is sorted and unique, and nothing empty goes in.
-fn try_collect_entities(event: &mut Event, script: &str) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct CollectEntities {
+    target: String,
+    sources: Vec<EntitySource>,
+}
+
+/// A value an `addValue` argument names.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+enum EntitySource {
+    /// A `ctx.` path, or a member of a local bound to one.
+    Field(String),
+    /// A member of each element of a list, as a JSON pointer -- the loops walk
+    /// a list and add `i.principalSubject` from each element.
+    Members { list: String, pointer: String },
+}
+
+/// Read the target and what each call adds.
+fn parse_collect_entities(script: &str) -> Option<CollectEntities> {
     // The path immediately before the assignment, not the first `ctx.` in the
     // script -- these open by reading half a dozen other fields.
-    let Some(target) = script
-        .find(" = entities")
-        .map(|at| &script[..at])
-        .and_then(painless_path)
-    else {
-        return false;
-    };
+    let (head, _) = script.split_once(" = entities")?;
+    Some(CollectEntities {
+        target: painless_path(head)?,
+        sources: script
+            .split("addValue(")
+            .skip(1)
+            .filter_map(|call| {
+                let (arguments, _) = call.split_once(");")?;
+                let (_, expression) = arguments.split_once(',')?;
+                entity_source(script, expression.trim())
+            })
+            .collect(),
+    })
+}
 
-    let mut entities: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
-    for call in script.split("addValue(").skip(1) {
-        let Some((arguments, _)) = call.split_once(");") else {
-            continue;
-        };
-        let Some((_, expression)) = arguments.split_once(',') else {
-            continue;
-        };
-        collect_entity_values(event, script, expression.trim(), &mut entities);
+/// Collect the values, sorted and unique the way a `TreeSet` is, with nothing
+/// empty among them.
+fn run_collect_entities(event: &mut Event, pattern: &CollectEntities) -> bool {
+    let mut entities = std::collections::BTreeSet::new();
+    let mut add = |value: Option<&Value>| {
+        if let Some(text) = value.and_then(Value::as_str)
+            && !text.is_empty()
+        {
+            entities.insert(text.to_string());
+        }
+    };
+    for source in &pattern.sources {
+        match source {
+            EntitySource::Field(path) => add(event.get(path)),
+            EntitySource::Members { list, pointer } => {
+                if let Some(Value::Array(items)) = event.get(list) {
+                    for item in items {
+                        add(item.pointer(pointer));
+                    }
+                }
+            }
+        }
     }
 
     if !entities.is_empty() {
         let list: Vec<Value> = entities.into_iter().map(Value::from).collect();
-        let _ = event.set(&target, Value::Array(list));
+        let _ = event.set(&pattern.target, Value::Array(list));
     }
     true
 }
 
-/// Every non-empty string an `addValue` argument resolves to.
-fn collect_entity_values(
-    event: &Event,
-    script: &str,
-    expression: &str,
-    into: &mut std::collections::BTreeSet<String>,
-) {
-    let mut push = |value: Option<&Value>| {
-        if let Some(text) = value.and_then(Value::as_str)
-            && !text.is_empty()
-        {
-            into.insert(text.to_string());
-        }
-    };
-
+/// What an `addValue` argument resolves to.
+fn entity_source(script: &str, expression: &str) -> Option<EntitySource> {
     if let Some(path) = expression.strip_prefix("ctx.") {
-        push(event.get(&clean_path(path)));
-        return;
+        return Some(EntitySource::Field(clean_path(path)));
     }
 
     // `authInfo.principalEmail` and `i.principalSubject`: a local bound to a
     // ctx path, or a loop variable over the list one names.
-    let Some((local, member)) = expression.split_once('.') else {
-        return;
-    };
+    let (local, member) = expression.split_once('.')?;
     let member = clean_path(member);
     if let Some(path) = ctx_path_bound_to(script, local) {
-        push(event.get(&format!("{path}.{member}")));
-        return;
+        return Some(EntitySource::Field(format!("{path}.{member}")));
     }
-    let Some(source) = loop_source(script, local) else {
-        return;
-    };
-    let Some(Value::Array(items)) = event.get(&source) else {
-        return;
-    };
-    for item in items {
-        push(item.pointer(&format!("/{}", member.replace('.', "/"))));
-    }
+    Some(EntitySource::Members {
+        list: loop_source(script, local)?,
+        pointer: format!("/{}", member.replace('.', "/")),
+    })
 }
 
 /// The list a `for (def x: <list>)` walks, as a ctx path.
@@ -12234,54 +12244,148 @@ pub(crate) fn quoted_members(literals: &str) -> Vec<String> {
 /// end and the start is counted back, a start-of-flow the other way about.
 /// FTD writes both readings as two branches of one script, so the branch is
 /// chosen by evaluating its condition rather than by assuming a direction.
-///
-/// The colon form is positional, not labelled: `1:07` is a minute and seven
-/// seconds, and each colon multiplies everything to its left by sixty.
-fn try_flow_duration(event: &mut Event, script: &str) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FlowDuration {
+    source: String,
+    arms: FlowArms,
+}
+
+/// What the script writes, behind the tests an event still has to answer.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+enum FlowArms {
+    Writes(Vec<(String, FlowValue)>),
+    Test {
+        guard: Guard,
+        holds: Box<FlowArms>,
+        fails: Box<FlowArms>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+enum FlowValue {
+    Nanos,
+    /// `@timestamp` as the event holds it.
+    Anchor,
+    /// `@timestamp` moved on by the duration.
+    After,
+    /// `@timestamp` moved back by the duration.
+    Before,
+}
+
+/// Read the field parsed and what each branch writes.
+fn parse_flow_duration(script: &str) -> Option<FlowDuration> {
     // The field parsed is the one whose reading is scaled to nanoseconds --
     // found from the scaling, not from the first `ctx.` in the script, which
     // in FTD's version belongs to a null check several lines earlier.
-    let Some(source) = script
-        .find("1000000000")
-        .and_then(|at| script[..at].rfind("(ctx."))
-        .and_then(|at| script[at + "(ctx.".len()..].split(')').next())
-    else {
-        return false;
-    };
-    let Some(text) = event.get_as_string(source) else {
+    let (head, _) = script.split_once("1000000000")?;
+    let (_, source) = head.rsplit_once("(ctx.")?;
+    Some(FlowDuration {
+        source: source.split(')').next()?.to_owned(),
+        arms: FlowArms::parse(script, &mut Vec::new()),
+    })
+}
+
+impl FlowArms {
+    /// Resolve the script's branches under every answer its tests can have.
+    ///
+    /// `answers` holds the tests already decided on the way here, and the first
+    /// one it lacks splits the tree. A test no event can change splits nothing.
+    fn parse(script: &str, answers: &mut Vec<(String, bool)>) -> Self {
+        let mut open = None;
+        let taken = resolve_branches(script, &mut |test| {
+            if let Some((_, answer)) = answers.iter().find(|(known, _)| known == test) {
+                return *answer;
+            }
+            open.get_or_insert_with(|| test.to_owned());
+            false
+        });
+        let Some(test) = open else {
+            return Self::Writes(flow_writes(&taken));
+        };
+
+        let guard = Guard::parse(&test);
+        let mut under = |answer| {
+            answers.push((test.clone(), answer));
+            let arms = Self::parse(script, answers);
+            answers.pop();
+            arms
+        };
+        match guard.settled() {
+            Some(answer) => under(answer),
+            None => Self::Test {
+                holds: Box::new(under(true)),
+                fails: Box::new(under(false)),
+                guard,
+            },
+        }
+    }
+
+    /// The writes of the branches this event takes.
+    fn taken(&self, event: &Event) -> &[(String, FlowValue)] {
+        match self {
+            Self::Writes(writes) => writes,
+            Self::Test {
+                guard,
+                holds,
+                fails,
+            } => {
+                let arms = if guard.holds(event) { holds } else { fails };
+                arms.taken(event)
+            }
+        }
+    }
+}
+
+/// The writes a branch-free script makes, less any this cannot place.
+fn flow_writes(taken: &str) -> Vec<(String, FlowValue)> {
+    crate::params::ctx_writes(taken)
+        .into_iter()
+        .filter_map(|(path, rhs)| {
+            let value = if rhs == "nanos" {
+                FlowValue::Nanos
+            } else if rhs.contains("plusNanos(") {
+                FlowValue::After
+            } else if rhs.contains("minusNanos(") {
+                FlowValue::Before
+            } else if bound_to_timestamp(taken, &rhs) {
+                FlowValue::Anchor
+            } else {
+                return None;
+            };
+            Some((path, value))
+        })
+        .collect()
+}
+
+/// Write the duration, and the end or start it implies.
+///
+/// The colon form is positional, not labelled: `1:07` is a minute and seven
+/// seconds, and each colon multiplies everything to its left by sixty.
+fn run_flow_duration(event: &mut Event, pattern: &FlowDuration) -> bool {
+    let Some(text) = event.get_as_string(&pattern.source) else {
         return false;
     };
     let nanos = colon_seconds(&text).saturating_mul(1_000_000_000);
     let anchor = event.get_str("@timestamp").map(str::to_string);
+    // Elasticsearch renders a computed instant to milliseconds, so an end
+    // derived from a whole-second duration always carries `.000`.
+    let shifted = |signed: i64| {
+        let at = chrono::DateTime::parse_from_rfc3339(anchor.as_deref()?).ok()?;
+        let at = at.to_utc() + chrono::TimeDelta::nanoseconds(signed);
+        Some(Value::String(
+            at.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string(),
+        ))
+    };
 
-    let taken = resolve_branches(event, script);
-    for (path, rhs) in crate::params::ctx_writes(&taken) {
-        if rhs == "nanos" {
-            let _ = event.set(&path, json!(nanos));
-            continue;
-        }
-        let Some(anchor) = anchor.as_deref() else {
-            continue;
-        };
-        // Elasticsearch renders a computed instant to milliseconds, so an end
-        // derived from a whole-second duration always carries `.000`.
-        let shifted = |signed: i64| {
-            chrono::DateTime::parse_from_rfc3339(anchor)
-                .ok()
-                .map(|at| at.to_utc() + chrono::TimeDelta::nanoseconds(signed))
-                .map(|at| json!(at.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()))
-        };
-        let value = if rhs.contains("plusNanos(") {
-            shifted(nanos)
-        } else if rhs.contains("minusNanos(") {
-            shifted(-nanos)
-        } else if bound_to_timestamp(&taken, &rhs) {
-            Some(json!(anchor))
-        } else {
-            None
+    for (path, value) in pattern.arms.taken(event) {
+        let value = match value {
+            FlowValue::Nanos => Some(json!(nanos)),
+            FlowValue::Anchor => anchor.clone().map(Value::String),
+            FlowValue::After => shifted(nanos),
+            FlowValue::Before => shifted(-nanos),
         };
         if let Some(value) = value {
-            let _ = event.set(&path, value);
+            let _ = event.set(path, value);
         }
     }
     true
@@ -12312,12 +12416,13 @@ fn bound_to_timestamp(script: &str, local: &str) -> bool {
         })
 }
 
-/// Drop the branches whose conditions do not hold, keeping the rest verbatim.
+/// Drop the branches whose tests `holds` answers no to, keeping the rest
+/// verbatim.
 ///
-/// Only conditions the evaluator understands are resolved; anything else is
-/// kept, because dropping a branch we could not read would silently lose the
+/// Only a test standing in front of a braced block is resolved; anything else
+/// is kept, because dropping a branch we could not read would silently lose the
 /// writes inside it.
-fn resolve_branches(event: &Event, script: &str) -> String {
+fn resolve_branches(script: &str, holds: &mut dyn FnMut(&str) -> bool) -> String {
     let mut out = String::with_capacity(script.len());
     let mut rest = script;
     while let Some(at) = rest.find("if") {
@@ -12338,14 +12443,14 @@ fn resolve_branches(event: &Event, script: &str) -> String {
             .trim_start()
             .strip_prefix("else")
             .and_then(|tail| balanced(tail.trim_start(), '{', '}'));
-        let holds = guard_holds(event, test);
+        let taken = holds(test);
         if let Some((alternative, tail)) = otherwise {
-            let taken = if holds { block } else { alternative };
-            out.push_str(&resolve_branches(event, taken));
+            let block = if taken { block } else { alternative };
+            out.push_str(&resolve_branches(block, holds));
             rest = tail;
         } else {
-            if holds {
-                out.push_str(&resolve_branches(event, block));
+            if taken {
+                out.push_str(&resolve_branches(block, holds));
             }
             // The block's own last statement has no terminator of its own once
             // the braces are gone, so one is added.
@@ -13887,32 +13992,71 @@ fn collecting_target(script: &str) -> Option<String> {
 }
 
 /// Build a string out of ctx fields and literals, with an all-empty fallback.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ConcatMessage {
+    target: String,
+    /// The text written when every local is empty.
+    fallback: String,
+    /// Each local's `?:` chain of fields, by name.
+    locals: std::collections::BTreeMap<String, Vec<String>>,
+    parts: Vec<ConcatPart>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+enum ConcatPart {
+    Literal(String),
+    Local(String),
+}
+
+/// Read the locals and both assignments.
+fn parse_concat_message(script: &str) -> Option<ConcatMessage> {
+    let locals = coalesce_locals(script);
+    let (target, fallback, template) = concat_assignments(script)?;
+    Some(ConcatMessage {
+        parts: concat_parts(&template, &locals)?,
+        target,
+        fallback,
+        locals,
+    })
+}
+
+/// Resolve the locals and write the text, or the fallback where all are empty.
 ///
 /// A `?:` chain takes the first field that is present and non-empty, which is
 /// not the same as the first that EXISTS -- o365 writes an empty subject and
 /// still expects the empty branch of the chain to fall through.
-fn try_concat_message(event: &mut Event, script: &str) -> bool {
-    let bindings = coalesce_bindings(event, script);
-    let Some((target, fallback, template)) = concat_assignments(script) else {
-        return false;
-    };
+fn run_concat_message(event: &mut Event, pattern: &ConcatMessage) -> bool {
+    let resolved: std::collections::BTreeMap<&str, String> = pattern
+        .locals
+        .iter()
+        .map(|(name, paths)| {
+            let value = paths
+                .iter()
+                .find_map(|path| event.get_as_string(path).filter(|value| !value.is_empty()));
+            (name.as_str(), value.unwrap_or_default())
+        })
+        .collect();
 
-    let Some(built) = expand_concat(&template, &bindings) else {
-        return false;
+    let text = if !resolved.is_empty() && resolved.values().all(String::is_empty) {
+        pattern.fallback.clone()
+    } else {
+        pattern
+            .parts
+            .iter()
+            .map(|part| match part {
+                ConcatPart::Literal(text) => text.as_str(),
+                ConcatPart::Local(name) => resolved.get(name.as_str()).map_or("", String::as_str),
+            })
+            .collect()
     };
-    let all_empty = !bindings.is_empty() && bindings.values().all(String::is_empty);
-
-    let _ = event.set(
-        &target,
-        Value::String(if all_empty { fallback } else { built }),
-    );
+    let _ = event.set(&pattern.target, Value::String(text));
     true
 }
 
-/// Every `def <name> = ctx.<a> ?: ctx.<b> ?: '';` in the script, resolved
-/// against the event.
-fn coalesce_bindings(event: &Event, script: &str) -> std::collections::BTreeMap<String, String> {
-    let mut bindings = std::collections::BTreeMap::new();
+/// Every `def <name> = ctx.<a> ?: ctx.<b> ?: '';` in the script, as the fields
+/// its chain offers.
+fn coalesce_locals(script: &str) -> std::collections::BTreeMap<String, Vec<String>> {
+    let mut locals = std::collections::BTreeMap::new();
     for segment in script.split("def ").skip(1) {
         let Some((name, rhs)) = segment.split_once(" = ") else {
             continue;
@@ -13926,23 +14070,14 @@ fn coalesce_bindings(event: &Event, script: &str) -> std::collections::BTreeMap<
         if !rhs.contains("?:") {
             continue;
         }
-
-        let mut resolved = String::new();
-        for alternative in rhs.split("?:") {
-            let alternative = alternative.trim();
-            let Some(path) = alternative.strip_prefix("ctx.") else {
-                continue;
-            };
-            if let Some(value) = event.get_as_string(&clean_path(path))
-                && !value.is_empty()
-            {
-                resolved = value;
-                break;
-            }
-        }
-        bindings.insert(name.to_string(), resolved);
+        let paths = rhs
+            .split("?:")
+            .filter_map(|alternative| alternative.trim().strip_prefix("ctx."))
+            .map(clean_path)
+            .collect();
+        locals.insert(name.to_string(), paths);
     }
-    bindings
+    locals
 }
 
 /// The two assignments to one target: the all-empty literal and the template.
@@ -13978,24 +14113,27 @@ fn concat_assignments(script: &str) -> Option<(String, String, String)> {
     Some((target?, fallback?, template?))
 }
 
-/// Evaluate a `"lit" + name + "lit"` chain against the resolved bindings.
+/// The parts of a `"lit" + name + "lit"` chain.
 ///
-/// Anything in it that is neither a literal nor a binding means the script does
+/// Anything in it that is neither a literal nor a local means the script does
 /// more than this models, so the whole match is abandoned.
-fn expand_concat(
+fn concat_parts(
     template: &str,
-    bindings: &std::collections::BTreeMap<String, String>,
-) -> Option<String> {
-    let mut built = String::new();
-    for token in template.split(" + ") {
-        let token = token.trim();
-        if token.starts_with(['"', '\'']) {
-            built.push_str(&quoted_first(token)?);
-        } else {
-            built.push_str(bindings.get(token)?);
-        }
-    }
-    Some(built)
+    locals: &std::collections::BTreeMap<String, Vec<String>>,
+) -> Option<Vec<ConcatPart>> {
+    template
+        .split(" + ")
+        .map(|token| {
+            let token = token.trim();
+            if token.starts_with(['"', '\'']) {
+                quoted_first(token).map(ConcatPart::Literal)
+            } else {
+                locals
+                    .contains_key(token)
+                    .then(|| ConcatPart::Local(token.to_owned()))
+            }
+        })
+        .collect()
 }
 
 /// Swap two ctx subtrees, keeping named keys on the side they belong to.
@@ -16380,15 +16518,46 @@ fn run_list_member_select(event: &mut Event, pattern: &ListMemberSelect) -> bool
 /// largest unhandled script in the corpus. The table lives in `ctx`, not in
 /// `params`, because the deployment supplies it -- so the mapping is data the
 /// matcher READS, never a table transcribed into Rust.
-/// The parts of a row lookup that the script text alone decides.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RowLookup {
-    item: String,
     table: String,
     key: String,
     subject: String,
     value_col: String,
     target: Option<String>,
+    fallbacks: Vec<FallbackArm>,
+    default: Option<TailDefault>,
+}
+
+/// One arm of the `if (...) { ctx.<target> = ... }` tail a missed lookup falls
+/// back through, guarded on `path` being present or on it still being unset.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct FallbackArm {
+    path: String,
+    present: bool,
+    target: String,
+    value: FallbackValue,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+enum FallbackValue {
+    Literal(String),
+    Field(String),
+}
+
+/// The unguarded `ctx.<target> = '<literal>';` a lookup chain ends on.
+///
+/// It sits outside every `if`, so the guarded arms never reach it, and
+/// `cisco_ios`'s `event.timezone` was left unset on 45 corpus events. It applies
+/// only when no `!= null` guard in the script holds, which is what the early
+/// returns above it mean: a timezone parsed off the line takes the first
+/// branch and returns before the default is ever reached.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct TailDefault {
+    target: String,
+    literal: String,
+    /// Every path a `!= null` guard tests.
+    guards: Vec<String>,
 }
 
 /// Read the loop, its match condition and the column a hit yields.
@@ -16416,46 +16585,57 @@ fn parse_row_lookup(script: &str) -> Option<RowLookup> {
     // ahead of it; the fallback arms below name their own.
     let target = ctx_assignment_target_before(script, &format!("= {item}."));
 
+    let (fallbacks, named) = parse_fallbacks(script, target.as_deref());
+    let default = named
+        .as_deref()
+        .or(target.as_deref())
+        .and_then(|target| parse_tail_default(script, target));
     Some(RowLookup {
-        item,
         table,
         key: key.trim().to_owned(),
         subject,
         value_col: value_col.trim().to_owned(),
         target,
+        fallbacks,
+        default,
     })
 }
 
-fn try_row_lookup_with_fallback(event: &mut Event, script: &str, pattern: &RowLookup) -> bool {
-    let RowLookup {
-        table,
-        key,
-        subject,
-        value_col,
-        target,
-        ..
-    } = pattern;
-    let (key, value_col) = (key.as_str(), value_col.as_str());
-    let target = target.clone();
-
-    let wanted = event.get_as_string(subject);
-    if let (Some(wanted), Some(Value::Array(rows))) = (&wanted, event.get(table)) {
+/// Write the row the subject names, or walk the fallbacks to the default.
+fn run_row_lookup_with_fallback(event: &mut Event, pattern: &RowLookup) -> bool {
+    let wanted = event.get_as_string(&pattern.subject);
+    if let (Some(wanted), Some(Value::Array(rows))) = (&wanted, event.get(&pattern.table)) {
         let hit = rows.iter().find_map(|row| {
-            (row.get(key).and_then(Value::as_str) == Some(wanted.as_str()))
-                .then(|| row.get(value_col.trim()).cloned())
+            (row.get(&pattern.key).and_then(Value::as_str) == Some(wanted.as_str()))
+                .then(|| row.get(&pattern.value_col).cloned())
                 .flatten()
         });
         if let Some(value) = hit {
-            if let Some(target) = &target {
+            if let Some(target) = &pattern.target {
                 let _ = event.set(target, value);
             }
             return true;
         }
     }
 
-    let arm_target = apply_fallbacks(event, script, target.as_deref());
-    if let Some(target) = arm_target.or(target) {
-        apply_tail_default(event, script, &target);
+    // In order, which is what makes `UTC` the last resort rather than the first.
+    for arm in &pattern.fallbacks {
+        if event.has_value(&arm.path) != arm.present {
+            continue;
+        }
+        let value = match &arm.value {
+            FallbackValue::Literal(literal) => Some(Value::from(literal.as_str())),
+            FallbackValue::Field(path) => event.get(path).cloned(),
+        };
+        if let Some(value) = value {
+            let _ = event.set(&arm.target, value);
+        }
+    }
+    if let Some(default) = &pattern.default
+        && !event.has_value(&default.target)
+        && !default.guards.iter().any(|path| event.has_value(path))
+    {
+        let _ = event.set(&default.target, default.literal.as_str());
     }
     true
 }
@@ -16475,12 +16655,12 @@ fn ctx_assignment_target_before(script: &str, marker: &str) -> Option<String> {
     Some(clean_path(head[start..].trim_end_matches([' ', '='])))
 }
 
-/// The `if (...) { ctx.<target> = ... }` tail a lookup falls back through.
+/// Read the fallback arms, and the last destination one of them names.
 ///
 /// Each arm assigns either another ctx field or a literal, and is guarded on
-/// that field being present or on the target still being unset. Running them
-/// in order is what makes `UTC` the last resort rather than the first.
-fn apply_fallbacks(event: &mut Event, script: &str, target: Option<&str>) -> Option<String> {
+/// a field being present or still being unset.
+fn parse_fallbacks(script: &str, target: Option<&str>) -> (Vec<FallbackArm>, Option<String>) {
+    let mut arms = Vec::new();
     let mut named = None;
     for segment in script.split("if (").skip(1) {
         let Some((cond, body)) = segment.split_once(')') else {
@@ -16509,65 +16689,49 @@ fn apply_fallbacks(event: &mut Event, script: &str, target: Option<&str>) -> Opt
             .trim()
             .trim_start_matches(['{', ' ', '\n']);
 
-        let guard_holds = if let Some(path) = cond.trim().strip_prefix("ctx.") {
-            match path.split_once("!=") {
-                Some((p, _)) => event.has_value(&clean_path(p)),
-                None => match path.split_once("==") {
-                    Some((p, _)) => !event.has_value(&clean_path(p)),
-                    None => continue,
-                },
-            }
+        let Some(tested) = cond.trim().strip_prefix("ctx.") else {
+            continue;
+        };
+        let (path, present) = match (tested.split_once("!="), tested.split_once("==")) {
+            (Some((path, _)), _) => (path, true),
+            (None, Some((path, _))) => (path, false),
+            (None, None) => continue,
+        };
+        let value = if let Some(literal) = quoted_first(assigned) {
+            FallbackValue::Literal(literal)
+        } else if let Some(path) = assigned.strip_prefix("ctx.") {
+            FallbackValue::Field(clean_path(
+                path.split([';', '\n', ' ']).next().unwrap_or(path),
+            ))
         } else {
             continue;
         };
-        if !guard_holds {
-            continue;
-        }
-
-        if let Some(literal) = quoted_first(assigned) {
-            let _ = event.set(&arm_target, Value::String(literal));
-        } else if let Some(path) = assigned.strip_prefix("ctx.") {
-            let source = clean_path(path.split([';', '\n', ' ']).next().unwrap_or(path));
-            if let Some(value) = event.get(&source).cloned() {
-                let _ = event.set(&arm_target, value);
-            }
-        }
+        arms.push(FallbackArm {
+            path: clean_path(path),
+            present,
+            target: arm_target,
+            value,
+        });
     }
-    named
+    (arms, named)
 }
 
-/// The unguarded `ctx.<target> = '<literal>';` a lookup chain ends on.
-///
-/// It sits outside every `if`, so the guarded arms above never reach it, and
-/// `cisco_ios`'s `event.timezone` was left unset on 45 corpus events. It applies
-/// only when no `!= null` guard in the script holds, which is what the early
-/// returns above it mean: a timezone parsed off the line takes the first
-/// branch and returns before the default is ever reached.
-fn apply_tail_default(event: &mut Event, script: &str, target: &str) {
-    if event.has_value(target) {
-        return;
-    }
-
-    let any_guard_holds = script
-        .split("if (")
-        .skip(1)
-        .filter_map(|segment| segment.split_once(')'))
-        .any(|(cond, _)| {
-            cond.trim()
-                .strip_prefix("ctx.")
-                .and_then(|path| path.split_once("!="))
-                .is_some_and(|(path, _)| event.has_value(&clean_path(path)))
-        });
-    if any_guard_holds {
-        return;
-    }
-
-    let marker = format!("ctx.{target} = ");
-    if let Some(at) = script.rfind(&marker)
-        && let Some(literal) = quoted_first(&script[at + marker.len()..])
-    {
-        let _ = event.set(target, Value::String(literal));
-    }
+/// Read the default the chain ends on, and the guards that rule it out.
+fn parse_tail_default(script: &str, target: &str) -> Option<TailDefault> {
+    let (_, tail) = script.rsplit_once(&format!("ctx.{target} = "))?;
+    Some(TailDefault {
+        target: target.to_owned(),
+        literal: quoted_first(tail)?,
+        guards: script
+            .split("if (")
+            .skip(1)
+            .filter_map(|segment| {
+                let (cond, _) = segment.split_once(')')?;
+                let (path, _) = cond.trim().strip_prefix("ctx.")?.split_once("!=")?;
+                Some(clean_path(path))
+            })
+            .collect(),
+    })
 }
 
 /// `<map>.entrySet().removeIf(entry -> entry.getValue() == "N/A" || ...)`
@@ -23077,7 +23241,7 @@ pub fn try_known_painless(event: &mut Event, script: &str) -> bool {
     let normalised = normalise(script);
     known_patterns(&normalised)
         .iter()
-        .any(|pattern| run_known_pattern(event, &normalised, pattern))
+        .any(|pattern| run_known_pattern(event, pattern))
 }
 
 /// A matcher branch of the text-only dispatch, with whatever the trigger's own
@@ -23357,7 +23521,7 @@ pub(crate) enum KnownPattern {
     },
     ClassifyMembers(Vec<ClassifiedList>),
     FlattenedDuplicates(FlattenedDuplicates),
-    CollectEntities,
+    CollectEntities(Option<Box<CollectEntities>>),
     /// The field holding the answer lines.
     DnsRdataAnswers(Option<String>),
     StructuredRdataAnswers,
@@ -23392,9 +23556,9 @@ pub(crate) enum KnownPattern {
     SumMemberOverList(Box<SumMemberOverList>),
     FirstPresentKeyName(Box<FirstPresentKeyName>),
     FloatSecondsToNanos(Box<FloatSecondsToNanos>),
-    FlowDuration,
+    FlowDuration(Option<Box<FlowDuration>>),
     ParallelDispatch(Option<Box<ParallelDispatch>>),
-    ConcatMessage,
+    ConcatMessage(Option<Box<ConcatMessage>>),
     SwapSubtrees(Option<Box<SwapSubtrees>>),
     CollectingLadder(Option<Box<CollectingLadder>>),
     CaseInsensitiveLadder(Option<Box<CaseInsensitiveLadder>>),
@@ -25126,7 +25290,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // Pattern: collect every non-empty value the script names into one sorted,
     // unique list.
     if normalised.contains("void addValue(") && normalised.contains("new TreeSet(") {
-        patterns.push(KnownPattern::CollectEntities);
+        patterns.push(KnownPattern::CollectEntities(
+            parse_collect_entities(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -25265,7 +25431,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // keying on `minusNanos(` missed it twice over -- it writes the duration
     // and no span at all, so that call was never going to be there.
     if normalised.contains("parse_hms(") && normalised.contains("1000000000") {
-        patterns.push(KnownPattern::FlowDuration);
+        patterns.push(KnownPattern::FlowDuration(
+            parse_flow_duration(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -25292,7 +25460,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         && normalised.contains(".isEmpty()")
         && normalised.contains("\" + ")
     {
-        patterns.push(KnownPattern::ConcatMessage);
+        patterns.push(KnownPattern::ConcatMessage(
+            parse_concat_message(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: swap two ctx subtrees, keeping named keys on one side.
@@ -27076,11 +27246,7 @@ fn run_wrap_map_in_list(event: &mut Event, path: &str) -> bool {
 /// unchanged from the old inline dispatch: a guarded branch may decline, and
 /// the caller then tries the next pattern in the list.
 #[allow(clippy::too_many_lines)] // One delegation arm per pattern; it grows with the pattern list.
-pub(crate) fn run_known_pattern(
-    event: &mut Event,
-    normalised: &str,
-    pattern: &KnownPattern,
-) -> bool {
+pub(crate) fn run_known_pattern(event: &mut Event, pattern: &KnownPattern) -> bool {
     match pattern {
         KnownPattern::ScalarExpression(pattern) => crate::expr::scalar_expression(event, pattern),
         KnownPattern::MemberFromVariantKey(pattern) => member_from_variant_key(event, pattern),
@@ -27335,7 +27501,9 @@ pub(crate) fn run_known_pattern(
         }
         KnownPattern::ClassifyMembers(lists) => run_classify_members(event, lists),
         KnownPattern::FlattenedDuplicates(pattern) => run_flattened_duplicates(event, pattern),
-        KnownPattern::CollectEntities => try_collect_entities(event, normalised),
+        KnownPattern::CollectEntities(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_collect_entities(event, pattern)),
         KnownPattern::DnsRdataAnswers(source) => source
             .as_deref()
             .is_some_and(|source| run_dns_rdata_answers(event, source)),
@@ -27404,11 +27572,15 @@ pub(crate) fn run_known_pattern(
         KnownPattern::SnakeCaseListElements(pattern) => snake_case_list_elements(event, pattern),
         KnownPattern::DedupeMapValues(pattern) => dedupe_map_values(event, pattern),
         KnownPattern::EmailsToRelatedUsers(pattern) => run_emails_to_related_users(event, pattern),
-        KnownPattern::FlowDuration => try_flow_duration(event, normalised),
+        KnownPattern::FlowDuration(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_flow_duration(event, pattern)),
         KnownPattern::ParallelDispatch(pattern) => pattern
             .as_deref()
             .is_some_and(|pattern| run_parallel_dispatch(event, pattern)),
-        KnownPattern::ConcatMessage => try_concat_message(event, normalised),
+        KnownPattern::ConcatMessage(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_concat_message(event, pattern)),
         KnownPattern::SwapSubtrees(pattern) => pattern
             .as_deref()
             .is_some_and(|pattern| run_swap_subtrees(event, pattern)),
@@ -27435,7 +27607,7 @@ pub(crate) fn run_known_pattern(
             .is_some_and(|pattern| run_sentinel_removal_literal(event, pattern)),
         KnownPattern::ListMemberSelect(pattern) => run_list_member_select(event, pattern),
         KnownPattern::RowLookupWithFallback(pattern) => {
-            try_row_lookup_with_fallback(event, normalised, pattern)
+            run_row_lookup_with_fallback(event, pattern)
         }
         KnownPattern::SchemelessUrl => try_schemeless_url(event),
         KnownPattern::VersionSplit(pattern) => pattern
@@ -28066,18 +28238,3 @@ fn extract_target_field(script: &str) -> Option<String> {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #[path = "common_tests.rs"]
 mod tests;
-
-impl KnownPattern {
-    /// Whether this pattern's runner reads the script text on every call, so a
-    /// generated site must still carry it.
-    #[must_use]
-    pub(crate) fn reads_text(&self) -> bool {
-        matches!(
-            self,
-            Self::CollectEntities
-                | Self::ConcatMessage
-                | Self::FlowDuration
-                | Self::RowLookupWithFallback(..)
-        )
-    }
-}

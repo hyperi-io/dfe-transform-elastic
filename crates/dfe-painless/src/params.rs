@@ -51,7 +51,7 @@ pub fn try_params_painless(event: &mut Event, script: &str, params: &Value) -> b
     };
     let normalised = crate::common::normalise(script);
     match params_pattern(&normalised) {
-        Some(pattern) => run_params_pattern(event, &normalised, params, &pattern),
+        Some(pattern) => run_params_pattern(event, params, &pattern),
         None => false,
     }
 }
@@ -271,8 +271,8 @@ pub(crate) enum ParamsPattern {
     /// The literal writes the script makes on its own account travel with the
     /// pattern, so the four-hundred-line bodies are read once rather than per
     /// event.
-    LookupMerge(Program),
-    LookupColumns,
+    LookupMerge(Option<Box<LookupMerge>>),
+    LookupColumns(Option<Box<LookupColumns>>),
     /// An action named from the tail of a request URL.
     UrlTailAction(Box<crate::url_action::UrlTailAction>),
     LookupNormalise(LookupNormaliseScript, Program),
@@ -288,7 +288,7 @@ pub(crate) enum ParamsPattern {
     /// Several fields unwrapped from a delimiter the params table carries.
     TrimDelimited(Box<crate::trim_delimited::TrimDelimited>),
     IndexedLookup(Option<Box<IndexedLookup>>),
-    Scale,
+    Scale(Option<Box<ScaleByParam>>),
     Replace(Option<Box<MarkerReplace>>),
     AddUniqueRow(Option<Box<AddUniqueRow>>),
     FrameworkPreference(Vec<FrameworkSource>),
@@ -880,7 +880,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
         && normalised.contains("[k] = ")
         && (normalised.contains("params.get(") || normalised.contains("params["))
     {
-        return Some(ParamsPattern::LookupMerge(Program::parse(normalised)));
+        return Some(ParamsPattern::LookupMerge(
+            parse_lookup_merge(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: auth0's per-event-type action table -- a row overwrites the
@@ -921,7 +923,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     // Pattern: look a row up in a nested table and fan its columns out,
     // appending the list-valued ones rather than replacing them.
     if normalised.contains("params.get(") && normalised.matches(".get(").count() >= 3 {
-        return Some(ParamsPattern::LookupColumns);
+        return Some(ParamsPattern::LookupColumns(
+            parse_lookup_columns(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the lookup written to a NAMED MEMBER of a container the script
@@ -1017,7 +1021,7 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: scale a numeric field by a params constant.
     if scale_marker(normalised).is_some() {
-        return Some(ParamsPattern::Scale);
+        return Some(ParamsPattern::Scale(parse_scale(normalised).map(Box::new)));
     }
 
     // Pattern: strip a params-named marker out of a string field.
@@ -2203,7 +2207,6 @@ fn guarded_lookup(
 #[allow(clippy::too_many_lines)] // One delegation arm per pattern; it grows with the pattern list.
 pub(crate) fn run_params_pattern(
     event: &mut Event,
-    normalised: &str,
     params: &Map<String, Value>,
     pattern: &ParamsPattern,
 ) -> bool {
@@ -2449,10 +2452,12 @@ pub(crate) fn run_params_pattern(
             .as_deref()
             .is_some_and(|pattern| run_reversible_lookup(event, pattern, params)),
         ParamsPattern::ContainsFlags(pattern) => run_contains_flags(event, pattern, params),
-        ParamsPattern::LookupMerge(literals) => {
-            try_lookup_merge(event, normalised, params, literals)
-        }
-        ParamsPattern::LookupColumns => try_lookup_columns(event, normalised, params),
+        ParamsPattern::LookupMerge(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_lookup_merge(event, pattern, params)),
+        ParamsPattern::LookupColumns(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_lookup_columns(event, pattern, params)),
         ParamsPattern::ActionMapping(pattern) => {
             crate::action_mapping::run_action_mapping(event, pattern, params)
         }
@@ -2496,7 +2501,9 @@ pub(crate) fn run_params_pattern(
         ParamsPattern::IndexedLookup(pattern) => pattern
             .as_deref()
             .is_some_and(|pattern| run_indexed_lookup(event, pattern, params)),
-        ParamsPattern::Scale => try_scale(event, normalised, params),
+        ParamsPattern::Scale(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_scale(event, pattern, params)),
         ParamsPattern::Replace(pattern) => pattern
             .as_deref()
             .is_some_and(|pattern| run_marker_replace(event, pattern, params)),
@@ -6425,88 +6432,97 @@ fn run_filetime_field_list(
 /// Following only the first level fanned the SECOND level's keys out as if
 /// they were fields, which is how `event.denied.action` and its two siblings
 /// appeared in place of one `event.action`.
-fn try_lookup_merge(
-    event: &mut Event,
-    script: &str,
-    params: &Map<String, Value>,
-    literals: &Program,
-) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct LookupMerge {
+    /// The literal writes the script makes on its own account, before the row
+    /// is looked up. aws's cloudtrail categorisation sets `event.kind`,
+    /// `event.type` and an outcome this way.
+    literals: Program,
+    /// The key read at each level. `None` is one the parse cannot place, which
+    /// reads as a field the event does not carry.
+    keys: Vec<Option<(String, Fold)>>,
+    /// `params[k] != null ? params[k] : params['<name>']` -- the row a key the
+    /// table does not list still gets.
+    fallback: Option<String>,
+    /// Where a row's member lands unless a route names it.
+    target: String,
+    routes: Vec<(String, MergeRoute)>,
+    /// What the script writes for a key with no row at all.
+    absent: Vec<(String, Value)>,
+}
+
+/// Read the key chain, the merge's target and every arm that routes a key.
+fn parse_lookup_merge(script: &str) -> Option<LookupMerge> {
     // The lambda is written both inline and as a braced block that branches on
     // the value's type, so the target is read from the `ctx.<path>[k] =`
     // assignment in the lambda's LAST arm rather than from its head.
-    let Some(body) = script.split_once("forEach(").map(|(_, tail)| tail) else {
-        return false;
-    };
-    let Some(target) = merge_default_target(script, body) else {
-        return false;
-    };
-    let routes = merge_routes(body);
+    let (_, body) = script.split_once("forEach(")?;
     // `.get(` first, then the bracket spelling -- carbonblack_edr subscripts
     // the table, and reading only the call form found no key at all.
-    let keys = match get_chain(script) {
-        chain if chain.is_empty() => bracket_key(script).into_iter().collect(),
-        chain => chain,
-    };
+    let mut keys = get_chain(script);
     if keys.is_empty() {
-        return false;
+        keys.push(bracket_key(script)?);
     }
+    Some(LookupMerge {
+        literals: Program::parse(script),
+        keys: keys
+            .iter()
+            .map(|expr| lookup_key_path(script, expr))
+            .collect(),
+        fallback: bracket_fallback(script),
+        target: merge_default_target(script, body)?,
+        routes: merge_routes(script, body),
+        absent: absent_row_writes(script),
+    })
+}
 
-    // The literal writes the script makes on its own account. A script that
-    // sets `event.kind`, `event.type` and an outcome before looking the row up
-    // -- aws's cloudtrail categorisation is the pattern -- was claimed here and
-    // only its merge ran, so those three came out missing. The walk skips
-    // anything it cannot read, so the lookup and the `forEach` pass it by.
-    literals.run(event);
+/// Look the row up level by level and merge it onto the event.
+fn run_lookup_merge(event: &mut Event, pattern: &LookupMerge, params: &Map<String, Value>) -> bool {
+    pattern.literals.run(event);
 
-    // `params[k] != null ? params[k] : params['<name>']` -- a key the table does
-    // not list still gets a row.
-    let fallback = bracket_fallback(script).and_then(|name| params.get(&name));
-
-    let mut node = Some(&Value::Null);
-    for (level, expr) in keys.iter().enumerate() {
-        let Some(key) = resolve_key(event, script, expr) else {
+    let mut table = Some(params);
+    let mut node = None;
+    for key in &pattern.keys {
+        let Some(key) = key.as_ref().and_then(|key| resolve_key(event, key)) else {
             // The keyed field is absent, and every one of these scripts opens
             // by returning when that is so.
             return true;
         };
-        node = if level == 0 {
-            params.get(&key)
-        } else {
-            node.and_then(Value::as_object)
-                .and_then(|map| map.get(&key))
-        };
+        node = table.and_then(|table| table.get(&key));
         if node.is_none() {
-            node = fallback;
+            node = pattern.fallback.as_ref().and_then(|name| params.get(name));
             break;
         }
+        table = node.and_then(Value::as_object);
     }
 
     let Some(Value::Object(row)) = node else {
-        for (path, value) in absent_row_writes(script) {
-            let _ = event.set(&path, value);
+        for (path, value) in &pattern.absent {
+            let _ = event.set(path, value.clone());
         }
         return true;
     };
-    for (k, v) in row.clone() {
-        let path = match routes.iter().find(|(key, _)| *key == k) {
-            Some((_, MergeRoute::At(path))) => path.clone(),
-            Some((_, MergeRoute::Under(path))) => format!("{path}.{k}"),
+    for (k, v) in row {
+        let value = v.clone();
+        let _ = match pattern.routes.iter().find(|(key, _)| key == k) {
+            Some((_, MergeRoute::At(path))) => event.set(path, value),
+            Some((_, MergeRoute::Under(path))) => event.set(&format!("{path}.{k}"), value),
             // Written once, after the loop, because the seed goes in front of
             // it and has to land whether or not the row carries the key.
             Some((_, MergeRoute::Collect(_))) => continue,
-            None => format!("{target}.{k}"),
+            None => event.set(&format!("{}.{k}", pattern.target), value),
         };
-        let _ = event.set(&path, v);
     }
-    if let Some((key, local)) = routes.iter().find_map(|(key, route)| match route {
-        MergeRoute::Collect(local) => Some((key.as_str(), local.as_str())),
-        MergeRoute::At(_) | MergeRoute::Under(_) => None,
-    }) && let Some((mut list, path)) = collected_list(script, local)
+    if let Some((key, Some(collected))) = pattern.routes.iter().find_map(|(key, route)| match route
     {
+        MergeRoute::Collect(collected) => Some((key, collected.as_ref())),
+        MergeRoute::At(_) | MergeRoute::Under(_) => None,
+    }) {
+        let mut list = collected.seed.clone();
         if let Some(Value::Array(members)) = row.get(key) {
             list.extend(members.iter().cloned());
         }
-        let _ = event.set(&path, Value::Array(list));
+        let _ = event.set(&collected.target, Value::Array(list));
     }
     true
 }
@@ -6539,7 +6555,13 @@ fn absent_row_writes(script: &str) -> Vec<(String, Value)> {
 
 /// The seed a collected key starts from, and the path the finished list lands
 /// at: `def <local> = new ArrayList([...]);` ... `ctx.<path> = <local>`.
-fn collected_list(script: &str, local: &str) -> Option<(Vec<Value>, String)> {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct CollectedList {
+    seed: Vec<Value>,
+    target: String,
+}
+
+fn collected_list(script: &str, local: &str) -> Option<CollectedList> {
     let seeded = format!(" {local} = new ArrayList(");
     let at = script.find(&seeded)? + seeded.len();
     let (argument, _) = balanced(&script[at - 1..], '(', ')')?;
@@ -6560,7 +6582,10 @@ fn collected_list(script: &str, local: &str) -> Option<(Vec<Value>, String)> {
         .0;
     let head = script[..end].trim_end();
     let start = head.rfind("ctx.")? + "ctx.".len();
-    Some((seed, clean_path(&head[start..])))
+    Some(CollectedList {
+        seed,
+        target: clean_path(&head[start..]),
+    })
 }
 
 /// The target of the LAST `ctx.<path>[k] = ` in a merge lambda.
@@ -6606,14 +6631,15 @@ fn bracket_fallback(script: &str) -> Option<String> {
 }
 
 /// Where one routed key's value goes.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 enum MergeRoute {
     /// `ctx.<path>[k] = v` -- the key itself is the last segment.
     Under(String),
     /// `ctx.<path> = v` -- a fixed path the arm names outright.
     At(String),
     /// `<local>.addAll(v)` -- appended to a seeded local the script writes out
-    /// after the merge. The `String` is that local's name.
-    Collect(String),
+    /// after the merge, `None` where the parse cannot find that local's seed.
+    Collect(Option<CollectedList>),
 }
 
 /// The key-routed arms of a merge lambda, each with the path it writes.
@@ -6627,7 +6653,7 @@ enum MergeRoute {
 /// `beyondtrust_pra` adds `category` to a local the script seeded before the
 /// merge and writes out after it. Left to the default, the seed was dropped and
 /// a row without the key wrote nothing, so it is its own route.
-fn merge_routes(body: &str) -> Vec<(String, MergeRoute)> {
+fn merge_routes(script: &str, body: &str) -> Vec<(String, MergeRoute)> {
     let mut routes = Vec::new();
     let mut rest = body;
     while let Some((key, after)) = next_routed_key(rest) {
@@ -6641,7 +6667,7 @@ fn merge_routes(body: &str) -> Vec<(String, MergeRoute)> {
             rest = after;
             continue;
         };
-        if let Some(route) = route_target(arm) {
+        if let Some(route) = route_target(script, arm) {
             routes.push((key, route));
         }
         rest = tail;
@@ -6675,7 +6701,7 @@ fn next_routed_key(body: &str) -> Option<(String, &str)> {
 }
 
 /// The path an arm writes the routed value to.
-fn route_target(arm: &str) -> Option<MergeRoute> {
+fn route_target(script: &str, arm: &str) -> Option<MergeRoute> {
     // Checked first: an arm that collects writes no path at all, and the two
     // readers below would fall through it to whatever the enclosing lambda
     // assigns.
@@ -6684,7 +6710,7 @@ fn route_target(arm: &str) -> Option<MergeRoute> {
             .rsplit(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | ';' | '(' | ')'))
             .next()?;
         if !local.is_empty() && !local.contains(['.', '[']) {
-            return Some(MergeRoute::Collect(local.to_string()));
+            return Some(MergeRoute::Collect(collected_list(script, local)));
         }
     }
     if let Some(end) = arm.rfind("[k] = ") {
@@ -6754,56 +6780,90 @@ fn get_chain(script: &str) -> Vec<String> {
 /// ECS action plus additions to `event.type` and `event.category`. Appending
 /// matters -- the pipeline has already put `info` in `event.type`, and a
 /// replacing write drops it.
-fn try_lookup_columns(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(Value::Object(table)) = params_ref(script, params, "params.get('") else {
-        return false;
-    };
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct LookupColumns {
+    /// The params entry holding the table.
+    table: String,
+    /// `None` is a key the parse cannot place, which reads as a field the event
+    /// does not carry.
+    key: Option<(String, Fold)>,
+    columns: Vec<ColumnWrite>,
+    /// Where the raw subject goes when the table has no row for it.
+    fallback: Option<String>,
+}
+
+/// One column of the row, and the path it is written to.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct ColumnWrite {
+    column: String,
+    target: String,
+    appends: bool,
+}
+
+/// Read the table, the row's key and what each column is written to.
+fn parse_lookup_columns(script: &str) -> Option<LookupColumns> {
     // The table is bound to a local first, and the row lookup goes through it.
-    let Some(table_local) = script
-        .split_once("def ")
-        .and_then(|(_, rest)| rest.split_once(" = params.get("))
-        .map(|(name, _)| name.trim().to_string())
-    else {
+    let (_, rest) = script.split_once("def ")?;
+    let (table_local, _) = rest.split_once(" = params.get(")?;
+    let key = last_call_argument(script, &format!("{}.get(", table_local.trim()))?;
+
+    let columns = column_bindings(script)
+        .into_iter()
+        .filter_map(|(local, column)| {
+            let appended = appended_target(script, &local);
+            Some(ColumnWrite {
+                column,
+                appends: appended.is_some(),
+                target: appended.or_else(|| assigned_target(script, &local))?,
+            })
+        })
+        .collect();
+    Some(LookupColumns {
+        table: params_name(script, "params.get('")?.to_owned(),
+        key: lookup_key_path(script, &key),
+        columns,
+        fallback: fallback_target(script),
+    })
+}
+
+/// Look the row up and write its columns, or the raw subject where it has none.
+fn run_lookup_columns(
+    event: &mut Event,
+    pattern: &LookupColumns,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Object(table)) = params.get(&pattern.table) else {
         return false;
     };
-    let Some(key_expr) = last_call_argument(script, &format!("{table_local}.get(")) else {
-        return false;
-    };
-    let Some(key) = resolve_key(event, script, &key_expr) else {
+    let Some(key) = pattern.key.as_ref().and_then(|key| resolve_key(event, key)) else {
         return true;
     };
 
     let Some(Value::Object(row)) = table.get(&key) else {
         // Every one of these scripts falls back to writing the raw subtype.
-        if let Some(target) = fallback_target(script) {
-            let _ = event.set(&target, Value::String(key));
+        if let Some(target) = &pattern.fallback {
+            let _ = event.set(target, Value::String(key));
         }
         return true;
     };
-    let row = row.clone();
 
-    for (local, column) in column_bindings(script) {
-        let Some(value) = row.get(&column) else {
+    for write in &pattern.columns {
+        let Some(value) = row.get(&write.column) else {
             continue;
         };
-        match appended_target(script, &local) {
-            Some(path) => {
-                let mut existing = match event.get(&path) {
-                    Some(Value::Array(a)) => a.clone(),
-                    _ => Vec::new(),
-                };
-                match value {
-                    Value::Array(items) => existing.extend(items.iter().cloned()),
-                    other => existing.push(other.clone()),
-                }
-                let _ = event.set(&path, Value::Array(existing));
-            }
-            None => {
-                if let Some(path) = assigned_target(script, &local) {
-                    let _ = event.set(&path, value.clone());
-                }
-            }
+        if !write.appends {
+            let _ = event.set(&write.target, value.clone());
+            continue;
         }
+        let mut existing = match event.get(&write.target) {
+            Some(Value::Array(a)) => a.clone(),
+            _ => Vec::new(),
+        };
+        match value {
+            Value::Array(items) => existing.extend(items.iter().cloned()),
+            other => existing.push(other.clone()),
+        }
+        let _ = event.set(&write.target, Value::Array(existing));
     }
     true
 }
@@ -9793,7 +9853,7 @@ pub(crate) fn subject_path(term: &str) -> String {
 
 /// An `if` test: `||` of `&&` of comparisons, resolved as far as the text goes.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-struct Guard(Vec<Vec<Term>>);
+pub(crate) struct Guard(Vec<Vec<Term>>);
 
 /// One comparison, with everything the text settles already settled.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -9931,15 +9991,13 @@ enum Wanted {
 }
 
 /// Evaluate one `if` test straight from its text.
-///
-/// The branch resolver in [`crate::common`] rewrites a script per
-/// event, so its tests have no call site that could hold a parsed [`Guard`].
+#[cfg(all(test, dfe_script_tests))]
 pub(crate) fn guard_holds(event: &Event, test: &str) -> bool {
     Guard::parse(test).holds(event)
 }
 
 impl Guard {
-    fn parse(test: &str) -> Self {
+    pub(crate) fn parse(test: &str) -> Self {
         Self(
             test.split("||")
                 .map(|conjunction| {
@@ -9952,10 +10010,23 @@ impl Guard {
         )
     }
 
-    fn holds(&self, event: &Event) -> bool {
+    pub(crate) fn holds(&self, event: &Event) -> bool {
         self.0
             .iter()
             .any(|conjunction| conjunction.iter().all(|term| term.holds(event)))
+    }
+
+    /// The answer, where no event can change it.
+    pub(crate) fn settled(&self) -> Option<bool> {
+        let mut open = false;
+        for conjunction in &self.0 {
+            let answers: Vec<Option<bool>> = conjunction.iter().map(Term::settled).collect();
+            if answers.iter().all(|answer| *answer == Some(true)) {
+                return Some(true);
+            }
+            open |= !answers.contains(&Some(false));
+        }
+        (!open).then_some(false)
     }
 
     /// Whether every term is a comparison the document settles.
@@ -10167,6 +10238,15 @@ impl Term {
             return Self::Truthy(clean_path(path));
         }
         Self::Never
+    }
+
+    /// The answer, where no event can change it.
+    fn settled(&self) -> Option<bool> {
+        match self {
+            Self::Not(inner) => inner.settled().map(|answer| !answer),
+            Self::Never => Some(false),
+            _ => None,
+        }
     }
 
     fn holds(&self, event: &Event) -> bool {
@@ -11945,33 +12025,57 @@ fn scale_marker(script: &str) -> Option<&'static str> {
 }
 
 /// `ctx.<target> = ctx.<source> * params.<name>`, or `ctx.<f> *= params.<name>`
-///
-/// Source and target are usually the same field, but not always: cloudfront
-/// scales `_tmp.time_taken` INTO `event.duration`, and reading the last path
-/// before the multiply as both wrote the result back over the source and left
-/// `event.duration` unset on 13 events.
-fn try_scale(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(marker) = scale_marker(script) else {
-        return false;
-    };
-    let Some((head, _)) = script.split_once(marker) else {
-        return false;
-    };
-    let Some(source) = crate::common::painless_path(head) else {
-        return false;
-    };
-    // The assignment that owns the multiply. Without one the script scales in
-    // place, which is azure's spelling and the compound form's only one.
-    let path = crate::common::last_assignment(head)
-        .and_then(|at| crate::common::painless_path(&head[..at]))
-        .unwrap_or_else(|| source.clone());
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ScaleByParam {
+    /// Usually the target too, but not always: cloudfront scales
+    /// `_tmp.time_taken` INTO `event.duration`, and reading the last path before
+    /// the multiply as both wrote the result back over the source and left
+    /// `event.duration` unset on 13 events.
+    source: String,
+    target: String,
+    /// The params entry holding the factor.
+    factor: String,
+    /// `Math.round(<field> * params.<name>)`.
+    rounded: bool,
+    end: Option<ScaledEnd>,
+}
 
-    let Some(factor) = params_ref(script, params, marker).and_then(Value::as_f64) else {
+/// The end instant the same script often derives from the scaled duration:
+/// `ctx.<target> = ZonedDateTime.parse(<start>).plusNanos(nanos)`
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct ScaledEnd {
+    start: String,
+    target: String,
+}
+
+/// Read both fields, the factor's name and the end instant, if there is one.
+fn parse_scale(script: &str) -> Option<ScaleByParam> {
+    use crate::common::{last_assignment, painless_path};
+
+    let marker = scale_marker(script)?;
+    let (head, _) = script.split_once(marker)?;
+    let source = painless_path(head)?;
+    Some(ScaleByParam {
+        // The assignment that owns the multiply. Without one the script scales
+        // in place, which is azure's spelling and the compound form's only one.
+        target: last_assignment(head)
+            .and_then(|at| painless_path(&head[..at]))
+            .unwrap_or_else(|| source.clone()),
+        source,
+        factor: params_name(script, marker)?.to_owned(),
+        rounded: script.contains("Math.round("),
+        end: parse_scaled_end(script),
+    })
+}
+
+/// Scale the field by the named factor.
+fn run_scale(event: &mut Event, pattern: &ScaleByParam, params: &Map<String, Value>) -> bool {
+    let Some(factor) = params.get(&pattern.factor).and_then(Value::as_f64) else {
         return false;
     };
     // The vendor wraps the read in `Float.parseFloat` where the field is text,
     // so a numeric string counts as a number here too.
-    let Some(current) = event.get(&source).and_then(|held| {
+    let Some(current) = event.get(&pattern.source).and_then(|held| {
         held.as_f64()
             .or_else(|| held.as_str().and_then(|text| text.trim().parse().ok()))
     }) else {
@@ -11979,68 +12083,60 @@ fn try_scale(event: &mut Event, script: &str, params: &Map<String, Value>) -> bo
     };
 
     let scaled = current * factor;
-    // `Math.round(<field> * params.<name>)`, which ten sources spell over
-    // `event.duration` -- zeek's connection stream scales 0.10412883758544922
-    // seconds to the 104128838 Elasticsearch writes, on 8 of its 18 events.
-    // Java rounds a half TOWARDS positive infinity, which `f64::round` does not
-    // do for a negative operand.
-    if script.contains("Math.round(") {
+    // Ten sources round `event.duration` -- zeek's connection stream scales
+    // 0.10412883758544922 seconds to the 104128838 Elasticsearch writes, on 8 of
+    // its 18 events. Java rounds a half TOWARDS positive infinity, which
+    // `f64::round` does not do for a negative operand.
+    if pattern.rounded {
         #[allow(clippy::cast_possible_truncation)]
-        let _ = event.set(&path, (scaled + 0.5).floor() as i64);
+        let _ = event.set(&pattern.target, (scaled + 0.5).floor() as i64);
     } else if scaled.fract() == 0.0 && scaled.abs() < 9.007_199_254_740_992e15 {
         // Whole results stay integers: a duration in nanoseconds is not a float.
         #[allow(clippy::cast_possible_truncation)]
-        let _ = event.set(&path, scaled as i64);
+        let _ = event.set(&pattern.target, scaled as i64);
     } else {
-        let _ = event.set(&path, scaled);
+        let _ = event.set(&pattern.target, scaled);
     }
 
-    // The same script often derives an end instant from the scaled duration.
     #[allow(clippy::cast_possible_truncation)]
-    if script.contains(".plusNanos(") {
-        add_nanos(event, script, scaled as i64);
+    if let Some(end) = &pattern.end {
+        add_nanos(event, end, scaled as i64);
     }
     true
 }
 
-/// `ctx.<target> = ZonedDateTime.parse(<start>).plusNanos(nanos)`
-///
-/// The start instant is a ctx field bound to a local earlier in the script.
-fn add_nanos(event: &mut Event, script: &str, nanos: i64) {
-    use crate::common::painless_path;
+/// Read the start instant's field, bound to a local earlier in the script, and
+/// the path the end lands on.
+fn parse_scaled_end(script: &str) -> Option<ScaledEnd> {
+    use crate::common::{ctx_path_bound_to, painless_path};
 
-    use crate::common::ctx_path_bound_to;
-
-    let Some((head, _)) = script.split_once(".plusNanos(") else {
-        return;
-    };
-    // `parse(<local>)`, where the local was bound to a ctx path earlier.
-    let Some(source) = head
-        .rsplit_once("parse(")
-        .map(|(_, name)| name.trim_end_matches(')').trim())
-        .and_then(|name| ctx_path_bound_to(script, name).or_else(|| painless_path(name)))
-    else {
-        return;
-    };
+    let (head, _) = script.split_once(".plusNanos(")?;
+    let (_, name) = head.rsplit_once("parse(")?;
+    let name = name.trim_end_matches(')').trim();
+    let start = ctx_path_bound_to(script, name).or_else(|| painless_path(name))?;
     // The assignment target is whatever sits left of the `=` on this line.
-    let Some(target) = head
-        .rsplit_once('=')
-        .and_then(|(lhs, _)| painless_path(lhs))
-    else {
-        return;
-    };
-    let Some(start) = event.get_as_string(&source) else {
+    let (lhs, _) = head.rsplit_once('=')?;
+    Some(ScaledEnd {
+        start,
+        target: painless_path(lhs)?,
+    })
+}
+
+/// Write the start instant moved on by `nanos`.
+fn add_nanos(event: &mut Event, end: &ScaledEnd, nanos: i64) {
+    let Some(start) = event.get_as_string(&end.start) else {
         return;
     };
     let Ok(start) = chrono::DateTime::parse_from_rfc3339(&start) else {
         return;
     };
 
-    let end = start + chrono::TimeDelta::nanoseconds(nanos);
+    let instant = start + chrono::TimeDelta::nanoseconds(nanos);
     let _ = event.set(
-        &target,
+        &end.target,
         Value::String(
-            end.with_timezone(&chrono::Utc)
+            instant
+                .with_timezone(&chrono::Utc)
                 .format("%Y-%m-%dT%H:%M:%S%.3f%:z")
                 .to_string(),
         ),
@@ -12157,17 +12253,15 @@ fn opening_literal(script: &str, anchor: &str) -> Option<(char, String)> {
     })
 }
 
-/// Resolve the expression inside `params.get(...)` to a table key.
-///
-/// It is either a `ctx.` path written inline or a `def` bound to one earlier in
-/// the script, and either may be case-folded before the lookup.
-fn resolve_key(event: &Event, script: &str, expr: &str) -> Option<String> {
-    let (path, fold) = lookup_key_path(script, expr)?;
-    let value = event.get_as_string(&path)?;
-    Some(fold.apply(&value))
+/// Read a lookup key off the event, folded the way the script folds it.
+fn resolve_key(event: &Event, (path, fold): &(String, Fold)) -> Option<String> {
+    event.get_as_string(path).map(|value| fold.apply(&value))
 }
 
 /// The `ctx.` path a lookup key expression names, and the fold applied to it.
+///
+/// It is either a `ctx.` path written inline or a `def` bound to one earlier in
+/// the script, and either may be case-folded before the lookup.
 ///
 /// Constant for a given script, so a caller that resolves once keeps this out
 /// of the per-event path.
@@ -12227,11 +12321,6 @@ fn params_name<'a>(script: &'a str, prefix: &str) -> Option<&'a str> {
         .find(|c: char| !c.is_alphanumeric() && c != '_')
         .unwrap_or(tail.len());
     Some(&tail[..end])
-}
-
-/// The params entry a `params.<name>` reference names, given its lead-in text.
-fn params_ref<'a>(script: &str, params: &'a Map<String, Value>, prefix: &str) -> Option<&'a Value> {
-    params.get(params_name(script, prefix)?)
 }
 
 /// The dotted `ctx.` path that immediately precedes `marker`.
@@ -12461,15 +12550,3 @@ pub(crate) fn pointer_mut<'a>(event: &'a mut Event, path: &str) -> Option<&'a mu
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #[path = "params_tests.rs"]
 mod tests;
-
-impl ParamsPattern {
-    /// Whether this pattern's runner reads the script text on every call, so a
-    /// generated site must still carry it.
-    #[must_use]
-    pub(crate) fn reads_text(&self) -> bool {
-        matches!(
-            self,
-            Self::LookupColumns | Self::LookupMerge(..) | Self::Scale
-        )
-    }
-}

@@ -1288,8 +1288,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e9a7a4c39ba77bfb0c639b0bb1b0c527223ccc0ef80aae31df25a69368449f28",
-                r#"{"params":null,"known":["ConcatMessage"]}"#,
-                r#"def operation = ctx.event?.action ?: ''; def user = ctx.user?.id ?: ''; def subject = ctx.o365audit?.ExchangeMetaData?.Subject ?: ctx.email?.subject ?: '';\nif (operation.isEmpty() && user.isEmpty() && subject.isEmpty()) {\n  ctx.message = \"Office365 Alert\";\n} else {\n  ctx.message = \"Office365 Alert: \" + operation + \" detected in email sent by \" + user + \" with subject '\" + subject + \"'\";\n}\n"#
+                r#"{"params":null,"known":[{"ConcatMessage":{"target":"message","fallback":"Office365 Alert","locals":{"operation":["event.action"],"subject":["o365audit.ExchangeMetaData.Subject","email.subject"],"user":["user.id"]},"parts":[{"Literal":"Office365 Alert: "},{"Local":"operation"},{"Literal":" detected in email sent by "},{"Local":"user"},{"Literal":" with subject '"},{"Local":"subject"},{"Literal":"'"}]}}]}"#
             ),
         )?;
     }

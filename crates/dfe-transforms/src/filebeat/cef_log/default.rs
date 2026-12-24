@@ -440,8 +440,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "96edef86e2e9f865eef538d03740b1c7fd5d72e2c461a781854fb365640a5dd8",
-                            r#"{"params":"Scale","known":[]}"#,
-                            r#"def duration = ctx.event?.duration;\nif (duration == null) return;\nctx.event.duration = Long.parseLong(duration) * params.second_to_nanos;\n"#
+                            r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"second_to_nanos","rounded":false,"end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"second_to_nanos\":1000000000}"),
                     )?;

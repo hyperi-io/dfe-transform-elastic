@@ -20486,7 +20486,7 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 event,
                 compiled_painless!(
                     "cc60b41239ff4d226b7ee401d0459e1f1859e18b9a79c40da99c7f05c941d810",
-                    r#"{"params":"Scale","known":[]}"#
+                    r#"{"params":{"Scale":{"source":"ses.duration","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
                 ),
                 cached_params!("{\"S_TO_NS\":1000000000}"),
             )?;
@@ -114498,7 +114498,7 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 event,
                 compiled_painless!(
                     "ee89a887f9108abc79ce8ea538ca7fa2d3ed07dbff24bfa2b142966bba018e74",
-                    r#"{"params":"Scale","known":[]}"#
+                    r#"{"params":{"Scale":{"source":"ses.event_duration","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
                 ),
                 cached_params!("{\"S_TO_NS\":1000000}"),
             )?;

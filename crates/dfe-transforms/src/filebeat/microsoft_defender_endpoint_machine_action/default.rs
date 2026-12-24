@@ -115,8 +115,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "a3a15732e31c88ae1d28285566c593aec169d4864aa08c73744d5e424121b26b",
-                        r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false}},"known":[]}"#,
-                        r#"if (params.get(ctx.microsoft_defender_endpoint.machine_action.type) == null) {\n  return;\n} params.get(ctx.microsoft_defender_endpoint.machine_action.type).forEach((k, v) -> {\n  ctx.event[k] = v\n});"#
+                        r#"{"params":{"LookupMerge":{"literals":{"statements":[{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false},"keys":[["microsoft_defender_endpoint.machine_action.type","None"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"RunAntiVirusScan\":{\"type\":[\"info\"]},\"Offboard\":{\"type\":[\"info\"]},\"LiveResponse\":{\"type\":[\"info\"]},\"CollectInvestigationPackage\":{\"type\":[\"info\"]},\"Isolate\":{\"category\":[\"network\"],\"type\":[\"end\"]},\"Unisolate\":{\"category\":[\"network\"],\"type\":[\"start\"]},\"StopAndQuarantineFile\":{\"category\":[\"file\"],\"type\":[\"deletion\"]},\"RestrictCodeExecution\":{\"category\":[\"package\"],\"type\":[\"access\"]},\"UnrestrictCodeExecution\":{\"category\":[\"package\"],\"type\":[\"access\"]}}"
