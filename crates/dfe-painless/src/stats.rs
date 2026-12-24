@@ -11,8 +11,7 @@
 //!
 //! Two tiers, so production pays for the first only:
 //!
-//! - **Counters** are a per-thread [`Tally`], published when they are read.
-//!   Always on.
+//! - **Counters** are two atomics, incremented on every call. Always on.
 //! - **The catalogue** records which distinct scripts were skipped, and is off
 //!   unless [`enable_catalogue`] is called. It takes a lock, so it is for
 //!   tests and analysis, never the hot path.
@@ -21,19 +20,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{OnceLock, RwLock};
 
-use dfe_core::tally::Tally;
-
-/// The slot of a script that ran, in the totals and in [`Reach`].
-const RAN: usize = 0;
-/// The slot of a script that was skipped.
-const SKIPPED: usize = 1;
-
-static TOTALS: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
-
-thread_local! {
-    static PENDING: Tally<2> = const { Tally::new(&TOTALS) };
-}
-
+static HANDLED: AtomicU64 = AtomicU64::new(0);
+static UNHANDLED: AtomicU64 = AtomicU64::new(0);
 static CATALOGUE_ON: AtomicBool = AtomicBool::new(false);
 
 /// How many characters of a key identify it in the catalogue.
@@ -53,21 +41,22 @@ fn catalogue_store() -> &'static RwLock<Reach> {
 
 /// Record that a script was recognised and run.
 pub fn record_handled(script: &str) {
-    tally(script, RAN);
+    HANDLED.fetch_add(1, Ordering::Relaxed);
+    tally(script, 0);
 }
 
 /// Record that a script was skipped because nothing recognised it.
 pub fn record_unhandled(script: &str) {
-    tally(script, SKIPPED);
+    UNHANDLED.fetch_add(1, Ordering::Relaxed);
+    tally(script, 1);
 }
 
-/// Count one outcome for a script, in slot [`RAN`] or [`SKIPPED`].
+/// Count one outcome for a script: slot 0 ran, slot 1 was skipped.
 ///
 /// Both outcomes are recorded because a skip count alone cannot tell a pattern
 /// that NEVER applies from one that declines on the events missing its source
 /// field. Only the first is a defect, and the difference is the ratio.
 fn tally(script: &str, slot: usize) {
-    PENDING.with(|pending| pending.bump(slot));
     // A relaxed bool read is the whole cost when the catalogue is off, which
     // is the production case.
     if !CATALOGUE_ON.load(Ordering::Relaxed) {
@@ -80,17 +69,15 @@ fn tally(script: &str, slot: usize) {
 }
 
 /// Scripts recognised and run since the last [`reset`].
-///
-/// Another live thread's scripts count once that thread reads or exits.
 #[must_use]
 pub fn handled() -> u64 {
-    PENDING.with(Tally::totals)[RAN]
+    HANDLED.load(Ordering::Relaxed)
 }
 
-/// Scripts skipped since the last [`reset`], published as [`handled`] is.
+/// Scripts skipped since the last [`reset`].
 #[must_use]
 pub fn unhandled() -> u64 {
-    PENDING.with(Tally::totals)[SKIPPED]
+    UNHANDLED.load(Ordering::Relaxed)
 }
 
 /// Every script the runtime saw, handled or not.
@@ -154,7 +141,8 @@ pub fn reach() -> Vec<(String, u64, u64)> {
 
 /// Clear the counters and the catalogue.
 pub fn reset() {
-    PENDING.with(Tally::reset);
+    HANDLED.store(0, Ordering::Relaxed);
+    UNHANDLED.store(0, Ordering::Relaxed);
     if let Ok(mut store) = catalogue_store().write() {
         store.clear();
     }

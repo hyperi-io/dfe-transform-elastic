@@ -1,3 +1,4 @@
+# uap-core v0.18.0, changed: one device rule and its comments removed.
 user_agent_parsers:
   #### SPECIAL CASES TOP ####
 

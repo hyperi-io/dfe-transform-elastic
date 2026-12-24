@@ -35,37 +35,14 @@
 
 use std::net::IpAddr;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use arc_swap::{ArcSwap, Guard};
-use dfe_core::tally::Tally;
 use tracing::{debug, info, warn};
 
 use super::geoip::GeoIpEnrichment;
-use super::geoip_cache::{Cache, Database, Fields, no_fields};
-
-/// The slot of a lookup the cache answered.
-const HIT: usize = 0;
-/// The slot of a lookup that reached a database.
-const MISS: usize = 1;
-
-static LOOKUPS: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
-
-thread_local! {
-    static PENDING: Tally<2> = const { Tally::new(&LOOKUPS) };
-}
-
-/// What the cache has done for the process, and what it holds now.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Stats {
-    /// Lookups answered from the cache.
-    pub hits: u64,
-    /// Lookups that reached a database.
-    pub misses: u64,
-    /// Entries currently held.
-    pub size: usize,
-}
+use super::geoip_cache::{Cache, Database, Fields, Stats, no_fields};
 
 /// Global enrichers -- one per database type, and the cache in front of them.
 ///
@@ -106,7 +83,10 @@ fn current() -> Guard<Arc<GlobalGeoIp>> {
 }
 
 /// Serve every lookup that starts after this from `global`.
-fn publish(global: GlobalGeoIp) {
+fn publish(mut global: GlobalGeoIp) {
+    if let Some(holder) = GLOBAL_GEOIP.get() {
+        global.cache.share_counts(&holder.load().cache);
+    }
     let global = Arc::new(global);
     GLOBAL_GEOIP
         .get_or_init(|| ArcSwap::new(Arc::clone(&global)))
@@ -173,17 +153,9 @@ pub fn enabled() -> bool {
 
 /// Cache hits and misses since the process started, and the size of the cache
 /// now in effect.
-///
-/// The calling thread's lookups are always in the counts, and another live
-/// thread's once it calls this or exits.
 #[must_use]
 pub fn cache_stats() -> Stats {
-    let [hits, misses] = PENDING.with(Tally::totals);
-    Stats {
-        hits,
-        misses,
-        size: current().cache.size(),
-    }
+    current().cache.stats()
 }
 
 /// Initialise the global `GeoIP` enricher.
@@ -318,9 +290,7 @@ pub fn geoip_lookup(db_name: &str, ip: &str) -> Fields {
     }
 
     let database = database_for(db_name);
-    let cached = global.cache.get(database, address);
-    PENDING.with(|pending| pending.bump(if cached.is_some() { HIT } else { MISS }));
-    if let Some(cached) = cached {
+    if let Some(cached) = global.cache.get(database, address) {
         return cached;
     }
 

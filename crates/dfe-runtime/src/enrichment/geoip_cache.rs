@@ -30,6 +30,7 @@
 
 use std::collections::HashMap;
 use std::net::IpAddr;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -73,10 +74,29 @@ struct Entry {
     stored_at: u64,
 }
 
+/// Hits, misses and current size.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Stats {
+    /// Lookups answered from the cache.
+    pub hits: u64,
+    /// Lookups that reached a database.
+    pub misses: u64,
+    /// Entries currently held.
+    pub size: usize,
+}
+
+/// Lookups counted since the process started.
+#[derive(Debug, Default)]
+struct Counts {
+    hits: AtomicU64,
+    misses: AtomicU64,
+}
+
 /// A bounded cache of lookup results.
 pub struct Cache {
     entries: RwLock<HashMap<(Database, IpAddr), Entry>>,
     capacity: usize,
+    counts: Arc<Counts>,
 }
 
 impl Default for Cache {
@@ -92,7 +112,13 @@ impl Cache {
         Self {
             entries: RwLock::new(HashMap::with_capacity(1024)),
             capacity: capacity.max(1),
+            counts: Arc::default(),
         }
+    }
+
+    /// Go on counting where `previous` is, and with it while both are in use.
+    pub fn share_counts(&mut self, previous: &Self) {
+        self.counts = Arc::clone(&previous.counts);
     }
 
     /// The cached fields for `ip` in `database`, if any.
@@ -102,10 +128,17 @@ impl Cache {
     /// back.
     #[must_use]
     pub fn get(&self, database: Database, ip: IpAddr) -> Option<Fields> {
-        self.entries
+        let hit = self
+            .entries
             .read()
             .get(&(database, ip))
-            .map(|entry| Arc::clone(&entry.fields))
+            .map(|entry| Arc::clone(&entry.fields));
+        if hit.is_some() {
+            self.counts.hits.fetch_add(1, Ordering::Relaxed);
+        } else {
+            self.counts.misses.fetch_add(1, Ordering::Relaxed);
+        }
+        hit
     }
 
     /// Store `fields` for `ip`, evicting the oldest entries if full.
@@ -130,10 +163,15 @@ impl Cache {
         );
     }
 
-    /// Entries currently held.
+    /// Hits, misses and current size.
     #[must_use]
-    pub fn size(&self) -> usize {
-        self.entries.read().len()
+    pub fn stats(&self) -> Stats {
+        let size = self.entries.read().len();
+        Stats {
+            hits: self.counts.hits.load(Ordering::Relaxed),
+            misses: self.counts.misses.load(Ordering::Relaxed),
+            size,
+        }
     }
 }
 
@@ -193,7 +231,10 @@ mod tests {
             Some(fields("US"))
         );
 
-        assert_eq!(cache.size(), 1);
+        let stats = cache.stats();
+        assert_eq!(stats.misses, 1);
+        assert_eq!(stats.hits, 1);
+        assert_eq!(stats.size, 1);
     }
 
     /// The two databases answer differently for the same address, so the
@@ -233,6 +274,7 @@ mod tests {
             cache.get(Database::City, addr("203.0.113.1")),
             Some(no_fields())
         );
+        assert_eq!(cache.stats().hits, 1);
     }
 
     /// A hit hands back a HANDLE, not a copy. A second hit that allocated a
@@ -259,7 +301,11 @@ mod tests {
             );
         }
 
-        assert!(cache.size() <= 8, "size {} exceeded capacity", cache.size());
+        assert!(
+            cache.stats().size <= 8,
+            "size {} exceeded capacity",
+            cache.stats().size
+        );
     }
 
     /// Eviction drops the oldest first, so a recently stored entry survives a
@@ -296,7 +342,7 @@ mod tests {
                     fields("AU"),
                 );
             }
-            let size = cache.size();
+            let size = cache.stats().size;
             assert!(
                 size <= capacity.max(1),
                 "capacity {capacity} held {size} entries"
