@@ -1,0 +1,1 @@
+Deny inbound tcp connection denied from 192.0.2.1/443 to 198.51.100.2/55000 flags SYN on interface outside

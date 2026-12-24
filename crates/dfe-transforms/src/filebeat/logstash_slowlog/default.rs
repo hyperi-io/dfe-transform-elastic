@@ -167,8 +167,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "7febd4bde0d6b001e02802bc480cf2092da8c81019b6e3475ef4cd9a522b9642",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"log.level","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[[{"ListContains":{"members":["ERROR","FATAL"],"argument":{"Field":"log.level"}}}]],"then":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["error"]}}}}],"alt":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["info"]}}}}]}}],"alt":[]}}],"whole":true}}]}"#,
-                        r#"def errorLevels = [\"ERROR\", \"FATAL\"]; if (ctx?.log?.level != null) {\n  if (errorLevels.contains(ctx.log.level)) {\n    ctx.event.type = [\"error\"];\n  } else {\n    ctx.event.type = [\"info\"];\n  }\n}"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"log.level","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[[{"ListContains":{"members":["ERROR","FATAL"],"argument":{"Field":"log.level"}}}]],"then":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["error"]}}}}],"alt":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["info"]}}}}]}}],"alt":[]}}],"whole":true},"fallback":null}}]}"#
                     ),
                 )?;
                 // End nested pipeline: "pipeline-plaintext"
@@ -237,8 +236,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "7febd4bde0d6b001e02802bc480cf2092da8c81019b6e3475ef4cd9a522b9642",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"log.level","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[[{"ListContains":{"members":["ERROR","FATAL"],"argument":{"Field":"log.level"}}}]],"then":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["error"]}}}}],"alt":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["info"]}}}}]}}],"alt":[]}}],"whole":true}}]}"#,
-                        r#"def errorLevels = [\"ERROR\", \"FATAL\"]; if (ctx?.log?.level != null) {\n  if (errorLevels.contains(ctx.log.level)) {\n    ctx.event.type = [\"error\"];\n  } else {\n    ctx.event.type = [\"info\"];\n  }\n}"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"log.level","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[[{"ListContains":{"members":["ERROR","FATAL"],"argument":{"Field":"log.level"}}}]],"then":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["error"]}}}}],"alt":[{"Literal":{"Set":{"path":"event.type","value":{"Literal":["info"]}}}}]}}],"alt":[]}}],"whole":true},"fallback":null}}]}"#
                     ),
                 )?;
                 // End nested pipeline: "pipeline-json"

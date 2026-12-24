@@ -835,8 +835,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "0b8b6e9692f53d54bf9af7800eaa5ceed201fc9d3afadf92b7a4625560a4af30",
-                            r#"{"params":"IndexedLookup","known":[]}"#,
-                            r#"def StateID = Integer.parseInt(ctx.ses.incident.state_id);\nif (StateID >= 0 && StateID < params.State.length) {\n  ctx.ses.incident.put('state', params['State'][StateID]);\n}"#
+                            r#"{"params":{"IndexedLookup":{"table":"State","index":"ses.incident.state_id","offset":0,"target":"ses.incident.state"}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"State\":[\"Unknown\",\"New\",\"In Progress\",\"On Hold\",\"Resolved\",\"Closed\"]}"
@@ -883,8 +882,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "726ca6c7cbf6c7a673f18d25dd85f26af9cf6b028ebe43219375e11b6f899dbb",
-                            r#"{"params":"IndexedLookup","known":[]}"#,
-                            r#"def PriorityID = Integer.parseInt(ctx.ses.incident.priority_id);\nif (PriorityID >= 0 && PriorityID < params.Priority.length) {\n  ctx.ses.incident.put('priority', params['Priority'][PriorityID]);\n}"#
+                            r#"{"params":{"IndexedLookup":{"table":"Priority","index":"ses.incident.priority_id","offset":0,"target":"ses.incident.priority"}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"Priority\":[\"Unknown\",\"Informational\",\"Normal\",\"High\",\"Critical\"]}"
@@ -931,7 +929,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "d4d8580b8bd84d6add154d40efe4f4f1db4694a398f2232553c0487252de8b4b",
-                            r#"{"params":"IndexedLookup","known":[]}"#
+                            r#"{"params":{"IndexedLookup":{"table":"Resolution","index":"ses.incident.resolution_id","offset":0,"target":"ses.incident.resolution"}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"Resolution\":[\"Insufficient data\",\"Security risk\",\"False positive\",\"Managed externally\",\"Benign\",\"Test\"]}"

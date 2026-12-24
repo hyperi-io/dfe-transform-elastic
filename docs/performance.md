@@ -66,6 +66,16 @@ The arms run on one thread with no runtime. Outside every arm: the Kafka consume
 
 W1 path files: `src/pipeline.rs`, `src/envelope.rs`, `src/registry.rs` (the Cisco IOS transform and its intake) and `crates/dfe-runtime` and `crates/dfe-transforms` under it.
 
+W2 is B = 100 User-Agent strings through `enrichment::user_agent::parse`, cycled from 4 lines (`benches/instr/fixtures/w2/user_agents.txt`). The arms don't nest.
+
+| Arm | Adds | Path | N | B | Unit | Instructions a batch | CPU time | Revision | Fixture fingerprint | Standing | Cold | Runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `control_copy_uas_b100` | A copy of each string, the drift check no parser change touches | control | 10,000 | 100 | batch | - | - | - | - | none | no | none |
+| `ua_hit_batch_b100` | Each string answered from the cache | seen string | 3,000 | 100 | batch | - | - | - | - | none | no | none |
+| `ua_miss_batch_b100` | Each string read by the rules and kept | unseen string | 300 | 100 | batch | - | - | - | - | none | no | none |
+
+W2 path files: `crates/dfe-runtime/src/enrichment/user_agent.rs` and its rule table.
+
 ## Hot path
 
 What the hot path is built from: SIMD byte search, borrowed values, reused buffers, the release profile and the libraries underneath, plus where the benchmarks live. The parts are in [architecture.md](architecture.md), and how grok runs is [parsers.md](parsers.md).
@@ -90,7 +100,7 @@ The benchmarks are Criterion, except `instr`, which counts instructions under Gu
 |---|---|
 | root | `detect.rs`, `envelope.rs`, `original.rs`, `instr` (above) |
 | `dfe-core` | `codec.rs`, `date_formats.rs`, `event.rs`, `hashing.rs` |
-| `dfe-runtime` | `convert.rs`, `grok.rs`, `geoip.rs`, `json_parse.rs` |
+| `dfe-runtime` | `convert.rs`, `geoip.rs`, `grok.rs`, `json_parse.rs`, `user_agent.rs` |
 | `dfe-transforms` | `transforms.rs`, `allocations.rs` |
 
 ## Key dependencies
@@ -105,7 +115,7 @@ The libraries the hot path is built on. `Cargo.toml` has the version ranges and 
 | `simd-json` | Dev-only in `dfe-runtime`, for the bench that demoted it |
 | `scalo` | The service's runtime, listed below |
 | `memchr` | SIMD byte search (`src/pipeline.rs`, `src/detect/verify.rs`) |
-| `regex` | User agent rules, Painless matchers, some patterns |
+| `regex` | Painless matchers, and patterns grippo's Java dialect rejects |
 | `scalo::grippo` | Grok and the parsing functions, listed below |
 | `parking_lot` | The GeoIP cache lock, listed below |
 | `chrono` | Timestamp handling |

@@ -14,7 +14,10 @@
 // A test asserts by panicking; the workspace lints ban that in library code.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use dfe_runtime::syslog_pri;
+#[path = "support/receiver_syslog.rs"]
+mod receiver;
+
+use dfe_transform_elastic::detect::{Detector, detectable};
 use dfe_transform_elastic::envelope::{self, Delivery, Envelope};
 use dfe_transform_elastic::pipeline::transform_batch_with;
 use dfe_transform_elastic::registry;
@@ -78,15 +81,16 @@ const PANW_BODY: &str = "1,2026/03/03 10:30:00,001801000000,TRAFFIC,end,2049,\
 untrust,ethernet1/1,ethernet1/2,fwd,2026/03/03 10:30:00,12345,1,443,54321,0,0,\
 0x0,tcp,allow,1024,512,512,4,2026/03/03 10:29:00,10,any,0,987654,0x0,AU,US,0,2,2";
 
+/// What dfe-receiver delivers for `body` behind a plain header.
 fn receiver_syslog(body: &str) -> Value {
-    json!({
-        "message": body,
-        "facility": "local0",
-        "severity": "info",
-        "timestamp": "2026-03-03T10:30:00+11:00",
-        "hostname": "fw01",
-        "_source": "syslog"
-    })
+    receiver::record(&format!("<134>2026-03-03T10:30:00+11:00 fw01 {body}"))
+}
+
+/// What dfe-receiver delivers for `line` with raw capture on.
+fn receiver_with_raw(line: &str) -> Value {
+    let mut event = receiver::record(line);
+    event["_raw"] = json!(line);
+    event
 }
 
 /// panw takes the body straight, so the receiver's JSON and a Beats event
@@ -176,27 +180,276 @@ fn the_variant_id_survives_a_whole_transform() {
     assert_eq!(out.get("_source").and_then(Value::as_str), Some("syslog"));
 }
 
-/// A `syslog_loose` stand-in for what dfe-receiver delivers for `line` once a
-/// routing rule has relabelled `_source`, with no `_raw`: the tagless PAN-OS
-/// line split at its first space, so `appname` holds the first CSV field.
-/// dfe-receiver's own RFC 3164 parser keeps that field in `message`.
-fn relabelled_panw_delivery(label: &str) -> Value {
-    let line = format!("<134>Mar  3 10:30:00 fw01 {PANW_BODY}");
-    let m = syslog_loose::parse_message(&line, syslog_loose::Variant::Either);
-    json!({
-        "message": m.msg,
-        "hostname": m.hostname,
-        "appname": m.appname,
-        "facility": "local0",
-        "severity": "info",
-        "timestamp": "2026-03-03T10:30:00+11:00",
-        "_source": label,
-    })
+/// What dfe-receiver delivers for `line` once a routing rule has relabelled `_source`.
+fn receiver_delivery(line: &str, label: &str) -> Value {
+    let mut event = receiver::record(line);
+    event["_source"] = json!(label);
+    event
 }
 
-/// A routing rule turns `_source: "syslog"` into the catalogue label, and the
-/// receiver's split of a tagless line puts the first CSV field in `appname`.
-/// The panw CSV must still parse, and the label must still reach the loader.
+/// The expected records are what dfe-receiver v1.15.75-rc.1's `syslog_to_json` returns for each line,
+/// with raw capture off.
+#[test]
+fn a_syslog_line_is_delivered_as_dfe_receiver_splits_it() {
+    let rows = [
+        (
+            // A tagless line's first word stays in the message.
+            "<189>2026-03-03T10:30:00+11:00 fw01 date=2016-08-05 time=10:00:00",
+            json!({
+                "message": "date=2016-08-05 time=10:00:00",
+                "facility": "local7",
+                "severity": "notice",
+                "timestamp": "2026-03-03T10:30:00+11:00",
+                "hostname": "fw01",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<189>2026-03-03T10:30:00+11:00 host tag: x",
+            json!({
+                "message": "x",
+                "facility": "local7",
+                "severity": "notice",
+                "timestamp": "2026-03-03T10:30:00+11:00",
+                "hostname": "host",
+                "appname": "tag",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<189>Mar  3 2026 10:30:00 host : %ASA-6-302013: x",
+            json!({
+                "message": ": %ASA-6-302013: x",
+                "facility": "local7",
+                "severity": "notice",
+                "timestamp": "2026-03-03T10:30:00+00:00",
+                "hostname": "host",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<189>2026 Mar  3 10:30:00 AEST: %X-1-Y: z",
+            json!({
+                "message": "2026 Mar  3 10:30:00 AEST: %X-1-Y: z",
+                "facility": "local7",
+                "severity": "notice",
+                "_source": "syslog",
+            }),
+        ),
+        (
+            r#"<134>1 2026-03-03T10:30:00.5+10:00 web01 app 1234 ID47 [a@1 x="1" x="2"] body"#,
+            json!({
+                "message": "body",
+                "facility": "local0",
+                "severity": "info",
+                "timestamp": "2026-03-03T10:30:00.500+10:00",
+                "hostname": "web01",
+                "appname": "app",
+                "procid": "1234",
+                "msgid": "ID47",
+                "structured_data": [{"id": "a@1", "params": {"x": "2"}}],
+                "_source": "syslog",
+            }),
+        ),
+        (
+            "<999>Oct 26 16:27:11 h x",
+            json!({ "message": "<999>Oct 26 16:27:11 h x", "_source": "syslog" }),
+        ),
+    ];
+    for (line, record) in rows {
+        assert_eq!(receiver_delivery(line, "syslog"), record, "{line}");
+    }
+}
+
+/// The split drops a run of spaces and the `: ` after a tag, and both detection and the grok have to
+/// read what is left. The lines are made up in each product's format.
+#[test]
+fn a_line_the_split_shortened_is_still_detected_and_parsed() {
+    const ARISTA: &str = "filebeat.arista_ngfw_log.default";
+    const ESA: &str = "filebeat.cisco_secure_email_gateway_log.default";
+    // Each row names fields the transform writes, which both routes have to agree on.
+    let esa: &[&str] = &["/cisco_secure_email_gateway"];
+    let rows: [(&str, &[&str], &str); 4] = [
+        (
+            ARISTA,
+            &["/source/ip", "/user/name"],
+            r#"<174>May 24 13:09:53 INFO  uvm[0]:  {"timeStamp":"2023-05-24 13:09:53.477","login":"ops","clientAddress":"192.0.2.10","class":"class com.untangle.uvm.event.AdminLoginEvent","local":false,"succeeded":true}"#,
+        ),
+        (
+            ESA,
+            esa,
+            "<166>Mar  7 09:15:02 consolidated_event: CEF:0|Cisco|C100V Email Security Virtual Appliance|14.0.2-020|ESA_CONSOLIDATED_LOG_EVENT|Consolidated Log Event|5|deviceExternalId=EXAMPLE-0001 ESAMID=1001 ESADCID=2002 act=DELIVERED",
+        ),
+        (
+            ESA,
+            esa,
+            "<166>Mar  7 09:15:02 amp: Info: File reputation query initiating. File Name = 'sample.txt', MID = 1001, File Size = 12 bytes",
+        ),
+        (
+            ESA,
+            esa,
+            "<166>Mar  7 09:15:02 gui_logs: Info: User admin logged out.",
+        ),
+    ];
+    let detector = Detector::new(&[]).expect("the detector table builds");
+    let mut scratch = String::new();
+    for (source, fields, line) in rows {
+        let record = receiver_delivery(line, "syslog");
+        let detected = detector
+            .detect_event(&dfe_runtime::Event::new(record.clone()), &mut scratch)
+            .map(|i| detectable()[i]);
+        assert_eq!(detected, Some(source), "{line}");
+
+        let received = run(source, Envelope::Receiver, record).expect("an event out");
+        let via_beats =
+            run(source, Envelope::Beats, json!({ "message": line })).expect("an event out");
+        assert_eq!(received.pointer("/error/message"), None, "{line}");
+        for field in fields {
+            assert!(via_beats.pointer(field).is_some(), "{field} of {line}");
+            assert_eq!(
+                received.pointer(field),
+                via_beats.pointer(field),
+                "{field} of {line}"
+            );
+        }
+    }
+}
+
+/// The split takes the header off, and each pipeline still has to read the event it reads off
+/// Beats. The lines are made up in each product's format. The second value names a field the
+/// transform writes.
+#[test]
+fn a_line_the_split_took_apart_parses_as_it_does_off_beats() {
+    let rows: [(&str, &str, &str); 19] = [
+        (
+            "hpe_aruba_cx_log",
+            "/aruba",
+            "2026-03-03T10:30:00.228730-04:00 sw-01 lldpd[2407]: Event|104|LOG_INFO|AMM|1/1|LLDP neighbor aa:bb:cc:00:11:22 added on 1/1/38",
+        ),
+        (
+            "hpe_aruba_cx_log",
+            "/aruba",
+            "<190>1 2026-03-03T10:30:00.994423+00:00 sw-01 tpmd 1234 - - Event|13601|LOG_INFO|||TPM_Sign requested by example was successful",
+        ),
+        (
+            "checkpoint",
+            "/source/ip",
+            r#"<134>1 2026-03-03T10:30:00Z gw-01 CheckPoint 1930 - [action:"Accept"; flags:"444676"; ifdir:"outbound"; ifname:"eth0"; loguid:"{0x1,0x0,0x2,0x3}"; origin:"192.0.2.1"; sequencenum:"1"; version:"5"; dst:"192.0.2.20"; src:"192.0.2.10"; product:"VPN-1 & FireWall-1"]"#,
+        ),
+        (
+            "citrix_adc_log",
+            "/citrix",
+            "Jun 12 23:37:17 <local0.info> 192.0.2.1 CEF:0|Citrix|NetScaler|NS11.0|APPFW|APPFW_STARTURL|6|src=192.0.2.10 spt=47606 method=GET request=http://www.example.com/login.html msg=Disallow Illegal URL. cn1=1 cn2=2 cs1=profile cs2=PPE1 cs3=session cs4=ALERT cs5=2026 act=blocked",
+        ),
+        (
+            "citrix_adc_log",
+            "/citrix",
+            "<173>1 2026-03-03T10:30:00Z NS-01 newsyslog 79382 - - logfile turned over due to size>100K",
+        ),
+        (
+            "citrix_waf_log",
+            "/citrix",
+            "<134>1 2026-03-03T10:30:00Z ns01 APPFW 0-PPE-3 - - CEF:0|Citrix|NetScaler|NS14.1|APPFW|APPFW_STARTURL|6|src=192.0.2.20 spt=27699 method=POST request=https://www.example.com/x msg=Disallow Illegal URL. cn1=1 cn2=2 cs1=prof cs2=PPE3 cs3=sess cs4=ALERT cs5=2026 act=blocked",
+        ),
+        (
+            "juniper_srx_log",
+            "/source/ip",
+            r#"<14>1 2026-03-03T10:30:00.134Z srx-01 RT_FLOW - RT_FLOW_SESSION_CREATE [junos@2636.1.1.1.2.35 source-address="192.0.2.10" source-port="38128" destination-address="192.0.2.20" destination-port="443" service-name="junos-https" protocol-id="6" policy-name="allow" source-zone-name="trust" destination-zone-name="untrust" session-id-32="41"]"#,
+        ),
+        (
+            "juniper_srx_log",
+            "/source/ip",
+            r#"<14> 2026-03-03T10:30:00.657Z vsrx RT_FLOW - APPTRACK_SESSION_CLOSE [reason="TCP CLIENT RST" source-address="192.0.2.10" source-port="38128" destination-address="192.0.2.20" destination-port="443"]"#,
+        ),
+        (
+            "pulse_connect_secure_log",
+            "/pulse_secure",
+            "Oct 19 10:20:40 pcs-node1 1 2026-10-19T10:20:40+02:00 192.0.2.3 PulseSecure: - - - 2026-10-19 10:20:40 - pcs-node1 - [192.0.2.156] System()[] - Connection from IP 192.0.2.156 not authenticated yet (URL=/dana-na/auth/welcome.cgi?p=forced-off)",
+        ),
+        (
+            "pulse_connect_secure_log",
+            "/pulse_secure",
+            "<174>1 2026-01-19T10:19:35+01:00 192.0.2.112 PulseSecure: - - - 2026-01-19 10:19:35 - pcs-name - [192.0.2.156] user(REALM)[ROLE] - Primary authentication successful for user/REALM from 192.0.2.156",
+        ),
+        (
+            "vsphere_log",
+            "/process/name",
+            "<166>1 2026-03-03T10:30:00.341Z esxi-01 Vpxa: info vpxa[7653] [Originator@6876 sub=vpxLro opID=abc] [VpxLRO] -- FINISH task-765876",
+        ),
+        (
+            "fortinet_fortiedr_log",
+            "/fortinet",
+            r"<133>1 2026-03-03T10:30:00.000Z 192.0.2.1 enSilo - - - Organization: Demo;Organization ID: 1;Event ID: 2; Raw Data ID: 3;Device Name: HOST;Operating System: Windows 10; Process Name: svchost.exe;Process Path: \Device\x; Process Type: 64bit;Severity: Critical;Classification: Suspicious;Destination: File Creation;Country: N/A;Autonomous System: N/A; First Seen: 03-Mar-2026, 02:42:18;Last Seen: 03-Mar-2026, 02:42:18;Action: Blocked;Count: 1;Certificate: yes;Rules List: x;Users: u;MAC Address: 00-00-5E-00-53-01;Script: N/A;Script Path: N/A",
+        ),
+        (
+            "pfsense_log",
+            "/process",
+            "<30>1 2026-07-03T23:01:56.547105-05:00 fw.example.com charon 18610 - - 08[CFG]   ppk_required = 0",
+        ),
+        (
+            "cisco_aironet_log",
+            "/event/provider",
+            "<189>31174977: Jun  2 16:03:45: %CLIENT_EXCLUSION_SERVER-5-ADD_TO_EXCLUSIONLIST_REASON_DYNAMIC: Chassis 1 R0/0: wncmgrd: Client MAC: 0200.0000.001c was added to exclusion list associated with AP Name:AP-1, BSSID:MAC: 0200.0000.001d, reason:VLAN failure",
+        ),
+        (
+            "cisco_aironet_log",
+            "/event/provider",
+            "<180>3188044: Jun  2 2026 15:54:02.964 GMT: %CAPWAPAC_SMGR_TRACE_MESSAGE-4-AP_MSG_THRESHOLD: Chassis 2 R0/0: wncd: Warning : Mac: 0200.0000.0016 Session-IP: 192.0.2.1[5268] 192.0.2.2[5246] Capwap messages are queued",
+        ),
+        (
+            "barracuda_waf",
+            "/barracuda",
+            r#"<134>2026-03-20 17:24:08.959 +0100  waf-01 TR 192.0.2.1 443 192.0.2.2 8210 "-" "-" GET TLSv1.2 www.example.com HTTP/1.1 404 791 293 0 3 192.0.2.3 443 0 "-" INTERNAL DEFAULT PROTECTED INVALID /x "-" http://www.example.com/ "-" "Mozilla/5.0" 192.0.2.4 8210 "-" "-" "-" "-" 186ffd5c490-e0b89cc7"#,
+        ),
+        (
+            "fortinet_fortimail_log",
+            "/fortinet_fortimail",
+            r#"<190>date=2026-01-30,time=16:09:16.825,device_id=FEVM00000000,log_id=0300003065,type=spam,subtype=default,pri=information,session_id="q6OL7fsQ",client_name="",client_ip="192.0.2.100",dst_ip="192.0.2.225",from="a@example.com",to="b@example.com",subject="Test",msg="mailfilterd: Starting""#,
+        ),
+        (
+            "cisco_meraki",
+            "/cisco_meraki",
+            "<134>1 1639132852.193892187 AP1 events type=multiple_dhcp_servers_detected  vap='0' original_server_ip='192.0.2.130' original_server_mac='00:00:5E:00:53:01' server_ip='192.0.2.131' server_mac='00:00:5E:00:53:02'",
+        ),
+        (
+            "panw",
+            "/panw",
+            "Mar 25 23:58:57 1,2026/03/25 23:58:57,001122334455,CONFIG,0,0,2026/02/25 00:51:50,192.0.2.10,,set,admin,Web,Succeeded, config shared local-user-database user  example,0,0x0",
+        ),
+    ];
+    for (module, field, line) in rows {
+        let source = if module == "panw" {
+            "filebeat.panw.default".to_owned()
+        } else {
+            format!("filebeat.{module}.default")
+        };
+        let received = run(
+            &source,
+            Envelope::Receiver,
+            receiver_delivery(line, "syslog"),
+        )
+        .unwrap_or_else(|| panic!("{source} split, no event: {line}"));
+        let via_beats = run(&source, Envelope::Beats, json!({ "message": line }))
+            .unwrap_or_else(|| panic!("{source} off Beats, no event: {line}"));
+        assert_eq!(
+            via_beats.pointer("/error/message"),
+            None,
+            "{source} off Beats: {line}"
+        );
+        assert!(
+            via_beats.pointer(field).is_some(),
+            "{source} {field}: {via_beats}"
+        );
+        assert_eq!(received.pointer("/error/message"), None, "{source}: {line}");
+        assert!(
+            received.pointer(field).is_some(),
+            "{source} {field}: {received}"
+        );
+    }
+}
+
+/// A routing rule turns `_source: "syslog"` into the catalogue label. The panw CSV of a tagless
+/// line must still parse, and the label must still reach the loader.
 #[test]
 fn a_relabelled_panw_delivery_parses_without_raw_capture() {
     let via_beats = run(
@@ -210,7 +463,7 @@ fn a_relabelled_panw_delivery_parses_without_raw_capture() {
         let via_relabel = run(
             "filebeat.panw.traffic",
             Envelope::Receiver,
-            relabelled_panw_delivery(label),
+            receiver_delivery(&format!("<134>Mar  3 10:30:00 fw01 {PANW_BODY}"), label),
         )
         .expect("relabelled path emitted");
 
@@ -231,51 +484,6 @@ fn a_relabelled_panw_delivery_parses_without_raw_capture() {
             "{label}: {via_relabel}"
         );
     }
-}
-
-/// `line` as dfe-receiver delivers it over syslog, under the `_source` the
-/// event carries.
-///
-/// The header comes from `syslog_loose`, a stand-in: dfe-receiver reads RFC 3164
-/// with its own parser (`parse_3164` in `convert.rs`) and RFC 5424 with
-/// `syslog_loose`. Where `syslog_loose` reads no header, the receiver still
-/// takes the PRI off the front and delivers the rest as `message` with the
-/// PRI's facility and severity and no timestamp, which is how a year-first
-/// NX-OS line arrives. Where it reads one, the receiver differs: it keeps a
-/// tagless line's first word in `message` and writes no `appname`.
-fn receiver_delivery(line: &str, label: &str) -> Value {
-    let m = syslog_loose::parse_message(line, syslog_loose::Variant::Either);
-    let headerless = m.timestamp.is_none() && m.hostname.is_none() && m.appname.is_none();
-    if headerless {
-        let pri = line
-            .strip_prefix('<')
-            .and_then(|rest| rest.split_once('>'))
-            .and_then(|(code, rest)| Some((code.parse::<u8>().ok()?, rest)));
-        let mut event = json!({ "message": pri.map_or(line, |(_, rest)| rest), "_source": label });
-        if let Some((code, _)) = pri {
-            event["facility"] = json!(syslog_pri::facility_name(code >> 3));
-            event["severity"] = json!(syslog_pri::severity_name(code & 7));
-        }
-        return event;
-    }
-
-    let mut event = json!({
-        "message": m.msg,
-        "facility": "local0",
-        "severity": "info",
-        "timestamp": "2026-03-03T10:30:00+11:00",
-        "_source": label,
-    });
-    for (key, value) in [
-        ("hostname", m.hostname),
-        ("appname", m.appname),
-        ("msgid", m.msgid),
-    ] {
-        if let Some(value) = value {
-            event[key] = json!(value);
-        }
-    }
-    event
 }
 
 /// A routing rule relabels `_source` to the catalogue name, and the unwrap must
@@ -407,9 +615,7 @@ fn a_line_framed_source_is_handed_a_pri_prefixed_line() {
 #[test]
 fn raw_reaches_a_line_framed_source_untouched() {
     let raw = "<189>29: foo: Mar  3 10:30:00: %SYS-5-CONFIG_I: Configured from console by vty0";
-    let mut source = receiver_syslog("%SYS-5-CONFIG_I: Configured from console by vty0");
-    source["_raw"] = json!(raw);
-    let mut event = dfe_runtime::Event::new(source);
+    let mut event = dfe_runtime::Event::new(receiver_with_raw(raw));
 
     let framing = registry::intake("filebeat.cisco_ios.default").and_then(|i| i.framing);
     Envelope::Receiver
@@ -426,9 +632,7 @@ fn cisco_ios_emits_under_either_envelope() {
     let line = "<189>29: foo: Mar  3 10:30:00: %SYS-5-CONFIG_I: Configured from console";
 
     for envelope in [Envelope::Beats, Envelope::Receiver] {
-        let mut source = receiver_syslog("%SYS-5-CONFIG_I: Configured from console");
-        source["_raw"] = json!(line);
-        let event = dfe_runtime::Event::new(source);
+        let event = dfe_runtime::Event::new(receiver_with_raw(line));
         let delivery = delivery("filebeat.cisco_ios.default", envelope, &event);
         let (out, outcome) = transform_batch_with(transform, &delivery, vec![event]);
 
@@ -460,9 +664,8 @@ fn no_syslog_source_panics_on_the_syslog_envelope() {
         for body in bodies {
             let _ = run(source, Envelope::Receiver, receiver_syslog(body));
             // With _raw as well, which takes the other branch.
-            let mut with_raw = receiver_syslog(body);
-            with_raw["_raw"] = json!(format!("<134>Mar  3 10:30:00 fw01 app: {body}"));
-            let _ = run(source, Envelope::Receiver, with_raw);
+            let line = format!("<134>Mar  3 10:30:00 fw01 app: {body}");
+            let _ = run(source, Envelope::Receiver, receiver_with_raw(&line));
         }
     }
 }

@@ -3468,8 +3468,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "ec8f18cf9ac8bc8d2611b9093d3bfd9fa7d6c40e6121b48612996cf5441ffbc6",
-                    r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                    r#"ctx.event = ctx.event ?: [:];\nString risk_score_value = ctx.microsoft_defender_cloud.event.severity;\nif (risk_score_value.equalsIgnoreCase(\"low\") || risk_score_value.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 21;\n} else if (risk_score_value.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (risk_score_value.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (risk_score_value.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                    r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"microsoft_defender_cloud.event.severity","arms":[{"literals":["low","informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                 ),
             )?;
             Ok(())

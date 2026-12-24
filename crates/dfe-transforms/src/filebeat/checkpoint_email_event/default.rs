@@ -958,8 +958,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "6cfa75707befce912c31b76e3a90b2f50ebaf426b29f2b1cf82fcbc074da2d0e",
-                        r#"{"params":"IndexedLookup","known":[]}"#,
-                        r#"def severityValue = ctx.checkpoint_email.event.severity;\nif (severityValue > 0 && severityValue <= params.severity.length) {\n  ctx.checkpoint_email.event.put('severity_enum', params['severity'][(int)severityValue-1]);\n}"#
+                        r#"{"params":{"IndexedLookup":{"table":"severity","index":"checkpoint_email.event.severity","offset":1,"target":"checkpoint_email.event.severity_enum"}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"severity\":[\"Lowest\",\"Low\",\"Medium\",\"High\",\"Critical\"]}"

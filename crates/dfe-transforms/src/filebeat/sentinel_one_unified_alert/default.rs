@@ -1853,8 +1853,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "290833d3c950db2bb94101fe598ee50a601bc2107edd1a97368a8d3d3e6e33ae",
-                            r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                            r#"ctx.event = ctx.event ?: [:];\nString severity = ctx.sentinel_one.unified_alert.severity;\nif (severity.equalsIgnoreCase(\"low\")) {\n  ctx.event.severity = 21;\n} else if (severity.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (severity.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (severity.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                            r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"sentinel_one.unified_alert.severity","arms":[{"literals":["low"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                         ),
                     )?;
                     Ok(())

@@ -1160,8 +1160,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "c3e334a08ea12651829e3e386396f78e0b01d833b59faec216d59ec44e36db45",
-                            r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                            r#"ctx.event = ctx.event ?: [:];\nString severity = ctx.zscaler_zia.saas_security.severity;\nif (severity.equalsIgnoreCase(\"information\")) {\n  ctx.event.severity = 21;\n} else if (severity.equalsIgnoreCase(\"low\")) {\n  ctx.event.severity = 21;\n} else if (severity.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (severity.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n}"#
+                            r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"zscaler_zia.saas_security.severity","arms":[{"literals":["information"],"target":"event.severity","value":21},{"literals":["low"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73}],"passthrough":null}}]}"#
                         ),
                     )?;
                     Ok(())

@@ -10,10 +10,10 @@
 
 use std::net::IpAddr;
 
-use scalo::grippo::convert::{self, Width};
+use scalo::grippo::convert::{self, Width, java};
 use scalo::grippo::domain::{self, Case, SuffixKind};
 use scalo::grippo::ip::IpSet;
-use scalo::grippo::uri::{extension, java, percent};
+use scalo::grippo::uri::{self, extension, percent};
 use serde_json::{Map, Value};
 
 use crate::enrichment::user_agent;
@@ -680,19 +680,19 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
 
     let cannot = |target: &str| format!("cannot convert '{value}' to {target}");
     match kind {
-        // Elastic throws on `0x-1F` and `0x+1F`, and so does `parse_int`.
         "integer" | "long" => match value {
-            Value::String(s) => convert::parse_int(s)
+            Value::String(s) => java::parse_int(s)
                 .map(Value::from)
                 .map_err(|_| cannot("integer")),
             Value::Number(n) => {
                 if let Some(whole) = n.as_i64() {
                     return Ok(Value::from(whole));
                 }
-                // `Long.parseLong` THROWS on a magnitude `i64` cannot hold,
-                // where an `as` cast saturates and invents a value the engine
-                // never wrote. It throws at -2^63 too, which `truncate` takes.
+                // `Long.parseLong` THROWS on a fraction and on a magnitude
+                // `i64` cannot hold, -2^63 included. It throws on `2.0` as
+                // well, which is a whole number and converts here.
                 n.as_f64()
+                    .filter(|real| real.fract() == 0.0)
                     .and_then(|real| convert::truncate(real).ok())
                     .filter(|&whole| whole != i64::MIN)
                     .map(Value::from)
@@ -718,13 +718,12 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
                 Width::Double
             };
             match value {
-                Value::String(s) => convert::parse_float(s, width)
-                    .map(Value::from)
+                Value::String(s) => java::parse_float(s, width)
+                    .map(java_real)
                     .map_err(|_| cannot("float")),
-                Value::Number(n) => Ok(Value::from(convert::narrow(
-                    n.as_f64().unwrap_or(0.0),
-                    width,
-                ))),
+                Value::Number(n) => {
+                    Ok(java_real(convert::narrow(n.as_f64().unwrap_or(0.0), width)))
+                }
                 // `Float.parseFloat("false")` throws for the same reason the
                 // integer arm's does.
                 _ => Err(cannot("float")),
@@ -741,18 +740,25 @@ pub fn convert_value(value: &Value, kind: &str) -> std::result::Result<Value, St
         // throws on anything else.
         "boolean" => match value {
             Value::Bool(_) => Ok(value.clone()),
-            Value::String(s) => convert::parse_bool(s)
+            Value::String(s) => java::parse_bool(s)
                 .map(Value::from)
                 .map_err(|_| cannot("boolean")),
             _ => Err(cannot("boolean")),
         },
         "ip" => value
             .as_str()
-            .and_then(|s| convert::parse_ip(s).ok())
+            .and_then(|s| java::parse_ip(s).ok())
             .map(|ip| Value::from(ip.text))
             .ok_or_else(|| cannot("IP")),
         other => Err(format!("unknown convert type '{other}'")),
     }
+}
+
+/// `real` as Elasticsearch writes it to JSON: `NaN` and the infinities, which
+/// JSON has no number for, are the strings `NaN`, `Infinity` and `-Infinity`.
+fn java_real(real: f64) -> Value {
+    serde_json::Number::from_f64(real)
+        .map_or_else(|| Value::from(java::format_double(real)), Value::Number)
 }
 
 /// The bytes Elastic's `fingerprint` processor hashes for one value.
@@ -1177,9 +1183,7 @@ fn strip_one_construct(text: &str, open: usize, out: &mut String) -> usize {
     // A comment carries no element, so no newline. Lucene swallows the rest of
     // the input when the comment never closes.
     if let Some(body) = rest.strip_prefix("!--") {
-        return body
-            .find("-->")
-            .map_or_else(|| text.len(), |at| after + 3 + at + 3);
+        return body.find("-->").map_or(text.len(), |at| after + 3 + at + 3);
     }
 
     // A CDATA section is text, delimiters aside.
@@ -1251,7 +1255,7 @@ fn skip_whitespace(text: &str, from: usize) -> usize {
     text[from..]
         .char_indices()
         .find(|(_, ch)| !ch.is_whitespace())
-        .map_or_else(|| text.len(), |(idx, _)| from + idx)
+        .map_or(text.len(), |(idx, _)| from + idx)
 }
 
 /// The element name starting at `from`, with the byte index just past it.
@@ -1269,7 +1273,7 @@ fn read_element_name(text: &str, from: usize) -> Option<(&str, usize)> {
     }
     let end = chars
         .find(|(_, ch)| !(ch.is_alphanumeric() || matches!(ch, '-' | '.' | ':' | '_')))
-        .map_or_else(|| rest.len(), |(idx, _)| idx);
+        .map_or(rest.len(), |(idx, _)| idx);
     Some((&rest[..end], from + end))
 }
 
@@ -1712,7 +1716,7 @@ pub fn uri_parts(
     let Some(original) = event.get_string(field) else {
         return Ok(false);
     };
-    let Some(uri) = java::parts(&original) else {
+    let Some(uri) = uri::java::parts(&original) else {
         return Ok(false);
     };
     let text = |part: &str| Value::String(part.to_owned());
@@ -1748,7 +1752,15 @@ pub fn uri_parts(
         parts.insert("query".into(), Value::String(query.into_owned()));
     }
     if let Some(fragment) = uri.fragment {
-        parts.insert("fragment".into(), text(fragment));
+        // `URI.getFragment` decodes and `URL.getRef` doesn't.
+        let decoded = match uri.reading {
+            uri::java::Reading::Url => None,
+            _ => percent::decode(fragment, percent::Mode::URI).ok(),
+        };
+        parts.insert(
+            "fragment".into(),
+            text(decoded.as_deref().unwrap_or(fragment)),
+        );
     }
     if keep_original {
         parts.insert("original".into(), Value::String(original.clone()));
@@ -2950,6 +2962,24 @@ mod tests {
             event.get_str("url.path"),
             Some("/admin/../../../directory/file")
         );
+
+        // Elasticsearch 9.2.2's answers, from `_ingest/pipeline/_simulate`.
+        for (src, path, query, fragment) in [
+            ("/a%FF", "/a\u{FFFD}", None, None),
+            ("//h/%C3%A9?q=%FF", "/\u{e9}", Some("q=\u{FFFD}"), None),
+            (
+                "/a%2Fb?x=%C3%A9#f%20g",
+                "/a/b",
+                Some("x=\u{e9}"),
+                Some("f g"),
+            ),
+        ] {
+            let mut event = Event::new(json!({ "src": src }));
+            assert!(uri_parts(&mut event, "src", "url", false, false).unwrap());
+            assert_eq!(event.get_str("url.path"), Some(path), "{src}");
+            assert_eq!(event.get_str("url.query"), query, "{src}");
+            assert_eq!(event.get_str("url.fragment"), fragment, "{src}");
+        }
     }
 
     /// The caller runs its `on_failure` on a false return, so a value that is
@@ -3110,7 +3140,7 @@ mod tests {
 
     #[test]
     fn parse_ua_returns_other_for_unknown() {
-        let result = parse_user_agent("SomeRandomBot/1.0").unwrap();
+        let result = parse_user_agent("a value that names no client").unwrap();
         assert_eq!(result.name.as_deref(), Some("Other"));
     }
 
@@ -3194,21 +3224,52 @@ mod tests {
     fn converting_a_number_past_i64_fails_rather_than_saturating() {
         assert!(convert_value(&json!(u64::MAX), "long").is_err());
         assert!(convert_value(&json!(1e300), "long").is_err());
-        // The range `i64` does hold is unaffected, and a float still truncates.
+        // The range `i64` does hold is unaffected.
         assert_eq!(
             convert_value(&json!(i64::MAX), "long").unwrap(),
             json!(i64::MAX)
         );
-        assert_eq!(convert_value(&json!(2.7), "long").unwrap(), json!(2));
     }
 
     /// Elasticsearch 9.2.2's `convert` answers, from
     /// `_ingest/pipeline/_simulate`. `None` is a row it throws on.
     #[test]
     fn convert_writes_what_elasticsearch_writes() {
-        let rows: [(Value, &str, Option<Value>); 4] = [
+        let rows = [
             (json!("0x-1F"), "long", None),
             (json!("0x+1F"), "long", None),
+            (json!("+0x1F"), "long", None),
+            (json!("0X1F"), "long", None),
+            (json!("-0x1F"), "long", Some(json!(-31))),
+            (json!("0x1F"), "long", Some(json!(31))),
+            (json!("+5"), "long", Some(json!(5))),
+            (json!("010"), "long", Some(json!(10))),
+            (json!("443 "), "long", None),
+            (json!(" 443"), "long", None),
+            (json!("1.5"), "long", None),
+            (json!(1.9), "long", None),
+            (json!("9223372036854775808"), "long", None),
+            (json!("1.5f"), "double", Some(json!(1.5))),
+            (json!("0019410D"), "double", Some(json!(19410.0))),
+            (json!(" 0.1 "), "float", Some(json!(0.1))),
+            (json!(".5"), "double", Some(json!(0.5))),
+            (json!("inf"), "double", None),
+            (json!("infinity"), "double", None),
+            (json!("nan"), "double", None),
+            (json!("NaN"), "double", Some(json!("NaN"))),
+            (json!("-Infinity"), "float", Some(json!("-Infinity"))),
+            (json!("1e400"), "double", Some(json!("Infinity"))),
+            (json!(1e40), "float", Some(json!("Infinity"))),
+            (json!("10.0.0.1"), "ip", Some(json!("10.0.0.1"))),
+            (json!(" 10.0.0.1"), "ip", None),
+            (json!("10.0.0.1 "), "ip", None),
+            (json!("010.0.0.1"), "ip", None),
+            (json!("fe80::1%eth0"), "ip", Some(json!("fe80::1%eth0"))),
+            (json!("FE80::1"), "ip", Some(json!("FE80::1"))),
+            (json!("TRUE"), "boolean", Some(json!(true))),
+            (json!(" true"), "boolean", None),
+            (json!("true "), "boolean", None),
+            (json!("yes"), "boolean", None),
             (json!(-9.223_372_036_854_776e18), "long", None),
             (
                 json!("1.000000059604644775390625000000000001"),
@@ -3223,6 +3284,13 @@ mod tests {
                 "{value} as {kind}"
             );
         }
+    }
+
+    /// Elasticsearch throws on a JSON `2.0`, whose digits lose nothing as a
+    /// `long`, so it converts here.
+    #[test]
+    fn a_whole_json_double_converts_to_a_long() {
+        assert_eq!(convert_value(&json!(2.0), "long").unwrap(), json!(2));
     }
 
     // --- url_decode ---
@@ -3267,6 +3335,44 @@ mod tests {
             assert!(ip_in_networks(&format!("10.{n}.0.1"), &[cidr.as_str()]));
         }
         assert!(ip_in_networks("10.1.2.3", &["private"]));
+    }
+
+    /// The named sets as Elasticsearch 9.2.2's `network_direction` reads them,
+    /// from `_ingest/pipeline/_simulate`: which of them hold each address.
+    #[test]
+    fn named_networks_hold_what_elasticsearch_holds() {
+        const NAMES: [&str; 7] = [
+            "private",
+            "loopback",
+            "global_unicast",
+            "link_local_unicast",
+            "multicast",
+            "unspecified",
+            "public",
+        ];
+        for (ip, holding) in [
+            ("8.8.8.8", &["global_unicast", "public"][..]),
+            ("10.1.1.1", &["private", "global_unicast"]),
+            ("::ffff:10.0.0.1", &["private", "global_unicast"]),
+            ("fd00::1", &["private", "global_unicast"]),
+            ("fc00::1", &["global_unicast", "public"]),
+            ("127.0.0.1", &["loopback"]),
+            ("::1", &["loopback"]),
+            ("169.254.1.1", &["link_local_unicast"]),
+            ("fe80::1", &["link_local_unicast"]),
+            ("224.0.0.1", &["multicast"]),
+            ("0.0.0.0", &["unspecified"]),
+            ("255.255.255.255", &[]),
+            // Elasticsearch reads no address out of these, so no set holds them.
+            (" 10.0.0.1", &[]),
+            ("10.0.0.1 ", &[]),
+        ] {
+            let held: Vec<&str> = NAMES
+                .into_iter()
+                .filter(|name| ip_in_networks(ip, &[name]))
+                .collect();
+            assert_eq!(held, holding, "{ip}");
+        }
     }
 
     // --- dot_expand ---

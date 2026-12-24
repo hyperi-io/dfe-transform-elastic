@@ -14,6 +14,10 @@ pub struct Line {
     #[allow(dead_code)]
     pub source: &'static str,
     pub text: String,
+    /// The integration settings the capture ran with, as `source.conf` sets them.
+    // Read by the split test alone.
+    #[allow(dead_code)]
+    pub conf: Option<Value>,
 }
 
 /// `DFE_COMPAT_CORPUS`, else the checkout's `testdata/compat`.
@@ -73,8 +77,10 @@ pub fn load() -> Option<Vec<Line>> {
             lines.extend(
                 text.lines()
                     .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-                    .filter_map(|doc| text_of(&doc))
-                    .map(|text| Line { source, text }),
+                    .filter_map(|doc| {
+                        let conf = doc.get("_conf").cloned();
+                        text_of(&doc).map(|text| Line { source, text, conf })
+                    }),
             );
         }
     }

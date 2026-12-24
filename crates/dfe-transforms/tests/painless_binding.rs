@@ -34,8 +34,6 @@ struct Script {
     /// plan. Asked of the plan rather than kept as a list here, so the
     /// allowlist has one home.
     direct: bool,
-    /// Whether a bound runner still reads the script text.
-    reads_text: bool,
     uses: Vec<(String, usize)>,
 }
 
@@ -51,7 +49,6 @@ fn every_call_site_reports_the_matcher_it_binds_to() {
             .or_insert_with(|| Script {
                 binding: site.plan.binding(),
                 direct: site.plan.direct_call().is_some(),
-                reads_text: site.plan.reads_text(),
                 uses: Vec::new(),
             })
             .uses
@@ -121,7 +118,6 @@ fn every_call_site_reports_the_matcher_it_binds_to() {
             .map(|(sha, script)| {
                 json!({
                     "sha256": sha,
-                    "reads_text": script.reads_text,
                     "binding": script.binding,
                     "direct": script.direct,
                     "uses": script.uses.iter()

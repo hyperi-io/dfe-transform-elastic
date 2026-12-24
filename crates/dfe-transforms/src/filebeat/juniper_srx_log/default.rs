@@ -286,8 +286,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "58be54f90d80fae229b6cea7de65257a377d31f35d2d036ee3a08f0421b91772",
-                r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
-                r#"ctx?.juniper?.srx.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));"#
+                r#"{"params":{"SentinelRemoval":{"path":"juniper.srx","list":"values","sweep":null}},"known":[{"SentinelRemovalLiteral":null}]}"#
             ),
             cached_params!("{\"values\":[\"None\",\"UNKNOWN\",\"N/A\",\"-\"]}"),
         )?;
@@ -6295,8 +6294,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "2dc1eb7fe12d47718e3278df398eea35f72ac0059da360202c18e70b96d0696d",
-                    r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
-                    r#"ctx?.juniper?.srx?.system.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));"#
+                    r#"{"params":{"SentinelRemoval":{"path":"juniper.srx.system","list":"values","sweep":null}},"known":[{"SentinelRemovalLiteral":null}]}"#
                 ),
                 cached_params!(
                     "{\"values\":[\"None\",\"UNKNOWN\",\"N/A\",\"-\",\"Not-Available\"]}"

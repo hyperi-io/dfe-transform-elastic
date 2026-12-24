@@ -26,6 +26,9 @@ DECLARATION = Path(__file__).resolve().parent.parent / "sources.yaml"
 # Every wrapper `src/envelope.rs` can unwrap.
 KNOWN_INTAKES = {"beats", "receiver", "fetcher"}
 
+# Every `Framing` in `src/registry.rs`, as its name in lower case.
+FRAMINGS = ("line", "rfc5424", "mixed", "bsd5424", "body", "priority")
+
 
 @dataclass(frozen=True, slots=True)
 class Source:
@@ -38,7 +41,7 @@ class Source:
         pipelines: Directory under the vendored pipelines tree holding the copy.
         fixture_dir: Fixture directory in dfe-transform-elastic-dev's fixture tree.
         intakes: Every way this source's payload can reach the service.
-        framing: ``line`` or ``body`` for a syslog intake, else None.
+        framing: a ``FRAMINGS`` value for a syslog intake, else None.
         transforms: Generated transforms wired into the registry.
         beats_module: Beats module holding the same source, if any.
         beats_fileset: Beats fileset within that module.
@@ -87,8 +90,8 @@ def _source(name: str, entry: dict[str, object]) -> Source:
     framing = entry.get("framing")
     # Framing decides what goes in `message`, and getting it wrong is silent:
     # a header handed to a body pipeline corrupts its first field.
-    if "receiver" in intakes and framing not in ("line", "body"):
-        raise SystemExit(f"{DECLARATION}: receiver source {name} needs framing line/body")
+    if "receiver" in intakes and framing not in FRAMINGS:
+        raise SystemExit(f"{DECLARATION}: receiver source {name} needs framing {'/'.join(FRAMINGS)}")
     if "receiver" not in intakes and framing is not None:
         raise SystemExit(f"{DECLARATION}: {name} takes no receiver and cannot have framing")
 

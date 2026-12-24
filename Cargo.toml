@@ -58,8 +58,9 @@ scalo = { workspace = true, features = [
 tempfile = { workspace = true }
 temp-env = { workspace = true }
 criterion = { workspace = true }
-# The parser dfe-receiver runs, so the detector is scored on what it delivers.
+# The parsers dfe-receiver runs, for tests/support/receiver_syslog.rs.
 syslog_loose = { workspace = true }
+jiff = { workspace = true }
 
 # Instruction counts for benches/instr only. Its perf mode runs on Linux alone.
 # A git rev with no version, so cargo publish drops it. It re-exports gungraun.
@@ -94,7 +95,7 @@ default = ["kafka", "grpc"]
 # hyperi-ci enables this on release builds. Local builds use the system allocator.
 jemalloc = ["dep:tikv-jemallocator"]
 # Needs librdkafka 2.12.1 or later. Off, the crate builds without librdkafka-dev.
-kafka = ["scalo/transport-kafka"]
+kafka = ["scalo/transport-kafka", "scalo/dlq-kafka"]
 # In `default`: the release build takes no other feature list, and the contract declares the push port.
 grpc = ["scalo/transport-grpc"]
 
@@ -199,7 +200,7 @@ scalo = { version = ">=2.14.84, <3", features = [
     "dlq",
     "geoip-download",
     "governor",
-    # `scalo::grippo`: `convert`, `registered_domain`, `network_direction`'s range sets, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
+    # `scalo::grippo`: `convert`, `registered_domain`, `user_agent`, `network_direction`'s range sets, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
     "grippo-convert",
     "grippo-domain",
     "grippo-field",
@@ -209,6 +210,7 @@ scalo = { version = ">=2.14.84, <3", features = [
     "grippo-backtracking",
     "grippo-grok",
     "grippo-time",
+    "grippo-ua",
     "grippo-uri",
     "http-server",
     "logger",
@@ -221,6 +223,8 @@ scalo = { version = ">=2.14.84, <3", features = [
     # The transport types the config and loop name, whichever transport is compiled in.
     "transport",
     "version-check",
+    # `scalo::yaml`: the User-Agent rule table.
+    "yaml",
     # BatchEngine and its pipeline builder, which runs the service loop.
     "worker-batch",
 ] }
@@ -252,8 +256,9 @@ serde_json = { version = ">=1.0.157", features = ["preserve_order", "float_round
 
 memchr = ">=2.8.4"
 
-# Test only: dfe-receiver's syslog parser.
+# Test only: what dfe-receiver's syslog parser is built on.
 syslog_loose = ">=0.24.0, <0.25"
+jiff = ">=1.1.1, <2"
 
 # std's RwLock poisons and is slower uncontended, and the GeoIP cache takes this per event.
 parking_lot = ">=0.13.0, <0.14"
@@ -263,6 +268,9 @@ regex = ">=1.13.2"
 # chrono-tz has the IANA database chrono lacks, for a zone's offset at the event.
 chrono = { version = ">=0.4.46, <0.5", features = ["serde"] }
 chrono-tz = { version = ">=0.10.4, <0.11" }
+
+# The User-Agent answers, bounded by bytes. Bounded because 0.x minors break.
+quick_cache = ">=0.8.0, <0.9"
 
 # Bounded because 0.x minors break.
 maxminddb = { version = ">=0.33.0, <0.34", features = ["mmap"] }

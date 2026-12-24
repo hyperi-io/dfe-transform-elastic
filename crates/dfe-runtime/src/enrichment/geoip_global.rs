@@ -83,7 +83,10 @@ fn current() -> Guard<Arc<GlobalGeoIp>> {
 }
 
 /// Serve every lookup that starts after this from `global`.
-fn publish(global: GlobalGeoIp) {
+fn publish(mut global: GlobalGeoIp) {
+    if let Some(holder) = GLOBAL_GEOIP.get() {
+        global.cache.share_counts(&holder.load().cache);
+    }
     let global = Arc::new(global);
     GLOBAL_GEOIP
         .get_or_init(|| ArcSwap::new(Arc::clone(&global)))
@@ -148,10 +151,8 @@ pub fn enabled() -> bool {
     current().is_loaded()
 }
 
-/// Cache hits, misses and size, for the databases now in effect.
-///
-/// The counters restart from zero when [`set_databases`] or [`disable`]
-/// replaces them.
+/// Cache hits and misses since the process started, and the size of the cache
+/// now in effect.
 #[must_use]
 pub fn cache_stats() -> Stats {
     current().cache.stats()
@@ -522,6 +523,7 @@ mod tests {
         let _restore = Restore;
         let dir = tempfile::tempdir().unwrap();
         publish(GlobalGeoIp::empty());
+        let before = cache_stats();
 
         assert!(geoip_lookup("geoip_city", fixture::ADDRESS).is_empty());
         assert_eq!(cache_stats().size, 1, "the empty answer is cached");
@@ -529,7 +531,9 @@ mod tests {
         let city = fixture::city_db(dir.path(), "city.mmdb", "AU");
         let asn = fixture::asn_db(dir.path(), "asn.mmdb");
         assert!(set_databases(Some(city), Some(asn)));
-        assert_eq!(cache_stats().size, 0, "the swap drops what was cached");
+        let swapped = cache_stats();
+        assert_eq!(swapped.size, 0, "the swap drops what was cached");
+        assert_eq!(swapped.misses, before.misses + 1, "and keeps the counts");
 
         let city_fields = geoip_lookup("geoip_city", fixture::ADDRESS);
         assert_eq!(city_fields.get("country_iso_code"), Some(&json!("AU")));

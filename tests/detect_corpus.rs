@@ -3,9 +3,8 @@
 
 //! Scores the agentless detector against the compat corpus.
 //!
-//! Each captured event is detected twice: as the raw line, and as the fields
-//! `syslog_loose` splits it, as a stand-in for dfe-receiver, which reads RFC 3164
-//! with its own parser. An OWN event is one
+//! Each captured event is detected twice: as the raw line, and as the record
+//! dfe-receiver's syslog listener writes for it. An OWN event is one
 //! whose source the table can name. It is MISSED when the detector names another
 //! source or none. A FOREIGN event belongs to a source the table cannot name and
 //! is CLAIMED when the detector names anything, since that sends it to the wrong
@@ -18,6 +17,8 @@
 
 #[path = "detect_corpus/loader.rs"]
 mod loader;
+#[path = "support/receiver_syslog.rs"]
+mod receiver;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -25,8 +26,7 @@ use std::path::Path;
 use dfe_runtime::Event;
 use dfe_runtime::testutil::ratchets::Ratchets;
 use dfe_transform_elastic::detect::{Detector, detectable};
-use serde_json::{Value, json};
-use syslog_loose::Variant;
+use serde_json::json;
 
 /// Own events in the corpus when the table was written. A load that finds far
 /// fewer has read a partial corpus and would pass for the wrong reason.
@@ -40,23 +40,7 @@ fn raw(text: &str) -> Event {
 }
 
 fn parsed(text: &str) -> Event {
-    let m = syslog_loose::parse_message(text, Variant::Either);
-    let structured: Vec<Value> = m
-        .structured_data
-        .iter()
-        .map(|e| {
-            let params: serde_json::Map<String, Value> =
-                e.params().map(|(k, v)| (k.to_string(), json!(v))).collect();
-            json!({ "id": e.id, "params": params })
-        })
-        .collect();
-    Event::new(json!({
-        "message": m.msg,
-        "hostname": m.hostname,
-        "appname": m.appname,
-        "msgid": m.msgid,
-        "structured_data": structured,
-    }))
+    Event::new(receiver::record(text))
 }
 
 #[derive(Default)]

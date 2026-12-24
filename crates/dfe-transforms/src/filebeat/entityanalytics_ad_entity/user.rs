@@ -70,7 +70,7 @@ impl Transform for User {
                     event,
                     compiled_painless!(
                         "554eb2db69e5149aeab09babf2d27299a2255e2c1125da8914026f7db71ca733",
-                        r#"{"params":"BitFlags","known":[]}"#
+                        r#"{"params":{"BitFlags":null},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"0x00000001\":\"SCRIPT\",\"0x00000002\":\"ACCOUNTDISABLE\",\"0x00000008\":\"HOMEDIR_REQUIRED\",\"0x00000010\":\"LOCKOUT\",\"0x00000020\":\"PASSWD_NOTREQD\",\"0x00000040\":\"PASSWD_CANT_CHANGE\",\"0x00000080\":\"ENCRYPTED_TEXT_PWD_ALLOWED\",\"0x00000100\":\"TEMP_DUPLICATE_ACCOUNT\",\"0x00000200\":\"NORMAL_ACCOUNT\",\"0x00000800\":\"INTERDOMAIN_TRUST_ACCOUNT\",\"0x00001000\":\"WORKSTATION_TRUST_ACCOUNT\",\"0x00002000\":\"SERVER_TRUST_ACCOUNT\",\"0x00010000\":\"DONT_EXPIRE_PASSWORD\",\"0x00020000\":\"MNS_LOGON_ACCOUNT\",\"0x00040000\":\"SMARTCARD_REQUIRED\",\"0x00080000\":\"TRUSTED_FOR_DELEGATION\",\"0x00100000\":\"NOT_DELEGATED\",\"0x00200000\":\"USE_DES_KEY_ONLY\",\"0x00400000\":\"DONT_REQUIRE_PREAUTH\",\"0x00800000\":\"PASSWORD_EXPIRED\",\"0x01000000\":\"TRUSTED_TO_AUTHENTICATE_FOR_DELEGATION\",\"0x04000000\":\"PARTIAL_SECRETS_ACCOUNT\"}"
@@ -590,7 +590,7 @@ impl Transform for User {
                         event,
                         compiled_painless!(
                             "c54b89496f23087ae27acb2f5693a5cb509db4c6cf9cbf9aa7890bc32519ad2c",
-                            r#"{"params":null,"known":["CollectingLadder","CaseInsensitiveLadder"]}"#
+                            r#"{"params":null,"known":[{"CollectingLadder":null},{"CaseInsensitiveLadder":null}]}"#
                         ),
                     )?;
                     Ok(())

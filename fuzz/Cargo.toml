@@ -1,0 +1,64 @@
+# Project:   dfe-transform-elastic
+# File:      fuzz/Cargo.toml
+# Purpose:   cargo-fuzz targets for the hostile-input paths, built with a nightly toolchain
+# Language:  TOML
+#
+# License:   BUSL-1.1
+# Copyright: (c) 2026 HYPERI PTY LIMITED
+
+[package]
+name = "dfe-transform-elastic-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[features]
+# The record target needs the service crate, which builds every transform.
+record = ["dep:dfe-transform-elastic"]
+
+[dependencies]
+dfe-runtime = { path = "../crates/dfe-runtime" }
+dfe-transform-elastic = { path = "..", optional = true }
+libfuzzer-sys = ">=0.4.13, <0.5"
+serde_json = { version = ">=1.0.157", features = ["preserve_order", "float_roundtrip"] }
+
+[[bin]]
+name = "record"
+path = "fuzz_targets/record.rs"
+required-features = ["record"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "grok_dissect"
+path = "fuzz_targets/grok_dissect.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "kv_csv"
+path = "fuzz_targets/kv_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "date"
+path = "fuzz_targets/date.rs"
+test = false
+doc = false
+bench = false
+
+# The transform crates are too large for opt-level 3 under coverage instrumentation.
+[profile.release]
+opt-level = 1
+codegen-units = 16
+debug = true
+
+# Its own workspace, so a build of the service never pulls the fuzzer in.
+[workspace]

@@ -34,8 +34,8 @@ use signatures::Signature;
 pub struct Haystacks<'a> {
     /// The message body, or the whole raw line when the receiver kept it.
     pub body: &'a [u8],
-    /// ` hostname appname msgid ` then the structured data as `[id key="value"]`.
-    /// The spaces keep a marker such as ` vpxd ` as separate from its neighbours
+    /// ` hostname appname msgid `, the structured data as `[id key="value"]`, then
+    /// the tag joined back to the start of the body. The spaces keep a marker such as ` vpxd ` as separate from its neighbours
     /// as it was on the line.
     pub head: &'a [u8],
 }
@@ -87,6 +87,8 @@ pub struct Detector {
     /// Position in [`detectable`] of each slot's source, then of each retained CEF entry's.
     ranks: Vec<usize>,
     cef: Vec<&'static signatures::CefMarker>,
+    /// The longest literal, which is as far into the body as a marker starting in the tag reaches.
+    reach: usize,
 }
 
 impl Detector {
@@ -137,11 +139,18 @@ impl Detector {
             );
         }
         let set = SignatureSet::new(&built).map_err(failed)?;
+        let reach = slots
+            .iter()
+            .flat_map(|sig| sig.markers.iter())
+            .map(|marker| marker.len())
+            .max()
+            .unwrap_or_default();
         Ok(Self {
             set,
             slots,
             ranks,
             cef,
+            reach,
         })
     }
 
@@ -196,7 +205,24 @@ impl Detector {
         let body = if event.has("_raw") {
             bytes("_raw")
         } else {
-            bytes("message")
+            let message = bytes("message");
+            // The receiver drops the `: ` after a tag, and reads a tag with no host before it as
+            // the host.
+            if let Some(tag) = event
+                .get_str("appname")
+                .or_else(|| event.get_str("hostname"))
+            {
+                scratch.push(' ');
+                scratch.push_str(tag);
+                if let Some(pid) = event.get_str("procid") {
+                    scratch.push('[');
+                    scratch.push_str(pid);
+                    scratch.push(']');
+                }
+                scratch.push_str(": ");
+                scratch.push_str(&message[..message.floor_char_boundary(self.reach)]);
+            }
+            message
         };
         self.detect(&Haystacks {
             body: body.as_bytes(),
@@ -229,7 +255,7 @@ impl Detector {
 /// Render RFC 5424 structured data as `[id key="value"]` text.
 ///
 /// The receiver delivers it as an array of `{id, params}` objects.
-fn render_structured(data: &Value, out: &mut String) {
+pub(crate) fn render_structured(data: &Value, out: &mut String) {
     let Some(elements) = data.as_array() else {
         return;
     };

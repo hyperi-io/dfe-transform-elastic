@@ -35,6 +35,9 @@ impl Drop for Service {
     }
 }
 
+/// The DLQ topic the platform creates for the transforms.
+const DLQ: &str = "dfe_transform_dlq";
+
 /// A client config for `broker`'s `SASL_SSL` listener that names the CA itself.
 fn client_config(broker: &TlsBroker, group: &str, topics: Vec<String>) -> KafkaConfig {
     KafkaConfig {
@@ -88,7 +91,8 @@ async fn events_flow_over_sasl_ssl_with_the_ca_from_ssl_cert_file() {
 }
 
 /// An event seeded on the source topic reaches the sink topic through the
-/// service binary, every hop on `broker`'s `SASL_SSL` listener.
+/// service binary and a record that is not JSON reaches the DLQ topic, every
+/// hop on `broker`'s `SASL_SSL` listener.
 async fn events_flow(broker: &TlsBroker) {
     let id = std::process::id();
     let (source, sink) = (format!("tls-src-{id}"), format!("tls-sink-{id}"));
@@ -97,7 +101,7 @@ async fn events_flow(broker: &TlsBroker) {
     // test's seed have their topics before either writes.
     KafkaAdmin::new(&client_config(broker, "tls-admin", Vec::new()))
         .expect("an admin client for the SASL_SSL listener")
-        .create_topics(&[(&source, 1, 1), (&sink, 1, 1)])
+        .create_topics(&[(&source, 1, 1), (&sink, 1, 1), (DLQ, 1, 1)])
         .await
         .expect("the broker creates the topics");
 
@@ -140,27 +144,45 @@ async fn events_flow(broker: &TlsBroker) {
 
     let producer = client(broker, &format!("tls-producer-{id}"), Vec::new()).await;
     let consumer = client(broker, &format!("tls-verify-{id}"), vec![sink]).await;
+    let dead = client(broker, &format!("tls-dead-{id}"), vec![DLQ.to_string()]).await;
     let event = serde_json::json!({ "message": r#"{"uuid":"over-sasl-ssl"}"# }).to_string();
+    let rejected = format!("not json {id}");
 
     let deadline = tokio::time::Instant::now() + Duration::from_secs(90);
     let mut landed = None;
+    let mut dead_letter = None;
     let mut next_send = tokio::time::Instant::now();
-    while landed.is_none() && tokio::time::Instant::now() < deadline {
+    while (landed.is_none() || dead_letter.is_none()) && tokio::time::Instant::now() < deadline {
         // Sent again until it lands: the service may not have joined its group yet.
         if tokio::time::Instant::now() >= next_send {
-            let _ = producer
-                .send(&source, bytes::Bytes::from(event.clone()))
-                .await;
+            for record in [&event, &rejected] {
+                let _ = producer
+                    .send(&source, bytes::Bytes::from(record.clone()))
+                    .await;
+            }
             next_send = tokio::time::Instant::now() + Duration::from_secs(5);
         }
-        if let Ok(batch) = consumer.recv(16).await {
+        if landed.is_none()
+            && let Ok(batch) = consumer.recv(16).await
+        {
             landed = batch
                 .records
                 .iter()
                 .find(|record| String::from_utf8_lossy(&record.payload).contains("over-sasl-ssl"))
                 .map(|record| record.payload.clone());
         }
-        if landed.is_none() {
+        if dead_letter.is_none()
+            && let Ok(batch) = dead.recv(16).await
+        {
+            dead_letter = batch
+                .records
+                .iter()
+                .filter_map(|record| {
+                    serde_json::from_slice::<serde_json::Value>(&record.payload).ok()
+                })
+                .find(|entry| entry["_raw"] == rejected.as_str());
+        }
+        if landed.is_none() || dead_letter.is_none() {
             tokio::time::sleep(Duration::from_millis(500)).await;
         }
     }
@@ -173,4 +195,7 @@ async fn events_flow(broker: &TlsBroker) {
         document.to_string().contains("over-sasl-ssl"),
         "the event lost its uuid: {document}"
     );
+    let dead_letter = dead_letter
+        .unwrap_or_else(|| panic!("the rejected record never reached {DLQ}\n{service_log}"));
+    assert_eq!(dead_letter["reason"], "payload is not JSON");
 }

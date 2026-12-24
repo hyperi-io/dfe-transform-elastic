@@ -502,7 +502,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "d86bd0c95af789bedefa07991b366e1e11c08f6508659d839172bce8f204a488",
-                    r#"{"params":"LookupColumns","known":[]}"#
+                    r#"{"params":{"LookupColumns":null},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"MD5\":\"md5\",\"SHA-1\":\"sha1\",\"SHA-256\":\"sha256\",\"SHA-512\":\"sha512\",\"CTPH\":\"ssdeep\",\"TLSH\":\"tlsh\"}"
@@ -2457,7 +2457,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "c3b64eca13a8362b1f0f127745e462d16a10f1b719ff5322630423046299d6d8",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"Literal":{"Remove":{"path":"ocsf.actor.process.parent_process.parent_process"}}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Remove":{"path":"ocsf.actor.process.parent_process.parent_process"}}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -6302,7 +6302,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "6573e65dcdf7ffc2915429972eedf67b51580dffccbd20858a34b2f14adc7a01",
-                    r#"{"params":"LookupColumns","known":[]}"#
+                    r#"{"params":{"LookupColumns":null},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"MD5\":\"md5\",\"SHA-1\":\"sha1\",\"SHA-256\":\"sha256\",\"SHA-512\":\"sha512\",\"CTPH\":\"ssdeep\",\"TLSH\":\"tlsh\"}"
@@ -8150,7 +8150,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "382d1cdbfce492a3b6f6284d62aa0774f922d5cadde6b3e212b650704ee3b044",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"Literal":{"Remove":{"path":"ocsf.process.parent_process.parent_process"}}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Remove":{"path":"ocsf.process.parent_process.parent_process"}}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -12521,7 +12521,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "00e4c1fc632cfeda6387b97b297fd3559c12c7188a25dda565a97ba6f43677ff",
-                    r#"{"params":"LookupColumns","known":[]}"#
+                    r#"{"params":{"LookupColumns":null},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"MD5\":\"md5\",\"SHA-1\":\"sha1\",\"SHA-256\":\"sha256\",\"SHA-512\":\"sha512\",\"CTPH\":\"ssdeep\",\"TLSH\":\"tlsh\"}"
@@ -14038,7 +14038,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "2e1d3ca7969b5c769c1156b9debaeaefc9e8dd9526ad9df10fe94b3f21ac85c4",
-                    r#"{"params":"LookupColumns","known":[]}"#
+                    r#"{"params":{"LookupColumns":null},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"MD5\":\"md5\",\"SHA-1\":\"sha1\",\"SHA-256\":\"sha256\",\"SHA-512\":\"sha512\",\"CTPH\":\"ssdeep\",\"TLSH\":\"tlsh\"}"
@@ -15553,7 +15553,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "7be0849147a12d136244b089549ace262a7b687e48dd307c96d33a781df29408",
-                    r#"{"params":"LookupColumns","known":[]}"#
+                    r#"{"params":{"LookupColumns":null},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"MD5\":\"md5\",\"SHA-1\":\"sha1\",\"SHA-256\":\"sha256\",\"SHA-512\":\"sha512\",\"CTPH\":\"ssdeep\",\"TLSH\":\"tlsh\"}"
@@ -18998,7 +18998,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "96c350ec2f317e9bd2f86732ad562aedfc3c12ed75a85610d5669a32cd2f6efc",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"Literal":{"Remove":{"path":"ocsf.logon_process.parent_process.parent_process"}}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Remove":{"path":"ocsf.logon_process.parent_process.parent_process"}}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -30733,7 +30733,7 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 event,
                 compiled_painless!(
                     "8dbdffa745cc049ea3fa3bd5b545e3cd4f80151afa7007e0290471ccd1728c2c",
-                    r#"{"params":"LookupColumns","known":[]}"#
+                    r#"{"params":{"LookupColumns":null},"known":[]}"#
                 ),
                 cached_params!("{\"MD5\":\"md5\",\"SHA-1\":\"sha1\",\"SHA-256\":\"sha256\"}"),
             )?;
@@ -31737,7 +31737,7 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     event,
                     compiled_painless!(
                         "9f02361c1192ebae0c43d431e65d7fbcacfb80ac3ed98b877af1a4fef7a47281",
-                        r#"{"params":"LookupColumns","known":[]}"#
+                        r#"{"params":{"LookupColumns":null},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"MD5\":\"md5\",\"SHA-1\":\"sha1\",\"SHA-256\":\"sha256\",\"SHA-512\":\"sha512\",\"CTPH\":\"ssdeep\",\"TLSH\":\"tlsh\"}"

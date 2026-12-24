@@ -122,11 +122,14 @@ pub struct Config {
     /// Where a record goes that no retry can deliver: input that is not JSON,
     /// and an event the sink transport would refuse.
     ///
-    /// scalo's type verbatim. The default writes NDJSON files under
-    /// `/var/spool/scalo/dlq`, which the deployment contract declares as a
-    /// writable volume. With `enabled: false` such a record is dropped and
-    /// counted on `pipeline_dead_letters_dropped_total`.
-    #[serde(default)]
+    /// scalo's type verbatim. With a broker in the deployment the default writes to
+    /// the `dfe_transform_dlq` topic and falls back to NDJSON files under
+    /// `/var/spool/scalo/dlq`, which the deployment contract declares writable.
+    /// With both transports `direct` it writes the files alone. A field a `dlq:`
+    /// block leaves out keeps this default. With `enabled: false` such a record
+    /// is dropped and counted on `pipeline_dead_letters_dropped_total`.
+    #[serde(default = "default_dlq", deserialize_with = "deserialize_dlq")]
+    #[schemars(with = "scalo::dlq::DlqConfig")]
     pub dlq: scalo::dlq::DlqConfig,
 
     /// The Kafka client settings the file may carry. Absent, the TLS settings
@@ -154,6 +157,86 @@ pub struct KafkaSection {
     /// `sasl_plaintext`, for in-cluster traffic a mesh already encrypts.
     /// Default `false`. SASL PLAIN still needs TLS.
     pub allow_insecure_transport: bool,
+}
+
+/// The topic every DFE transform dead-letters to.
+pub const DLQ_TOPIC: &str = "dfe_transform_dlq";
+
+/// scalo's DLQ defaults with one fixed topic, because its per-destination routing
+/// would name a `.dlq` topic after each source topic that nothing creates.
+#[must_use]
+pub fn default_dlq() -> scalo::dlq::DlqConfig {
+    #[cfg_attr(not(feature = "kafka"), allow(unused_mut))]
+    let mut dlq = scalo::dlq::DlqConfig::default();
+    #[cfg(feature = "kafka")]
+    {
+        dlq.kafka.routing = scalo::dlq::DlqRouting::Common;
+        dlq.kafka.common_topic = Some(DLQ_TOPIC.to_string());
+    }
+    dlq
+}
+
+/// Read a `dlq:` block over [`default_dlq`], so a field it leaves out keeps this
+/// app's value rather than scalo's.
+fn deserialize_dlq<'de, D>(deserializer: D) -> Result<scalo::dlq::DlqConfig, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::{DeserializeSeed as _, Error as _};
+
+    let mut merged = serde_json::to_value(default_dlq()).map_err(D::Error::custom)?;
+    Overlay(&mut merged).deserialize(deserializer)?;
+    serde_json::from_value(merged).map_err(D::Error::custom)
+}
+
+/// Writes the document being read over the value it holds, key by key.
+///
+/// A key with no slot is read as ignored, so the YAML loader reports it by its
+/// dotted path as it does any other misspelt key.
+struct Overlay<'a>(&'a mut serde_json::Value);
+
+impl<'de> serde::de::DeserializeSeed<'de> for Overlay<'_> {
+    type Value = ();
+
+    fn deserialize<D: serde::Deserializer<'de>>(self, deserializer: D) -> Result<(), D::Error> {
+        if self.0.is_object() {
+            deserializer.deserialize_any(self)
+        } else {
+            *self.0 = serde_json::Value::deserialize(deserializer)?;
+            Ok(())
+        }
+    }
+}
+
+impl<'de> serde::de::Visitor<'de> for Overlay<'_> {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a dlq section")
+    }
+
+    // An empty block keeps the defaults.
+    fn visit_unit<E>(self) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_none<E>(self) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<(), A::Error> {
+        while let Some(key) = map.next_key::<String>()? {
+            match self.0.get_mut(&key) {
+                // scalo reads this one whole, and refuses a key it doesn't know.
+                Some(slot) if key == "compress_rotated" => *slot = map.next_value()?,
+                Some(slot) => map.next_value_seed(Overlay(slot))?,
+                None => {
+                    map.next_value::<serde::de::IgnoredAny>()?;
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 /// The directory the downloader writes the databases to, on the `geoip` volume
@@ -563,7 +646,7 @@ fn valid() -> Config {
             max_message_bytes: default_max_message_bytes(),
         },
         geoip: default_geoip(),
-        dlq: scalo::dlq::DlqConfig::default(),
+        dlq: default_dlq(),
         #[cfg(feature = "kafka")]
         kafka: KafkaSection::default(),
     }

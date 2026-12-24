@@ -31,8 +31,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "46de568aa0d0bae7f2c7f161130f7bdd17645af1e92d11bc8e69106d916618a2",
-                        r#"{"params":"Replace","known":[]}"#,
-                        r#"ctx.message = ctx.message.replace(params.empty_field_name, '')"#
+                        r#"{"params":{"Replace":{"path":"message","marker":"empty_field_name","replacement":""}},"known":[]}"#
                     ),
                     cached_params!("{\"empty_field_name\":\"\\\"\\\":\\\"\\\",\"}"),
                 )?;
@@ -460,8 +459,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "9f9c90e4f91775fe67ee2632e8c138fcb8957f6e350220f240467745e1aed012",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"if (ctx.event.duration!= null) {ctx.event.duration = ctx.event.duration * params.param_nano;}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"param_nano\":1000000}"),
                 )?;
@@ -479,8 +477,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "7c40201410316320edaf7b7a5f2dd3b46eea875b52ba682ebc6e8c887d4cc408",
-                        r#"{"params":null,"known":["AzureEventCategory"]}"#,
-                        r#"if (ctx?.azure?.platformlogs?.properties?.eventCategory != null) {\n  ctx.azure.platformlogs.event_category = ctx.azure.platformlogs.properties.eventCategory;\n} else if (ctx?.azure?.platformlogs?.properties?.policies != null)  {\n  ctx.azure.platformlogs.event_category = 'Policy';\n} else {\n  ctx.azure.platformlogs.event_category = 'Administrative';\n}"#
+                        r#"{"params":null,"known":[{"AzureEventCategory":{"source":"azure.platformlogs.properties.eventCategory","policies":["azure.platformlogs.properties.policies","Policy"],"default":"Administrative","target":"azure.platformlogs.event_category"}}]}"#
                     ),
                 )?;
                 Ok(())
@@ -656,8 +653,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "725c50e866685e1406e2c5509ab4289bf64d308e287bc7885e2236c8f46da7d6",
-                    r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.platformlogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false}},"known":[]}"#,
-                    r#"if (ctx?.azure?.platformlogs?.category == null) {\n  return;\n} def category = ctx.azure.platformlogs.category.toLowerCase(); if (params.get(category) == null) {\n  return;\n} def hm = new HashMap(params.get(category)); hm.forEach((k, v) -> ctx.event[k] = v);"#
+                    r#"{"params":{"LookupMerge":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.platformlogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false},"keys":[["azure.platformlogs.category","Lower"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"write\":{\"type\":[\"change\"]},\"read\":{\"type\":[\"access\"]},\"delete\":{\"type\":[\"deletion\"]},\"action\":{\"type\":[\"change\"]}}"

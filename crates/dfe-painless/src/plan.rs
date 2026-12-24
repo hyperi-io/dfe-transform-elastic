@@ -31,8 +31,7 @@ use dfe_core::event::Event;
 #[cfg(doc)]
 use crate::common::DropPolicy;
 
-/// A script's key, the matcher branches its text triggers, and the text
-/// itself only where a runner still reads it.
+/// A script's key and the matcher branches its text triggers.
 ///
 /// Built once per call site by `compiled_painless!` from the plan the generator
 /// resolved, or by [`PainlessPlan::new`] from text; executed per event by
@@ -40,13 +39,12 @@ use crate::common::DropPolicy;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PainlessPlan {
     hash: String,
-    text: Option<String>,
     bespoke: Option<&'static bespoke::Entry>,
     params: Option<ParamsPattern>,
     known: Vec<KnownPattern>,
 }
 
-/// The serialisable half of a [`PainlessPlan`]: what dispatch needs, and no text.
+/// The serialisable half of a [`PainlessPlan`].
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct CompiledPlan {
     params: Option<ParamsPattern>,
@@ -57,20 +55,16 @@ impl PainlessPlan {
     /// Resolve the script's escapes and decide its dispatch, once.
     #[must_use]
     pub fn new(script: &str) -> Self {
-        let text = normalise(script).into_owned();
+        let text = normalise(script);
         Self {
             hash: bespoke::script_hash(&text),
             bespoke: bespoke::lookup(&text),
             params: params_pattern(&text),
             known: known_patterns(&text),
-            text: Some(text),
         }
     }
 
     /// Rebuild a plan the generator resolved, keyed by its script's hash.
-    ///
-    /// `text` is the script, passed only where [`Self::reads_text`] held at
-    /// generation time, and normalised here as [`Self::new`] does.
     ///
     /// # Panics
     ///
@@ -80,12 +74,11 @@ impl PainlessPlan {
         reason = "a generated plan that does not decode is a build defect, caught by the first test that reaches it"
     )]
     #[must_use]
-    pub fn compiled(hash: &str, plan: &str, text: Option<&str>) -> Self {
+    pub fn compiled(hash: &str, plan: &str) -> Self {
         let decoded: CompiledPlan = serde_json::from_str(plan)
             .unwrap_or_else(|e| panic!("plan for script {hash} does not decode: {e}"));
         Self {
             hash: hash.to_string(),
-            text: text.map(|script| normalise(script).into_owned()),
             bespoke: bespoke::lookup_hash(hash),
             params: decoded.params,
             known: decoded.known,
@@ -107,22 +100,6 @@ impl PainlessPlan {
         &self.hash
     }
 
-    /// The script with its escapes resolved, where the plan still carries it.
-    #[must_use]
-    pub fn text(&self) -> Option<&str> {
-        self.text.as_deref()
-    }
-
-    /// Whether a runner this plan binds still reads the script text per call.
-    ///
-    /// A registered bespoke runner wins dispatch and never reads it.
-    #[must_use]
-    pub fn reads_text(&self) -> bool {
-        self.bespoke.is_none()
-            && (self.params.as_ref().is_some_and(ParamsPattern::reads_text)
-                || self.known.iter().any(KnownPattern::reads_text))
-    }
-
     /// Whether any matcher claims this script's text.
     ///
     /// Answers the question STATICALLY, so a script from a package with no
@@ -140,10 +117,10 @@ impl PainlessPlan {
     /// pattern first and skips the text patterns when it succeeds, so emitting a
     /// half-resolved plan would run branches the ladder would not.
     ///
-    /// A params pattern declines the whole plan: every params runner still reads
-    /// the script text or the `params` block at run time, so none of them can
-    /// be reproduced from extracted parts alone. A bespoke entry declines it
-    /// too, so the site keeps its literal and the table serves it at run time.
+    /// A params pattern declines the whole plan: every params runner reads the
+    /// `params` block at run time, so none of them can be reproduced from
+    /// extracted parts alone. A bespoke entry declines it too, so the site keeps
+    /// its plan and the table serves it at run time.
     #[cfg(feature = "codegen")]
     #[must_use]
     pub fn direct_call(&self) -> Option<Vec<String>> {
@@ -244,7 +221,6 @@ pub fn painless_exec_plan_params(
     plan: &PainlessPlan,
     params: &Value,
 ) -> Result<()> {
-    let text = plan.text.as_deref().unwrap_or_default();
     if let Some(entry) = plan.bespoke {
         (entry.run)(event, params);
         crate::stats::record_handled(&plan.hash);
@@ -252,7 +228,7 @@ pub fn painless_exec_plan_params(
     }
     if let Some(pattern) = &plan.params
         && let Some(map) = params.as_object()
-        && run_params_pattern(event, text, map, pattern)
+        && run_params_pattern(event, map, pattern)
     {
         crate::stats::record_handled(&plan.hash);
         return Ok(());
@@ -266,7 +242,7 @@ pub fn painless_exec_plan_params(
     if plan
         .known
         .iter()
-        .any(|pattern| run_known_pattern(event, text, pattern))
+        .any(|pattern| run_known_pattern(event, pattern))
     {
         crate::stats::record_handled(&plan.hash);
         return Ok(());
@@ -283,20 +259,12 @@ pub fn painless_exec_plan_params(
 
 /// A generated call site's [`PainlessPlan`], decoded once per CALL SITE from the
 /// plan the generator resolved and keyed by the script's hash.
-///
-/// The third literal, the normalised text, appears only where a bound runner
-/// still reads it.
 #[macro_export]
 macro_rules! compiled_painless {
     ($hash:literal, $plan:literal $(,)?) => {{
         static SITE: ::std::sync::OnceLock<$crate::plan::PainlessPlan> =
             ::std::sync::OnceLock::new();
-        SITE.get_or_init(|| $crate::plan::PainlessPlan::compiled($hash, $plan, None))
-    }};
-    ($hash:literal, $plan:literal, $text:literal $(,)?) => {{
-        static SITE: ::std::sync::OnceLock<$crate::plan::PainlessPlan> =
-            ::std::sync::OnceLock::new();
-        SITE.get_or_init(|| $crate::plan::PainlessPlan::compiled($hash, $plan, Some($text)))
+        SITE.get_or_init(|| $crate::plan::PainlessPlan::compiled($hash, $plan))
     }};
 }
 

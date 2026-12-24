@@ -115,8 +115,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "317639caec782aaa7dee7b247f4a774c18129edb43965a00bb22c867c962344b",
-                        r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
-                        r#"if (!ctx.json.empty) {\n  ctx.json.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));\n}\n"#
+                        r#"{"params":{"SentinelRemoval":{"path":"json","list":"values","sweep":null}},"known":[{"SentinelRemovalLiteral":null}]}"#
                     ),
                     cached_params!("{\"values\":[null,\"\",\"-\",\"N/A\"]}"),
                 )?;
@@ -129,8 +128,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "379ec5b21de590190597d3d9996c2cefc12c0a68c86c61b7c2e697f7da6ba6bf",
-                        r#"{"params":"SentinelRemoval","known":[{"DropEmpty":{"policy":{"nulls":true,"empty_strings":true,"empty_collections":true,"prune_lists":true,"sentinels":[],"sentinels_ci":[],"shallow":false,"trim_strings":false,"trim_keys":false},"root":null,"fills":[]}}]}"#,
-                        r#"boolean drop(Object o) {\n  if (o == null || o == \"\") {\n    return true;\n  } else if (o instanceof Map) {\n    ((Map) o).values().removeIf(v -> drop(v));\n    return (((Map) o).size() == 0);\n  } else if (o instanceof List) {\n    ((List) o).removeIf(v -> drop(v));\n    return (((List) o).length == 0);\n  }\n  return false;\n}\nif (!ctx.json.evidence.empty) {\n  ctx.json.evidence.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));\n}\ndrop(ctx);\n"#
+                        r#"{"params":{"SentinelRemoval":{"path":"json.evidence","list":"values","sweep":{"nulls":true,"empty_strings":true,"empty_collections":true,"prune_lists":true,"sentinels":[],"sentinels_ci":[],"shallow":false,"trim_strings":false,"trim_keys":false}}},"known":[{"DropEmpty":{"policy":{"nulls":true,"empty_strings":true,"empty_collections":true,"prune_lists":true,"sentinels":[],"sentinels_ci":[],"shallow":false,"trim_strings":false,"trim_keys":false},"root":null,"fills":[]}}]}"#
                     ),
                     cached_params!("{\"values\":[null,\"\",\"-\",\"N/A\"]}"),
                 )?;
@@ -240,8 +238,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "82f5bf626aa0625c08c50c5d9153d4353b54f27f086b000087d50df55354bd12",
-                            r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                            r#"ctx.event = ctx.event ?: [:];\nString risk_score_value = ctx.json.severity;\nif (risk_score_value.equalsIgnoreCase(\"low\") || risk_score_value.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 21;\n} else if (risk_score_value.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (risk_score_value.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (risk_score_value.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                            r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"json.severity","arms":[{"literals":["low","informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                         ),
                     )?;
                     Ok(())

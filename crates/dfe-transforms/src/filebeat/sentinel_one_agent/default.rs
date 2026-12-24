@@ -2147,8 +2147,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e51424108d3466a251127c0cc9ea994adfb53caa38c0f6e4a1bfcb545fd17af6",
-                r#"{"params":"FirstContainedMember","known":[]}"#,
-                r#"ctx.host = ctx.host ?: [:];\nctx.host.os = ctx.host.os ?: [:];\nString os_type = ctx.json.osType.toLowerCase();\nfor (String os: params.os_type) {\n  if (os_type.contains(os)) {\n    ctx.host.os.put('type', os);\n    return;\n  }\n}\n"#
+                r#"{"params":{"FirstContainedMember":{"subjects":[["json.osType",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
             ),
             cached_params!(
                 "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

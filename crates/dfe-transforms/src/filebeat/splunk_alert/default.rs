@@ -5051,8 +5051,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "ba5d37d19713bb88ff38fe63dd806c263d24627fd7d22c59c7c5463031f369d6",
-                    r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                    r#"ctx.event = ctx.event ?: [:];\nString name = ctx.splunk.alert.severity;\nif (name.equalsIgnoreCase(\"low\") || name.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 21;\n} else if (name.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (name.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (name.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                    r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"splunk.alert.severity","arms":[{"literals":["low","informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                 ),
             )?;
             Ok(())

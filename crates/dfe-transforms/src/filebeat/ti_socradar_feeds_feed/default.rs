@@ -179,7 +179,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "c32cc74e45d7cce966d2fe6c3d78a2acecd635eb50841f13681f65b59cfb1021",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"ti_socradar_feeds.feed.extra_info.score","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}},{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"Low"}}}}],"alt":[{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"None"}}}}],"alt":[{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"Low"}}}}],"alt":[{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"Medium"}}}}],"alt":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"High"}}}}]}}]}}]}}]}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"ti_socradar_feeds.feed.extra_info.score","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}},{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"Low"}}}}],"alt":[{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"None"}}}}],"alt":[{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"Low"}}}}],"alt":[{"If":{"test":[["Never"]],"then":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"Medium"}}}}],"alt":[{"Literal":{"Set":{"path":"threat.indicator.confidence","value":{"Literal":"High"}}}}]}}]}}]}}]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
 
@@ -281,7 +281,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "daba4304391af0936d260eedf4719c3e36b44c4493e57d7f412b777c0aaa30cd",
-                        r#"{"params":null,"known":["JoinOptional"]}"#
+                        r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                     ),
                 )?;
             }

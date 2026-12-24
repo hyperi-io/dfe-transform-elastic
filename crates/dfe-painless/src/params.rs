@@ -51,7 +51,7 @@ pub fn try_params_painless(event: &mut Event, script: &str, params: &Value) -> b
     };
     let normalised = crate::common::normalise(script);
     match params_pattern(&normalised) {
-        Some(pattern) => run_params_pattern(event, &normalised, params, &pattern),
+        Some(pattern) => run_params_pattern(event, params, &pattern),
         None => false,
     }
 }
@@ -91,6 +91,10 @@ impl Fold {
     }
 }
 
+/// A params-table matcher, with what its script's parse recovered.
+///
+/// An `Option` payload is `None` where the trigger claims a script the parse
+/// cannot read, and that runner declines every event.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum ParamsPattern {
     /// A scalar written from arithmetic that reads a scale out of `params`.
@@ -236,13 +240,16 @@ pub(crate) enum ParamsPattern {
         /// What the `else` arm writes.
         default: Value,
     },
-    SentinelRemoval,
-    FiletimeFieldList,
-    BitFlags,
-    FirstContainedMember,
+    SentinelRemoval(Option<Box<SentinelRemoval>>),
+    FiletimeFieldList(Option<Box<FiletimeFieldList>>),
+    BitFlags(Option<Box<BitFlags>>),
+    FirstContainedMember(Option<Box<FirstContainedMember>>),
     RenameKeys(Box<RenameKeys>),
-    ValueMaps,
-    RowColumns(Program),
+    ValueMaps {
+        /// The script folds the value to lower case before the lookup.
+        folded: bool,
+    },
+    RowColumns(Option<Box<RowColumns>>),
     RowColumnAppends(Box<RowColumnAppends>),
     InstructionRows(Box<InstructionRows>),
     /// A row overwrites the field it was looked up by, fans several more
@@ -256,16 +263,16 @@ pub(crate) enum ParamsPattern {
         source: String,
     },
     KeyedRowAppends(Box<KeyedRowAppends>),
-    KeyedMessageTable,
-    ReversibleLookup,
+    KeyedMessageTable(Option<Box<KeyedMessageTable>>),
+    ReversibleLookup(Option<Box<ReversibleLookup>>),
     /// The flag names a field's own characters spell, read off the params keys
     /// as a substring test rather than a lookup.
     ContainsFlags(Box<ContainsFlags>),
     /// The literal writes the script makes on its own account travel with the
     /// pattern, so the four-hundred-line bodies are read once rather than per
     /// event.
-    LookupMerge(Program),
-    LookupColumns,
+    LookupMerge(Option<Box<LookupMerge>>),
+    LookupColumns(Option<Box<LookupColumns>>),
     /// An action named from the tail of a request URL.
     UrlTailAction(Box<crate::url_action::UrlTailAction>),
     LookupNormalise(LookupNormaliseScript, Program),
@@ -280,11 +287,11 @@ pub(crate) enum ParamsPattern {
     CollectParamsRows(Box<crate::collect_rows::CollectParamsRows>),
     /// Several fields unwrapped from a delimiter the params table carries.
     TrimDelimited(Box<crate::trim_delimited::TrimDelimited>),
-    IndexedLookup,
-    Scale,
-    Replace,
-    AddUniqueRow,
-    FrameworkPreference,
+    IndexedLookup(Option<Box<IndexedLookup>>),
+    Scale(Option<Box<ScaleByParam>>),
+    Replace(Option<Box<MarkerReplace>>),
+    AddUniqueRow(Option<Box<AddUniqueRow>>),
+    FrameworkPreference(Vec<FrameworkSource>),
     RowOrDefaults(Box<RowOrDefaults>),
     /// Literal arms answering the keys a params table does not carry, then the
     /// table.
@@ -418,7 +425,9 @@ pub(crate) fn params_pattern(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: strip the vendor's sentinel values out of a map.
     if normalised.contains(".entrySet().removeIf(") && normalised.contains("entry.getValue()") {
-        return Some(ParamsPattern::SentinelRemoval);
+        return Some(ParamsPattern::SentinelRemoval(
+            parse_sentinel_removal(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: symantec_endpoint's CSV layout table, keyed on the fingerprint
@@ -627,17 +636,23 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: convert every named field from Windows FILETIME to UNIX ms.
     if normalised.contains(FILETIME_LITERAL) && normalised.contains("for (def field : params.") {
-        return Some(ParamsPattern::FiletimeFieldList);
+        return Some(ParamsPattern::FiletimeFieldList(
+            parse_filetime_field_list(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: decode a bitfield into one boolean label per set bit.
     if normalised.contains("params.entrySet()") && normalised.contains("& flag") {
-        return Some(ParamsPattern::BitFlags);
+        return Some(ParamsPattern::BitFlags(
+            parse_bit_flags(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the first member of a params list the subject contains.
     if normalised.contains("for (String ") && normalised.contains(".put(") {
-        return Some(ParamsPattern::FirstContainedMember);
+        return Some(ParamsPattern::FirstContainedMember(
+            parse_first_contained_member(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the same lookup, but keeping the KEY where the table has no
@@ -686,7 +701,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     // Pattern: several fields each normalised through their own value map.
     // Ahead of the reversible lookup, whose trigger this pattern also matches.
     if normalised.contains(".map?.getOrDefault(") || normalised.contains("param.map.") {
-        return Some(ParamsPattern::ValueMaps);
+        return Some(ParamsPattern::ValueMaps {
+            folded: normalised.contains(".toLowerCase()"),
+        });
     }
 
     // Pattern: the row is a LIST OF INSTRUCTIONS built into a list for a
@@ -713,14 +730,16 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     if (normalised.contains("params.get(ctx.") || normalised.contains("params.get((ctx."))
         && normalised.contains(").get('")
     {
-        return Some(ParamsPattern::RowColumns(Program::parse(row_columns_tail(
-            normalised,
-        ))));
+        return Some(ParamsPattern::RowColumns(
+            parse_row_columns(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: fan a parsed key/value message out through a params table.
     if normalised.contains("appendOrCreate(") && normalised.contains("params.get(entry.getKey())") {
-        return Some(ParamsPattern::KeyedMessageTable);
+        return Some(ParamsPattern::KeyedMessageTable(
+            parse_keyed_message_table(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the security pipeline's msobjs message-table decode, keyed on
@@ -844,7 +863,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     // Pattern: map a field through a params table in whichever direction it
     // was written -- name to number, or a number already there back to a name.
     if normalised.contains("params.entrySet()") && normalised.contains("entry.getKey()") {
-        return Some(ParamsPattern::ReversibleLookup);
+        return Some(ParamsPattern::ReversibleLookup(
+            parse_reversible_lookup(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: look a field up in a static table and merge the row into ctx.
@@ -859,7 +880,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
         && normalised.contains("[k] = ")
         && (normalised.contains("params.get(") || normalised.contains("params["))
     {
-        return Some(ParamsPattern::LookupMerge(Program::parse(normalised)));
+        return Some(ParamsPattern::LookupMerge(
+            parse_lookup_merge(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: auth0's per-event-type action table -- a row overwrites the
@@ -900,7 +923,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     // Pattern: look a row up in a nested table and fan its columns out,
     // appending the list-valued ones rather than replacing them.
     if normalised.contains("params.get(") && normalised.matches(".get(").count() >= 3 {
-        return Some(ParamsPattern::LookupColumns);
+        return Some(ParamsPattern::LookupColumns(
+            parse_lookup_columns(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the lookup written to a NAMED MEMBER of a container the script
@@ -989,27 +1014,35 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: index a params array by a numeric field.
     if normalised.contains(".put(") && normalised.contains("params") {
-        return Some(ParamsPattern::IndexedLookup);
+        return Some(ParamsPattern::IndexedLookup(
+            parse_indexed_lookup(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: scale a numeric field by a params constant.
     if scale_marker(normalised).is_some() {
-        return Some(ParamsPattern::Scale);
+        return Some(ParamsPattern::Scale(parse_scale(normalised).map(Box::new)));
     }
 
     // Pattern: strip a params-named marker out of a string field.
     if normalised.contains(".replace(params.") {
-        return Some(ParamsPattern::Replace);
+        return Some(ParamsPattern::Replace(
+            parse_marker_replace(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: union a table row's list columns into the ECS arrays.
     if normalised.contains("addUnique(") && normalised.contains("params[ctx.") {
-        return Some(ParamsPattern::AddUniqueRow);
+        return Some(ParamsPattern::AddUniqueRow(
+            parse_add_unique_row(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: pick one framework name from the prefixes of several ID lists.
     if normalised.contains("new HashSet()") && normalised.contains("params.framework_preference") {
-        return Some(ParamsPattern::FrameworkPreference);
+        return Some(ParamsPattern::FrameworkPreference(
+            parse_framework_preference(normalised),
+        ));
     }
 
     params_pattern_rest(normalised)
@@ -2174,7 +2207,6 @@ fn guarded_lookup(
 #[allow(clippy::too_many_lines)] // One delegation arm per pattern; it grows with the pattern list.
 pub(crate) fn run_params_pattern(
     event: &mut Event,
-    normalised: &str,
     params: &Map<String, Value>,
     pattern: &ParamsPattern,
 ) -> bool {
@@ -2216,7 +2248,7 @@ pub(crate) fn run_params_pattern(
         } => run_csv_fingerprint_provider(event, list, map, fingerprint, params),
         ParamsPattern::MessageCodeEventType => run_message_code_event_type(event, params),
         ParamsPattern::SummedDirections => run_summed_directions(event, params),
-        ParamsPattern::SysmonQueryResults => try_sysmon_query_results(event, normalised, params),
+        ParamsPattern::SysmonQueryResults => try_sysmon_query_results(event, params),
         ParamsPattern::SysmonRegistry => crate::windows::run_registry(event, params),
         ParamsPattern::MessageTable => crate::windows::run_message_table(event, params),
         ParamsPattern::FirstAsset => try_first_asset(event, params),
@@ -2382,12 +2414,18 @@ pub(crate) fn run_params_pattern(
             let _ = event.set(target, Value::String(format!("{scheme}://{tail}")));
             true
         }
-        ParamsPattern::SentinelRemoval => try_sentinel_removal(event, normalised, params),
-        ParamsPattern::FiletimeFieldList => try_filetime_field_list(event, normalised, params),
-        ParamsPattern::BitFlags => try_bit_flags(event, normalised, params),
-        ParamsPattern::FirstContainedMember => {
-            try_first_contained_member(event, normalised, params)
-        }
+        ParamsPattern::SentinelRemoval(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_sentinel_removal(event, pattern, params)),
+        ParamsPattern::FiletimeFieldList(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_filetime_field_list(event, pattern, params)),
+        ParamsPattern::BitFlags(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_bit_flags(event, pattern, params)),
+        ParamsPattern::FirstContainedMember(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_first_contained_member(event, pattern, params)),
         ParamsPattern::RenameKeys(pattern) => run_rename_keys(event, pattern, params),
         ParamsPattern::SelectRenameKeys(pattern) => run_select_rename_keys(event, pattern, params),
         ParamsPattern::FieldTables(pattern) => {
@@ -2397,21 +2435,29 @@ pub(crate) fn run_params_pattern(
         ParamsPattern::ConfiguredDateFormat(pattern) => {
             run_configured_date_format(event, pattern, params)
         }
-        ParamsPattern::ValueMaps => try_value_maps(event, normalised, params),
-        ParamsPattern::RowColumns(literals) => try_row_columns(event, normalised, params, literals),
+        ParamsPattern::ValueMaps { folded } => run_value_maps(event, *folded, params),
+        ParamsPattern::RowColumns(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_row_columns(event, pattern, params)),
         ParamsPattern::RowColumnAppends(pattern) => run_row_column_appends(event, pattern, params),
         ParamsPattern::InstructionRows(pattern) => run_instruction_rows(event, pattern, params),
         ParamsPattern::KeyedActionRow { table, source } => {
             run_keyed_action_row(event, table, source, params)
         }
         ParamsPattern::KeyedRowAppends(pattern) => run_keyed_row_appends(event, pattern, params),
-        ParamsPattern::KeyedMessageTable => try_keyed_message_table(event, normalised, params),
-        ParamsPattern::ReversibleLookup => try_reversible_lookup(event, normalised, params),
+        ParamsPattern::KeyedMessageTable(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_keyed_message_table(event, pattern, params)),
+        ParamsPattern::ReversibleLookup(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_reversible_lookup(event, pattern, params)),
         ParamsPattern::ContainsFlags(pattern) => run_contains_flags(event, pattern, params),
-        ParamsPattern::LookupMerge(literals) => {
-            try_lookup_merge(event, normalised, params, literals)
-        }
-        ParamsPattern::LookupColumns => try_lookup_columns(event, normalised, params),
+        ParamsPattern::LookupMerge(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_lookup_merge(event, pattern, params)),
+        ParamsPattern::LookupColumns(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_lookup_columns(event, pattern, params)),
         ParamsPattern::ActionMapping(pattern) => {
             crate::action_mapping::run_action_mapping(event, pattern, params)
         }
@@ -2452,11 +2498,21 @@ pub(crate) fn run_params_pattern(
         ParamsPattern::TrimDelimited(pattern) => {
             crate::trim_delimited::trim_delimited(event, pattern, params)
         }
-        ParamsPattern::IndexedLookup => try_indexed_lookup(event, normalised, params),
-        ParamsPattern::Scale => try_scale(event, normalised, params),
-        ParamsPattern::Replace => try_replace(event, normalised, params),
-        ParamsPattern::AddUniqueRow => try_add_unique_row(event, normalised, params),
-        ParamsPattern::FrameworkPreference => try_framework_preference(event, normalised, params),
+        ParamsPattern::IndexedLookup(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_indexed_lookup(event, pattern, params)),
+        ParamsPattern::Scale(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_scale(event, pattern, params)),
+        ParamsPattern::Replace(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_marker_replace(event, pattern, params)),
+        ParamsPattern::AddUniqueRow(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_add_unique_row(event, pattern, params)),
+        ParamsPattern::FrameworkPreference(sources) => {
+            run_framework_preference(event, sources, params)
+        }
         ParamsPattern::RowOrDefaults(pattern) => run_row_or_defaults(event, pattern, params),
         ParamsPattern::ArmedTable(pattern) => {
             crate::named_arms::armed_table(event, pattern, params)
@@ -5845,9 +5901,9 @@ fn run_event_block_table(
     true
 }
 
-/// Read the scheme-prefix pattern: `if (params.<list>.contains(ctx.<subject>))
-/// { ctx.<target> = ctx.<subject> + '://' + ctx.<target>; } else {
-/// ctx.<target> = params.<fallback> + '://' + ... }`.
+/// Read the scheme-prefix pattern: the subject goes in front of the target as
+/// its URL scheme where `params.<list>` holds it, and `params.<fallback>` does
+/// where it doesn't.
 fn parse_protocol_prefix(script: &str) -> Option<ParamsPattern> {
     let at = script.find(".contains(ctx.")?;
     let before = &script[..at];
@@ -5896,7 +5952,7 @@ fn parse_protocol_prefix(script: &str) -> Option<ParamsPattern> {
 ///
 /// The `::ffff:` unwrapping and the `convert` to an ip are separate processors
 /// downstream, so this leaves the addresses exactly as the vendor wrote them.
-fn try_sysmon_query_results(event: &mut Event, _script: &str, params: &Map<String, Value>) -> bool {
+fn try_sysmon_query_results(event: &mut Event, params: &Map<String, Value>) -> bool {
     let Some(results) = event.get_str("winlog.event_data.QueryResults") else {
         return false;
     };
@@ -5951,56 +6007,73 @@ fn try_sysmon_query_results(event: &mut Event, _script: &str, params: &Map<Strin
 /// too. Every name, prefix and list member is read out of the script and its
 /// params rather than transcribed, so the vendor extending any of them is picked
 /// up by regenerating.
-fn try_framework_preference(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FrameworkSource {
+    /// The id or name list one loop walks.
+    path: String,
+    /// Each prefix, and the params entry naming its framework.
+    prefixes: Vec<(String, String)>,
+    /// Each params list, and the params entry naming its members' framework.
+    lists: Vec<(String, String)>,
+}
+
+/// Read each loop's list and the rules in its body.
+fn parse_framework_preference(script: &str) -> Vec<FrameworkSource> {
+    loop_blocks(script)
+        .into_iter()
+        .filter_map(|(var, block)| {
+            Some(FrameworkSource {
+                path: crate::common::ctx_path_bound_to(script, &var)?,
+                prefixes: prefix_rules(block),
+                lists: membership_rules(block),
+            })
+        })
+        .collect()
+}
+
+/// Collect the names each list's members earn, then write the preferred one.
+fn run_framework_preference(
+    event: &mut Event,
+    sources: &[FrameworkSource],
+    params: &Map<String, Value>,
+) -> bool {
     let Some(Value::Array(preference)) = params.get("framework_preference") else {
         return false;
     };
 
-    let mut found: Vec<Value> = Vec::new();
-    for (var, block) in loop_blocks(script) {
-        let Some(path) = crate::common::ctx_path_bound_to(script, &var) else {
-            continue;
-        };
-        for member in string_members(event, &path) {
-            for (prefix, key) in prefix_rules(block) {
-                if member.starts_with(&prefix)
-                    && let Some(name) = params.get(&key)
-                    && !found.contains(name)
+    let mut found: Vec<&Value> = Vec::new();
+    for source in sources {
+        for member in string_members(event, &source.path) {
+            let lowered = Value::String(member.to_lowercase());
+            let by_prefix = source
+                .prefixes
+                .iter()
+                .filter(|(prefix, _)| member.starts_with(prefix));
+            let by_list = source.lists.iter().filter(|(list, _)| {
+                matches!(params.get(list), Some(Value::Array(names)) if names.contains(&lowered))
+            });
+            for (_, key) in by_prefix.chain(by_list) {
+                if let Some(name) = params.get(key)
+                    && !found.contains(&name)
                 {
-                    found.push(name.clone());
-                }
-            }
-            for (list_key, key) in membership_rules(block) {
-                let Some(Value::Array(list)) = params.get(&list_key) else {
-                    continue;
-                };
-                let lowered = Value::String(member.to_lowercase());
-                if list.contains(&lowered)
-                    && let Some(name) = params.get(&key)
-                    && !found.contains(name)
-                {
-                    found.push(name.clone());
+                    found.push(name);
                 }
             }
         }
     }
 
-    if found.is_empty() {
-        return true;
-    }
-    let chosen = if found.len() == 1 {
-        found[0].clone()
-    } else {
-        // The preference list decides; a framework absent from it falls back to
-        // whichever was collected first, which is what the script's final line
-        // does with an unordered set.
-        preference
+    // The preference list decides; a framework absent from it falls back to
+    // whichever was collected first, which is what the script's final line
+    // does with an unordered set.
+    let chosen = match found.as_slice() {
+        [] => return true,
+        [only] => *only,
+        [first, ..] => preference
             .iter()
             .find(|wanted| found.contains(wanted))
-            .unwrap_or(&found[0])
-            .clone()
+            .unwrap_or(*first),
     };
-    let _ = event.set("threat.framework", chosen);
+    let _ = event.set("threat.framework", chosen.clone());
     true
 }
 
@@ -6100,6 +6173,21 @@ fn string_members(event: &Event, path: &str) -> Vec<String> {
 /// package that maps a vendor event name onto ECS categorisation, so the table
 /// is the params block and a vendor adding an event type is picked up by
 /// regenerating rather than by editing Rust.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct AddUniqueRow {
+    subject: String,
+    /// Each path, and the row's column united into it.
+    columns: Vec<(String, String)>,
+}
+
+/// Read the subject and each column the script adds.
+fn parse_add_unique_row(script: &str) -> Option<AddUniqueRow> {
+    let subject = ctx_path_between(script, "params[ctx.", "]")?;
+    let columns = add_unique_bindings(script);
+    (!columns.is_empty()).then_some(AddUniqueRow { subject, columns })
+}
+
+/// Unite the row's columns into the event's.
 ///
 /// `addUnique` is a set union, and the ECS arrays it writes are compared as
 /// sets -- `tests/compare-policy.yaml` names both -- so the Java `HashSet`
@@ -6108,28 +6196,23 @@ fn string_members(event: &Event, path: &str) -> Vec<String> {
 /// A subject with no row throws in Painless, and the sub-pipeline's `on_failure`
 /// turns that into `event.kind: pipeline_error`. Nothing here models the throw,
 /// so an unknown event type leaves the event as it was.
-fn try_add_unique_row(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(subject) = ctx_path_between(script, "params[ctx.", "]") else {
-        return false;
-    };
-    let bindings = add_unique_bindings(script);
-    if bindings.is_empty() {
-        return false;
-    }
-
-    let Some(key) = event.get_as_string(&subject) else {
+fn run_add_unique_row(
+    event: &mut Event,
+    pattern: &AddUniqueRow,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Object(row)) = event
+        .get_as_string(&pattern.subject)
+        .and_then(|key| params.get(&key))
+    else {
         return true;
     };
-    let Some(Value::Object(row)) = params.get(&key) else {
-        return true;
-    };
-    let row = row.clone();
 
-    for (target, column) in bindings {
-        let Some(Value::Array(additions)) = row.get(&column) else {
+    for (target, column) in &pattern.columns {
+        let Some(Value::Array(additions)) = row.get(column) else {
             continue;
         };
-        let mut merged = match event.get(&target) {
+        let mut merged = match event.get(target) {
             Some(Value::Array(existing)) => existing.clone(),
             Some(other) => vec![other.clone()],
             None => Vec::new(),
@@ -6139,7 +6222,7 @@ fn try_add_unique_row(event: &mut Event, script: &str, params: &Map<String, Valu
                 merged.push(addition.clone());
             }
         }
-        let _ = event.set(&target, Value::Array(merged));
+        let _ = event.set(target, Value::Array(merged));
     }
     true
 }
@@ -6186,14 +6269,24 @@ fn add_unique_bindings(script: &str) -> Vec<(String, String)> {
 ///
 /// panw's decryption-log flags are the pattern, and they gate two of its largest
 /// remaining blockers -- `labels.nat_translated` and `labels.captive_portal`.
-fn try_bit_flags(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(source) = ctx_path_between(script, "long value = ctx.", ";") else {
-        return false;
-    };
-    // The map the labels land in, from `ctx['labels'] = labels;`.
-    let target = quoted_after(script, "ctx[").unwrap_or_else(|| "labels".to_owned());
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct BitFlags {
+    source: String,
+    /// The map the labels land in, from `ctx['labels'] = labels;`.
+    target: String,
+}
 
-    let Some(bits) = event.get(&source).and_then(as_u64_flags) else {
+/// Read the bitfield's path and the map its labels land in.
+fn parse_bit_flags(script: &str) -> Option<BitFlags> {
+    Some(BitFlags {
+        source: ctx_path_between(script, "long value = ctx.", ";")?,
+        target: quoted_after(script, "ctx[").unwrap_or_else(|| "labels".to_owned()),
+    })
+}
+
+/// Set one label per bit the field has set.
+fn run_bit_flags(event: &mut Event, pattern: &BitFlags, params: &Map<String, Value>) -> bool {
+    let Some(bits) = event.get(&pattern.source).and_then(as_u64_flags) else {
         return false;
     };
 
@@ -6204,7 +6297,7 @@ fn try_bit_flags(event: &mut Event, script: &str, params: &Map<String, Value>) -
             continue;
         };
         if flag != 0 && bits & flag != 0 {
-            let path = format!("{target}.{name}");
+            let path = format!("{}.{name}", pattern.target);
             if event.set(&path, Value::Bool(true)).is_err() {
                 return false;
             }
@@ -6237,29 +6330,46 @@ fn as_u64_flags(value: &Value) -> Option<u64> {
 ///
 /// The sentinel list is the params entry, so a vendor adding `"-"` to it is
 /// picked up by regenerating rather than by editing Rust.
-fn try_sentinel_removal(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(path) = ctx_path_before(script, ".entrySet().removeIf(") else {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct SentinelRemoval {
+    path: String,
+    /// The params list holding the sentinels.
+    list: String,
+    /// The defender pipelines wrap this removal in a recursive drop-empty and
+    /// run `drop(ctx)` after it. The removal claims the script, so the sweep
+    /// that clears what the removal just emptied has to run here too.
+    sweep: Option<crate::common::DropPolicy>,
+}
+
+/// Read the map, the params list and the drop-empty sweep, if there is one.
+fn parse_sentinel_removal(script: &str) -> Option<SentinelRemoval> {
+    let sweeps = script.contains("instanceof Map")
+        && script.contains("instanceof List")
+        && script.contains("(ctx)");
+    Some(SentinelRemoval {
+        path: ctx_path_before(script, ".entrySet().removeIf(")?,
+        list: params_name(script, "params.")?.to_owned(),
+        sweep: sweeps.then(|| crate::common::DropPolicy::read(script)),
+    })
+}
+
+/// Drop every entry whose value is a sentinel, then sweep what that emptied.
+fn run_sentinel_removal(
+    event: &mut Event,
+    pattern: &SentinelRemoval,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Array(sentinels)) = params.get(&pattern.list) else {
         return false;
     };
-    let Some(Value::Array(sentinels)) = params_ref(script, params, "params.") else {
-        return false;
-    };
-    let sentinels = sentinels.clone();
 
     // A missing map is not a failure -- the `if` on the processor already
     // guards it, and Elastic's own script returns without touching ctx.
-    if let Some(Value::Object(map)) = pointer_mut(event, &path) {
-        remove_sentinel_values(map, &sentinels);
+    if let Some(Value::Object(map)) = pointer_mut(event, &pattern.path) {
+        remove_sentinel_values(map, sentinels);
     }
-
-    // The defender pipelines wrap this removal in a recursive drop-empty and
-    // run `drop(ctx)` after it. The removal claims the script, so the sweep
-    // that clears what the removal just emptied has to run here too.
-    if script.contains("instanceof Map")
-        && script.contains("instanceof List")
-        && script.contains("(ctx)")
-    {
-        crate::common::drop_empty_recursive(event, &crate::common::DropPolicy::read(script));
+    if let Some(policy) = &pattern.sweep {
+        crate::common::drop_empty_recursive(event, policy);
     }
     true
 }
@@ -6269,17 +6379,34 @@ fn try_sentinel_removal(event: &mut Event, script: &str, params: &Map<String, Va
 /// Only the numeric conversion is modelled: a value that is neither a number
 /// nor a digit string is left alone, which is what the vendor script's
 /// `instanceof` ladder does.
-fn try_filetime_field_list(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(container) = ctx_path_before(script, "[field]") else {
-        return false;
-    };
-    let Some(Value::Array(fields)) = params_ref(script, params, "for (def field : params.") else {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FiletimeFieldList {
+    container: String,
+    /// The params list naming the fields.
+    list: String,
+}
+
+/// Read the map and the params list naming its FILETIME members.
+fn parse_filetime_field_list(script: &str) -> Option<FiletimeFieldList> {
+    Some(FiletimeFieldList {
+        container: ctx_path_before(script, "[field]")?,
+        list: params_name(script, "for (def field : params.")?.to_owned(),
+    })
+}
+
+/// Convert each listed field in place.
+fn run_filetime_field_list(
+    event: &mut Event,
+    pattern: &FiletimeFieldList,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Array(fields)) = params.get(&pattern.list) else {
         return false;
     };
 
-    for field in fields.clone() {
+    for field in fields {
         let Some(name) = field.as_str() else { continue };
-        let path = format!("{container}.{name}");
+        let path = format!("{}.{name}", pattern.container);
         let converted = match event.get(&path) {
             Some(Value::Number(n)) => n.as_i64().map(filetime_to_unix_ms),
             // The script skips a string holding a fractional value.
@@ -6305,88 +6432,97 @@ fn try_filetime_field_list(event: &mut Event, script: &str, params: &Map<String,
 /// Following only the first level fanned the SECOND level's keys out as if
 /// they were fields, which is how `event.denied.action` and its two siblings
 /// appeared in place of one `event.action`.
-fn try_lookup_merge(
-    event: &mut Event,
-    script: &str,
-    params: &Map<String, Value>,
-    literals: &Program,
-) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct LookupMerge {
+    /// The literal writes the script makes on its own account, before the row
+    /// is looked up. aws's cloudtrail categorisation sets `event.kind`,
+    /// `event.type` and an outcome this way.
+    literals: Program,
+    /// The key read at each level. `None` is one the parse cannot place, which
+    /// reads as a field the event does not carry.
+    keys: Vec<Option<(String, Fold)>>,
+    /// `params[k] != null ? params[k] : params['<name>']` -- the row a key the
+    /// table does not list still gets.
+    fallback: Option<String>,
+    /// Where a row's member lands unless a route names it.
+    target: String,
+    routes: Vec<(String, MergeRoute)>,
+    /// What the script writes for a key with no row at all.
+    absent: Vec<(String, Value)>,
+}
+
+/// Read the key chain, the merge's target and every arm that routes a key.
+fn parse_lookup_merge(script: &str) -> Option<LookupMerge> {
     // The lambda is written both inline and as a braced block that branches on
     // the value's type, so the target is read from the `ctx.<path>[k] =`
     // assignment in the lambda's LAST arm rather than from its head.
-    let Some(body) = script.split_once("forEach(").map(|(_, tail)| tail) else {
-        return false;
-    };
-    let Some(target) = merge_default_target(script, body) else {
-        return false;
-    };
-    let routes = merge_routes(body);
+    let (_, body) = script.split_once("forEach(")?;
     // `.get(` first, then the bracket spelling -- carbonblack_edr subscripts
     // the table, and reading only the call form found no key at all.
-    let keys = match get_chain(script) {
-        chain if chain.is_empty() => bracket_key(script).into_iter().collect(),
-        chain => chain,
-    };
+    let mut keys = get_chain(script);
     if keys.is_empty() {
-        return false;
+        keys.push(bracket_key(script)?);
     }
+    Some(LookupMerge {
+        literals: Program::parse(script),
+        keys: keys
+            .iter()
+            .map(|expr| lookup_key_path(script, expr))
+            .collect(),
+        fallback: bracket_fallback(script),
+        target: merge_default_target(script, body)?,
+        routes: merge_routes(script, body),
+        absent: absent_row_writes(script),
+    })
+}
 
-    // The literal writes the script makes on its own account. A script that
-    // sets `event.kind`, `event.type` and an outcome before looking the row up
-    // -- aws's cloudtrail categorisation is the pattern -- was claimed here and
-    // only its merge ran, so those three came out missing. The walk skips
-    // anything it cannot read, so the lookup and the `forEach` pass it by.
-    literals.run(event);
+/// Look the row up level by level and merge it onto the event.
+fn run_lookup_merge(event: &mut Event, pattern: &LookupMerge, params: &Map<String, Value>) -> bool {
+    pattern.literals.run(event);
 
-    // `params[k] != null ? params[k] : params['<name>']` -- a key the table does
-    // not list still gets a row.
-    let fallback = bracket_fallback(script).and_then(|name| params.get(&name));
-
-    let mut node = Some(&Value::Null);
-    for (level, expr) in keys.iter().enumerate() {
-        let Some(key) = resolve_key(event, script, expr) else {
+    let mut table = Some(params);
+    let mut node = None;
+    for key in &pattern.keys {
+        let Some(key) = key.as_ref().and_then(|key| resolve_key(event, key)) else {
             // The keyed field is absent, and every one of these scripts opens
             // by returning when that is so.
             return true;
         };
-        node = if level == 0 {
-            params.get(&key)
-        } else {
-            node.and_then(Value::as_object)
-                .and_then(|map| map.get(&key))
-        };
+        node = table.and_then(|table| table.get(&key));
         if node.is_none() {
-            node = fallback;
+            node = pattern.fallback.as_ref().and_then(|name| params.get(name));
             break;
         }
+        table = node.and_then(Value::as_object);
     }
 
     let Some(Value::Object(row)) = node else {
-        for (path, value) in absent_row_writes(script) {
-            let _ = event.set(&path, value);
+        for (path, value) in &pattern.absent {
+            let _ = event.set(path, value.clone());
         }
         return true;
     };
-    for (k, v) in row.clone() {
-        let path = match routes.iter().find(|(key, _)| *key == k) {
-            Some((_, MergeRoute::At(path))) => path.clone(),
-            Some((_, MergeRoute::Under(path))) => format!("{path}.{k}"),
+    for (k, v) in row {
+        let value = v.clone();
+        let _ = match pattern.routes.iter().find(|(key, _)| key == k) {
+            Some((_, MergeRoute::At(path))) => event.set(path, value),
+            Some((_, MergeRoute::Under(path))) => event.set(&format!("{path}.{k}"), value),
             // Written once, after the loop, because the seed goes in front of
             // it and has to land whether or not the row carries the key.
             Some((_, MergeRoute::Collect(_))) => continue,
-            None => format!("{target}.{k}"),
+            None => event.set(&format!("{}.{k}", pattern.target), value),
         };
-        let _ = event.set(&path, v);
     }
-    if let Some((key, local)) = routes.iter().find_map(|(key, route)| match route {
-        MergeRoute::Collect(local) => Some((key.as_str(), local.as_str())),
-        MergeRoute::At(_) | MergeRoute::Under(_) => None,
-    }) && let Some((mut list, path)) = collected_list(script, local)
+    if let Some((key, Some(collected))) = pattern.routes.iter().find_map(|(key, route)| match route
     {
+        MergeRoute::Collect(collected) => Some((key, collected.as_ref())),
+        MergeRoute::At(_) | MergeRoute::Under(_) => None,
+    }) {
+        let mut list = collected.seed.clone();
         if let Some(Value::Array(members)) = row.get(key) {
             list.extend(members.iter().cloned());
         }
-        let _ = event.set(&path, Value::Array(list));
+        let _ = event.set(&collected.target, Value::Array(list));
     }
     true
 }
@@ -6419,7 +6555,13 @@ fn absent_row_writes(script: &str) -> Vec<(String, Value)> {
 
 /// The seed a collected key starts from, and the path the finished list lands
 /// at: `def <local> = new ArrayList([...]);` ... `ctx.<path> = <local>`.
-fn collected_list(script: &str, local: &str) -> Option<(Vec<Value>, String)> {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct CollectedList {
+    seed: Vec<Value>,
+    target: String,
+}
+
+fn collected_list(script: &str, local: &str) -> Option<CollectedList> {
     let seeded = format!(" {local} = new ArrayList(");
     let at = script.find(&seeded)? + seeded.len();
     let (argument, _) = balanced(&script[at - 1..], '(', ')')?;
@@ -6440,7 +6582,10 @@ fn collected_list(script: &str, local: &str) -> Option<(Vec<Value>, String)> {
         .0;
     let head = script[..end].trim_end();
     let start = head.rfind("ctx.")? + "ctx.".len();
-    Some((seed, clean_path(&head[start..])))
+    Some(CollectedList {
+        seed,
+        target: clean_path(&head[start..]),
+    })
 }
 
 /// The target of the LAST `ctx.<path>[k] = ` in a merge lambda.
@@ -6486,14 +6631,15 @@ fn bracket_fallback(script: &str) -> Option<String> {
 }
 
 /// Where one routed key's value goes.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 enum MergeRoute {
     /// `ctx.<path>[k] = v` -- the key itself is the last segment.
     Under(String),
     /// `ctx.<path> = v` -- a fixed path the arm names outright.
     At(String),
     /// `<local>.addAll(v)` -- appended to a seeded local the script writes out
-    /// after the merge. The `String` is that local's name.
-    Collect(String),
+    /// after the merge, `None` where the parse cannot find that local's seed.
+    Collect(Option<CollectedList>),
 }
 
 /// The key-routed arms of a merge lambda, each with the path it writes.
@@ -6507,7 +6653,7 @@ enum MergeRoute {
 /// `beyondtrust_pra` adds `category` to a local the script seeded before the
 /// merge and writes out after it. Left to the default, the seed was dropped and
 /// a row without the key wrote nothing, so it is its own route.
-fn merge_routes(body: &str) -> Vec<(String, MergeRoute)> {
+fn merge_routes(script: &str, body: &str) -> Vec<(String, MergeRoute)> {
     let mut routes = Vec::new();
     let mut rest = body;
     while let Some((key, after)) = next_routed_key(rest) {
@@ -6521,7 +6667,7 @@ fn merge_routes(body: &str) -> Vec<(String, MergeRoute)> {
             rest = after;
             continue;
         };
-        if let Some(route) = route_target(arm) {
+        if let Some(route) = route_target(script, arm) {
             routes.push((key, route));
         }
         rest = tail;
@@ -6555,7 +6701,7 @@ fn next_routed_key(body: &str) -> Option<(String, &str)> {
 }
 
 /// The path an arm writes the routed value to.
-fn route_target(arm: &str) -> Option<MergeRoute> {
+fn route_target(script: &str, arm: &str) -> Option<MergeRoute> {
     // Checked first: an arm that collects writes no path at all, and the two
     // readers below would fall through it to whatever the enclosing lambda
     // assigns.
@@ -6564,7 +6710,7 @@ fn route_target(arm: &str) -> Option<MergeRoute> {
             .rsplit(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | ';' | '(' | ')'))
             .next()?;
         if !local.is_empty() && !local.contains(['.', '[']) {
-            return Some(MergeRoute::Collect(local.to_string()));
+            return Some(MergeRoute::Collect(collected_list(script, local)));
         }
     }
     if let Some(end) = arm.rfind("[k] = ") {
@@ -6573,8 +6719,8 @@ fn route_target(arm: &str) -> Option<MergeRoute> {
         return Some(MergeRoute::Under(clean_path(&head[start..])));
     }
     // The LAST `ctx.<path> = v`, because an arm that has to build its container
-    // first writes the same value twice -- suricata's `ctx.network` map literal
-    // then `ctx.network.protocol` -- and the second names the path in full.
+    // first writes the same value twice -- suricata's `network` map literal then
+    // `network.protocol` -- and the second names the path in full.
     let end = arm.rfind(" = v")?;
     let head = &arm[..end];
     let start = head.rfind("ctx.")? + "ctx.".len();
@@ -6626,64 +6772,97 @@ fn get_chain(script: &str) -> Vec<String> {
     }
 }
 
-/// `def row = params.get('<table>').get(ctx.<subject>);` then a column each:
-/// `def c = row.get('<key>'); for (def x : c) { ctx.<path>.add(x) }` or
-/// `ctx.<path> = c;`, with `ctx.<path> = ctx.<subject>` when the row is absent.
+/// A row looked up in a params table by one field, each of its columns set or
+/// appended, and the field itself written where the table has no row.
 ///
 /// Cisco Meraki's event map is the pattern: one vendor subtype expands into an
 /// ECS action plus additions to `event.type` and `event.category`. Appending
 /// matters -- the pipeline has already put `info` in `event.type`, and a
 /// replacing write drops it.
-fn try_lookup_columns(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(Value::Object(table)) = params_ref(script, params, "params.get('") else {
-        return false;
-    };
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct LookupColumns {
+    /// The params entry holding the table.
+    table: String,
+    /// `None` is a key the parse cannot place, which reads as a field the event
+    /// does not carry.
+    key: Option<(String, Fold)>,
+    columns: Vec<ColumnWrite>,
+    /// Where the raw subject goes when the table has no row for it.
+    fallback: Option<String>,
+}
+
+/// One column of the row, and the path it is written to.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct ColumnWrite {
+    column: String,
+    target: String,
+    appends: bool,
+}
+
+/// Read the table, the row's key and what each column is written to.
+fn parse_lookup_columns(script: &str) -> Option<LookupColumns> {
     // The table is bound to a local first, and the row lookup goes through it.
-    let Some(table_local) = script
-        .split_once("def ")
-        .and_then(|(_, rest)| rest.split_once(" = params.get("))
-        .map(|(name, _)| name.trim().to_string())
-    else {
+    let (_, rest) = script.split_once("def ")?;
+    let (table_local, _) = rest.split_once(" = params.get(")?;
+    let key = last_call_argument(script, &format!("{}.get(", table_local.trim()))?;
+
+    let columns = column_bindings(script)
+        .into_iter()
+        .filter_map(|(local, column)| {
+            let appended = appended_target(script, &local);
+            Some(ColumnWrite {
+                column,
+                appends: appended.is_some(),
+                target: appended.or_else(|| assigned_target(script, &local))?,
+            })
+        })
+        .collect();
+    Some(LookupColumns {
+        table: params_name(script, "params.get('")?.to_owned(),
+        key: lookup_key_path(script, &key),
+        columns,
+        fallback: fallback_target(script),
+    })
+}
+
+/// Look the row up and write its columns, or the raw subject where it has none.
+fn run_lookup_columns(
+    event: &mut Event,
+    pattern: &LookupColumns,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Object(table)) = params.get(&pattern.table) else {
         return false;
     };
-    let Some(key_expr) = last_call_argument(script, &format!("{table_local}.get(")) else {
-        return false;
-    };
-    let Some(key) = resolve_key(event, script, &key_expr) else {
+    let Some(key) = pattern.key.as_ref().and_then(|key| resolve_key(event, key)) else {
         return true;
     };
 
     let Some(Value::Object(row)) = table.get(&key) else {
         // Every one of these scripts falls back to writing the raw subtype.
-        if let Some(target) = fallback_target(script) {
-            let _ = event.set(&target, Value::String(key));
+        if let Some(target) = &pattern.fallback {
+            let _ = event.set(target, Value::String(key));
         }
         return true;
     };
-    let row = row.clone();
 
-    for (local, column) in column_bindings(script) {
-        let Some(value) = row.get(&column) else {
+    for write in &pattern.columns {
+        let Some(value) = row.get(&write.column) else {
             continue;
         };
-        match appended_target(script, &local) {
-            Some(path) => {
-                let mut existing = match event.get(&path) {
-                    Some(Value::Array(a)) => a.clone(),
-                    _ => Vec::new(),
-                };
-                match value {
-                    Value::Array(items) => existing.extend(items.iter().cloned()),
-                    other => existing.push(other.clone()),
-                }
-                let _ = event.set(&path, Value::Array(existing));
-            }
-            None => {
-                if let Some(path) = assigned_target(script, &local) {
-                    let _ = event.set(&path, value.clone());
-                }
-            }
+        if !write.appends {
+            let _ = event.set(&write.target, value.clone());
+            continue;
         }
+        let mut existing = match event.get(&write.target) {
+            Some(Value::Array(a)) => a.clone(),
+            _ => Vec::new(),
+        };
+        match value {
+            Value::Array(items) => existing.extend(items.iter().cloned()),
+            other => existing.push(other.clone()),
+        }
+        let _ = event.set(&write.target, Value::Array(existing));
     }
     true
 }
@@ -7344,59 +7523,77 @@ fn member_lookup(
 /// contains `linux` is Linux, a vulnerability id that contains `CVE` is a CVE.
 /// The list is the params, and a trailing block of literal `contains` tests
 /// catches what the list misses.
-fn try_first_contained_member(
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FirstContainedMember {
+    /// The fields offered as the subject, and whether each folds DOWN rather
+    /// than up. The first one the event carries is the subject.
+    subjects: Vec<(String, bool)>,
+    /// The params list.
+    list: String,
+    target: String,
+    /// The tail's literals and what each group of them writes.
+    tail: Vec<(Vec<String>, String)>,
+}
+
+/// Read the subjects, the list, the target and the tail of literal tests.
+fn parse_first_contained_member(script: &str) -> Option<FirstContainedMember> {
+    // The tail: `if (x.contains('centos') || ...) { ctx.a.put('b', 'linux'); }`
+    let tail = script
+        .split("if (")
+        .skip(1)
+        .filter_map(|block| {
+            // `) {` ends the header; the first `)` alone sits inside `contains(`.
+            let (guard, body) = block.split_once(") {")?;
+            let literals: Vec<String> = guard
+                .split("||")
+                .filter_map(|term| quoted_after(term, ".contains("))
+                .collect();
+            (!literals.is_empty()).then_some((literals, quoted_after(body, ", ")?))
+        })
+        .collect();
+    Some(FirstContainedMember {
+        subjects: subjects_of_bindings(script),
+        list: params_name(script, "params.")?.to_owned(),
+        target: put_target(script)?,
+        tail,
+    })
+}
+
+/// Write the first member the subject contains, or what the tail names.
+fn run_first_contained_member(
     event: &mut Event,
-    script: &str,
+    pattern: &FirstContainedMember,
     params: &Map<String, Value>,
 ) -> bool {
-    let Some((text, folded)) = subjects_of_bindings(script)
-        .into_iter()
-        .find_map(|(subject, folded)| Some((event.get_as_string(&subject)?, folded)))
-    else {
+    let Some(text) = pattern.subjects.iter().find_map(|(subject, folded)| {
+        let text = event.get_as_string(subject)?;
+        Some(if *folded {
+            text.to_lowercase()
+        } else {
+            text.to_uppercase()
+        })
+    }) else {
         return false;
     };
-    let text = if folded {
-        text.to_lowercase()
-    } else {
-        text.to_uppercase()
-    };
-
-    let Some(members) = params_ref(script, params, "params.").and_then(Value::as_array) else {
-        return false;
-    };
-    let Some(target) = put_target(script) else {
+    let Some(Value::Array(members)) = params.get(&pattern.list) else {
         return false;
     };
 
-    for member in members {
-        let Some(member) = member.as_str() else {
-            continue;
-        };
-        if text.contains(member) {
-            let _ = event.set(&target, member);
-            return true;
-        }
-    }
-
-    // The tail: `if (x.contains('centos') || ...) { ctx.a.put('b', 'linux'); }`
-    // Its subject is the same local, already folded, so the literals are
+    // The tail's subject is the same local, already folded, so its literals are
     // tested against the text in hand rather than re-read from the event.
-    for block in script.split("if (").skip(1) {
-        // `) {` ends the header; the first `)` alone sits inside `contains(`.
-        let Some((guard, body)) = block.split_once(") {") else {
-            continue;
-        };
-        if !guard.contains(".contains(") {
-            continue;
-        }
-        let matched = guard
-            .split("||")
-            .filter_map(|term| quoted_after(term, ".contains("))
-            .any(|literal| text.contains(&literal));
-        if matched && let Some(literal) = quoted_after(body, ", ") {
-            let _ = event.set(&target, literal);
-            break;
-        }
+    let written = members
+        .iter()
+        .filter_map(Value::as_str)
+        .find(|member| text.contains(member))
+        .or_else(|| {
+            pattern
+                .tail
+                .iter()
+                .find(|(literals, _)| literals.iter().any(|literal| text.contains(literal)))
+                .map(|(_, written)| written.as_str())
+        });
+    if let Some(written) = written {
+        let _ = event.set(&pattern.target, written);
     }
     true
 }
@@ -8341,12 +8538,11 @@ fn run_select_rename_keys(
 /// record type the device spells out -- "a host address" -- into the mnemonic
 /// ECS wants, and the response code likewise.
 ///
-/// A key is looked up folded to lower case, because that is what the script
-/// does; a path that names no field is skipped, which is how the entry keyed
+/// A key is looked up folded to lower case where the script folds it. A path
+/// that names no field is skipped, which is how the entry keyed
 /// `ctx._temp_.cisco.message_id` behaves upstream as well. Its `ctx.` prefix
 /// makes the script look for a field of that name, and there is none.
-fn try_value_maps(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let folded = script.contains(".toLowerCase()");
+fn run_value_maps(event: &mut Event, folded: bool, params: &Map<String, Value>) -> bool {
     for (source, entry) in params {
         let Some(entry) = entry.as_object() else {
             continue;
@@ -8386,36 +8582,50 @@ fn try_value_maps(event: &mut Event, script: &str, params: &Map<String, Value>) 
 /// guarded statements then adds `allowed` or `denied` and rewrites the outcome
 /// into an ECS one. It is `cisco_ftd`'s remaining 398 corpus events, and the
 /// same pattern appears wherever a package maps an action onto categorisation.
-fn try_row_columns(
-    event: &mut Event,
-    script: &str,
-    params: &Map<String, Value>,
-    literals: &Program,
-) -> bool {
-    let Some(key_path) = row_key_path(script) else {
-        return false;
-    };
-    let Some(key) = event.get_as_string(&key_path) else {
-        return true;
-    };
-    let Some(row) = params.get(&key).and_then(Value::as_object).cloned() else {
-        // Every one of these scripts returns early on a key it has no row for.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct RowColumns {
+    /// The field the row is keyed by.
+    key: String,
+    /// Each path written, and the row's column it takes.
+    columns: Vec<(String, String)>,
+    tail: Program,
+    /// The fields the script removes once the row is written.
+    removes: Vec<String>,
+}
+
+/// Read the key, the columns, the tail and the removals.
+fn parse_row_columns(script: &str) -> Option<RowColumns> {
+    let columns = ctx_writes(script)
+        .into_iter()
+        .filter(|(_, rhs)| rhs.contains("params.get("))
+        .filter_map(|(path, rhs)| {
+            let (column, _) = rhs.rsplit_once(".get('")?.1.split_once('\'')?;
+            Some((path, column.to_owned()))
+        })
+        .collect();
+    Some(RowColumns {
+        key: row_key_path(script)?,
+        columns,
+        tail: Program::parse(row_columns_tail(script)),
+        removes: parse_removes(script),
+    })
+}
+
+/// Write the row's columns, declining where it holds none of them.
+fn run_row_columns(event: &mut Event, pattern: &RowColumns, params: &Map<String, Value>) -> bool {
+    // Every one of these scripts returns early on a key it has no row for.
+    let Some(row) = event
+        .get_as_string(&pattern.key)
+        .and_then(|key| params.get(&key))
+        .and_then(Value::as_object)
+    else {
         return true;
     };
 
     let mut wrote = false;
-    for (path, rhs) in ctx_writes(script) {
-        if !rhs.contains("params.get(") {
-            continue;
-        }
-        let Some(column) = rhs
-            .rsplit_once(".get('")
-            .and_then(|(_, s)| s.split_once('\''))
-        else {
-            continue;
-        };
-        if let Some(value) = row.get(column.0) {
-            let _ = event.set(&path, value.clone());
+    for (path, column) in &pattern.columns {
+        if let Some(value) = row.get(column) {
+            let _ = event.set(path, value.clone());
             wrote = true;
         }
     }
@@ -8423,10 +8633,10 @@ fn try_row_columns(
         return false;
     }
 
-    literals.run(event);
+    pattern.tail.run(event);
     // A script that drops the field it keyed by leaves it behind otherwise.
-    for removed in parse_removes(script) {
-        event.remove(&removed);
+    for removed in &pattern.removes {
+        event.remove(removed);
     }
     true
 }
@@ -9642,7 +9852,7 @@ pub(crate) fn subject_path(term: &str) -> String {
 
 /// An `if` test: `||` of `&&` of comparisons, resolved as far as the text goes.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-struct Guard(Vec<Vec<Term>>);
+pub(crate) struct Guard(Vec<Vec<Term>>);
 
 /// One comparison, with everything the text settles already settled.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -9780,15 +9990,13 @@ enum Wanted {
 }
 
 /// Evaluate one `if` test straight from its text.
-///
-/// The branch resolver in [`crate::common`] rewrites a script per
-/// event, so its tests have no call site that could hold a parsed [`Guard`].
+#[cfg(all(test, dfe_script_tests))]
 pub(crate) fn guard_holds(event: &Event, test: &str) -> bool {
     Guard::parse(test).holds(event)
 }
 
 impl Guard {
-    fn parse(test: &str) -> Self {
+    pub(crate) fn parse(test: &str) -> Self {
         Self(
             test.split("||")
                 .map(|conjunction| {
@@ -9801,10 +10009,23 @@ impl Guard {
         )
     }
 
-    fn holds(&self, event: &Event) -> bool {
+    pub(crate) fn holds(&self, event: &Event) -> bool {
         self.0
             .iter()
             .any(|conjunction| conjunction.iter().all(|term| term.holds(event)))
+    }
+
+    /// The answer, where no event can change it.
+    pub(crate) fn settled(&self) -> Option<bool> {
+        let mut open = false;
+        for conjunction in &self.0 {
+            let answers: Vec<Option<bool>> = conjunction.iter().map(Term::settled).collect();
+            if answers.iter().all(|answer| *answer == Some(true)) {
+                return Some(true);
+            }
+            open |= !answers.contains(&Some(false));
+        }
+        (!open).then_some(false)
     }
 
     /// Whether every term is a comparison the document settles.
@@ -10016,6 +10237,15 @@ impl Term {
             return Self::Truthy(clean_path(path));
         }
         Self::Never
+    }
+
+    /// The answer, where no event can change it.
+    fn settled(&self) -> Option<bool> {
+        match self {
+            Self::Not(inner) => inner.settled().map(|answer| !answer),
+            Self::Never => Some(false),
+            _ => None,
+        }
     }
 
     fn holds(&self, event: &Event) -> bool {
@@ -10808,13 +11038,13 @@ fn resolve_rhs(event: &Event, value: &Rhs) -> Option<Value> {
             factor,
             divide,
         } => event.get(path).and_then(|value| {
-            // A whole number keeps integer arithmetic, exactly as Painless
-            // does for `long * long`.
+            // A whole number keeps integer arithmetic, and a result past `i64`
+            // wraps, exactly as Painless does for `long * long`.
             if let Some(whole) = value.as_i64() {
                 return Some(Value::from(if *divide {
-                    whole / factor
+                    whole.wrapping_div(*factor)
                 } else {
-                    whole * factor
+                    whole.wrapping_mul(*factor)
                 }));
             }
             // A FRACTIONAL source widens to a double before multiplying.
@@ -10961,39 +11191,58 @@ pub(crate) fn literal_value(text: &str) -> Option<Value> {
 ///
 /// This one script is the whole security-event family -- connection, file,
 /// malware, intrusion and DNS -- 398 of `cisco_ftd`'s 432 corpus events.
-fn try_keyed_message_table(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct KeyedMessageTable {
+    source: String,
+    /// The targets the script lists, which land under `listed_path` where every
+    /// other one lands under `other_path`.
+    listed: Vec<String>,
+    listed_path: String,
+    other_path: String,
+    /// The message id the vote fills in.
+    decided: Option<String>,
+}
+
+/// Read the source map, the listed targets and both destinations.
+fn parse_keyed_message_table(script: &str) -> Option<KeyedMessageTable> {
     let script = expand_locals(script);
-    let Some(source) = ctx_path_before(&script, ".entrySet()") else {
-        return false;
-    };
-    let Some(message) = event.get(&source).and_then(Value::as_object).cloned() else {
-        // The processor's `if` guards the map being absent, so nothing to read
-        // means the path came out wrong rather than the event being quiet.
-        return false;
-    };
+    let source = ctx_path_before(&script, ".entrySet()")?;
 
     // Which of the two maps a row lands in is decided by a list written into
     // the script, and each map's destination by the local it was assigned to.
     let writes = ctx_writes(&script);
-    let Some(list_local) = identifier_before(&script, ".contains(param.target)") else {
-        return false;
-    };
-    let listed = script_string_list(&script, &list_local);
-    let Some(listed_local) = local_indexed_by(&script, "contains(param.target)){") else {
-        return false;
-    };
-    let Some(other_local) = local_indexed_by(&script, "else{") else {
-        return false;
-    };
+    let list_local = identifier_before(&script, ".contains(param.target)")?;
     let destination = |local: &str| {
         writes
             .iter()
             .find(|(_, rhs)| rhs == local)
             .map(|(path, _)| path.clone())
     };
-    let (Some(listed_path), Some(other_path)) =
-        (destination(&listed_local), destination(&other_local))
+    Some(KeyedMessageTable {
+        listed: script_string_list(&script, &list_local),
+        listed_path: destination(&local_indexed_by(&script, "contains(param.target)){")?)?,
+        other_path: destination(&local_indexed_by(&script, "else{")?)?,
+        decided: writes
+            .iter()
+            .find(|(_, rhs)| rhs.ends_with("getKey()"))
+            .map(|(path, _)| path.clone()),
+        source,
+    })
+}
+
+/// Fan the message out, then vote on its id where the header had none.
+fn run_keyed_message_table(
+    event: &mut Event,
+    pattern: &KeyedMessageTable,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(message) = event
+        .get(&pattern.source)
+        .and_then(Value::as_object)
+        .cloned()
     else {
+        // The processor's `if` guards the map being absent, so nothing to read
+        // means the path came out wrong rather than the event being quiet.
         return false;
     };
 
@@ -11032,18 +11281,18 @@ fn try_keyed_message_table(event: &mut Event, script: &str, params: &Map<String,
         let Some(target) = row.get("target").and_then(Value::as_str) else {
             continue;
         };
-        if listed.iter().any(|name| name == target) {
+        if pattern.listed.iter().any(|name| name == target) {
             listed_map.insert(target.to_string(), value.clone());
         } else {
             other_map.insert(target.to_string(), value.clone());
         }
     }
 
-    let _ = event.set(&listed_path, Value::Object(listed_map));
-    let _ = event.set(&other_path, Value::Object(other_map));
+    let _ = event.set(&pattern.listed_path, Value::Object(listed_map));
+    let _ = event.set(&pattern.other_path, Value::Object(other_map));
 
     // The header's own id wins where there was one; the vote is the fallback.
-    let Some((decided, _)) = writes.iter().find(|(_, rhs)| rhs.ends_with("getKey()")) else {
+    let Some(decided) = &pattern.decided else {
         return true;
     };
     if event
@@ -11295,57 +11544,70 @@ fn run_contains_flags(
 /// Everything is read out of the script -- which field, which two destinations,
 /// and the table itself -- so the vendor renaming or extending any of them is
 /// picked up by regenerating rather than by editing this.
-fn try_reversible_lookup(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ReversibleLookup {
+    source: String,
+    /// Where the value of a key the table lists goes.
+    forward: String,
+    /// The writes made when the field holds a VALUE of the table instead, each
+    /// with whether it takes what the field held rather than the key found.
+    reverse: Vec<(String, bool)>,
+}
+
+/// Read the field and both destinations.
+fn parse_reversible_lookup(script: &str) -> Option<ReversibleLookup> {
     let script = expand_locals(script);
-    let Some(source) = ctx_path_between(&script, "params[ctx.", "]") else {
-        return false;
-    };
-    let Some(forward_local) = local_bound_to(&script, "params[") else {
-        return false;
-    };
+    let source = ctx_path_between(&script, "params[ctx.", "]")?;
+    let forward_local = local_bound_to(&script, "params[")?;
     let writes = ctx_writes(&script);
+    let (forward, _) = writes.iter().find(|(_, rhs)| *rhs == forward_local)?;
 
-    let Some(forward_target) = writes
+    let echo = format!("ctx.{source}");
+    let reverse = writes
         .iter()
-        .find(|(_, rhs)| *rhs == forward_local)
-        .map(|(path, _)| path.clone())
-    else {
-        return false;
-    };
+        .filter_map(|(path, rhs)| {
+            let echoed = *rhs == echo;
+            // The only other local in play is the reverse lookup's result.
+            let found = *rhs != forward_local
+                && !rhs.is_empty()
+                && rhs.chars().all(|c| c.is_alphanumeric() || c == '_');
+            (echoed || found).then(|| (path.clone(), echoed))
+        })
+        .collect();
+    Some(ReversibleLookup {
+        forward: forward.clone(),
+        source,
+        reverse,
+    })
+}
 
-    let Some(key) = event.get_as_string(&source) else {
+/// Look the field up by key, then by value.
+fn run_reversible_lookup(
+    event: &mut Event,
+    pattern: &ReversibleLookup,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(key) = event.get_as_string(&pattern.source) else {
         // The processor's own `if` guards the field being absent, so reaching
         // here with nothing to read means the path came out wrong.
         return false;
     };
 
     if let Some(value) = params.get(&key) {
-        let _ = event.set(&forward_target, value.clone());
+        let _ = event.set(&pattern.forward, value.clone());
         return true;
     }
 
     // The reverse table is built by value, so the field already holds a number
-    // and the name has to be put back. Both destinations come from the script:
-    // the one assigned the field itself, and the one assigned the lookup.
-    let Some(name) = params
+    // and the name has to be put back.
+    let Some((name, _)) = params
         .iter()
         .find(|(_, value)| scalar_text(value).as_deref() == Some(key.as_str()))
-        .map(|(name, _)| name.clone())
     else {
         return true;
     };
-    let echo = format!("ctx.{source}");
-    for (path, rhs) in &writes {
-        if *rhs == echo {
-            // What the field already held, moved across untouched.
-            let _ = event.set(path, key.clone());
-        } else if *rhs != forward_local
-            && !rhs.is_empty()
-            && rhs.chars().all(|c| c.is_alphanumeric() || c == '_')
-        {
-            // The only other local in play is the reverse lookup's result.
-            let _ = event.set(path, name.clone());
-        }
+    for (path, echoed) in &pattern.reverse {
+        let _ = event.set(path, if *echoed { key.as_str() } else { name.as_str() });
     }
     true
 }
@@ -11673,42 +11935,59 @@ pub(crate) fn scalar_text(value: &Value) -> Option<String> {
 ///
 /// The bounds check the vendor writes around it is the array's own length, so
 /// an index outside it simply leaves the field unset.
-fn try_indexed_lookup(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct IndexedLookup {
+    /// The params array.
+    table: String,
+    /// The `ctx.` path holding the index.
+    index: String,
+    /// What the script subtracts from the index. `params['t'][value - 1]` is
+    /// 1-based, and reading it as 0-based returns the NEXT row, which is a
+    /// plausible value rather than a miss: `checkpoint_email`'s severity 2 wrote
+    /// `Medium` where the vendor writes `Low`, in every event.
+    offset: usize,
+    target: String,
+}
+
+/// Read the table, the index into it and the field the row lands on.
+fn parse_indexed_lookup(script: &str) -> Option<IndexedLookup> {
     // Container and key off the SAME `.put(`, and only one whose key is a
     // literal. cisco_asa, cisco_ftd, fireeye_nx and akamai_siem each open with a
     // `.put(` taking a local, so an unanchored key lands in another statement.
-    let Some((at, key)) = literal_call(script, ".put(") else {
-        return false;
-    };
-    let Some(container) = ctx_path_at_end(&script[..at]) else {
-        return false;
-    };
-    let Some(Value::Array(table)) = params_indexed(script, params) else {
+    let (at, key) = literal_call(script, ".put(")?;
+    let container = ctx_path_at_end(&script[..at])?;
+    Some(IndexedLookup {
+        table: params_indexed_name(script)?,
+        index: ctx_path_before(script, ";")?,
+        offset: subscript_offset(script),
+        target: format!("{container}.{key}"),
+    })
+}
+
+/// Write the row the index names, or nothing where it falls outside the table.
+fn run_indexed_lookup(
+    event: &mut Event,
+    pattern: &IndexedLookup,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Array(table)) = params.get(&pattern.table) else {
         return false;
     };
     // The index is the only ctx field the script reads, and the processor's own
     // `if` guards it being absent -- so a value we cannot read means the path
     // came out wrong, and saying "handled" would hide that.
-    let Some(index_path) = ctx_path_before(script, ";") else {
-        return false;
-    };
     let Some(index) = event
-        .get_as_string(&index_path)
+        .get_as_string(&pattern.index)
         .and_then(|s| s.trim().parse::<usize>().ok())
     else {
         return false;
     };
-
-    // The script says which end it counts from. `params['t'][value - 1]` is
-    // 1-based and reading it as 0-based returns the NEXT row, which is a
-    // plausible value rather than a miss: checkpoint_email's severity 2 wrote
-    // `Medium` where the vendor writes `Low`, in every event.
-    let Some(index) = index.checked_sub(subscript_offset(script)) else {
+    let Some(index) = index.checked_sub(pattern.offset) else {
         return true;
     };
 
     if let Some(value) = table.get(index).cloned() {
-        let _ = event.set(&format!("{container}.{key}"), value);
+        let _ = event.set(&pattern.target, value);
     }
     true
 }
@@ -11745,33 +12024,57 @@ fn scale_marker(script: &str) -> Option<&'static str> {
 }
 
 /// `ctx.<target> = ctx.<source> * params.<name>`, or `ctx.<f> *= params.<name>`
-///
-/// Source and target are usually the same field, but not always: cloudfront
-/// scales `_tmp.time_taken` INTO `event.duration`, and reading the last path
-/// before the multiply as both wrote the result back over the source and left
-/// `event.duration` unset on 13 events.
-fn try_scale(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(marker) = scale_marker(script) else {
-        return false;
-    };
-    let Some((head, _)) = script.split_once(marker) else {
-        return false;
-    };
-    let Some(source) = crate::common::painless_path(head) else {
-        return false;
-    };
-    // The assignment that owns the multiply. Without one the script scales in
-    // place, which is azure's spelling and the compound form's only one.
-    let path = crate::common::last_assignment(head)
-        .and_then(|at| crate::common::painless_path(&head[..at]))
-        .unwrap_or_else(|| source.clone());
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ScaleByParam {
+    /// Usually the target too, but not always: cloudfront scales
+    /// `_tmp.time_taken` INTO `event.duration`, and reading the last path before
+    /// the multiply as both wrote the result back over the source and left
+    /// `event.duration` unset on 13 events.
+    source: String,
+    target: String,
+    /// The params entry holding the factor.
+    factor: String,
+    /// `Math.round(<field> * params.<name>)`.
+    rounded: bool,
+    end: Option<ScaledEnd>,
+}
 
-    let Some(factor) = params_ref(script, params, marker).and_then(Value::as_f64) else {
+/// The end instant the same script often derives from the scaled duration:
+/// `ctx.<target> = ZonedDateTime.parse(<start>).plusNanos(nanos)`
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct ScaledEnd {
+    start: String,
+    target: String,
+}
+
+/// Read both fields, the factor's name and the end instant, if there is one.
+fn parse_scale(script: &str) -> Option<ScaleByParam> {
+    use crate::common::{last_assignment, painless_path};
+
+    let marker = scale_marker(script)?;
+    let (head, _) = script.split_once(marker)?;
+    let source = painless_path(head)?;
+    Some(ScaleByParam {
+        // The assignment that owns the multiply. Without one the script scales
+        // in place, which is azure's spelling and the compound form's only one.
+        target: last_assignment(head)
+            .and_then(|at| painless_path(&head[..at]))
+            .unwrap_or_else(|| source.clone()),
+        source,
+        factor: params_name(script, marker)?.to_owned(),
+        rounded: script.contains("Math.round("),
+        end: parse_scaled_end(script),
+    })
+}
+
+/// Scale the field by the named factor.
+fn run_scale(event: &mut Event, pattern: &ScaleByParam, params: &Map<String, Value>) -> bool {
+    let Some(factor) = params.get(&pattern.factor).and_then(Value::as_f64) else {
         return false;
     };
     // The vendor wraps the read in `Float.parseFloat` where the field is text,
     // so a numeric string counts as a number here too.
-    let Some(current) = event.get(&source).and_then(|held| {
+    let Some(current) = event.get(&pattern.source).and_then(|held| {
         held.as_f64()
             .or_else(|| held.as_str().and_then(|text| text.trim().parse().ok()))
     }) else {
@@ -11779,68 +12082,60 @@ fn try_scale(event: &mut Event, script: &str, params: &Map<String, Value>) -> bo
     };
 
     let scaled = current * factor;
-    // `Math.round(<field> * params.<name>)`, which ten sources spell over
-    // `event.duration` -- zeek's connection stream scales 0.10412883758544922
-    // seconds to the 104128838 Elasticsearch writes, on 8 of its 18 events.
-    // Java rounds a half TOWARDS positive infinity, which `f64::round` does not
-    // do for a negative operand.
-    if script.contains("Math.round(") {
+    // Ten sources round `event.duration` -- zeek's connection stream scales
+    // 0.10412883758544922 seconds to the 104128838 Elasticsearch writes, on 8 of
+    // its 18 events. Java rounds a half TOWARDS positive infinity, which
+    // `f64::round` does not do for a negative operand.
+    if pattern.rounded {
         #[allow(clippy::cast_possible_truncation)]
-        let _ = event.set(&path, (scaled + 0.5).floor() as i64);
+        let _ = event.set(&pattern.target, (scaled + 0.5).floor() as i64);
     } else if scaled.fract() == 0.0 && scaled.abs() < 9.007_199_254_740_992e15 {
         // Whole results stay integers: a duration in nanoseconds is not a float.
         #[allow(clippy::cast_possible_truncation)]
-        let _ = event.set(&path, scaled as i64);
+        let _ = event.set(&pattern.target, scaled as i64);
     } else {
-        let _ = event.set(&path, scaled);
+        let _ = event.set(&pattern.target, scaled);
     }
 
-    // The same script often derives an end instant from the scaled duration.
     #[allow(clippy::cast_possible_truncation)]
-    if script.contains(".plusNanos(") {
-        add_nanos(event, script, scaled as i64);
+    if let Some(end) = &pattern.end {
+        add_nanos(event, end, scaled as i64);
     }
     true
 }
 
-/// `ctx.<target> = ZonedDateTime.parse(<start>).plusNanos(nanos)`
-///
-/// The start instant is a ctx field bound to a local earlier in the script.
-fn add_nanos(event: &mut Event, script: &str, nanos: i64) {
-    use crate::common::painless_path;
+/// Read the start instant's field, bound to a local earlier in the script, and
+/// the path the end lands on.
+fn parse_scaled_end(script: &str) -> Option<ScaledEnd> {
+    use crate::common::{ctx_path_bound_to, painless_path};
 
-    use crate::common::ctx_path_bound_to;
-
-    let Some((head, _)) = script.split_once(".plusNanos(") else {
-        return;
-    };
-    // `parse(<local>)`, where the local was bound to a ctx path earlier.
-    let Some(source) = head
-        .rsplit_once("parse(")
-        .map(|(_, name)| name.trim_end_matches(')').trim())
-        .and_then(|name| ctx_path_bound_to(script, name).or_else(|| painless_path(name)))
-    else {
-        return;
-    };
+    let (head, _) = script.split_once(".plusNanos(")?;
+    let (_, name) = head.rsplit_once("parse(")?;
+    let name = name.trim_end_matches(')').trim();
+    let start = ctx_path_bound_to(script, name).or_else(|| painless_path(name))?;
     // The assignment target is whatever sits left of the `=` on this line.
-    let Some(target) = head
-        .rsplit_once('=')
-        .and_then(|(lhs, _)| painless_path(lhs))
-    else {
-        return;
-    };
-    let Some(start) = event.get_as_string(&source) else {
+    let (lhs, _) = head.rsplit_once('=')?;
+    Some(ScaledEnd {
+        start,
+        target: painless_path(lhs)?,
+    })
+}
+
+/// Write the start instant moved on by `nanos`.
+fn add_nanos(event: &mut Event, end: &ScaledEnd, nanos: i64) {
+    let Some(start) = event.get_as_string(&end.start) else {
         return;
     };
     let Ok(start) = chrono::DateTime::parse_from_rfc3339(&start) else {
         return;
     };
 
-    let end = start + chrono::TimeDelta::nanoseconds(nanos);
+    let instant = start + chrono::TimeDelta::nanoseconds(nanos);
     let _ = event.set(
-        &target,
+        &end.target,
         Value::String(
-            end.with_timezone(&chrono::Utc)
+            instant
+                .with_timezone(&chrono::Utc)
                 .format("%Y-%m-%dT%H:%M:%S%.3f%:z")
                 .to_string(),
         ),
@@ -11848,27 +12143,46 @@ fn add_nanos(event: &mut Event, script: &str, nanos: i64) {
 }
 
 /// `ctx.<field> = ctx.<field>.replace(params.<name>, '<replacement>')`
-fn try_replace(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(path) = ctx_path_before(script, ".replace(params.") else {
-        return false;
-    };
-    let Some(needle) = params_ref(script, params, ".replace(params.").and_then(Value::as_str)
-    else {
-        return false;
-    };
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct MarkerReplace {
+    path: String,
+    /// The params entry holding the marker.
+    marker: String,
+    replacement: String,
+}
+
+/// Read the field, the params entry holding the marker and the replacement.
+fn parse_marker_replace(script: &str) -> Option<MarkerReplace> {
+    const CALL: &str = ".replace(params.";
     // Anchored on the call the replacement belongs to: a bare `,` is the first
     // comma in the SCRIPT, and is this call's only where nothing else has one.
     let replacement = script
-        .split_once(".replace(params.")
+        .split_once(CALL)
         .and_then(|(_, tail)| tail.split_once(','))
         .and_then(|(_, after)| literal_at(after))
         .unwrap_or_default();
-    let Some(current) = event.get_str(&path) else {
+    Some(MarkerReplace {
+        path: ctx_path_before(script, CALL)?,
+        marker: params_name(script, CALL)?.to_owned(),
+        replacement,
+    })
+}
+
+/// Replace the marker in the field, leaving an absent field alone.
+fn run_marker_replace(
+    event: &mut Event,
+    pattern: &MarkerReplace,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(marker) = params.get(&pattern.marker).and_then(Value::as_str) else {
+        return false;
+    };
+    let Some(current) = event.get_str(&pattern.path) else {
         return true;
     };
 
-    let replaced = current.replace(needle, &replacement);
-    let _ = event.set(&path, replaced);
+    let replaced = current.replace(marker, &pattern.replacement);
+    let _ = event.set(&pattern.path, replaced);
     true
 }
 
@@ -11938,17 +12252,15 @@ fn opening_literal(script: &str, anchor: &str) -> Option<(char, String)> {
     })
 }
 
-/// Resolve the expression inside `params.get(...)` to a table key.
-///
-/// It is either a `ctx.` path written inline or a `def` bound to one earlier in
-/// the script, and either may be case-folded before the lookup.
-fn resolve_key(event: &Event, script: &str, expr: &str) -> Option<String> {
-    let (path, fold) = lookup_key_path(script, expr)?;
-    let value = event.get_as_string(&path)?;
-    Some(fold.apply(&value))
+/// Read a lookup key off the event, folded the way the script folds it.
+fn resolve_key(event: &Event, (path, fold): &(String, Fold)) -> Option<String> {
+    event.get_as_string(path).map(|value| fold.apply(&value))
 }
 
 /// The `ctx.` path a lookup key expression names, and the fold applied to it.
+///
+/// It is either a `ctx.` path written inline or a `def` bound to one earlier in
+/// the script, and either may be case-folded before the lookup.
 ///
 /// Constant for a given script, so a caller that resolves once keeps this out
 /// of the per-event path.
@@ -11979,7 +12291,7 @@ fn lookup_key_path(script: &str, expr: &str) -> Option<(String, Fold)> {
     Some((clean_path(&path), fold))
 }
 
-/// The params entry an indexed reference names, in either form Painless allows:
+/// The params name an indexed reference spells, in either form Painless allows:
 /// `params['LogLevel'][i]` or `params.LogLevel[i]`.
 ///
 /// Anchored on the bracket's own opening quote, because `params[<ctx path>]` is
@@ -11987,21 +12299,27 @@ fn lookup_key_path(script: &str, expr: &str) -> Option<(String, Fold)> {
 /// is being spelled. `ti_crowdstrike_ioc`'s `params[ctx.ti_crowdstrike.ioc.type]`
 /// is followed by a `'domain'` its block really holds, so an unanchored read
 /// indexes a table the script never named.
-fn params_indexed<'a>(script: &str, params: &'a Map<String, Value>) -> Option<&'a Value> {
+fn params_indexed_name(script: &str) -> Option<String> {
     if let Some((_, name)) = opening_literal(script, "params[") {
-        return params.get(&name);
+        return Some(name);
     }
-    params_ref(script, params, "params.")
+    params_name(script, "params.").map(str::to_owned)
 }
 
-/// The params entry a `params.<name>` reference names, given its lead-in text.
-fn params_ref<'a>(script: &str, params: &'a Map<String, Value>, prefix: &str) -> Option<&'a Value> {
+/// The params entry [`params_indexed_name`] names.
+#[cfg(all(test, dfe_script_tests))]
+fn params_indexed<'a>(script: &str, params: &'a Map<String, Value>) -> Option<&'a Value> {
+    params.get(&params_indexed_name(script)?)
+}
+
+/// The name a `params.<name>` reference spells, given its lead-in text.
+fn params_name<'a>(script: &'a str, prefix: &str) -> Option<&'a str> {
     let start = script.find(prefix)? + prefix.len();
     let tail = &script[start..];
     let end = tail
         .find(|c: char| !c.is_alphanumeric() && c != '_')
         .unwrap_or(tail.len());
-    params.get(&tail[..end])
+    Some(&tail[..end])
 }
 
 /// The dotted `ctx.` path that immediately precedes `marker`.
@@ -12231,30 +12549,3 @@ pub(crate) fn pointer_mut<'a>(event: &'a mut Event, path: &str) -> Option<&'a mu
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #[path = "params_tests.rs"]
 mod tests;
-
-impl ParamsPattern {
-    /// Whether this pattern's runner reads the script text on every call, so a
-    /// generated site must still carry it.
-    #[must_use]
-    pub(crate) fn reads_text(&self) -> bool {
-        matches!(
-            self,
-            Self::AddUniqueRow
-                | Self::BitFlags
-                | Self::FiletimeFieldList
-                | Self::FirstContainedMember
-                | Self::FrameworkPreference
-                | Self::IndexedLookup
-                | Self::KeyedMessageTable
-                | Self::LookupColumns
-                | Self::LookupMerge(..)
-                | Self::Replace
-                | Self::ReversibleLookup
-                | Self::RowColumns(..)
-                | Self::Scale
-                | Self::SentinelRemoval
-                | Self::SysmonQueryResults
-                | Self::ValueMaps
-        )
-    }
-}

@@ -75,10 +75,7 @@ pub enum LongCoercion {
     /// Every element of a list collected as a long, dropping what Painless
     /// would have thrown on.
     ///
-    /// `def l = []; for (int i = 0; i < ctx.<list>.length; i++) { def e = ctx.<list>[i];`
-    /// `if (e == null) { continue } if (e instanceof long || e instanceof int)`
-    /// `{ l.add((long)e); } else if (e instanceof String && e != "") { l.add(Long.parseLong(e)); } }`
-    /// `ctx.<target> = l;`
+    /// A null and an empty string add nothing, and a string is read as a long.
     CollectLongs {
         /// The list walked.
         list: String,
@@ -89,9 +86,7 @@ pub enum LongCoercion {
     /// A list-valued member of every element of a list, its own members
     /// rendered as strings in place.
     ///
-    /// `for (int i = 0; i < ctx.<list>.length; i++) { def e = ctx.<list>[i];`
-    /// `... def n = []; for (int j = 0; j < e.<member>.length; j++)`
-    /// `{ n.add(e.<member>[j].toString()); } if (n.length != 0) { e.<member> = n; } }`
+    /// A member that renders to an empty list keeps what it held.
     StringifyMemberList {
         /// The list of elements walked.
         list: String,

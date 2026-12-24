@@ -10434,8 +10434,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "2f1ade74c7c96cf28f03765124134bc3bdb4275da1747c9f21885144d95d724d",
-                r#"{"params":"BitFlags","known":[]}"#,
-                r#"def labels = ctx.labels; if (labels == null) {\n  labels = new HashMap();\n  ctx['labels'] = labels;\n} long value = ctx._temp_.labels; for (entry in params.entrySet()) {\n  def flag = entry.getValue();\n  if (flag instanceof String) {\n      flag = Long.decode(flag);\n  }\n  if ((value & flag) != 0) {\n      labels[entry.getKey()] = true;\n  }\n}\n"#
+                r#"{"params":{"BitFlags":{"source":"_temp_.labels","target":"labels"}},"known":[]}"#
             ),
             cached_params!(
                 "{\"pcap_included\":2147483648,\"connect_to_destination_host\":1073741824,\"file_submitted_to_WildFire\":536870912,\"enterprise_credential_submission\":268435456,\"source_flow_allow_list\":134217728,\"ipv6_session\":33554432,\"ssl_decrypted\":16777216,\"url_filter_denied\":8388608,\"nat_translated\":4194304,\"captive_portal\":2097152,\"non_standard_port_usage\":1048576,\"x_forwarded_for\":524288,\"http_proxy\":262144,\"client_server_policy_based_forwarding\":131072,\"server_client_policy_based_forwarding\":65536,\"container_page\":32768,\"temporary_match\":8192,\"symmetric_return\":2048,\"decrypted_traffic\":1024,\"payload_outer_tunnel\":256}"
@@ -10450,8 +10449,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "b4b59b0a231cc804bc3781c5721462fd7f39b73903bf2dfadb3e3fb644e2586d",
-                r#"{"params":"Scale","known":[]}"#,
-                r#"long nanos = ctx['event']['duration'] * params.NANOS_IN_A_SECOND; ctx['event']['duration'] = nanos; def start = ctx.event?.start; if (start != null) {\n  ctx.event['end'] = ZonedDateTime.parse(start).plusNanos(nanos);\n}\n"#
+                r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"NANOS_IN_A_SECOND","rounded":false,"end":{"start":"event.start","target":"event.end"}}},"known":[]}"#
             ),
             cached_params!("{\"NANOS_IN_A_SECOND\":1000000000}"),
         )?;

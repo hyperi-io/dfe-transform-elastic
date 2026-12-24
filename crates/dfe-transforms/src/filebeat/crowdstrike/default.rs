@@ -165,8 +165,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "c58261190e7db016017a1ea69d0da2cd59a8da4babdce0d11a5e77e256ca0c04",
-                r#"{"params":"FiletimeFieldList","known":[]}"#,
-                r#"def convertToUnix(def longValue) {\n    if (longValue > 0x0100000000000000L) {\n        return (longValue / 10000) - 11644473600000L;\n    }\n    return longValue;\n}\n\nfor (def field : params.values) {\n    def fieldValue = ctx.crowdstrike.event[field];\n    if (fieldValue != null) {\n        if (fieldValue instanceof long) {\n             ctx.crowdstrike.event[field] = convertToUnix(fieldValue);\n        } else if (fieldValue instanceof String) {\n            if (!fieldValue.contains('.')) {\n               def timestamp = Long.parseLong(fieldValue);\n                ctx.crowdstrike.event[field] = convertToUnix(timestamp);\n            }\n        }\n    } \n}\n"#
+                r#"{"params":{"FiletimeFieldList":{"container":"crowdstrike.event","list":"values"}},"known":[]}"#
             ),
             cached_params!(
                 "{\"values\":[\"StartTime\",\"EndTime\",\"ContextTimeStamp\",\"EndTimestamp\",\"IncidentEndTime\",\"IncidentStartTime\",\"ItemPostedTimestamp\",\"MatchedTimestamp\",\"MostRecentActivityTimeStamp\",\"PrecedingActivityTimeStamp\",\"StartTimestamp\",\"UTCTimestamp\"]}"
@@ -285,8 +284,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "69d47913580053b3d6e203033ecdd42eab0c270fed158eae50ae8e0441f89ca0",
-                r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                r#"ctx.event = ctx.event ?: [:];\nString name = ctx.crowdstrike.event.SeverityName;\nif (name.equalsIgnoreCase(\"low\") || name.equalsIgnoreCase(\"info\") || name.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 21;\n} else if (name.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (name.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (name.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"crowdstrike.event.SeverityName","arms":[{"literals":["low","info","informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
             ),
         )?;
     }
@@ -302,8 +300,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "4d5e726c166b9f1ae413a9de41a08b352a8634d6bc8f343ac02a3fd272461d22",
-                r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
-                r#"ctx.crowdstrike.event.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));\n"#
+                r#"{"params":{"SentinelRemoval":{"path":"crowdstrike.event","list":"values","sweep":null}},"known":[{"SentinelRemovalLiteral":null}]}"#
             ),
             cached_params!("{\"values\":[null,\"\",\"-\",\"N/A\",\"NA\",0]}"),
         )?;
@@ -320,8 +317,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e7ebc76b6f2734d8ca6c1db80094223f259537990b405dab051aedd40ddf88ba",
-                r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
-                r#"ctx.crowdstrike.metadata.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));\n"#
+                r#"{"params":{"SentinelRemoval":{"path":"crowdstrike.metadata","list":"values","sweep":null}},"known":[{"SentinelRemovalLiteral":null}]}"#
             ),
             cached_params!("{\"values\":[null,\"\",\"-\",\"N/A\",\"NA\"]}"),
         )?;
@@ -5162,8 +5158,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "bd10b373e4f017423de6170cd9623c4c6e8e7852ee260ce9c92ddf980db01070",
-                    r#"{"params":null,"known":["CollectingLadder"]}"#,
-                    r#"def result = [];\nif (ctx.crowdstrike.event.ConnectionDirection == \"0\") {\n  result.add('egress');\n} else if (ctx.crowdstrike.event.ConnectionDirection == \"1\") {\n  result.add('ingress');\n} else if (ctx.crowdstrike.event.ConnectionDirection == \"3\") {\n  result.add('egress');\n  result.add('ingress');\n} else if (ctx.crowdstrike.event.ConnectionDirection == \"4\") {\n  result.add('unknown');\n}\nif (result.size() > 0) {\n  ctx.network = ctx.network ?: [:];\n}\nif (result.size() == 1) {\n  ctx.network.direction = result[0];\n} else if (result.size() > 1) {\n  ctx.network.direction = result;\n}\n"#
+                    r#"{"params":null,"known":[{"CollectingLadder":{"subject":"crowdstrike.event.ConnectionDirection","target":"network.direction","arms":[["0","egress"],["1","ingress"],["3",["egress","ingress"]],["4","unknown"]]}}]}"#
                 ),
             )?;
         }
@@ -6044,8 +6039,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "abce59f78d181fcad5ddabf0cf32a34d5743d8b49a895ecc815fa9f2041893ae",
-                    r#"{"params":"FrameworkPreference","known":["CollectingLadder"]}"#,
-                    r#"def tid = ctx.threat.tactic?.id;\ndef nid = ctx.threat.technique?.id;\ndef tname = ctx.threat.tactic?.name;\nif ((tid == null || tid.isEmpty()) && (nid == null || nid.isEmpty()) && (tname == null || tname.isEmpty())) {\n  return;\n}\nSet frameworks = new HashSet();\n// Handling tactics prefixed with \"CS\" or \"TA\".\nif (tid != null && !tid.isEmpty()) {\n  for (String t: tid) {\n    if (t.startsWith(\"CS\")) {\n      frameworks.add(params.framework_cs);\n    }\n    else if (t.startsWith(\"TA\")) {\n      frameworks.add(params.framework_ma);\n    }\n  }\n}\n// Handling techniques prefixed with \"CS\".\nif (nid != null && !nid.isEmpty()) {\n  for (String t: nid) {\n    if (t.startsWith(\"CS\")) {\n      frameworks.add(params.framework_cs);\n    }\n  }\n}\n// Handling falcon specific tactics.\nif (tname != null && !tname.isEmpty()) {\n  for (String t: tname) {\n    if (params.falcon_tactic_names.contains(t.toLowerCase())) {\n      frameworks.add(params.framework_cs);\n    }\n  }\n}\n\nif (frameworks.isEmpty()) {\n  return;\n}\nif (frameworks.size() == 1) {\n  ctx.threat.framework = frameworks.iterator().next();\n  return;\n}\n\nfor (def preferred : params.framework_preference) {\n  if (frameworks.contains(preferred)) {\n    ctx.threat.framework = preferred;\n    return;\n  }\n}\n\n// fallback when new frameworks are added and not yet in preference list\nctx.threat.framework = frameworks.iterator().next();\n"#
+                    r#"{"params":{"FrameworkPreference":[{"path":"threat.tactic.id","prefixes":[["CS","framework_cs"],["TA","framework_ma"]],"lists":[]},{"path":"threat.technique.id","prefixes":[["CS","framework_cs"]],"lists":[]},{"path":"threat.tactic.name","prefixes":[],"lists":[["falcon_tactic_names","framework_cs"]]}]},"known":[{"CollectingLadder":null}]}"#
                 ),
                 cached_params!(
                     "{\"framework_preference\":[\"MITRE ATT&CK\",\"CrowdStrike Falcon Detections Framework\"],\"framework_cs\":\"CrowdStrike Falcon Detections Framework\",\"framework_ma\":\"MITRE ATT&CK\",\"falcon_tactic_names\":[\"malware\",\"exploit\",\"post-exploit\",\"machine learning\",\"custom intelligence\",\"falcon overwatch\",\"falcon intel\",\"ai powered ioa\",\"insecure security posture\"]}"

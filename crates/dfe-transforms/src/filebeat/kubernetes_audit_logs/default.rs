@@ -201,7 +201,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "15f2a7dc09b2428edf55df7593a862574cee51690d577d9c8164a1fdc5766ef1",
-                        r#"{"params":null,"known":["ReplaceDotsInKeys"]}"#
+                        r#"{"params":null,"known":[{"ReplaceDotsInKeys":null}]}"#
                     ),
                 )?;
             }

@@ -29,7 +29,7 @@ Each line names the part in Elastic, then what runs here.
 ### Enrichment
 
 - GeoIP -- One MMDB lookup with a bounded cache, by default on DB-IP Lite in place of MaxMind GeoLite2, so geo fields can differ from Elastic's.
-- User agent -- Compiled regexes, with small differences from Elastic's parser.
+- User agent -- uap-core's rule table, a newer release than the one Elasticsearch ships.
 - Community ID -- The same flow hash.
 
 Elastic keeps the raw line in `event.original` beside the parsed fields. Here it is kept once:

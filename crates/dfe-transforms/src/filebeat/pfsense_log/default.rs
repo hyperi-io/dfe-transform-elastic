@@ -797,8 +797,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "2b4c9d2aa2b57a9c17e7f88d560b8353cbc911e4415194391b738c8703a1464e",
-                            r#"{"params":"Scale","known":[]}"#,
-                            r#"ctx.event.duration = Math.round(ctx._temp.duration * params.scale)"#
+                            r#"{"params":{"Scale":{"source":"_temp.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"scale\":1000000}"),
                     )?;

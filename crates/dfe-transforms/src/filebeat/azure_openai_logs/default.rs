@@ -123,8 +123,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "cf73d894c573117bc0f06dfb04e797b02aa0ba4a047cacbabcdc4f3b2befe6e7",
-                    r#"{"params":null,"known":["ReplaceDotsInKeys"]}"#,
-                    r#"if (ctx.azure.open_ai.properties.backend_request != null) {\n  ctx.temp_request = new HashMap();\n  for (String key : ctx.azure.open_ai.properties.backend_request.keySet()) {\n    ctx.temp_request[key.replace('.', '_')] = ctx.azure.open_ai.properties.backend_request.get(key);\n  }\n  ctx.azure.open_ai.properties.backend_request = ctx.temp_request; ctx.remove('temp_request');\n}"#
+                    r#"{"params":null,"known":[{"ReplaceDotsInKeys":"/azure/open_ai/properties/backend_request"}]}"#
                 ),
             )?;
 
@@ -152,8 +151,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "918185ae026adbd67164cfc4fe00720e1564f85c4b64fa09be88c52e4d5d91a8",
-                        r#"{"params":null,"known":["ReplaceDotsInKeys"]}"#,
-                        r#"if (ctx.azure.open_ai.properties.backend_response != null) {\n  ctx.temp_response = new HashMap();\n  for (String key : ctx.azure.open_ai.properties.backend_response.keySet()) {\n    ctx.temp_response[key.replace('.', '_')] = ctx.azure.open_ai.properties.backend_response.get(key);\n  }\n  ctx.azure.open_ai.properties.backend_response = ctx.temp_response; ctx.remove('temp_response');\n}"#
+                        r#"{"params":null,"known":[{"ReplaceDotsInKeys":"/azure/open_ai/properties/backend_response"}]}"#
                     ),
                 )?;
                 Ok(())
@@ -499,8 +497,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "9f9c90e4f91775fe67ee2632e8c138fcb8957f6e350220f240467745e1aed012",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"if (ctx.event.duration!= null) {ctx.event.duration = ctx.event.duration * params.param_nano;}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"param_nano\":1000000}"),
                 )?;

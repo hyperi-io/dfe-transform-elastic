@@ -24,7 +24,8 @@
 //! transport would refuse, which the pipeline screens out before the send. An
 //! event over `sink.max_message_bytes` and input that is not JSON are dead
 //! letters. Dead letters, the screened records among them, go to the DLQ `dlq`
-//! configures, and the source is released only once the DLQ holds them. With
+//! configures (the `dfe_transform_dlq` topic where there is a broker, else
+//! files), and the source is released only once the DLQ holds them. With
 //! `dlq.enabled: false` they are dropped and counted in
 //! `pipeline_dead_letters_dropped_total`.
 
@@ -92,6 +93,10 @@ pub fn next_hop_send_timeout_ms() -> u64 {
 #[cfg(feature = "kafka")]
 const MESSAGE_TIMEOUT: &str = "message.timeout.ms";
 
+/// librdkafka's other name for [`MESSAGE_TIMEOUT`].
+#[cfg(feature = "kafka")]
+const DELIVERY_TIMEOUT: &str = "delivery.timeout.ms";
+
 /// The per-pod signals `/scaling/pressure` serves to KEDA.
 ///
 /// `None` when the scaling engine is disabled, in which case nothing is fed
@@ -146,10 +151,14 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
 
     // Its own token, so the drain outlives the loop's and takes the dead
     // letters of the blocks drained at shutdown.
+    #[cfg(feature = "kafka")]
+    let (dlq_config, dlq_kafka) = dead_letter_backends(&config);
+    #[cfg(not(feature = "kafka"))]
+    let (dlq_config, dlq_kafka) = (config.dlq.clone(), None::<()>);
     let dlq = scalo::dlq::Dlq::spawn(
-        &config.dlq,
+        &dlq_config,
         "dfe-transform-elastic",
-        None,
+        dlq_kafka.as_ref(),
         CancellationToken::new(),
     )
     .map_err(|e| crate::Error::Config(format!("dlq: {e}")))?;
@@ -998,7 +1007,9 @@ async fn send_blocks<S: TransportSender>(
     result
 }
 
-/// The sends behind [`send_blocks`].
+/// The sends behind [`send_blocks`], counted once every one of them is answered.
+///
+/// A failed attempt counts no record, because its retry sends them all again.
 async fn send_each<S: TransportSender>(
     producer: &S,
     metrics: &TransformMetrics,
@@ -1006,19 +1017,21 @@ async fn send_each<S: TransportSender>(
     budget: usize,
     refusals: &Refusals,
 ) -> Result<(), EngineError> {
+    let mut sent: Vec<&[Record]> = Vec::new();
+    let mut dead: Vec<(&Record, SendResult)> = Vec::new();
     for block in blocks(records, budget) {
         match producer.send_batch(block).await {
-            SendResult::Ok => delivered(metrics, block),
+            SendResult::Ok => sent.push(block),
             // A block of one names its record: it is the dead letter.
             answer @ (SendResult::FilteredDlq | SendResult::Reject(_)) if block.len() == 1 => {
-                dead_letter(metrics, &block[0], refusals, &answer);
+                dead.push((&block[0], answer));
             }
             SendResult::FilteredDlq | SendResult::Reject(_) => {
                 for record in block {
                     match producer.send_batch(std::slice::from_ref(record)).await {
-                        SendResult::Ok => delivered(metrics, std::slice::from_ref(record)),
+                        SendResult::Ok => sent.push(std::slice::from_ref(record)),
                         answer @ (SendResult::FilteredDlq | SendResult::Reject(_)) => {
-                            dead_letter(metrics, record, refusals, &answer);
+                            dead.push((record, answer));
                         }
                         refused => return Err(refusal(metrics, refused)),
                     }
@@ -1026,6 +1039,12 @@ async fn send_each<S: TransportSender>(
             }
             refused => return Err(refusal(metrics, refused)),
         }
+    }
+    for block in sent {
+        delivered(metrics, block);
+    }
+    for (record, answer) in &dead {
+        dead_letter(metrics, record, refusals, answer);
     }
     Ok(())
 }
@@ -1237,6 +1256,28 @@ fn producer_config(config: &Config) -> KafkaConfig {
     cap_delivery_timeout(pin_record_ceiling(producer), holds)
 }
 
+/// The DLQ config, and the producer its Kafka backend is built on: the bus
+/// sink's, else one on the bus source's brokers.
+///
+/// With both sides direct there is no broker, so there is no Kafka backend and
+/// no Kafka client, and dead letters go to the files.
+#[cfg(feature = "kafka")]
+fn dead_letter_backends(config: &Config) -> (scalo::dlq::DlqConfig, Option<KafkaConfig>) {
+    let mut dlq = config.dlq.clone();
+    let kafka = if !config.sink.transport.is_direct() {
+        Some(producer_config(config))
+    } else if config.source.transport.is_direct() {
+        None
+    } else {
+        Some(KafkaConfig {
+            brokers: config.source.brokers.clone(),
+            ..producer_config(config)
+        })
+    };
+    dlq.kafka.enabled &= kafka.is_some();
+    (dlq, kafka)
+}
+
 /// Set the producer's `message.max.bytes` to the stack's record ceiling, which
 /// `sink.max_message_bytes` defaults below, unless the producer config names one.
 #[cfg(feature = "kafka")]
@@ -1249,14 +1290,18 @@ fn pin_record_ceiling(mut producer: KafkaConfig) -> KafkaConfig {
 }
 
 /// Cap `message.timeout.ms` at [`next_hop_send_timeout_ms`] while a direct
-/// source holds its pushes, unless the producer config already sets it.
+/// source holds its pushes, unless the producer config already sets it by
+/// either of its names.
 ///
 /// A delivery report that comes after the hold is spent is a duplicate in
 /// waiting: the sender was already told to retry. librdkafka's own default is
 /// 300 s.
 #[cfg(feature = "kafka")]
 fn cap_delivery_timeout(mut producer: KafkaConfig, holds: bool) -> KafkaConfig {
-    if holds && !producer.librdkafka_overrides.contains_key(MESSAGE_TIMEOUT) {
+    let set = [MESSAGE_TIMEOUT, DELIVERY_TIMEOUT]
+        .iter()
+        .any(|name| producer.librdkafka_overrides.contains_key(*name));
+    if holds && !set {
         producer.librdkafka_overrides.insert(
             MESSAGE_TIMEOUT.to_string(),
             next_hop_send_timeout_ms().to_string(),
@@ -1412,6 +1457,36 @@ mod tests {
         }
     }
 
+    /// The DLQ writes over the bus the service uses, and a deployment with no
+    /// broker builds no Kafka client.
+    #[cfg(feature = "kafka")]
+    #[test]
+    fn dead_letters_take_the_bus_only_where_there_is_one() {
+        use crate::config::Transport::{Bus, Direct};
+
+        for (source, sink, broker) in [
+            (Bus, Bus, Some("other:9092")),
+            (Direct, Bus, Some("other:9092")),
+            (Bus, Direct, Some("localhost:9092")),
+            (Direct, Direct, None),
+        ] {
+            let mut config = config();
+            config.source.transport = source;
+            config.sink.transport = sink;
+            let (dlq, kafka) = dead_letter_backends(&config);
+            assert_eq!(
+                kafka.map(|k| k.brokers.join(",")).as_deref(),
+                broker,
+                "{source:?} to {sink:?}"
+            );
+            assert_eq!(
+                dlq.kafka.enabled,
+                broker.is_some(),
+                "{source:?} to {sink:?}"
+            );
+        }
+    }
+
     /// The bus arm's own surface: the two Kafka config builders and the
     /// credential pairing they are checked against. A grpc-only build has no
     /// `KafkaConfig` to build, so none of this exists there.
@@ -1518,6 +1593,13 @@ mod tests {
                 delivery_timeout(&cap_delivery_timeout(explicit, true)),
                 Some("60000"),
                 "an explicit librdkafka setting is the operator's"
+            );
+
+            let aliased = KafkaConfig::default().with_override(DELIVERY_TIMEOUT, "60000");
+            assert_eq!(
+                delivery_timeout(&cap_delivery_timeout(aliased, true)),
+                None,
+                "the same setting by its other name is too"
             );
         }
 
@@ -1771,6 +1853,9 @@ mod tests {
         /// whole, and a single record answers for itself: every record but
         /// that one is sent.
         PartlySent,
+        /// The first send is taken, the second is backpressured, and every
+        /// later one is taken.
+        TakenThenBackpressured,
     }
 
     struct Scripted {
@@ -1791,11 +1876,13 @@ mod tests {
         }
 
         fn reply(&self) -> SendResult {
-            self.attempts
+            let earlier = self
+                .attempts
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             match self.answer {
+                Answer::TakenThenBackpressured if earlier == 1 => SendResult::Backpressured,
                 // `PartlySent` answers through `send_batch` alone.
-                Answer::Ok | Answer::PartlySent => SendResult::Ok,
+                Answer::Ok | Answer::PartlySent | Answer::TakenThenBackpressured => SendResult::Ok,
                 Answer::Backpressured => SendResult::Backpressured,
                 Answer::Fatal => {
                     SendResult::Fatal(TransportError::Connection("broker gone".into()))
@@ -1857,12 +1944,31 @@ mod tests {
             .collect()
     }
 
-    fn test_metrics() -> TransformMetrics {
+    fn test_manager() -> &'static scalo::metrics::MetricsManager {
         static MANAGER: std::sync::OnceLock<scalo::metrics::MetricsManager> =
             std::sync::OnceLock::new();
-        let manager =
-            MANAGER.get_or_init(|| scalo::metrics::MetricsManager::new("transform_elastic_test"));
-        TransformMetrics::register(manager, "0.0.0-test", "test")
+        MANAGER.get_or_init(|| scalo::metrics::MetricsManager::new("transform_elastic_test"))
+    }
+
+    fn test_metrics() -> TransformMetrics {
+        TransformMetrics::register(test_manager(), "0.0.0-test", "test")
+    }
+
+    /// The counter whose name ends in `suffix`, summed over its series.
+    fn counted(suffix: &str) -> f64 {
+        let text = test_manager().render();
+        assert!(!text.is_empty(), "no metrics recorder is installed");
+        text.lines()
+            .filter(|line| !line.starts_with('#'))
+            .filter_map(|line| line.rsplit_once(' '))
+            .filter(|(series, _)| {
+                series
+                    .split('{')
+                    .next()
+                    .is_some_and(|name| name.ends_with(suffix))
+            })
+            .filter_map(|(_, value)| value.parse::<f64>().ok())
+            .sum()
     }
 
     /// Whether the pipeline waits this failure out rather than stopping.
@@ -2024,6 +2130,28 @@ mod tests {
 
         let _ = send(&sink, records(3), payload).await;
         assert_eq!(sink.attempts(), 1);
+    }
+
+    /// The pipeline retries a failed block whole, so a send the first attempt
+    /// landed is counted once, by the attempt that lands them all.
+    #[tokio::test]
+    async fn a_retried_block_counts_each_record_delivered_once() {
+        let sink = Scripted::new(Answer::TakenThenBackpressured);
+        let payload = records(1)[0].payload.len();
+        // Registers the counters, so the first read has a recorder to render.
+        let _registered = test_metrics();
+        let before = counted("records_delivered_total");
+
+        send(&sink, records(3), payload)
+            .await
+            .expect_err("the second send is refused");
+        send(&sink, records(3), payload)
+            .await
+            .expect("the retry lands");
+
+        assert_eq!(sink.attempts(), 5, "two sends, then all three again");
+        let delivered = counted("records_delivered_total") - before;
+        assert!((delivered - 3.0).abs() < f64::EPSILON, "{delivered}");
     }
 
     /// The ladder has a rung at this stage's depth, and its next hop is given

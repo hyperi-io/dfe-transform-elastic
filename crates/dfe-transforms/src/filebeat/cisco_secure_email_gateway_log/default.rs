@@ -123,12 +123,28 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
 
     if let Some(input) = event.get_string("event.original") {
+        // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))) %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
+        // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))) %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?:%{HOSTNAME:cisco_secure_email_gateway.log.host} )?%{NOTSPACE:cisco_secure_email_gateway.log.category.name}: %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?:%{HOSTNAME:cisco_secure_email_gateway.log.host} )?%{NOTSPACE:cisco_secure_email_gateway.log.category.name}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         // Grok pattern: ^%{DATA:_tmp.timestamp} %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         // Grok pattern: ^%{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         if !extract_first_match(
             &[
+                cached_grok_mapped!(
+                    "^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))) %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$",
+                    [(
+                        "cisco_secure_email_gateway_log_category_name",
+                        "cisco_secure_email_gateway.log.category.name"
+                    )]
+                ),
+                cached_grok_mapped!(
+                    "^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))) %{GREEDYDATA:cisco_secure_email_gateway.log.message}$",
+                    [(
+                        "cisco_secure_email_gateway_log_category_name",
+                        "cisco_secure_email_gateway.log.category.name"
+                    )]
+                ),
                 cached_grok!(
                     "^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?:%{HOSTNAME:cisco_secure_email_gateway.log.host} )?%{NOTSPACE:cisco_secure_email_gateway.log.category.name}: %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$"
                 ),

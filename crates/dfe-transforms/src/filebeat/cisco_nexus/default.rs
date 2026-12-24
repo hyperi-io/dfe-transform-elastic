@@ -617,8 +617,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "7834d37e5c7f49be662ca7ec1dbf527ed7b1c88a6403906fc1c5a7fa02015ba3",
-                            r#"{"params":"IndexedLookup","known":[]}"#,
-                            r#"def LogLevelValue = (int) ctx.event.severity;\nif (LogLevelValue >= 0 && LogLevelValue < params.LogLevel.length) {\n  ctx.log.put('level', params['LogLevel'][LogLevelValue]);\n}"#
+                            r#"{"params":{"IndexedLookup":{"table":"LogLevel","index":"event.severity","offset":0,"target":"log.level"}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"LogLevel\":[\"emergency\",\"alert\",\"critical\",\"error\",\"warning\",\"notification\",\"informational\",\"debugging\"]}"

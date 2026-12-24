@@ -123,8 +123,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "6485dede39981655283e895a0d3c679be4e9b6b9cbcf01c47eaf31c591c2e74c",
-                            r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[["Never"]],"then":[],"alt":[]}}],"whole":false}},"known":[]}"#,
-                            r#"def m = params.get(ctx.crowdstrike.idp.timeline.event_type);\nif (m != null) {\n  m.forEach((k, v) -> {\n    if (v instanceof List) {\n      ctx.event[k] = new ArrayList(v);\n    } else {\n      ctx.event[k] = v;\n    }\n  });\n}"#
+                            r#"{"params":{"LookupMerge":{"literals":{"statements":[{"If":{"test":[["Never"]],"then":[],"alt":[]}}],"whole":false},"keys":[["crowdstrike.idp.timeline.event_type","None"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"SUCCESSFUL_AUTHENTICATION\":{\"category\":[\"authentication\"],\"type\":[\"info\"],\"outcome\":\"success\"},\"FAILED_AUTHENTICATION\":{\"category\":[\"authentication\"],\"type\":[\"info\"],\"outcome\":\"failure\"},\"SERVICE_ACCESS\":{\"category\":[\"network\"],\"type\":[\"access\"]},\"LDAP_SEARCH\":{\"category\":[\"database\"],\"type\":[\"info\"]},\"ACCOUNT_CREATED\":{\"category\":[\"iam\"],\"type\":[\"creation\"]},\"PASSWORD_CHANGE\":{\"category\":[\"iam\"],\"type\":[\"change\"]},\"ACCOUNT_ENABLED\":{\"category\":[\"iam\"],\"type\":[\"change\"]},\"ACCOUNT_DISABLED\":{\"category\":[\"iam\"],\"type\":[\"change\"]},\"ACCOUNT_LOCKED\":{\"category\":[\"iam\"],\"type\":[\"change\"]},\"ACCOUNT_UNLOCKED\":{\"category\":[\"iam\"],\"type\":[\"change\"]},\"PRIVILEGE_ESCALATION\":{\"category\":[\"iam\"],\"type\":[\"change\"]}}"
@@ -440,8 +439,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "192929b5a7391f7c34e84e5325643159d73e35ffc11fdc2580c48f4f09ca713b",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Magnitude":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses.size()","than":0,"greater":true}},{"Compare":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses[0]","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"user.email","value":{"Field":"crowdstrike.idp.timeline.user_entity.email_addresses.0"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                        r#"def emails = ctx.crowdstrike.idp.timeline.user_entity.email_addresses;\nif (emails.size() > 0 && emails[0] != null) {\n  ctx.user = ctx.user ?: [:];\n  ctx.user.email = emails[0];\n}\n"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Magnitude":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses.size()","than":0,"greater":true}},{"Compare":{"path":"crowdstrike.idp.timeline.user_entity.email_addresses[0]","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"user.email","value":{"Field":"crowdstrike.idp.timeline.user_entity.email_addresses.0"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                     ),
                 )?;
             }

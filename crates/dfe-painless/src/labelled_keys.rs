@@ -179,10 +179,12 @@ fn parse_pair(block: &str, map: &str, key: &str, suffix: usize) -> Option<()> {
     let (test, rest) = balanced(skip_trivia(rest), '(', ')')?;
     if !same_ignoring_spaces(
         test,
-        &format!(
-            "{map}.containsKey({slot})&&{map}.get({slot})!=null\
-             &&!{map}.get({slot}).toString().isEmpty()"
-        ),
+        &[
+            format!("{map}.containsKey({slot})"),
+            format!("{map}.get({slot})!=null"),
+            format!("!{map}.get({slot}).toString().isEmpty()"),
+        ]
+        .join("&&"),
     ) {
         return None;
     }
