@@ -161,8 +161,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "c9352797fb6e0382a53dcbdfad0ad3c2db6bd9b3e04577e034a6af6c0d15cdf5",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"aws.bedrock_agentcore.memory.body.isError","wanted":{"Value":true},"negated":false,"lowered":false}}],[{"Compare":{"path":"error.message","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}]}}],"whole":false}}]}"#,
-                    r#"if (ctx.aws?.bedrock_agentcore?.memory?.body?.isError == true || ctx.error?.message != null) {\n  ctx.event = ctx.event != null ? ctx.event : new HashMap();\n  ctx.event.outcome = 'failure';\n} else {\n  ctx.event = ctx.event != null ? ctx.event : new HashMap();\n  ctx.event.outcome = 'success';\n}\n"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"aws.bedrock_agentcore.memory.body.isError","wanted":{"Value":true},"negated":false,"lowered":false}}],[{"Compare":{"path":"error.message","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
 

@@ -17100,17 +17100,26 @@ fn run_vocabulary_branch_copies(event: &mut Event, pattern: &VocabularyBranchCop
     true
 }
 
-fn try_guarded_copy(event: &mut Event, script: &str, literals: &Program) -> bool {
+/// A script of guarded copies, with the one copy it falls back to.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct GuardedCopy {
+    literals: Program,
+    /// Run only where `literals` writes nothing.
+    fallback: Option<SingleCopy>,
+}
+
+/// Run every guarded copy the script makes, or its fallback copy.
+fn run_guarded_copy(event: &mut Event, pattern: &GuardedCopy) -> bool {
     // Every guarded copy in the script, not just the first. Windows'
     // `security_standard` is four hundred lines of them -- one per winlog
     // field, each in its own `if (... != null) { ... }` with a null-guard
     // preamble -- and taking only the first claimed the script and lost the
     // rest.
-    if literals.run(event) {
+    if pattern.literals.run(event) {
         return true;
     }
 
-    let Some(copy) = parse_single_copy(script) else {
+    let Some(copy) = &pattern.fallback else {
         return false;
     };
 
@@ -17123,16 +17132,13 @@ fn try_guarded_copy(event: &mut Event, script: &str, literals: &Program) -> bool
 }
 
 /// One `if (ctx.<source> != null) { ctx.<target> = ctx.<source>; }`.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 struct SingleCopy {
     source: String,
     target: String,
 }
 
 /// Read the one copy the fallback path handles, or decline.
-///
-/// Split out so the ladder arm can ask the same question the runner would,
-/// rather than claiming a script and discovering per event that it cannot read
-/// it.
 fn parse_single_copy(script: &str) -> Option<SingleCopy> {
     let (cond, rest) = script.split_once("!= null")?;
     let source = painless_path(cond)?;
@@ -23254,7 +23260,7 @@ pub(crate) enum KnownPattern {
     NeedleTable(Box<crate::needle_table::NeedleTable>),
     /// Both catch-alls carry the guarded-literal tail already parsed, so the
     /// four-hundred-line bodies are read once per call site, not per event.
-    GuardedCopy(Program),
+    GuardedCopy(Box<GuardedCopy>),
     PlainAssignments(Program),
     ClassifyLadder(Box<ClassifyLadder>),
     MoveKeys(Vec<(String, String)>),
@@ -26171,8 +26177,12 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // scripts the runner can do nothing with.
     if normalised.contains("!= null") && !normalised.contains("for (") {
         let literals = Program::parse(normalised);
-        if literals.can_write() || parse_single_copy(normalised).is_some() {
-            patterns.push(KnownPattern::GuardedCopy(literals));
+        let fallback = parse_single_copy(normalised);
+        if literals.can_write() || fallback.is_some() {
+            patterns.push(KnownPattern::GuardedCopy(Box::new(GuardedCopy {
+                literals,
+                fallback,
+            })));
             return patterns;
         }
     }
@@ -27272,7 +27282,7 @@ pub(crate) fn run_known_pattern(
         KnownPattern::StripSurroundingPair(pattern) => run_strip_surrounding_pair(event, pattern),
         KnownPattern::HashByWidthOrPrefix(pattern) => run_hash_by_width_or_prefix(event, pattern),
         KnownPattern::IocExpiry(pattern) => run_ioc_expiry(event, pattern),
-        KnownPattern::GuardedCopy(literals) => try_guarded_copy(event, normalised, literals),
+        KnownPattern::GuardedCopy(pattern) => run_guarded_copy(event, pattern),
         KnownPattern::PlainAssignments(literals) => literals.run(event),
         KnownPattern::BranchCopies(branches) => run_branch_copies(event, branches),
         KnownPattern::PrivateCidrDirection {
@@ -27795,7 +27805,6 @@ impl KnownPattern {
                 | Self::DurationToNanos
                 | Self::FlattenedDuplicates
                 | Self::FlowDuration
-                | Self::GuardedCopy(..)
                 | Self::JoinOptional
                 | Self::ParallelDispatch
                 | Self::ReplaceDotsInKeys

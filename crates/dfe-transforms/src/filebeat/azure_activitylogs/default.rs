@@ -481,8 +481,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "582294265c882d928c7e622959949963a05c49e858edcf06acb18f2efb30ee88",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}}],"whole":false}}]}"#,
-                        r#"if (ctx.azure.activitylogs.identity.claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname'] != null) {\n  ctx.azure.activitylogs.identity.claims_initiated_by_user.surname = ctx.azure.activitylogs.identity.claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname'];\n}"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}}],"whole":false},"fallback":{"source":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname","target":"azure.activitylogs.identity.claims_initiated_by_user.surname"}}}]}"#
                     ),
                 )?;
                 Ok(())
@@ -495,8 +494,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "9f2d2dc2d438258937957d8dd1ca1dc24c1723df1c1e8c91f39882a11b3eeb73",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}}],"whole":false}}]}"#,
-                        r#"if (ctx.azure.activitylogs.identity.claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] != null) {\n  ctx.azure.activitylogs.identity.claims_initiated_by_user.name = ctx.azure.activitylogs.identity.claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];\n}"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}}],"whole":false},"fallback":{"source":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name","target":"azure.activitylogs.identity.claims_initiated_by_user.name"}}}]}"#
                     ),
                 )?;
                 Ok(())
@@ -509,8 +507,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "4a484ee0c7317dbb7ca0d868a18248701544e69c85561a46f1eb49a81d5f08ce",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}}],"whole":false}}]}"#,
-                        r#"if (ctx.azure.activitylogs.identity.claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname'] != null) {\n  ctx.azure.activitylogs.identity.claims_initiated_by_user.givenname = ctx.azure.activitylogs.identity.claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname'];\n}"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname","wanted":"Null","negated":true,"lowered":false}}]],"then":[],"alt":[]}}],"whole":false},"fallback":{"source":"azure.activitylogs.identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname","target":"azure.activitylogs.identity.claims_initiated_by_user.givenname"}}}]}"#
                     ),
                 )?;
                 Ok(())

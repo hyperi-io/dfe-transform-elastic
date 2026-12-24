@@ -615,8 +615,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "c3a89c9e0d698d232348ade6e8cf71b5d18c2c061efa84c62abe85d3b2382925",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"json.doc.endpoint","wanted":"Null","negated":true,"lowered":false}},{"Not":{"InstanceOf":{"path":"json.doc.endpoint","kind":"List"}}}]],"then":[{"Literal":{"Set":{"path":"json.doc.endpoint","value":{"FieldInList":"json.doc.endpoint"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                    r#"def ep = ctx.json.doc?.endpoint;\nif (ep != null && !(ep instanceof List)) {\n  ctx.json.doc.endpoint = [ ep ];\n}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"json.doc.endpoint","wanted":"Null","negated":true,"lowered":false}},{"Not":{"InstanceOf":{"path":"json.doc.endpoint","kind":"List"}}}]],"then":[{"Literal":{"Set":{"path":"json.doc.endpoint","value":{"FieldInList":"json.doc.endpoint"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
 

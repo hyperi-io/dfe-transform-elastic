@@ -2216,7 +2216,7 @@ pub(crate) fn run_params_pattern(
         } => run_csv_fingerprint_provider(event, list, map, fingerprint, params),
         ParamsPattern::MessageCodeEventType => run_message_code_event_type(event, params),
         ParamsPattern::SummedDirections => run_summed_directions(event, params),
-        ParamsPattern::SysmonQueryResults => try_sysmon_query_results(event, normalised, params),
+        ParamsPattern::SysmonQueryResults => try_sysmon_query_results(event, params),
         ParamsPattern::SysmonRegistry => crate::windows::run_registry(event, params),
         ParamsPattern::MessageTable => crate::windows::run_message_table(event, params),
         ParamsPattern::FirstAsset => try_first_asset(event, params),
@@ -5896,7 +5896,7 @@ fn parse_protocol_prefix(script: &str) -> Option<ParamsPattern> {
 ///
 /// The `::ffff:` unwrapping and the `convert` to an ip are separate processors
 /// downstream, so this leaves the addresses exactly as the vendor wrote them.
-fn try_sysmon_query_results(event: &mut Event, _script: &str, params: &Map<String, Value>) -> bool {
+fn try_sysmon_query_results(event: &mut Event, params: &Map<String, Value>) -> bool {
     let Some(results) = event.get_str("winlog.event_data.QueryResults") else {
         return false;
     };
@@ -12253,7 +12253,6 @@ impl ParamsPattern {
                 | Self::RowColumns(..)
                 | Self::Scale
                 | Self::SentinelRemoval
-                | Self::SysmonQueryResults
                 | Self::ValueMaps
         )
     }

@@ -547,8 +547,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -570,8 +569,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "942185dcd90db0cd5a2a400af508b24952b62aac87199264ee5a63af461d3ac6",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"process.args","kind":"List"}}]],"then":[{"Literal":{"Set":{"path":"process.args_count","value":{"SizeOf":"process.args"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                    r#"if (ctx.process.args instanceof List) {\n  ctx.process.args_count = ctx.process.args.size();\n} else {\n  ctx.process = ctx.process != null ? ctx.process : new HashMap();\n  ctx.process.args_count = 0;\n}\n"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"process.args","kind":"List"}}]],"then":[{"Literal":{"Set":{"path":"process.args_count","value":{"SizeOf":"process.args"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -959,8 +957,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -1310,8 +1307,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -1725,8 +1721,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -2140,8 +2135,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -2488,8 +2482,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -2829,8 +2822,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -3170,8 +3162,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -3585,8 +3576,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -3938,8 +3928,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -4109,8 +4098,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "2eee6478b1c064f57eac8f1c81ba1e67b583e32dc147851ff675915af1c65022",
-                r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.xp_malware_remediated.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.xp_malware_remediated.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"ctx.event = ctx.event != null ? ctx.event : new HashMap(); if (ctx.jamf_protect?.telemetry?.event?.xp_malware_remediated?.success instanceof boolean) {\n  if (ctx.jamf_protect.telemetry.event.xp_malware_remediated.success) {\n    ctx.event.outcome = 'success';\n  } else {\n    ctx.event.outcome = 'failure';\n  }\n} if (ctx.event.outcome == null) {\n  ctx.event.outcome = 'unknown';\n}\n"#
+                r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.xp_malware_remediated.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.xp_malware_remediated.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.event.xp_malware_remediated.remediated_path") {
@@ -4307,8 +4295,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -4675,8 +4662,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -5038,8 +5024,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -5398,8 +5383,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -5761,8 +5745,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -5933,8 +5916,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "201351637ecd22be19af29de8513af8062416b6a583582b92446147d235c8f23",
-                r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.screensharing_attach.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.screensharing_attach.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"ctx.event = ctx.event != null ? ctx.event : new HashMap();\nif (ctx.jamf_protect?.telemetry?.event?.screensharing_attach?.success instanceof boolean) {\n  if (ctx.jamf_protect.telemetry.event.screensharing_attach.success) {\n    ctx.event.outcome = 'success';\n  } else {\n    ctx.event.outcome = 'failure';\n  }\n}\nif (ctx.event.outcome == null) {\n  ctx.event.outcome = 'unknown';\n}\n"#
+                r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.screensharing_attach.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.screensharing_attach.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         // ignore_failure: true
@@ -6270,8 +6252,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -6442,8 +6423,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "bafeb89748f7c295bc2fbb5ed60ea65ad8a3e49753fbb737be8da65b161c3622",
-                r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.screensharing_detach.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.screensharing_detach.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"ctx.event = ctx.event != null ? ctx.event : new HashMap();\nif (ctx.jamf_protect?.telemetry?.event?.screensharing_detach?.success instanceof boolean) {\n  if (ctx.jamf_protect.telemetry.event.screensharing_detach.success) {\n    ctx.event.outcome = 'success';\n  } else {\n    ctx.event.outcome = 'failure';\n  }\n}\nif (ctx.event.outcome == null) {\n  ctx.event.outcome = 'unknown';\n}\n"#
+                r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.screensharing_detach.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.screensharing_detach.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.event.screensharing_detach.graphical_session_id")
@@ -6678,8 +6658,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -6856,8 +6835,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "fd9ac8c4e45844227646098029d06ad237cb1f0f1686c0094e1471b6639eb112",
-                r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.openssh_login.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.openssh_login.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"ctx.event = ctx.event != null ? ctx.event : new HashMap();\nif (ctx.jamf_protect?.telemetry?.event?.openssh_login?.success instanceof boolean) {\n  if (ctx.jamf_protect.telemetry.event.openssh_login.success) {\n    ctx.event.outcome = 'success';\n  } else {\n    ctx.event.outcome = 'failure';\n  }\n}\nif (ctx.event.outcome == null) {\n  ctx.event.outcome = 'unknown';\n}\n"#
+                r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.openssh_login.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.openssh_login.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.event.openssh_login.graphical_session_id") {
@@ -7084,8 +7062,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -7475,8 +7452,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -7647,8 +7623,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "396e95e2dac728fdf0090cbab5195dc65a8ce8039b0559df4233e37ef77082a1",
-                r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.login_login.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.login_login.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"ctx.event = ctx.event != null ? ctx.event : new HashMap(); if (ctx.jamf_protect?.telemetry?.event?.login_login?.success instanceof boolean) {\n  if (ctx.jamf_protect.telemetry.event.login_login.success) {\n    ctx.event.outcome = 'success';\n  } else {\n    ctx.event.outcome = 'failure';\n  }\n} if (ctx.event.outcome == null) {\n  ctx.event.outcome = 'unknown';\n}\n"#
+                r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.login_login.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.login_login.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.event.login_login.username") {
@@ -7841,8 +7816,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -8198,8 +8172,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -8833,8 +8806,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -9318,8 +9290,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                    r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                    r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                    r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -9990,8 +9961,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -10479,8 +10449,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                    r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                    r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                    r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -10945,8 +10914,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -11419,8 +11387,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -11603,8 +11570,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "9f20d322c1b3f81bca4e97753868fbd601a91b0d98d5fce5017c85f5e403481c",
-                r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.su.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.su.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"ctx.event = ctx.event != null ? ctx.event : new HashMap(); if (ctx.jamf_protect?.telemetry?.event?.su?.success instanceof boolean) {\n  if (ctx.jamf_protect.telemetry.event.su.success) {\n    ctx.event.outcome = 'success';\n  } else {\n    ctx.event.outcome = 'failure';\n  }\n} if (ctx.event.outcome == null) {\n  ctx.event.outcome = 'unknown';\n}\n"#
+                r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.su.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.su.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.event.su.username") {
@@ -11633,8 +11599,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "942185dcd90db0cd5a2a400af508b24952b62aac87199264ee5a63af461d3ac6",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"process.args","kind":"List"}}]],"then":[{"Literal":{"Set":{"path":"process.args_count","value":{"SizeOf":"process.args"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                    r#"if (ctx.process.args instanceof List) {            \n    ctx.process.args_count = ctx.process.args.size();\n} else {\n    ctx.process = ctx.process != null ? ctx.process : new HashMap();\n    ctx.process.args_count = 0;\n}\n"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"process.args","kind":"List"}}]],"then":[{"Literal":{"Set":{"path":"process.args_count","value":{"SizeOf":"process.args"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -11891,8 +11856,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -12088,8 +12052,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "f02c95917ad33f552069ee6ff25eb1f6c2c3b92f132414725388cd890c640914",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.authentication.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.authentication.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false}}]}"#,
-                    r#"ctx.event = ctx.event != null ? ctx.event : new HashMap();\nif (ctx.jamf_protect?.telemetry?.event?.authentication?.success instanceof boolean) {\n  if (ctx.jamf_protect.telemetry.event.authentication.success) {\n    ctx.event.outcome = 'success';\n  } else {\n    ctx.event.outcome = 'failure';\n  }\n}\nif (ctx.event.outcome == null) {\n  ctx.event.outcome = 'unknown';\n}\n"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"InstanceOf":{"path":"jamf_protect.telemetry.event.authentication.success","kind":"Bool"}}]],"then":[{"If":{"test":[[{"Truthy":"jamf_protect.telemetry.event.authentication.success"}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"success"}}}}],"alt":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"failure"}}}}]}}],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"event.outcome","wanted":"Null","negated":false,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.outcome","value":{"Literal":"unknown"}}}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -12791,8 +12754,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -13447,8 +13409,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                    r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                    r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                    r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -13829,8 +13790,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -14218,8 +14178,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -14634,8 +14593,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -15029,8 +14987,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -15467,8 +15424,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -15844,8 +15800,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -16243,8 +16198,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -16673,8 +16627,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -17055,8 +17008,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -17452,8 +17404,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -17847,8 +17798,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -18248,8 +18198,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -18647,8 +18596,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -19053,8 +19001,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -19604,8 +19551,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -20070,8 +20016,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -20490,8 +20435,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -20873,8 +20817,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
@@ -21224,8 +21167,7 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event,
             compiled_painless!(
                 "95021b056ecbdb58ddb691f4baf0c8c48d273104acb9170d3b4634d4a4e04e7a",
-                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false}}]}"#,
-                r#"if (ctx.process?.executable != null) {\n    int lastSlashIndex = ctx.process.executable.lastIndexOf('/');\n    if (lastSlashIndex != -1) {\n        ctx.process.name = ctx.process.executable.substring(lastSlashIndex + 1);\n    } else {\n        ctx.process.name = ctx.process.executable; // Fallback if no slash is found\n    }\n}\n"#
+                r#"{"params":null,"known":[{"SuffixAfterSeparator":{"source":"process.executable","target":"process.name","separator":"/","whole_when_absent":true}},{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"process.executable","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"If":{"test":[["Never"]],"then":[],"alt":[{"Literal":{"Set":{"path":"process.name","value":{"Field":"process.executable"}}}}]}}],"alt":[]}}],"whole":false},"fallback":null}}]}"#
             ),
         )?;
         if event.has_value("jamf_protect.telemetry.thread.thread_id") {
