@@ -35,14 +35,37 @@
 
 use std::net::IpAddr;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use arc_swap::{ArcSwap, Guard};
+use dfe_core::tally::Tally;
 use tracing::{debug, info, warn};
 
 use super::geoip::GeoIpEnrichment;
-use super::geoip_cache::{Cache, Database, Fields, Stats, no_fields};
+use super::geoip_cache::{Cache, Database, Fields, no_fields};
+
+/// The slot of a lookup the cache answered.
+const HIT: usize = 0;
+/// The slot of a lookup that reached a database.
+const MISS: usize = 1;
+
+static LOOKUPS: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
+
+thread_local! {
+    static PENDING: Tally<2> = const { Tally::new(&LOOKUPS) };
+}
+
+/// What the cache has done for the process, and what it holds now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Stats {
+    /// Lookups answered from the cache.
+    pub hits: u64,
+    /// Lookups that reached a database.
+    pub misses: u64,
+    /// Entries currently held.
+    pub size: usize,
+}
 
 /// Global enrichers -- one per database type, and the cache in front of them.
 ///
@@ -148,13 +171,19 @@ pub fn enabled() -> bool {
     current().is_loaded()
 }
 
-/// Cache hits, misses and size, for the databases now in effect.
+/// Cache hits and misses since the process started, and the size of the cache
+/// now in effect.
 ///
-/// The counters restart from zero when [`set_databases`] or [`disable`]
-/// replaces them.
+/// The calling thread's lookups are always in the counts, and another live
+/// thread's once it calls this or exits.
 #[must_use]
 pub fn cache_stats() -> Stats {
-    current().cache.stats()
+    let [hits, misses] = PENDING.with(Tally::totals);
+    Stats {
+        hits,
+        misses,
+        size: current().cache.size(),
+    }
 }
 
 /// Initialise the global `GeoIP` enricher.
@@ -289,7 +318,9 @@ pub fn geoip_lookup(db_name: &str, ip: &str) -> Fields {
     }
 
     let database = database_for(db_name);
-    if let Some(cached) = global.cache.get(database, address) {
+    let cached = global.cache.get(database, address);
+    PENDING.with(|pending| pending.bump(if cached.is_some() { HIT } else { MISS }));
+    if let Some(cached) = cached {
         return cached;
     }
 
@@ -522,6 +553,7 @@ mod tests {
         let _restore = Restore;
         let dir = tempfile::tempdir().unwrap();
         publish(GlobalGeoIp::empty());
+        let before = cache_stats();
 
         assert!(geoip_lookup("geoip_city", fixture::ADDRESS).is_empty());
         assert_eq!(cache_stats().size, 1, "the empty answer is cached");
@@ -529,7 +561,9 @@ mod tests {
         let city = fixture::city_db(dir.path(), "city.mmdb", "AU");
         let asn = fixture::asn_db(dir.path(), "asn.mmdb");
         assert!(set_databases(Some(city), Some(asn)));
-        assert_eq!(cache_stats().size, 0, "the swap drops what was cached");
+        let swapped = cache_stats();
+        assert_eq!(swapped.size, 0, "the swap drops what was cached");
+        assert_eq!(swapped.misses, before.misses + 1, "and keeps the counts");
 
         let city_fields = geoip_lookup("geoip_city", fixture::ADDRESS);
         assert_eq!(city_fields.get("country_iso_code"), Some(&json!("AU")));

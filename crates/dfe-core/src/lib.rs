@@ -22,6 +22,7 @@ pub mod error;
 pub mod event;
 pub mod regex_cache;
 pub mod syslog_pri;
+pub mod tally;
 
 pub use error::{Result, TransformError};
 pub use event::Event;
