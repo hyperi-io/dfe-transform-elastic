@@ -67,7 +67,7 @@ flowchart TB
         parse --> unwrap --> transform --> serialise
     end
     sink("<b>Kafka or dfe-loader</b><br/><span>*_load topic or Push</span>")
-    dlq("<b>DLQ</b><br/><span>file by default</span>")
+    dlq("<b>DLQ</b><br/><span>Kafka topic or file</span>")
     producers -->|events| SVC
     SVC -->|events| sink
     SVC -.->|dead letters| dlq
@@ -104,23 +104,27 @@ The source name in the config picks one transform at startup. In agentless mode 
 
 ## Components
 
+Each part in Figure 1, what it does and its page.
+
 | Part | Role | Page |
 |---|---|---|
-| Parse NDJSON | Splits a record into events, and dead-letters what isn't JSON | [delivery.md](delivery.md#how-it-works) |
+| Parse NDJSON | Splits a record into events, dead-letters non-JSON | [delivery.md](delivery.md#how-it-works) |
 | Unwrap envelope | Detects the producer family per event and unwraps it | [envelopes.md](envelopes.md) |
 | Transform | Runs the source's Elastic pipeline as compiled Rust | [transform.md](transform.md) |
 | Serialise | One record per event, under the size budget | [delivery.md](delivery.md#interfaces) |
 
 ## External dependencies
 
+What the service talks to or reads, and what can stand in for it.
+
 | Dependency | Needed for | Swappable |
 |---|---|---|
 | Kafka | The bus transport, in and out | Any broker the scalo transport reaches. Direct needs none |
 | A DFE service over gRPC | The direct sink | dfe-loader or another stage's Push listener |
-| Dead-letter queue | Non-JSON input and oversize records | A file DLQ by default, or Kafka, through `dlq` |
-| GeoIP database (MMDB) | The `geoip` processor | Downloaded from DB-IP Lite by default, or any MMDB scalo's `geoip` config names ([enrichment.md](enrichment.md)) |
+| Dead-letter queue | Non-JSON input and oversize records | The `dfe_transform_dlq` topic on the bus, files on direct |
+| GeoIP database (MMDB) | [The `geoip` processor](enrichment.md) | DB-IP Lite by default, or another provider or file |
 
-## Built on grippo
+### Built on grippo
 
 grippo is HyperI's Rust library for parsing and matching log data: grok, regex, field scanners and the common formats. This app has no direct dependency on it. The `scalo` entry in [Cargo.toml](../Cargo.toml) turns on the `grippo-*` features the app needs, the code calls it as `scalo::grippo`, and scalo's version range on grippo bounds the release that builds.
 
@@ -144,12 +148,16 @@ The method is the one in the suite's [design principles](https://github.com/hype
 
 ## Deployment variants
 
+Where the service runs unless a deployment says otherwise.
+
 | Variant | What runs |
 |---|---|
-| Kubernetes `single`, `scale`, Docker `single` | On by default. dfe-engine runs one instance per source that binds an Elastic transform, and removes it once no source does |
+| Kubernetes `single`, `scale`, Docker `single` | On by default, one instance per bound source |
 | Other profiles | Not deployed by default |
 
-An instance with no source name or no topics starts and idles. The chart scales on CPU, and dfe-infra's charts add the scaling-pressure composite, never raw Kafka lag. Nothing reloads: every config value needs a restart. [configuration.md](configuration.md) covers where values come from.
+dfe-engine runs one instance per source that binds an Elastic transform, and removes it once no source does.
+
+An agent-mode instance with no source name, or a bus instance with no topics, starts and idles. The chart scales on CPU, and dfe-infra's charts add the scaling-pressure composite, never raw Kafka lag. Nothing reloads: every config value needs a restart. [configuration.md](configuration.md) covers where values come from.
 
 ## Design considerations
 
@@ -159,7 +167,7 @@ An instance with no source name or no topics starts and idles. The chart scales 
 
 **Operations.** Invalid UTF-8 is decoded with replacements and counted. An event that won't transform is dropped and counted, and the batch carries on. `dfe-transform-elastic sources` lists every source a build has, and a config naming one it lacks fails at startup.
 
-**Performance.** The transform is resolved once, so there's no lookup per event. Grok runs on grippo's grok parser, which lowers a pattern to native steps where it can and falls back to a regex ([parsers.md](parsers.md), [Built on grippo](#built-on-grippo)). [performance.md](performance.md) has the benchmarks.
+**Performance.** The transform is resolved once, so there's no lookup per event. Grok runs on grippo's grok parser, which lowers a pattern to native steps where it can and falls back to a regex ([parsers.md](parsers.md), [Built on grippo](#built-on-grippo)). See [the benchmarks](performance.md).
 
 ## Why it's built this way
 
@@ -177,7 +185,6 @@ An instance with no source name or no topics starts and idles. The chart scales 
   - [L4 Detail -- Unwrap envelope](envelopes.md)
   - [L4 Detail -- Transform](transform.md)
     - [L4 Detail -- A failed processor](transform.md#scaling-and-failure)
-      - L4 Detail -- A failed processor, pipeline handler (same page)
     - [L4 Detail -- Event and Transform types](transform.md#interfaces)
     - [L4 Detail -- Grok dispatch](parsers.md)
     - [L4 Detail -- Enrichers](enrichment.md)

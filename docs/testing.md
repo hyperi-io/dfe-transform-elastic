@@ -116,7 +116,7 @@ The test diff helper's `MatchMode` is defined in `crates/dfe-runtime/src/testuti
 | Mode | Use | Behaviour |
 |---|---|---|
 | `Exact` | Strict comparison | Field-for-field JSON match |
-| `Semantic` | Against Elastic's output | Like `Exact`, skipping every path the compare policy excludes |
+| `Semantic` | Against Elastic's output | Like `Exact`, skipping paths the compare policy excludes |
 | `Subset` | Fields the Beats runtime sets | Expected is a subset of actual, extra fields allowed |
 
 `tests/unicode.rs` runs every registered transform against seventeen samples: scripts, right-to-left text, combining marks, emoji and degenerate inputs such as a byte-order mark mid-string.
@@ -127,6 +127,8 @@ Core is every test, and it runs on every push that triggers CI: the unit tests, 
 
 Nextest is required (`test.rust.nextest` in `.hyperi-ci.yaml`): the memory tests read the process's peak resident set and `tests/config_cascade.rs` reads scalo's process-wide cascade, so each needs a process to itself.
 
-The Kafka tests share one broker per run, on the image scalo pins as `test_support::KAFKA_IMAGE`. The first test process starts it through scalo's `shared_kafka`, the rest join it by name, and it is removed when the run's nextest process exits, locally and in CI alike. The two tests that stop the broker or raise its record ceiling start one alone (`start_alone`), and `tests/kafka_tls.rs` starts scalo's `TlsBroker`. Each is removed when its test ends. The TLS test sets `OPENSSL_CONF` for its own clients and the service, as the image does, since scalo refuses a Kafka TLS client without that floor file. A broker listed in `KAFKA_BROKERS` is used instead where one answers. Without Docker the tests skip locally and fail in CI.
+The Kafka tests share one broker per run, on the image scalo pins as `test_support::KAFKA_IMAGE`. The first test process starts it through scalo's `shared_kafka`, the rest join it by name, and it is removed when the run's nextest process exits, locally and in CI alike. The two tests that stop the broker or raise its record ceiling start one alone (`start_alone`), and `tests/kafka_tls.rs` starts scalo's `TlsBroker`. Each is removed when its test ends. The TLS test sets `OPENSSL_CONF` for its own clients and the service, as the image does, since scalo refuses a Kafka TLS client without that floor file.
+
+A broker listed in `KAFKA_BROKERS` is used instead where one answers. Without Docker the tests skip locally and fail in CI.
 
 The standard these follow is hyperi-ai's `standards/universal/testing.md`.
