@@ -26,8 +26,8 @@ impl Transform for Default {
             event.set("ecs.version", json!("8.17.0"))?;
 
             if let Some(input) = event.get_string("event.original") {
-                // Grok pattern: <%{NONNEGINT:log.syslog.priority:int}>%{SYSLOGTIMESTAMP:_temp_.raw_date} %{WORD}  %{NOTSPACE}\\:[\\s]+%{GREEDYDATA:_temp_.full_message}
-                if !cached_grok!("<%{NONNEGINT:log.syslog.priority:int}>%{SYSLOGTIMESTAMP:_temp_.raw_date} %{WORD}  %{NOTSPACE}\\:[\\s]+%{GREEDYDATA:_temp_.full_message}").extract_into(&input, event)? {
+                // Grok pattern: <%{NONNEGINT:log.syslog.priority:int}>%{SYSLOGTIMESTAMP:_temp_.raw_date} %{WORD} +%{NOTSPACE}\\:[\\s]+%{GREEDYDATA:_temp_.full_message}
+                if !cached_grok!("<%{NONNEGINT:log.syslog.priority:int}>%{SYSLOGTIMESTAMP:_temp_.raw_date} %{WORD} +%{NOTSPACE}\\:[\\s]+%{GREEDYDATA:_temp_.full_message}").extract_into(&input, event)? {
                         return Err(TransformError::GrokNoMatch { value: input });
                     }
             }
