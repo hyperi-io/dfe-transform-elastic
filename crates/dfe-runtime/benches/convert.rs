@@ -15,7 +15,7 @@ use dfe_runtime::codegen_api::convert_value;
 fn bench_convert(c: &mut Criterion) {
     let mut group = c.benchmark_group("convert_value");
     let cases: [(&str, Value, &str); 7] = [
-        ("long/decimal", json!(" 443 "), "long"),
+        ("long/decimal", json!("443"), "long"),
         ("long/hex", json!("0x1F"), "long"),
         ("double/text", json!("81.25"), "double"),
         ("float/text", json!("0.1"), "float"),

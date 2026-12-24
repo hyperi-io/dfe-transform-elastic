@@ -81,15 +81,16 @@ const PANW_BODY: &str = "1,2026/03/03 10:30:00,001801000000,TRAFFIC,end,2049,\
 untrust,ethernet1/1,ethernet1/2,fwd,2026/03/03 10:30:00,12345,1,443,54321,0,0,\
 0x0,tcp,allow,1024,512,512,4,2026/03/03 10:29:00,10,any,0,987654,0x0,AU,US,0,2,2";
 
+/// What dfe-receiver delivers for `body` behind a plain header.
 fn receiver_syslog(body: &str) -> Value {
-    json!({
-        "message": body,
-        "facility": "local0",
-        "severity": "info",
-        "timestamp": "2026-03-03T10:30:00+11:00",
-        "hostname": "fw01",
-        "_source": "syslog"
-    })
+    receiver::record(&format!("<134>2026-03-03T10:30:00+11:00 fw01 {body}"))
+}
+
+/// What dfe-receiver delivers for `line` with raw capture on.
+fn receiver_with_raw(line: &str) -> Value {
+    let mut event = receiver::record(line);
+    event["_raw"] = json!(line);
+    event
 }
 
 /// panw takes the body straight, so the receiver's JSON and a Beats event
@@ -614,9 +615,7 @@ fn a_line_framed_source_is_handed_a_pri_prefixed_line() {
 #[test]
 fn raw_reaches_a_line_framed_source_untouched() {
     let raw = "<189>29: foo: Mar  3 10:30:00: %SYS-5-CONFIG_I: Configured from console by vty0";
-    let mut source = receiver_syslog("%SYS-5-CONFIG_I: Configured from console by vty0");
-    source["_raw"] = json!(raw);
-    let mut event = dfe_runtime::Event::new(source);
+    let mut event = dfe_runtime::Event::new(receiver_with_raw(raw));
 
     let framing = registry::intake("filebeat.cisco_ios.default").and_then(|i| i.framing);
     Envelope::Receiver
@@ -633,9 +632,7 @@ fn cisco_ios_emits_under_either_envelope() {
     let line = "<189>29: foo: Mar  3 10:30:00: %SYS-5-CONFIG_I: Configured from console";
 
     for envelope in [Envelope::Beats, Envelope::Receiver] {
-        let mut source = receiver_syslog("%SYS-5-CONFIG_I: Configured from console");
-        source["_raw"] = json!(line);
-        let event = dfe_runtime::Event::new(source);
+        let event = dfe_runtime::Event::new(receiver_with_raw(line));
         let delivery = delivery("filebeat.cisco_ios.default", envelope, &event);
         let (out, outcome) = transform_batch_with(transform, &delivery, vec![event]);
 
@@ -667,9 +664,8 @@ fn no_syslog_source_panics_on_the_syslog_envelope() {
         for body in bodies {
             let _ = run(source, Envelope::Receiver, receiver_syslog(body));
             // With _raw as well, which takes the other branch.
-            let mut with_raw = receiver_syslog(body);
-            with_raw["_raw"] = json!(format!("<134>Mar  3 10:30:00 fw01 app: {body}"));
-            let _ = run(source, Envelope::Receiver, with_raw);
+            let line = format!("<134>Mar  3 10:30:00 fw01 app: {body}");
+            let _ = run(source, Envelope::Receiver, receiver_with_raw(&line));
         }
     }
 }

@@ -63,38 +63,18 @@ macro_rules! cached_grok_mapped {
     }};
 }
 
-/// Why [`ALIAS_TABLE`] holds a name. Copying an Elasticsearch bug for byte
-/// parity is never one (docs/compat-policy.md, "Correct beats bug-compatible").
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum AliasWhy {
-    /// grippo's pattern rejects input the pipeline means to accept.
-    Narrower,
-    /// grippo's pattern writes as text a capture the pipeline reads as a number.
-    Typed,
-}
-
-/// Pattern names grippo's stock library reads narrower than the pipeline
-/// means, or types differently. A test holds each row to its reason.
-const ALIAS_TABLE: &[(&str, &str, AliasWhy)] = &[
+/// Pattern names whose capture the pipeline reads as a number and grippo's
+/// stock library writes as text. Copying an Elasticsearch bug for byte parity
+/// never earns a row (docs/compat-policy.md, "Correct beats bug-compatible").
+const ALIAS_TABLE: &[(&str, &str)] = &[
     // `log.syslog.priority` is a number, and sophos_xg sends `<01>`.
-    (
-        "SYSLOG5424PRI",
-        r"<(?<syslog5424_pri:int>\d{1,5})>",
-        AliasWhy::Typed,
-    ),
-    // grippo's takes only RFC 5424's `name="value"` pairs, where sources send any
-    // bracketed text. A `\]` inside a block doesn't end it.
-    (
-        "SYSLOG5424SD",
-        r"(?:\[(?:[^\]\\]|\\.)*\])+",
-        AliasWhy::Narrower,
-    ),
+    ("SYSLOG5424PRI", r"<(?<syslog5424_pri:int>\d{1,5})>"),
 ];
 
 /// [`ALIAS_TABLE`] as a grok library.
 static ALIASES: LazyLock<Library> = LazyLock::new(|| {
     let mut aliases = Library::empty();
-    for (name, definition, _) in ALIAS_TABLE {
+    for (name, definition) in ALIAS_TABLE {
         aliases.add(*name, *definition);
     }
     aliases
@@ -225,14 +205,9 @@ fn cache_key(pattern: &str, extra: &[(&str, &str)]) -> String {
 /// One grippo grok parser over `patterns`, read as joni reads them. Each may
 /// fall back to the backtracking engine for lookaround or a backreference.
 fn try_build(patterns: &[&str]) -> Result<Grok, GrokBuildError> {
-    try_build_with(patterns, ALIASES.clone())
-}
-
-/// [`try_build`] over `aliases` in place of [`ALIASES`].
-fn try_build_with(patterns: &[&str], aliases: Library) -> Result<Grok, GrokBuildError> {
     let mut builder = Grok::builder("grok")
         .dialect(Dialect::Oniguruma)
-        .aliases(aliases)
+        .aliases(ALIASES.clone())
         .unknown(UNKNOWN);
     for pattern in patterns {
         builder = builder.backtracking_pattern(*pattern);
@@ -991,20 +966,15 @@ mod tests {
         }
     }
 
-    /// `PROG` takes a `:`, `MONGO3_SEVERITY` any word character and
-    /// `SYSLOG5424SD` any bracketed text, as Elasticsearch defines them.
+    /// Stock names read as the pipelines mean them. `PROG` takes a `:` and
+    /// `MONGO3_SEVERITY` any word character. `SYSLOG5424SD` is RFC 5424's, so a
+    /// `\]` in a value doesn't end the element.
     #[test]
-    fn names_grippo_reads_narrower_read_as_elasticsearch_defines_them() {
+    fn stock_names_read_as_the_pipelines_mean_them() {
         for (pattern, input, field, want) in [
             ("^%{PROG:p}%{GREEDYDATA:r}$", "a:b c", "p", "a:b"),
             ("^%{PROG:p}%{GREEDYDATA:r}$", "::1", "p", "::1"),
             ("^%{MONGO3_SEVERITY:s} %{GREEDYDATA:r}$", "X msg", "s", "X"),
-            (
-                "^%{SYSLOG5424SD:sd} %{GREEDYDATA:r}$",
-                "[not rfc text] msg",
-                "sd",
-                "[not rfc text]",
-            ),
             (
                 "^%{SYSLOG5424SD:sd} %{GREEDYDATA:r}$",
                 r#"[a m="foo\] bar"] msg"#,
@@ -1022,52 +992,28 @@ mod tests {
             assert!(matched, "{pattern} / {input}");
             assert_eq!(event.get_str(field), Some(want), "{pattern} / {input}");
         }
+
+        let (matched, _) = extract(
+            grok("^%{SYSLOG5424SD:sd} %{GREEDYDATA:r}$"),
+            "[not rfc text] msg",
+        );
+        assert!(!matched, "RFC 5424 structured data is name=\"value\" pairs");
     }
 
-    /// Each alias earns its row: a `Narrower` one accepts a sample grippo's own
-    /// rejects, and a `Typed` one writes a number where grippo's writes text.
+    /// Each alias earns its row: it writes a number where grippo's own pattern
+    /// writes text.
     #[test]
     fn every_alias_holds_to_its_reason() {
         let stock = Library::default();
-        for (name, _, why) in ALIAS_TABLE {
-            match why {
-                AliasWhy::Typed => {
-                    let (matched, event) = extract(grok(&format!("^%{{{name}}}$")), "<188>");
-                    assert!(matched, "{name} alias rejects <188>");
-                    assert_eq!(event.get_i64("syslog5424_pri"), Some(188), "{name}");
-                    let theirs = stock.get(name).expect("grippo defines it");
-                    assert!(
-                        !theirs.contains(":int"),
-                        "grippo's {name} types its capture"
-                    );
-                }
-                AliasWhy::Narrower => {
-                    let sample = match *name {
-                        "SYSLOG5424SD" => "[not rfc text]",
-                        other => panic!("{other} has no sample grippo's form rejects"),
-                    };
-                    let pattern = format!("^%{{{name}}}$");
-                    let ours = try_build(&[&pattern]).expect("ours compiles");
-                    let theirs =
-                        try_build_with(&[&pattern], Library::empty()).expect("grippo's compiles");
-                    let mut fields = Fields::new();
-                    assert!(
-                        matches!(
-                            ours.parse_indexed(sample.as_bytes(), &mut fields),
-                            Ok(Some(_))
-                        ),
-                        "{name} alias rejects {sample}"
-                    );
-                    let mut fields = Fields::new();
-                    assert!(
-                        !matches!(
-                            theirs.parse_indexed(sample.as_bytes(), &mut fields),
-                            Ok(Some(_))
-                        ),
-                        "grippo's {name} accepts {sample}, so the alias can go"
-                    );
-                }
-            }
+        for (name, _) in ALIAS_TABLE {
+            let (matched, event) = extract(grok(&format!("^%{{{name}}}$")), "<188>");
+            assert!(matched, "{name} alias rejects <188>");
+            assert_eq!(event.get_i64("syslog5424_pri"), Some(188), "{name}");
+            let theirs = stock.get(name).expect("grippo defines it");
+            assert!(
+                !theirs.contains(":int"),
+                "grippo's {name} types its capture, so the alias can go"
+            );
         }
     }
 
