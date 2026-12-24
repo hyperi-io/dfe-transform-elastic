@@ -5901,9 +5901,9 @@ fn run_event_block_table(
     true
 }
 
-/// Read the scheme-prefix pattern: `if (params.<list>.contains(ctx.<subject>))
-/// { ctx.<target> = ctx.<subject> + '://' + ctx.<target>; } else {
-/// ctx.<target> = params.<fallback> + '://' + ... }`.
+/// Read the scheme-prefix pattern: the subject goes in front of the target as
+/// its URL scheme where `params.<list>` holds it, and `params.<fallback>` does
+/// where it doesn't.
 fn parse_protocol_prefix(script: &str) -> Option<ParamsPattern> {
     let at = script.find(".contains(ctx.")?;
     let before = &script[..at];
@@ -6719,8 +6719,8 @@ fn route_target(script: &str, arm: &str) -> Option<MergeRoute> {
         return Some(MergeRoute::Under(clean_path(&head[start..])));
     }
     // The LAST `ctx.<path> = v`, because an arm that has to build its container
-    // first writes the same value twice -- suricata's `ctx.network` map literal
-    // then `ctx.network.protocol` -- and the second names the path in full.
+    // first writes the same value twice -- suricata's `network` map literal then
+    // `network.protocol` -- and the second names the path in full.
     let end = arm.rfind(" = v")?;
     let head = &arm[..end];
     let start = head.rfind("ctx.")? + "ctx.".len();
@@ -6772,9 +6772,8 @@ fn get_chain(script: &str) -> Vec<String> {
     }
 }
 
-/// `def row = params.get('<table>').get(ctx.<subject>);` then a column each:
-/// `def c = row.get('<key>'); for (def x : c) { ctx.<path>.add(x) }` or
-/// `ctx.<path> = c;`, with `ctx.<path> = ctx.<subject>` when the row is absent.
+/// A row looked up in a params table by one field, each of its columns set or
+/// appended, and the field itself written where the table has no row.
 ///
 /// Cisco Meraki's event map is the pattern: one vendor subtype expands into an
 /// ECS action plus additions to `event.type` and `event.category`. Appending

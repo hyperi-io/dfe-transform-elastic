@@ -2770,9 +2770,9 @@ fn run_remove_map_value(event: &mut Event, field: &str, value: &Value) -> bool {
     true
 }
 
-/// `for (int i=0; i<ctx.<f>.length; i++) { if (ctx.<f>[i] == '<v>') {
-/// ctx.<f>.remove(i); } }` as the same [`KnownPattern::RemoveListValue`]
-/// [`parse_remove_list_value`] reads off `.removeIf(`.
+/// The indexed loop that removes one value from a list, as the same
+/// [`KnownPattern::RemoveListValue`] [`parse_remove_list_value`] reads off
+/// `.removeIf(`.
 ///
 /// The loop walks FORWARD while removing from the same list, so a match
 /// immediately after a removed element is skipped -- upstream's own bug.
@@ -13149,10 +13149,9 @@ fn arm_removes(body: &str) -> Vec<String> {
 
 /// An `if (x == 'a') { ctx.t = 'A' } else if (x == 'b') { ... }` ladder.
 ///
-/// The subject is read once -- bound to a local (`def x = ctx.a.b;`), bound
-/// through a SECOND local (`def u = level.toUpperCase();` where `level`
-/// itself reads `ctx.a.b`), or compared inline -- and every arm assigns a
-/// literal to a ctx path. Fortinet's 11-arm IANA-number-to-transport table is
+/// The subject is read once -- bound to a local, bound through a SECOND local
+/// that folds the first, or compared inline -- and every arm assigns a literal
+/// to a ctx path. Fortinet's 11-arm IANA-number-to-transport table is
 /// the pattern; writing the table out by hand is how a mapping silently goes
 /// stale.
 ///
@@ -18097,8 +18096,21 @@ const CONVERT_TO_MILLIS: Helper = Helper {
     sha256: "cd1d2c9e2b35624b06d7c6e46be907bd9c12ae8b15be038cf104d1b65f418793",
 };
 
-/// A helper declaration a script opens with, known by its length and the
-/// SHA-256 of its collapsed text.
+/// The single-field spelling, with its field written `@`.
+const EPOCH_LADDER: Helper = Helper {
+    len: 124,
+    sha256: "accda7dc748259c2aa8ef63766429dc2e3c3e1e980e013cb0bab72ffe805ab54",
+};
+
+/// The single-field spelling that also reads a string, with its field written
+/// `@`.
+const EPOCH_LADDER_PARSED: Helper = Helper {
+    len: 273,
+    sha256: "147f19ab9f85fb0abf6e06f7ab35debc7e2e4acf39f267892508250fab52d5ae",
+};
+
+/// The text a script opens with, known by its length and the SHA-256 of its
+/// collapsed text.
 struct Helper {
     len: usize,
     sha256: &'static str,
@@ -18137,26 +18149,13 @@ fn epoch_path<'a>(text: &'a str, terminator: &str) -> Option<&'a str> {
     readable.then_some(path)
 }
 
-/// The whole single-field script this pattern would have to be, for `path`.
+/// Whether `text` is `known` with `path` as the one field it names.
 ///
-/// The parse works by REBUILDING the text and comparing it, rather than
-/// reading statement by statement: a vendor edit to a threshold or a factor
-/// then declines here instead of having this runner's hard-coded arithmetic
-/// applied to a ladder that no longer means it.
-fn epoch_inline_script(path: &str, wrapped: bool) -> String {
-    let ladder = format!(
-        "if (t > (long)(1e18)) {{ ctx.{path} = t/(long)(1e6) }} \
-         else if (t < (long)(1e10)) {{ ctx.{path} = t*(long)(1e3) }}"
-    );
-    if wrapped {
-        format!(
-            "try {{ long t; if (ctx.{path} instanceof String) {{ \
-             t = Long.parseLong(ctx.{path}); }} else if (ctx.{path} instanceof Number) {{ \
-             t = (long)(ctx.{path}); }} else {{ return; }} {ladder} }} catch (Exception e) {{}}"
-        )
-    } else {
-        format!("long t = (long)(ctx.{path}); {ladder}")
-    }
+/// The whole text has to match: a vendor edit to a threshold or a factor then
+/// declines here instead of having this runner's hard-coded arithmetic applied
+/// to a ladder that no longer means it.
+fn epoch_ladder_over(text: &str, path: &str, known: &Helper) -> bool {
+    known.strip(&text.replace(&format!("ctx.{path}"), "ctx.@")) == Some("")
 }
 
 /// One guarded block of the multi-field spelling, and the text after it.
@@ -18166,17 +18165,14 @@ fn epoch_block(text: &str) -> Option<((String, bool), &str)> {
         "if (ctx.{path} != null && ctx.{path} instanceof Number) {{ "
     ))?;
 
-    let plain = format!("ctx.{path} = convertToMillis(ctx.{path}); }}");
-    if let Some(tail) = rest.strip_prefix(&plain) {
+    let rescale = format!("ctx.{path} = convertToMillis(ctx.{path}); }}");
+    if let Some(tail) = rest.strip_prefix(&rescale) {
         return Some(((path.to_owned(), false), tail));
     }
 
-    let zeroed = format!(
-        "if (ctx.{path} == 0) {{ ctx.{path} = null; }} \
-         else {{ ctx.{path} = convertToMillis(ctx.{path}); }} }}"
-    );
-    let tail = rest.strip_prefix(&zeroed)?;
-    Some(((path.to_owned(), true), tail))
+    let zeroed = format!("if (ctx.{path} == 0) {{ ctx.{path} = null; }} else {{ ");
+    let tail = rest.strip_prefix(&zeroed)?.strip_prefix(&rescale)?;
+    Some(((path.to_owned(), true), tail.strip_prefix(" }")?))
 }
 
 /// Read the fields the vendor's three spellings of this conversion name.
@@ -18185,7 +18181,7 @@ fn parse_epoch_to_millis(script: &str) -> Option<EpochToMillis> {
 
     if let Some(rest) = text.strip_prefix("long t = (long)(ctx.") {
         let path = epoch_path(rest, ")")?;
-        return (text == epoch_inline_script(path, false)).then(|| EpochToMillis {
+        return (epoch_ladder_over(&text, path, &EPOCH_LADDER)).then(|| EpochToMillis {
             fields: vec![(path.to_owned(), false)],
             parse_strings: false,
         });
@@ -18195,7 +18191,7 @@ fn parse_epoch_to_millis(script: &str) -> Option<EpochToMillis> {
     // arrived as a string because no `convert` processor runs ahead of it.
     if let Some(rest) = text.strip_prefix("try { long t; if (ctx.") {
         let path = epoch_path(rest, " ")?;
-        return (text == epoch_inline_script(path, true)).then(|| EpochToMillis {
+        return (epoch_ladder_over(&text, path, &EPOCH_LADDER_PARSED)).then(|| EpochToMillis {
             fields: vec![(path.to_owned(), false)],
             parse_strings: true,
         });
