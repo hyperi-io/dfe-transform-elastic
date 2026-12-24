@@ -95,7 +95,7 @@ default = ["kafka", "grpc"]
 # hyperi-ci enables this on release builds. Local builds use the system allocator.
 jemalloc = ["dep:tikv-jemallocator"]
 # Needs librdkafka 2.12.1 or later. Off, the crate builds without librdkafka-dev.
-kafka = ["scalo/transport-kafka"]
+kafka = ["scalo/transport-kafka", "scalo/dlq-kafka"]
 # In `default`: the release build takes no other feature list, and the contract declares the push port.
 grpc = ["scalo/transport-grpc"]
 
