@@ -577,7 +577,7 @@ impl Transform for Default {
                             event,
                             compiled_painless!(
                                 "c54b89496f23087ae27acb2f5693a5cb509db4c6cf9cbf9aa7890bc32519ad2c",
-                                r#"{"params":null,"known":["CollectingLadder","CaseInsensitiveLadder"]}"#
+                                r#"{"params":null,"known":[{"CollectingLadder":null},{"CaseInsensitiveLadder":null}]}"#
                             ),
                         )?;
                         Ok(())
@@ -1194,7 +1194,7 @@ impl Transform for Default {
                             event,
                             compiled_painless!(
                                 "0b58725d27662d90f95ee8f9d2d426ac93fa0ac7406f537c911581eb7be1ead6",
-                                r#"{"params":null,"known":["CollectingLadder","CaseInsensitiveLadder"]}"#
+                                r#"{"params":null,"known":[{"CollectingLadder":null},{"CaseInsensitiveLadder":null}]}"#
                             ),
                         )?;
                         Ok(())

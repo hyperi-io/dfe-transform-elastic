@@ -1008,8 +1008,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "fcb5c18d528a270868fd00f1e806fa707e37fa4c81e205f3ff74a598b7cb5d0f",
-                            r#"{"params":"FirstContainedMember","known":[]}"#,
-                            r#"ctx.host = ctx.host ?: [:];\nctx.host.os = ctx.host.os ?: [:];\nString os = ctx.recordedfuture.identity_detection.dump.compromise.os.toLowerCase();\nfor (String os_type: params.os_type) {\n  if (os.contains(os_type)) {\n    ctx.host.os.put('type', os_type);\n    return;\n  }\n}\n"#
+                            r#"{"params":{"FirstContainedMember":{"subjects":[["recordedfuture.identity_detection.dump.compromise.os",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

@@ -144,8 +144,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "9d0078471c88b8c92ce27e5af7a6b2e220eba9b5a2d229ac410ec0373269c3da",
-            r#"{"params":{"SentinelRemoval":null},"known":["SentinelRemovalLiteral"]}"#,
-            r#"def fw = ctx.fortinet?.firewall;\nif (fw != null) {\n    // We will remove any keys that are non-words to avoid polluting documents\n    def pat = /\\W+/; \n    fw.entrySet().removeIf(entry -> entry.getValue() == \"N/A\" || pat.matcher(entry.getKey()).find());\n}\n"#
+            r#"{"params":{"SentinelRemoval":null},"known":[{"SentinelRemovalLiteral":{"paths":["fortinet.firewall"],"sentinels":["N/A"],"drops_null":false,"drops_odd_keys":true,"empty":{"nulls":false,"empty_strings":false,"empty_collections":false}}}]}"#
         ),
     )?;
 
@@ -989,8 +988,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "cc05dd074aca0a18e177668b06d68ee80724a7dd1b0b7e51a800673817af8a39",
-                    r#"{"params":null,"known":["SwapSubtrees",{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Set":{"path":"source","value":{"Field":"destination"}}}},{"If":{"test":[[{"Compare":{"path":"source","wanted":"Null","negated":false,"lowered":false}}]],"then":[],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"source.user","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"source.user","value":{"Field":"source.user"}}}},{"Literal":{"Remove":{"path":"source.user"}}}],"alt":[]}},{"Literal":{"Set":{"path":"destination","value":{"Field":"source"}}}}],"whole":false},"fallback":null}}]}"#,
-                    r#"def tmp = ctx.source;\nctx.source = ctx.destination;\nif (ctx.source == null) { ctx.source = [:]; }\nif ( tmp?.user != null ) {\n    ctx.source.user = tmp.user;\n    tmp.remove(\"user\");\n}\nctx.destination = tmp;\n"#
+                    r#"{"params":null,"known":[{"SwapSubtrees":{"first":"source","second":"destination","kept":["user"]}},{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Set":{"path":"source","value":{"Field":"destination"}}}},{"If":{"test":[[{"Compare":{"path":"source","wanted":"Null","negated":false,"lowered":false}}]],"then":[],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"source.user","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"source.user","value":{"Field":"source.user"}}}},{"Literal":{"Remove":{"path":"source.user"}}}],"alt":[]}},{"Literal":{"Set":{"path":"destination","value":{"Field":"source"}}}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
         }

@@ -590,7 +590,7 @@ impl Transform for User {
                         event,
                         compiled_painless!(
                             "c54b89496f23087ae27acb2f5693a5cb509db4c6cf9cbf9aa7890bc32519ad2c",
-                            r#"{"params":null,"known":["CollectingLadder","CaseInsensitiveLadder"]}"#
+                            r#"{"params":null,"known":[{"CollectingLadder":null},{"CaseInsensitiveLadder":null}]}"#
                         ),
                     )?;
                     Ok(())

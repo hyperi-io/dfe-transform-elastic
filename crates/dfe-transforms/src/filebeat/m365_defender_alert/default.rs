@@ -491,8 +491,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "78d7496353dc677ec7b0440143d1d69f0d78a03d4e6e3050328ed7ed00bee386",
-                    r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                    r#"ctx.event = ctx.event ?: [:];\nString risk_score_value = ctx.m365_defender.alert.severity;\nif (risk_score_value.equalsIgnoreCase(\"low\") || risk_score_value.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 21;\n} else if (risk_score_value.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (risk_score_value.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (risk_score_value.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                    r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"m365_defender.alert.severity","arms":[{"literals":["low","informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                 ),
             )?;
             Ok(())

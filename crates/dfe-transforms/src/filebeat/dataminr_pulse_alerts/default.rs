@@ -523,7 +523,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "eda0a39ad823655387b24aecefcc613ea671c26d44659fb3c0e98d62d6b16420",
-                            r#"{"params":null,"known":["CollectingLadder"]}"#
+                            r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
                         ),
                     )?;
                     Ok(())
@@ -616,7 +616,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "e5327e43b17eb33e6a016d3e815073d4239330cbe3191e05439eb938ad2e069e",
-                            r#"{"params":null,"known":["CollectingLadder"]}"#
+                            r#"{"params":null,"known":[{"CollectingLadder":{"subject":"dataminr_pulse","target":"dataminr_pulse.threatactor.name","arms":[]}}]}"#
                         ),
                     )?;
                     Ok(())
@@ -707,7 +707,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "2dd2083d8dc6301e4ee346f0c6505deed16f62e139cd309dd3e8a338f90cbddd",
-                            r#"{"params":null,"known":["CollectingLadder"]}"#
+                            r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
                         ),
                     )?;
                     Ok(())

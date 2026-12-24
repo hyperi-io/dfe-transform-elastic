@@ -359,7 +359,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "6e9094eeafb41b34b0ed0fc61665542a102fcb92117922d3690ab05b6de3ed18",
-                        r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#
+                        r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"wiz.defend.severity","arms":[{"literals":["low"],"target":"event.severity","value":21},{"literals":["informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                     ),
                 )?;
             }

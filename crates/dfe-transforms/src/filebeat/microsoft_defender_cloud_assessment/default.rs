@@ -2966,7 +2966,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e93ccff5c9be7eeb5a48b4faff90f65398e6f47abe9ef25ee8c9ce2141325aa2",
-                r#"{"params":"FirstContainedMember","known":["JoinOptional"]}"#
+                r#"{"params":{"FirstContainedMember":{"subjects":[],"list":"os_type","target":"host.os.type","tail":[]}},"known":[{"JoinOptional":null}]}"#
             ),
             cached_params!(
                 "{\"os_type\":[\"linux\",\"mac\",\"unix\",\"windows\",\"ios\",\"android\"]}"

@@ -29,6 +29,11 @@ fn rows() -> Vec<Row> {
     let lookup = r#"{"params":{"IndexedLookup":{"table":"levels","index":"n","offset":1,"target":"a.level"}},"known":[]}"#;
     let category = r#"{"params":null,"known":[{"AzureEventCategory":{"source":"p.category","policies":["p.policies","Policy"],"default":"Other","target":"category"}}]}"#;
     let version = r#"{"params":null,"known":[{"VersionSplit":{"source":"v","folded":true,"protocol":"name","version":"number","pads_minor":true}}]}"#;
+    let severity = r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"level","arms":[{"literals":["low","info"],"target":"severity","value":21}],"passthrough":"severity"}}]}"#;
+    let join = r#"{"params":null,"known":[{"JoinOptional":{"first":"a","second":"b","target":"out","joined":["First",{"Literal":" ("},"Second",{"Literal":")"}]}}]}"#;
+    let contained = r#"{"params":{"FirstContainedMember":{"subjects":[["absent",false],["os",true]],"list":"names","target":"type","tail":[[["centos","rhel"],"linux"]]}},"known":[]}"#;
+    let reversible = r#"{"params":{"ReversibleLookup":{"source":"t","forward":"number","reverse":[["number",true],["t",false]]}},"known":[]}"#;
+    let row_columns = r#"{"params":{"RowColumns":{"key":"act","columns":[["event.kind","kind"],["event.type","type"]],"tail":{"statements":[],"whole":false},"removes":["act"]}},"known":[]}"#;
     vec![
         (
             "guarded copy falls back to its one copy",
@@ -205,6 +210,177 @@ fn rows() -> Vec<Row> {
                 "winlog": {"event_data": {"QueryResults": "type:  5 h.example;192.0.2.1;"}},
                 "dns": {"answers": [{"type": "CNAME", "data": "h.example"}], "resolved_ip": ["192.0.2.1"]},
                 "related": {"hosts": ["h.example"]}
+            })),
+        ),
+        (
+            "a long multiplied past its range wraps",
+            r#"{"params":null,"known":[{"PlainAssignments":{"statements":[{"Literal":{"Set":{"path":"n","value":{"Scaled":{"path":"n","factor":1000000,"divide":false}}}}}],"whole":false}}]}"#,
+            Value::Null,
+            json!({"n": 10_000_000_000_000_i64}),
+            Some(json!({"n": -8_446_744_073_709_551_616_i64})),
+        ),
+        (
+            "literal sentinels, nulls, empties and odd keys pruned one level deep",
+            r#"{"params":null,"known":[{"SentinelRemovalLiteral":{"paths":["a","a.deep"],"sentinels":["-"],"drops_null":true,"drops_odd_keys":true,"empty":{"nulls":false,"empty_strings":true,"empty_collections":false}}}]}"#,
+            Value::Null,
+            json!({"a": {"x": "-", "y": null, "z": "", "o d": 1, "deep": {"x": "-", "k": {"x": "-"}}}}),
+            Some(json!({"a": {"deep": {"k": {"x": "-"}}}})),
+        ),
+        (
+            "a case-insensitive arm writes its number",
+            severity,
+            Value::Null,
+            json!({"level": "INFO"}),
+            Some(json!({"level": "INFO", "severity": 21})),
+        ),
+        (
+            "a value no arm names passes through",
+            severity,
+            Value::Null,
+            json!({"level": "Odd"}),
+            Some(json!({"level": "Odd", "severity": "Odd"})),
+        ),
+        (
+            "a collecting arm with two matches writes a list",
+            r#"{"params":null,"known":[{"CollectingLadder":{"subject":"d","target":"out","arms":[["0","one"],["2",["one","two"]],["3",null]]}}]}"#,
+            Value::Null,
+            json!({"d": 2}),
+            Some(json!({"d": 2, "out": ["one", "two"]})),
+        ),
+        (
+            "both fields joined",
+            join,
+            Value::Null,
+            json!({"a": "x", "b": "y"}),
+            Some(json!({"a": "x", "b": "y", "out": "x (y)"})),
+        ),
+        (
+            "the one field there is",
+            join,
+            Value::Null,
+            json!({"b": "y"}),
+            Some(json!({"b": "y", "out": "y"})),
+        ),
+        (
+            "subtrees swap, and a kept key stays",
+            r#"{"params":null,"known":[{"SwapSubtrees":{"first":"s","second":"d","kept":["user"]}}]}"#,
+            Value::Null,
+            json!({"s": {"ip": 1, "user": "u"}, "d": {"ip": 2}}),
+            Some(json!({"s": {"ip": 2, "user": "u"}, "d": {"ip": 1}})),
+        ),
+        (
+            "members sorted by the first test they meet",
+            r#"{"params":null,"known":[{"ClassifyMembers":[{"source":"ids","arms":[[[[{"StartsWith":"svc:"}],[{"Contains":"@"},{"Not":{"Contains":"bot"}}]],"named"],[[["Never"]],"never"]],"otherwise":"rest"}]}]}"#,
+            Value::Null,
+            json!({"ids": ["svc:a", "u@h", "bot@h", 7]}),
+            Some(
+                json!({"ids": ["svc:a", "u@h", "bot@h", 7], "named": ["svc:a", "u@h"], "rest": ["bot@h"]}),
+            ),
+        ),
+        (
+            "the keep flag comes off the deployment's setting",
+            r#"{"params":null,"known":[{"FlattenedDuplicates":"Decide"}]}"#,
+            Value::Null,
+            json!({"_conf": {"retain": "none"}}),
+            Some(json!({"_conf": {"retain": "none", "keep_flattened_duplicates": false}})),
+        ),
+        (
+            "an object rendered, and kept whole where the flag is set",
+            r#"{"params":null,"known":[{"FlattenedDuplicates":{"Copy":[{"source":"raw","target":"t.x","flattened":"t.flattened.x"}]}}]}"#,
+            Value::Null,
+            json!({"_conf": {"keep_flattened_duplicates": true}, "raw": {"k": 1}}),
+            Some(json!({
+                "_conf": {"keep_flattened_duplicates": true},
+                "raw": {"k": 1},
+                "t": {"x": "{k=1}", "flattened": {"x": {"k": 1}}}
+            })),
+        ),
+        (
+            "parallel arrays dispatched by kind",
+            r#"{"params":null,"known":[{"ParallelDispatch":{"kinds":"kinds","values":"values","rules":[{"kinds":["host"],"target":"h","appends":false},{"kinds":["net","lan"],"target":"n","appends":true}]}}]}"#,
+            Value::Null,
+            json!({"kinds": ["host", "host", "net", "lan", "other"], "values": ["a", "b", "c", "c"]}),
+            Some(
+                json!({"kinds": ["host", "host", "net", "lan", "other"], "values": ["a", "b", "c", "c"], "h": "a", "n": ["c"]}),
+            ),
+        ),
+        (
+            "fields split, trimmed and collected once each",
+            r#"{"params":null,"known":[{"SplitTrimCollect":{"separator":";","seed":"to","target":"to","fields":["f","absent","g"]}}]}"#,
+            Value::Null,
+            json!({"to": "a", "f": "b; a", "g": ""}),
+            Some(json!({"to": ["a", "b"], "f": "b; a", "g": ""})),
+        ),
+        (
+            "the first listed member the subject contains",
+            contained,
+            json!({"names": ["linux", "windows"]}),
+            json!({"os": "Windows 11"}),
+            Some(json!({"os": "Windows 11", "type": "windows"})),
+        ),
+        (
+            "the tail catches what the list misses",
+            contained,
+            json!({"names": ["linux", "windows"]}),
+            json!({"os": "CentOS 9"}),
+            Some(json!({"os": "CentOS 9", "type": "linux"})),
+        ),
+        (
+            "a table read by key",
+            reversible,
+            json!({"tcp": 6}),
+            json!({"t": "tcp"}),
+            Some(json!({"t": "tcp", "number": 6})),
+        ),
+        (
+            "a table read by value",
+            reversible,
+            json!({"tcp": 6}),
+            json!({"t": 6}),
+            Some(json!({"t": "tcp", "number": "6"})),
+        ),
+        (
+            "a row's columns written, then the key removed",
+            row_columns,
+            json!({"allow": {"kind": "event", "type": ["info"]}}),
+            json!({"act": "allow"}),
+            Some(json!({"event": {"kind": "event", "type": ["info"]}})),
+        ),
+        (
+            "a row holding none of the columns declines",
+            row_columns,
+            json!({"allow": {"other": 1}}),
+            json!({"act": "allow"}),
+            None,
+        ),
+        (
+            "a row's list columns united into the event's",
+            r#"{"params":{"AddUniqueRow":{"subject":"act","columns":[["event.type","type"],["event.gone","gone"]]}},"known":[]}"#,
+            json!({"login": {"type": ["start", "info"]}}),
+            json!({"act": "login", "event": {"type": "info"}}),
+            Some(json!({"act": "login", "event": {"type": ["info", "start"]}})),
+        ),
+        (
+            "the preferred framework of the two found",
+            r#"{"params":{"FrameworkPreference":[{"path":"ids","prefixes":[["TA","mitre"]],"lists":[["known","falcon"]]}]},"known":[]}"#,
+            json!({"framework_preference": ["B", "A"], "mitre": "A", "falcon": "B", "known": ["malware"]}),
+            json!({"ids": ["TA01", "Malware"]}),
+            Some(json!({"ids": ["TA01", "Malware"], "threat": {"framework": "B"}})),
+        ),
+        (
+            "a message fanned out, and its id voted on",
+            r#"{"params":{"KeyedMessageTable":{"source":"m","listed":["ip"],"listed_path":"a","other_path":"b","decided":"id"}},"known":[]}"#,
+            json!({
+                "Ip": {"target": "ip", "id": ["1", "2"], "ecs": ["source.ip"]},
+                "Port": {"target": "port", "id": ["2"]}
+            }),
+            json!({"m": {"Ip": "192.0.2.1", "Port": "80", "Unlisted": "x"}}),
+            Some(json!({
+                "m": {"Ip": "192.0.2.1", "Port": "80", "Unlisted": "x"},
+                "source": {"ip": "192.0.2.1"},
+                "a": {"ip": "192.0.2.1"},
+                "b": {"port": "80"},
+                "id": "2"
             })),
         ),
         (

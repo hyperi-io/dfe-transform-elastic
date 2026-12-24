@@ -2037,8 +2037,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "cf39ab25e6171f5687c1b24d297c6a58bbc856e90d6ed0cb6f929117b6b87560",
-                r#"{"params":null,"known":["SwapSubtrees",{"PlainAssignments":{"statements":[{"Literal":{"Set":{"path":"source","value":{"Field":"destination"}}}},{"Literal":{"Set":{"path":"destination","value":{"Field":"source"}}}}],"whole":true}}]}"#,
-                r#"def tmp = ctx.source;\nctx.source = ctx.destination;\nctx.destination = tmp;\n"#
+                r#"{"params":null,"known":[{"SwapSubtrees":{"first":"source","second":"destination","kept":[]}},{"PlainAssignments":{"statements":[{"Literal":{"Set":{"path":"source","value":{"Field":"destination"}}}},{"Literal":{"Set":{"path":"destination","value":{"Field":"source"}}}}],"whole":true}}]}"#
             ),
         )?;
     }

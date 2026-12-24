@@ -259,8 +259,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "6461e85465b2ebfbae44530a289335df7bb825c581f1f340adccc7a6542e9754",
-                        r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                        r#"String severity = ctx.wiz.defend_v2.severity;\nif (severity.equalsIgnoreCase(\"low\")) {\n  ctx.event.severity = 21;\n} else if (severity.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 0;\n} else if (severity.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (severity.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (severity.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                        r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"wiz.defend_v2.severity","arms":[{"literals":["low"],"target":"event.severity","value":21},{"literals":["informational"],"target":"event.severity","value":0},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                     ),
                 )?;
             }
@@ -1054,7 +1053,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "52f979c992f23b6788e0c6a20f99bf33222bbb3b1535bc861b930cb0ff848430",
-                        r#"{"params":null,"known":["CollectingLadder"]}"#
+                        r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
                     ),
                 )?;
             }

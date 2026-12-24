@@ -4836,8 +4836,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "82a02a6d39c8020c8b1486ac65256892e9bdadaf2b545a1a7d59e8bf06f30b90",
-            r#"{"params":"FirstContainedMember","known":[]}"#,
-            r#"if (ctx.crowdstrike?.alert?.device?.platform_name != null) {\n  String platform_name = ctx.crowdstrike.alert.device.platform_name.toLowerCase();\n  for (String os: params.os_type) {\n    if (platform_name.contains(os)) {\n      ctx.host.os.put('type', os);\n      return;\n    }\n  }\n} else if (ctx.crowdstrike?.alert?.operating_system != null) {\n  String operating_system = ctx.crowdstrike.alert.operating_system.toLowerCase();\n  for (String os: params.os_type) {\n    if (operating_system.contains(os)) {\n      ctx.host.os.put('type', os);\n      return;\n    }\n  }\n}\n"#
+            r#"{"params":{"FirstContainedMember":{"subjects":[["crowdstrike.alert.device.platform_name",true],["crowdstrike.alert.operating_system",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
         ),
         cached_params!(
             "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"
@@ -7288,8 +7287,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "55887cb1d4f265a62c3f78e3c2631739d5d0b188c60d69aae8cc87b3c49fbc17",
-                    r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                    r#"ctx.event = ctx.event ?: [:];\nString risk_score_value = ctx.crowdstrike.alert.severity_name;\nif (risk_score_value.equalsIgnoreCase(\"low\") || risk_score_value.equalsIgnoreCase(\"info\") || risk_score_value.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 21;\n} else if (risk_score_value.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (risk_score_value.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (risk_score_value.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                    r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"crowdstrike.alert.severity_name","arms":[{"literals":["low","info","informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -8314,8 +8312,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "abce59f78d181fcad5ddabf0cf32a34d5743d8b49a895ecc815fa9f2041893ae",
-                    r#"{"params":"FrameworkPreference","known":["CollectingLadder"]}"#,
-                    r#"def tid = ctx.threat.tactic?.id;\ndef nid = ctx.threat.technique?.id;\ndef tname = ctx.threat.tactic?.name;\nif ((tid == null || tid.isEmpty()) && (nid == null || nid.isEmpty()) && (tname == null || tname.isEmpty())) {\n  return;\n}\nSet frameworks = new HashSet();\n// Handling tactics prefixed with \"CS\" or \"TA\".\nif (tid != null && !tid.isEmpty()) {\n  for (String t: tid) {\n    if (t.startsWith(\"CS\")) {\n      frameworks.add(params.framework_cs);\n    }\n    else if (t.startsWith(\"TA\")) {\n      frameworks.add(params.framework_ma);\n    }\n  }\n}\n// Handling techniques prefixed with \"CS\".\nif (nid != null && !nid.isEmpty()) {\n  for (String t: nid) {\n    if (t.startsWith(\"CS\")) {\n      frameworks.add(params.framework_cs);\n    }\n  }\n}\n// Handling falcon specific tactics.\nif (tname != null && !tname.isEmpty()) {\n  for (String t: tname) {\n    if (params.falcon_tactic_names.contains(t.toLowerCase())) {\n      frameworks.add(params.framework_cs);\n    }\n  }\n}\nif (frameworks.isEmpty()) {\n  return;\n}\nif (frameworks.size() == 1) {\n  ctx.threat.framework = frameworks.iterator().next();\n  return;\n}\n\nfor (def preferred : params.framework_preference) {\n  if (frameworks.contains(preferred)) {\n    ctx.threat.framework = preferred;\n    return;\n  }\n}\n\n// fallback when new frameworks are added and not yet in preference list\nctx.threat.framework = frameworks.iterator().next();\n"#
+                    r#"{"params":{"FrameworkPreference":[{"path":"threat.tactic.id","prefixes":[["CS","framework_cs"],["TA","framework_ma"]],"lists":[]},{"path":"threat.technique.id","prefixes":[["CS","framework_cs"]],"lists":[]},{"path":"threat.tactic.name","prefixes":[],"lists":[["falcon_tactic_names","framework_cs"]]}]},"known":[{"CollectingLadder":null}]}"#
                 ),
                 cached_params!(
                     "{\"framework_preference\":[\"MITRE ATT&CK\",\"CrowdStrike Falcon Detections Framework\"],\"framework_cs\":\"CrowdStrike Falcon Detections Framework\",\"framework_ma\":\"MITRE ATT&CK\",\"falcon_tactic_names\":[\"malware\",\"exploit\",\"post-exploit\",\"machine learning\",\"custom intelligence\",\"falcon overwatch\",\"falcon intel\",\"ai powered ioa\",\"insecure security posture\"]}"
