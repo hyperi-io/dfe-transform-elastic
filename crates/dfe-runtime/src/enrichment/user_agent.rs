@@ -332,6 +332,20 @@ mod tests {
     }
 
     #[test]
+    fn a_string_seen_before_is_not_read_again() {
+        let cache = new_cache();
+        let mut reads = 0;
+        for _ in 0..2 {
+            let answer = cached(&cache, "curl/7.47.0", |ua| {
+                reads += 1;
+                read_with(PARSER.as_ref().unwrap(), ua)
+            });
+            assert_eq!(answer.name.as_deref(), Some("curl"));
+        }
+        assert_eq!(reads, 1);
+    }
+
+    #[test]
     fn a_flood_of_distinct_strings_stays_inside_the_cap() {
         let cache = new_cache();
         for i in 0..100_000 {
