@@ -10,7 +10,7 @@
 //!
 //! - `control_copy_uas_b100`: a copy of each string, which no parser change touches.
 //! - `ua_hit_batch_b100`: the same four strings every batch, each read before the count starts.
-//! - `ua_miss_batch_b100`: each string differs from every other in the pool the batches cycle.
+//! - `ua_miss_batch_b100`: each string is read for the first time.
 
 use std::hint::black_box;
 
@@ -25,8 +25,8 @@ const B: usize = 100;
 /// The strings as sent, one a line.
 const STRINGS: &str = "w2/user_agents.txt";
 
-/// The batches of distinct strings a miss arm cycles, far more than any cache of them holds.
-const MISS_BATCHES: usize = 301;
+/// The batches of distinct strings the miss arm has, more than a run takes, so none repeats.
+const MISS_BATCHES: usize = 310;
 
 /// One step through an arm's strings, returning the bytes and the records it made.
 type Step = fn(&[String]) -> u64;
@@ -35,9 +35,30 @@ type Step = fn(&[String]) -> u64;
 /// makes: the strings and their LFs for the copy, and for a parse the name, version, operating
 /// system and device text, which is 29, 32, 15 and 10 bytes for the four lines.
 const ARMS: [(&str, &str, Step, usize, usize, u64); 3] = [
-    ("control_copy_uas_b100", "control", copy_step, 10_000, 1, 7_275),
-    ("ua_hit_batch_b100", "seen string", parse_step, 3_000, 1, 2_150),
-    ("ua_miss_batch_b100", "unseen string", parse_step, 300, MISS_BATCHES, 2_150),
+    (
+        "control_copy_uas_b100",
+        "control",
+        copy_step,
+        10_000,
+        1,
+        7_275,
+    ),
+    (
+        "ua_hit_batch_b100",
+        "seen string",
+        parse_step,
+        3_000,
+        1,
+        2_150,
+    ),
+    (
+        "ua_miss_batch_b100",
+        "unseen string",
+        parse_step,
+        300,
+        MISS_BATCHES,
+        2_150,
+    ),
 ];
 
 /// The workload's arms.
