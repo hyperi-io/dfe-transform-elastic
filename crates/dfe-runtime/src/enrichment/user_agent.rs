@@ -4,8 +4,8 @@
 //! User-Agent strings read with uap-core's rules, which Elasticsearch's
 //! `user_agent` processor reads them with too.
 //!
-//! `data/uap-core/regexes.yaml` is uap-core v0.18.0's rule table, unchanged:
-//! commit d668d6c6157db7737edfc0280adc6610c1b88029, Apache-2.0
+//! `data/uap-core/regexes.yaml` is uap-core v0.18.0's rule table less one device
+//! rule: commit d668d6c6157db7737edfc0280adc6610c1b88029, Apache-2.0
 //! (`LICENSES/uap-core-Apache-2.0.txt`). Elasticsearch 9.2.2 ships v0.10.0's,
 //! which has no name for clients released since.
 

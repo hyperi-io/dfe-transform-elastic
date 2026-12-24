@@ -1,5 +1,6 @@
 uap-core v0.18.0: crates/dfe-runtime/data/uap-core/regexes.yaml (the User-Agent rule table)
 https://github.com/ua-parser/uap-core
+Changed by HYPERI PTY LIMITED: one device rule and its comments removed.
 
 Copyright 2009 Google Inc.
 
