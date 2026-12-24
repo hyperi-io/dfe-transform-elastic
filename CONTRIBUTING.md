@@ -245,7 +245,7 @@ docker build -t dfe-transform-elastic .
 | `fixtures` | The source's fixture directory |
 | `beats` | The Beats module and fileset for the same source, if any |
 | `intakes` | Every way the payload can arrive: `beats` always, `receiver` when a device pushes it, `fetcher` when Elastic's agent input is a pure transport such as `httpjson`, `cel` or `aws-s3` |
-| `framing` | Receiver intakes only. `line` if the pipeline groks an RFC 3164 header out of `message`, `rfc5424` if it reads no RFC 3164 header after a `<PRI>`, `mixed` if it reads both, `bsd5424` if it reads both but its RFC 3164 header takes only a `Mmm dd` stamp, `body` if a header would corrupt its first field |
+| `framing` | Receiver intakes only. `line` if the pipeline groks an RFC 3164 header out of `message`, `rfc5424` if it reads no RFC 3164 header after a `<PRI>`, `mixed` if it reads both, `bsd5424` if it reads both but its RFC 3164 header takes only a `Mmm dd` stamp, `body` if a header would corrupt its first field, `priority` if so but it reads a `<PRI>` ahead of the body |
 | `transforms` | The generated transforms wired into the registry, as `filebeat.<source>.<transform>` |
 
 None of it is derivable from the name: fortinet's package is `fortinet_fortigate`, and one azure package is four of our modules.

@@ -1006,16 +1006,21 @@ fn epoch_stamp(value: &Value, per_milli: f64) -> Option<Value> {
 /// corrupt the first field of a CSV or key-value pipeline. It comes from the
 /// receiver's parsed fields with a wrong tag split repaired (`repaired_body`).
 /// `_raw`, which is opt-in, is read only when those fields hold no message at
-/// all. Every other framing prefers `_raw` when present, because a rebuilt line
-/// loses what the parse dropped (`cisco_nexus` sequence numbers, the `cisco_ios`
-/// source IP), and otherwise rebuilds from the same repaired fields. A line the
-/// receiver split no header off is restored whole under either.
+/// all. [`Framing::Priority`] is the same, but puts the `<PRI>` back on a line
+/// the receiver split no header off. Every other framing prefers `_raw` when
+/// present, because a rebuilt line loses what the parse dropped (`cisco_nexus`
+/// sequence numbers, the `cisco_ios` source IP), and otherwise rebuilds from the
+/// same repaired fields, restoring an unsplit line whole.
 fn unwrap_syslog(event: &mut Event, framing: Framing) -> crate::Result<()> {
     let message = match framing {
-        Framing::Body if event.get_str("message").is_some_and(|m| !m.is_empty()) => {
-            unsplit_line(event).or_else(|| repaired_body(event))
+        Framing::Body | Framing::Priority
+            if event.get_str("message").is_some_and(|m| !m.is_empty()) =>
+        {
+            unsplit_line(event)
+                .filter(|_| framing == Framing::Priority)
+                .or_else(|| repaired_body(event))
         }
-        Framing::Body => {
+        Framing::Body | Framing::Priority => {
             raw_line(event).and_then(|raw| strip_syslog_header(&raw).map(str::to_owned))
         }
         Framing::Line | Framing::Rfc5424 | Framing::Mixed | Framing::Bsd5424 => {
@@ -1398,7 +1403,7 @@ fn reconstruct(event: &Event, framing: Framing) -> String {
         Framing::Bsd5424 => {
             is_rfc5424(event) || rfc3339 && event.has("hostname") && event.has("appname")
         }
-        Framing::Line | Framing::Body => false,
+        Framing::Line | Framing::Body | Framing::Priority => false,
     };
     if let Some(pri) = pri(event).filter(|_| five) {
         return rfc5424_line(event, pri);
@@ -1956,7 +1961,7 @@ mod tests {
             "timestamp": "2026-03-03T10:30:00+00:00", "hostname": "web01",
             "appname": "nginx", "procid": "1234", "msgid": "ID47",
         });
-        let rows: [(&str, Framing, Value, &str); 12] = [
+        let rows: [(&str, Framing, Value, &str); 13] = [
             (
                 "5424 for a pipeline that reads no 3164 header",
                 Framing::Rfc5424,
@@ -2029,10 +2034,16 @@ mod tests {
                 "<134>Mar  3 10:30:00 h app: body",
             ),
             (
-                "a body framing with no header split keeps the PRI",
-                Framing::Body,
+                "a priority body with no header split keeps the PRI",
+                Framing::Priority,
                 json!({ "message": "date=2026-03-03,time=10:30:00", "facility": "local7", "severity": "info" }),
                 "<190>date=2026-03-03,time=10:30:00",
+            ),
+            (
+                "and a body framing leaves it off, so JSON stays JSON",
+                Framing::Body,
+                json!({ "message": r#"{"a":1}"#, "facility": "user", "severity": "notice" }),
+                r#"{"a":1}"#,
             ),
             (
                 "a CSV field read as the host goes back into the body",

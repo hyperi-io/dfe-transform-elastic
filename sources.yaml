@@ -373,7 +373,7 @@ sources:
     pipelines: cisco/meraki
     fixtures: cisco/meraki/logs
     intakes: [beats, receiver]
-    framing: body
+    framing: priority
     transforms: [default]
 
   cisco_nexus:
@@ -996,7 +996,7 @@ sources:
     pipelines: zscaler_zia/alerts
     fixtures: zscaler_zia/alerts
     intakes: [beats, receiver]
-    framing: body
+    framing: priority
     transforms: [default]
 
   zscaler_zia_audit:
@@ -1821,7 +1821,7 @@ sources:
     pipelines: sonicwall_firewall/log
     fixtures: sonicwall_firewall/log
     intakes: [beats, receiver]
-    framing: body
+    framing: priority
     transforms: [default]
 
   # The manifest input is httpjson -- a pure transport, so the pipeline does
@@ -4793,7 +4793,7 @@ sources:
     pipelines: barracuda/waf
     fixtures: barracuda/waf
     intakes: [beats, receiver]
-    framing: body
+    framing: priority
     transforms: [default]
 
   # traefik ships health as well. None of them carries an ingest pipeline, so
@@ -7385,19 +7385,19 @@ sources:
     pipelines: fortinet_fortimail/log
     fixtures: fortinet_fortimail/log
     intakes: [beats, receiver]
-    framing: body
+    framing: priority
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Framing priority: the pipeline reads a `<PRI>` and no syslog header, so a
+  # rebuilt header would corrupt the payload.
   fortinet_fortimanager_log:
     package: fortinet_fortimanager
     data_stream: log
     pipelines: fortinet_fortimanager/log
     fixtures: fortinet_fortimanager/log
     intakes: [beats, receiver]
-    framing: body
+    framing: priority
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.

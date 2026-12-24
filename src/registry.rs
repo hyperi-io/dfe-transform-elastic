@@ -30,9 +30,12 @@ pub enum Framing {
     /// The whole line, from a pipeline that reads RFC 5424 or an RFC 3164
     /// header with a `Mmm dd` stamp, so an RFC 3339 stamp marks the first.
     Bsd5424,
-    /// The MSG body alone. `panw` reads it as CSV and `cisco_meraki` as
-    /// key-value, so a prefixed header would corrupt the first field.
+    /// The MSG body alone. `panw` reads it as CSV and `bbot_asm_intel` as
+    /// JSON, so anything ahead of it would corrupt the first field.
     Body,
+    /// The MSG body, behind its `<PRI>` where the line had no other header, from
+    /// a pipeline that reads one.
+    Priority,
 }
 
 /// Every way a source's payload can reach this service.
@@ -1048,7 +1051,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.barracuda_waf.default",
         &filebeat::barracuda_waf::default::Default,
-        pushed(Framing::Body),
+        pushed(Framing::Priority),
         "barracuda.waf",
     ),
     (
@@ -1444,7 +1447,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.cisco_meraki.default",
         &filebeat::cisco_meraki::default::Default,
-        pushed(Framing::Body),
+        pushed(Framing::Priority),
         "cisco_meraki.log",
     ),
     (
@@ -2422,13 +2425,13 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.fortinet_fortimail_log.default",
         &filebeat::fortinet_fortimail_log::default::Default,
-        pushed(Framing::Body),
+        pushed(Framing::Priority),
         "fortinet_fortimail.log",
     ),
     (
         "filebeat.fortinet_fortimanager_log.default",
         &filebeat::fortinet_fortimanager_log::default::Default,
-        pushed(Framing::Body),
+        pushed(Framing::Priority),
         "fortinet_fortimanager.log",
     ),
     (
@@ -4975,7 +4978,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.sonicwall_firewall_log.default",
         &filebeat::sonicwall_firewall_log::default::Default,
-        pushed(Framing::Body),
+        pushed(Framing::Priority),
         "sonicwall_firewall.log",
     ),
     (
@@ -6559,7 +6562,7 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
     (
         "filebeat.zscaler_zia_alerts.default",
         &filebeat::zscaler_zia_alerts::default::Default,
-        pushed(Framing::Body),
+        pushed(Framing::Priority),
         "zscaler_zia.alerts",
     ),
     (

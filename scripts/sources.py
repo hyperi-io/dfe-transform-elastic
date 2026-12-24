@@ -27,7 +27,7 @@ DECLARATION = Path(__file__).resolve().parent.parent / "sources.yaml"
 KNOWN_INTAKES = {"beats", "receiver", "fetcher"}
 
 # Every `Framing` in `src/registry.rs`, as its name in lower case.
-FRAMINGS = ("line", "rfc5424", "mixed", "bsd5424", "body")
+FRAMINGS = ("line", "rfc5424", "mixed", "bsd5424", "body", "priority")
 
 
 @dataclass(frozen=True, slots=True)
