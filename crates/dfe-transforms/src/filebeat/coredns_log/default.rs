@@ -278,8 +278,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "67d5ce49242914c38b07a79e3649d975de88d98be24d2f1c1d2f9c071678a40d",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"double f = Double.parseDouble(ctx.event.duration); ctx.event.duration = f * params.S_TO_NS;"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"S_TO_NS\":1000000000}"),
                 )?;

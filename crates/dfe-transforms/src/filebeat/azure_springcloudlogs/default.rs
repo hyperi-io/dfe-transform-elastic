@@ -390,8 +390,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "9f9c90e4f91775fe67ee2632e8c138fcb8957f6e350220f240467745e1aed012",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"if (ctx.event.duration!= null) {ctx.event.duration = ctx.event.duration * params.param_nano;}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"param_nano\":1000000}"),
                 )?;
@@ -576,8 +575,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "4423cb5af4333652ab48dc9de3087d290cd79d7455e6a655fa086d638e078920",
-                    r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.springcloudlogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false}},"known":[]}"#,
-                    r#"if (ctx?.azure?.springcloudlogs?.category == null) {\n  return;\n} def category = ctx.azure.springcloudlogs.category.toLowerCase(); if (params.get(category) == null) {\n  return;\n} def hm = new HashMap(params.get(category)); hm.forEach((k, v) -> ctx.event[k] = v);"#
+                    r#"{"params":{"LookupMerge":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.springcloudlogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false},"keys":[["azure.springcloudlogs.category","Lower"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":[]}"#
                 ),
                 cached_params!(
                     "{\"write\":{\"type\":[\"change\"]},\"read\":{\"type\":[\"access\"]},\"delete\":{\"type\":[\"deletion\"]},\"action\":{\"type\":[\"change\"]}}"

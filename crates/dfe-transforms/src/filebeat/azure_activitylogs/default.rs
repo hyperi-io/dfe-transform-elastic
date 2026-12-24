@@ -158,8 +158,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "9f9c90e4f91775fe67ee2632e8c138fcb8957f6e350220f240467745e1aed012",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"if (ctx.event.duration!= null) {ctx.event.duration = ctx.event.duration * params.param_nano;}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"param_nano\":1000000}"),
                 )?;
@@ -545,8 +544,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "1db4ce2bb03fc5f31626107230a96c87204356e19b67e9f2416d716fdbe340a7",
-                    r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false}},"known":["AzureCategoryEventType"]}"#,
-                    r#"if (ctx?.azure?.activitylogs?.category == null) {\n  return;\n} def category = ctx.azure.activitylogs.category.toLowerCase(); if (params.get(category) == null) {\n  return;\n} def hm = new HashMap(params.get(category)); hm.forEach((k, v) -> ctx.event[k] = v);"#
+                    r#"{"params":{"LookupMerge":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"azure.activitylogs.category","wanted":"Null","negated":false,"lowered":false}}]],"then":["Return"],"alt":[]}},{"If":{"test":[["Never"]],"then":["Return"],"alt":[]}}],"whole":false},"keys":[["azure.activitylogs.category","Lower"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":["AzureCategoryEventType"]}"#
                 ),
                 cached_params!(
                     "{\"write\":{\"type\":[\"change\"]},\"read\":{\"type\":[\"access\"]},\"delete\":{\"type\":[\"deletion\"]},\"action\":{\"type\":[\"change\"]}}"

@@ -631,8 +631,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "5299b4408ce556e183de603ea30f6554688a89065bd6f27fcfb5e81ac6d5ed39",
-                            r#"{"params":null,"known":["FlowDuration"]}"#,
-                            r#"long parse_hms(String s) {\n    long cur = 0, total = 0;\n    for (int i = 0, n = s.length(); i < n; i++) {\n        char c = s.charAt(i);\n        if (c >= (char)'0' && c <= (char)'9') {\n            cur = (cur*10) + (long)(c - (char)'0');\n        } else if (c == (char)':') {\n            total = (total + cur) * 60;\n            cur = 0;\n        } else {\n            return 0;\n        }\n    }\n    return total + cur;\n} long nanos = parse_hms(ctx._tmp.duration_hms) * 1000000000L; ctx.event['duration'] = nanos;\n"#
+                            r#"{"params":null,"known":[{"FlowDuration":{"source":"_tmp.duration_hms","arms":{"Writes":[["event.duration","Nanos"]]}}}]}"#
                         ),
                     )?;
                 }

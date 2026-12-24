@@ -86,8 +86,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "c7a035c2df67cd1599d6798e98e0138de0e716df96a65bde5f896112ab65b890",
-                        r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[[{"Compare":{"path":"json.audit.action","wanted":"Null","negated":false,"lowered":false}}],["Never"]],"then":["Return"],"alt":[]}}],"whole":false}},"known":[]}"#,
-                        r#"if (ctx.json?.audit?.action == null || params.get(ctx.json.audit.action.toLowerCase()) == null) {\n  return;\n}\nparams.get(ctx.json.audit.action.toLowerCase()).forEach((k, v) -> {\n  if (v instanceof List) {\n    ctx.event[k] = new ArrayList(v);\n  } else {\n    ctx.event[k] = v;\n  }\n});"#
+                        r#"{"params":{"LookupMerge":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"json.audit.action","wanted":"Null","negated":false,"lowered":false}}],["Never"]],"then":["Return"],"alt":[]}}],"whole":false},"keys":[["json.audit.action","Lower"]],"fallback":null,"target":"event","routes":[],"absent":[]}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"login\":{\"category\":[\"authentication\"],\"type\":[\"start\"]},\"logout\":{\"category\":[\"authentication\"],\"type\":[\"end\"]},\"execute\":{\"category\":[\"configuration\"],\"type\":[\"access\",\"info\"]},\"read\":{\"category\":[\"configuration\"],\"type\":[\"access\",\"info\"]},\"create\":{\"category\":[\"configuration\"],\"type\":[\"creation\"]},\"edit\":{\"category\":[\"configuration\"],\"type\":[\"change\"]},\"delete\":{\"category\":[\"configuration\"],\"type\":[\"deletion\"]},\"download\":{\"category\":[\"configuration\"],\"type\":[\"info\"]}}"

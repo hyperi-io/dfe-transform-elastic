@@ -136,8 +136,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e9de2e3a8095c10f5ced4bb1e625326239781a383f52f967e3ea358e157f3955",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"ctx.event.duration = Math.round(ctx.elasticsearch.slowlog.duration * params.scale)"#
+                        r#"{"params":{"Scale":{"source":"elasticsearch.slowlog.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"scale\":1000000}"),
                 )?;

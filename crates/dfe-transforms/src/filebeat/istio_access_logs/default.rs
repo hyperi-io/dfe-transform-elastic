@@ -425,8 +425,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "5a1e99d15baa1329f7ee77cd09d44bf1afb8902169aa73844e59eb3e06f7aeb8",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"ctx.event.duration = Math.round(ctx.istio.access.upstream.service_time * params.scale)"#
+                        r#"{"params":{"Scale":{"source":"istio.access.upstream.service_time","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"scale\":1000000}"),
                 )?;

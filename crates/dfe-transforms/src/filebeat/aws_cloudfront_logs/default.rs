@@ -460,8 +460,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "b998034f21ecec6a2a646b546288a9078a5dbe490df44188985a4769f61d28a4",
-                        r#"{"params":"Scale","known":[]}"#,
-                        r#"ctx.event.duration = (Long)(Float.parseFloat(ctx._tmp.time_taken) * params.S_TO_NS);"#
+                        r#"{"params":{"Scale":{"source":"_tmp.time_taken","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"S_TO_NS\":1000000000}"),
                 )?;

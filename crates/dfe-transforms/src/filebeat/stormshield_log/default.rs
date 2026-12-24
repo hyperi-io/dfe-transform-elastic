@@ -134,7 +134,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "7fcd8ae0b46f1a0ca4efa3dbe45ced648c260e32a6eea40f42d3977956295d6a",
-                        r#"{"params":{"LookupMerge":{"statements":[{"If":{"test":[[{"Not":{"ContainsKey":{"path":"stormshield","key":"metadata"}}}]],"then":[],"alt":[]}},"Return"],"whole":false}},"known":[]}"#
+                        r#"{"params":{"LookupMerge":null},"known":[]}"#
                     ),
                     cached_params!("{\"i\":\"in_count\",\"o\":\"out_count\"}"),
                 )?;

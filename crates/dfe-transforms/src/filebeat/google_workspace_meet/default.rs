@@ -1164,8 +1164,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "2e74ca12e6a3c795fad30fcfc3ea1bc4986222e244420928ca88045b94200689",
-                r#"{"params":"Scale","known":[]}"#,
-                r#"ctx.event.duration *= params.S_TO_NS;"#
+                r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
             ),
             cached_params!("{\"S_TO_NS\":1000000000}"),
         )?;
@@ -2553,8 +2552,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "8da080c4ea96c432845b9c5f103aaa7a7dc69c93222289821cc9e7f329d6d34c",
-                r#"{"params":"Scale","known":[]}"#,
-                r#"ctx.event.start = ctx.google_workspace.meet.endpoint.start_timestamp_seconds * params.S_TO_MS;"#
+                r#"{"params":{"Scale":{"source":"google_workspace.meet.endpoint.start_timestamp_seconds","target":"event.start","factor":"S_TO_MS","rounded":false,"end":null}},"known":[]}"#
             ),
             cached_params!("{\"S_TO_MS\":1000}"),
         )?;
