@@ -62,6 +62,16 @@ The arms run on one thread with no runtime. Outside every arm: the Kafka consume
 
 W1 path files: `src/pipeline.rs`, `src/envelope.rs`, `src/registry.rs` (the Cisco IOS transform and its intake) and `crates/dfe-runtime` and `crates/dfe-transforms` under it.
 
+W2 is B = 100 User-Agent strings through `enrichment::user_agent::parse`, cycled from 4 lines (`benches/instr/fixtures/w2/user_agents.txt`). The arms don't nest.
+
+| Arm | Adds | Path | N | B | Unit | Instructions a batch | CPU time | Revision | Fixture fingerprint | Standing | Cold | Runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `control_copy_uas_b100` | A copy of each string, the drift check no parser change touches | control | 10,000 | 100 | batch | - | - | - | - | none | no | none |
+| `ua_hit_batch_b100` | Each string answered from the cache | seen string | 3,000 | 100 | batch | - | - | - | - | none | no | none |
+| `ua_miss_batch_b100` | Each string read by the rules and kept | unseen string | 300 | 100 | batch | - | - | - | - | none | no | none |
+
+W2 path files: `crates/dfe-runtime/src/enrichment/user_agent.rs` and its rule table.
+
 ## Hot path
 
 What the hot path is built from: SIMD byte search, borrowed values, reused buffers, the release profile and the libraries underneath, plus where the benchmarks live. The parts are in [architecture.md](architecture.md), and how grok runs is [parsers.md](parsers.md).

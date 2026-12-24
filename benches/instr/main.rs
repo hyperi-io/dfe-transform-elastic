@@ -8,7 +8,8 @@
 
 //! W1 is a Beats NDJSON batch of Cisco IOS syslog events, taken through the service one stage
 //! further an arm. Gungraun counts each arm's N iterations in perf direct mode, and bench-harness
-//! keeps setup and teardown outside the count:
+//! keeps setup and teardown outside the count. W2 reads a batch of User-Agent strings, seen
+//! before and not:
 //!
 //! ```text
 //! cargo bench --bench instr --features jemalloc -- --default-tool=perf --nocapture
@@ -28,6 +29,8 @@ static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 mod sinks;
 #[cfg(target_os = "linux")]
 mod w1;
+#[cfg(target_os = "linux")]
+mod w2;
 
 #[cfg(target_os = "linux")]
 mod linux {
@@ -37,7 +40,7 @@ mod linux {
     use bench_harness::{Allocator, Case, Done, case, gungraun, run, teardown};
     use gungraun::{LibraryBenchmarkConfig, library_benchmark, library_benchmark_group};
 
-    use crate::w1;
+    use crate::{w1, w2};
 
     /// The allocator this bench links, as the release build links it.
     const ALLOCATOR: Allocator = if cfg!(feature = "jemalloc") {
@@ -54,7 +57,10 @@ mod linux {
 
     /// The harness's config, with each workload's label, bench function and arms.
     pub fn config() -> LibraryBenchmarkConfig {
-        let workloads = [("W1", "w1_beats", w1::arms())];
+        let workloads = [
+            ("W1", "w1_beats", w1::arms()),
+            ("W2", "w2_user_agent", w2::arms()),
+        ];
         bench_harness::config(ALLOCATOR, MODULE, &workloads, Path::new(CHECKOUT))
     }
 
@@ -71,7 +77,19 @@ mod linux {
         black_box(run(arm))
     }
 
-    library_benchmark_group!(name = instr, benchmarks = [w1_beats]);
+    fn setup_w2(name: &str) -> Case {
+        case("W2", &w2::arms(), name)
+    }
+
+    #[library_benchmark(setup = setup_w2, teardown = teardown)]
+    #[bench::control_copy_uas_b100("control_copy_uas_b100")]
+    #[bench::ua_hit_batch_b100("ua_hit_batch_b100")]
+    #[bench::ua_miss_batch_b100("ua_miss_batch_b100")]
+    fn w2_user_agent(arm: Case) -> Done {
+        black_box(run(arm))
+    }
+
+    library_benchmark_group!(name = instr, benchmarks = [w1_beats, w2_user_agent]);
 }
 
 #[cfg(target_os = "linux")]

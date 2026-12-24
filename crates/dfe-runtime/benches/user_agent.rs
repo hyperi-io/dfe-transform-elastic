@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! What one `user_agent` processor call costs, per kind of client.
+//! What one `user_agent` processor call costs, per kind of client, on a string seen before and on
+//! one that isn't.
 //!
 //! Run with: `cargo bench -p dfe-runtime --bench user_agent`
 
 use std::hint::black_box;
 
-use criterion::{Criterion, criterion_group, criterion_main};
+use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 
 use dfe_runtime::enrichment::user_agent::parse;
 
@@ -25,7 +26,20 @@ fn bench_user_agent(c: &mut Criterion) {
         ("curl", "curl/7.47.0"),
         ("no_client", "a value that names no client"),
     ] {
-        group.bench_function(name, |b| b.iter(|| black_box(parse(black_box(ua)))));
+        group.bench_function(format!("hit/{name}"), |b| {
+            b.iter(|| black_box(parse(black_box(ua))));
+        });
+        let mut seen = 0_u64;
+        group.bench_function(format!("miss/{name}"), |b| {
+            b.iter_batched(
+                || {
+                    seen += 1;
+                    format!("{ua} n/{seen}")
+                },
+                |ua| black_box(parse(black_box(&ua))),
+                BatchSize::SmallInput,
+            );
+        });
     }
     group.finish();
 }
