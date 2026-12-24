@@ -3,9 +3,9 @@
 
 //! The record dfe-receiver writes for a syslog line, for tests.
 //!
-//! The split is copied from `src/server/syslog/convert.rs` at dfe-receiver v1.15.74, read with
-//! raw capture off and UTC for a stamp with no zone. A change to the receiver's split needs the
-//! same change here.
+//! The split is copied from `src/server/syslog/convert.rs` at dfe-receiver v1.15.75-rc.1 with its
+//! Cisco `sequence` and `timezone` fields, read with raw capture off and UTC for a stamp with no
+//! zone. A change to the receiver's split needs the same change here.
 
 use dfe_runtime::syslog_pri::severity_name;
 use jiff::civil::DateTime;
@@ -38,6 +38,8 @@ pub fn record(line: &str) -> Value {
         ("appname", r.appname.map(str::to_owned)),
         ("procid", r.procid),
         ("msgid", r.msgid.map(str::to_owned)),
+        ("sequence", r.sequence.map(str::to_owned)),
+        ("timezone", r.timezone.map(str::to_owned)),
     ] {
         if let Some(value) = value {
             put(key, value.into());
@@ -59,6 +61,8 @@ struct Record<'a> {
     appname: Option<&'a str>,
     procid: Option<String>,
     msgid: Option<&'a str>,
+    sequence: Option<&'a str>,
+    timezone: Option<&'a str>,
     structured_data: Vec<Value>,
     message: &'a str,
 }
@@ -74,6 +78,8 @@ impl<'a> Record<'a> {
             appname: None,
             procid: None,
             msgid: None,
+            sequence: None,
+            timezone: None,
             structured_data: Vec::new(),
             message,
         }
@@ -154,6 +160,8 @@ fn from_5424<'a>(line: &'a str, msg: syslog_loose::Message<&'a str>) -> Record<'
             ProcId::Name(s) => s.to_owned(),
         }),
         msgid: msg.msgid,
+        sequence: None,
+        timezone: None,
         structured_data,
         message: message.strip_prefix(BOM).unwrap_or(message),
     }
@@ -203,7 +211,7 @@ fn count_sd_elements(text: &str) -> usize {
 /// An RFC 3164 record from the text after the PRI.
 fn parse_3164(pri: Option<u8>, rest: &str) -> Record<'_> {
     let whole = Record::body(pri, rest.trim_start());
-    let Some(stamp_at) = stamp_start(rest) else {
+    let Some((stamp_at, sequence)) = stamp_start(rest) else {
         return whole;
     };
     let Some(stamp) = read_stamp(&rest[stamp_at..]) else {
@@ -211,12 +219,14 @@ fn parse_3164(pri: Option<u8>, rest: &str) -> Record<'_> {
     };
     let mut record = Record {
         timestamp: Some(stamp.at),
+        sequence,
         ..whole
     };
     let after = stamp.rest;
     if let Some(body) = after.strip_prefix(':') {
         record.message = body.trim_start();
-    } else if let Some(body) = stamp.fractional.then(|| zone_colon(after)).flatten() {
+    } else if let Some((name, body)) = zone_colon(after, stamp.fractional) {
+        record.timezone = Some(name);
         record.message = body;
     } else if after.starts_with(char::is_whitespace) || after.is_empty() {
         let (hostname, tag, message) = header_fields(after.trim_start());
@@ -233,22 +243,20 @@ fn parse_3164(pri: Option<u8>, rest: &str) -> Record<'_> {
     record
 }
 
-/// Where the stamp starts, past any Cisco sequence number and clock marker.
-fn stamp_start(rest: &str) -> Option<usize> {
+/// Where the stamp starts, past any Cisco sequence number and clock marker,
+/// and that sequence number.
+fn stamp_start(rest: &str) -> Option<(usize, Option<&str>)> {
     let b = rest.as_bytes();
     let digits = b.iter().take_while(|d| d.is_ascii_digit()).count();
-    let mut at = if digits > 0 && b[digits..].starts_with(b": ") {
-        digits + 2
-    } else {
-        0
-    };
+    let sequence = (digits > 0 && b[digits..].starts_with(b": ")).then(|| &rest[..digits]);
+    let mut at = sequence.map_or(0, |number| number.len() + 2);
     if matches!(b.get(at), Some(b'*' | b'.')) {
         at += 1;
     }
     let s = &b[at..];
     let opens = s.get(..3).and_then(month_number).is_some() && s.get(3) == Some(&b' ')
         || s.len() > 4 && s[..4].iter().all(u8::is_ascii_digit) && s[4] == b'-';
-    opens.then_some(at)
+    opens.then_some((at, sequence))
 }
 
 /// A stamp read off the front of a header.
@@ -406,12 +414,28 @@ fn number(b: &[u8], at: usize, max: usize) -> Option<(u32, usize)> {
     Some((value, at + digits))
 }
 
-/// The body after a Cisco zone abbreviation and colon: ` EST: body`.
-fn zone_colon(after: &str) -> Option<&str> {
-    let zone = after.strip_prefix(' ')?;
-    let len = zone.bytes().take_while(u8::is_ascii_alphanumeric).count();
-    let body = zone.get(len..)?.strip_prefix(':').filter(|_| len > 0)?;
-    (body.is_empty() || body.starts_with(char::is_whitespace)).then(|| body.trim_start())
+/// The zone name and body after a Cisco stamp: ` EST: body`.
+///
+/// With no fraction a token closing in a colon is as likely a host, so it is a
+/// zone only when spelt like one and followed by a `%` mnemonic.
+fn zone_colon(after: &str, fractional: bool) -> Option<(&str, &str)> {
+    let rest = after.strip_prefix(' ')?;
+    let len = rest.bytes().take_while(u8::is_ascii_alphanumeric).count();
+    let (name, tail) = rest.split_at_checked(len)?;
+    let body = tail.strip_prefix(':').filter(|_| len > 0)?;
+    if !(body.is_empty() || body.starts_with(char::is_whitespace)) {
+        return None;
+    }
+    let body = body.trim_start();
+    (fractional || (spelt_as_a_zone(name) && body.starts_with('%'))).then_some((name, body))
+}
+
+/// Three to five capitals ending in `T`, as most zone names do, or `UTC` or `MSK`.
+fn spelt_as_a_zone(name: &str) -> bool {
+    matches!(name, "UTC" | "MSK")
+        || (3..=5).contains(&name.len())
+            && name.ends_with('T')
+            && name.bytes().all(|b| b.is_ascii_uppercase())
 }
 
 /// A tag: its name and any pid.
@@ -425,6 +449,10 @@ fn header_fields(fields: &str) -> (Option<&str>, Option<Tag<'_>>, &str) {
     let (first, after) = token(fields);
     if first.is_empty() {
         return (None, None, "");
+    }
+    // No host name opens a JSON value, so the line has none and its body is whole.
+    if first.starts_with(['{', '[']) {
+        return (None, None, fields);
     }
     if let Some(host) = first.strip_suffix(':') {
         if host.contains('[') {

@@ -186,7 +186,7 @@ fn receiver_delivery(line: &str, label: &str) -> Value {
     event
 }
 
-/// The expected records are what dfe-receiver v1.15.74's `syslog_to_json` returns for each line,
+/// The expected records are what dfe-receiver v1.15.75-rc.1's `syslog_to_json` returns for each line,
 /// with raw capture off.
 #[test]
 fn a_syslog_line_is_delivered_as_dfe_receiver_splits_it() {
@@ -311,6 +311,139 @@ fn a_line_the_split_shortened_is_still_detected_and_parsed() {
                 "{field} of {line}"
             );
         }
+    }
+}
+
+/// The split takes the header off, and each pipeline still has to read the event it reads off
+/// Beats. The lines are made up in each product's format. The second value names a field the
+/// transform writes.
+#[test]
+fn a_line_the_split_took_apart_parses_as_it_does_off_beats() {
+    let rows: [(&str, &str, &str); 19] = [
+        (
+            "hpe_aruba_cx_log",
+            "/aruba",
+            "2026-03-03T10:30:00.228730-04:00 sw-01 lldpd[2407]: Event|104|LOG_INFO|AMM|1/1|LLDP neighbor aa:bb:cc:00:11:22 added on 1/1/38",
+        ),
+        (
+            "hpe_aruba_cx_log",
+            "/aruba",
+            "<190>1 2026-03-03T10:30:00.994423+00:00 sw-01 tpmd 1234 - - Event|13601|LOG_INFO|||TPM_Sign requested by example was successful",
+        ),
+        (
+            "checkpoint",
+            "/source/ip",
+            r#"<134>1 2026-03-03T10:30:00Z gw-01 CheckPoint 1930 - [action:"Accept"; flags:"444676"; ifdir:"outbound"; ifname:"eth0"; loguid:"{0x1,0x0,0x2,0x3}"; origin:"192.0.2.1"; sequencenum:"1"; version:"5"; dst:"192.0.2.20"; src:"192.0.2.10"; product:"VPN-1 & FireWall-1"]"#,
+        ),
+        (
+            "citrix_adc_log",
+            "/citrix",
+            "Jun 12 23:37:17 <local0.info> 192.0.2.1 CEF:0|Citrix|NetScaler|NS11.0|APPFW|APPFW_STARTURL|6|src=192.0.2.10 spt=47606 method=GET request=http://www.example.com/login.html msg=Disallow Illegal URL. cn1=1 cn2=2 cs1=profile cs2=PPE1 cs3=session cs4=ALERT cs5=2026 act=blocked",
+        ),
+        (
+            "citrix_adc_log",
+            "/citrix",
+            "<173>1 2026-03-03T10:30:00Z NS-01 newsyslog 79382 - - logfile turned over due to size>100K",
+        ),
+        (
+            "citrix_waf_log",
+            "/citrix",
+            "<134>1 2026-03-03T10:30:00Z ns01 APPFW 0-PPE-3 - - CEF:0|Citrix|NetScaler|NS14.1|APPFW|APPFW_STARTURL|6|src=192.0.2.20 spt=27699 method=POST request=https://www.example.com/x msg=Disallow Illegal URL. cn1=1 cn2=2 cs1=prof cs2=PPE3 cs3=sess cs4=ALERT cs5=2026 act=blocked",
+        ),
+        (
+            "juniper_srx_log",
+            "/source/ip",
+            r#"<14>1 2026-03-03T10:30:00.134Z srx-01 RT_FLOW - RT_FLOW_SESSION_CREATE [junos@2636.1.1.1.2.35 source-address="192.0.2.10" source-port="38128" destination-address="192.0.2.20" destination-port="443" service-name="junos-https" protocol-id="6" policy-name="allow" source-zone-name="trust" destination-zone-name="untrust" session-id-32="41"]"#,
+        ),
+        (
+            "juniper_srx_log",
+            "/source/ip",
+            r#"<14> 2026-03-03T10:30:00.657Z vsrx RT_FLOW - APPTRACK_SESSION_CLOSE [reason="TCP CLIENT RST" source-address="192.0.2.10" source-port="38128" destination-address="192.0.2.20" destination-port="443"]"#,
+        ),
+        (
+            "pulse_connect_secure_log",
+            "/pulse_secure",
+            "Oct 19 10:20:40 pcs-node1 1 2026-10-19T10:20:40+02:00 192.0.2.3 PulseSecure: - - - 2026-10-19 10:20:40 - pcs-node1 - [192.0.2.156] System()[] - Connection from IP 192.0.2.156 not authenticated yet (URL=/dana-na/auth/welcome.cgi?p=forced-off)",
+        ),
+        (
+            "pulse_connect_secure_log",
+            "/pulse_secure",
+            "<174>1 2026-01-19T10:19:35+01:00 192.0.2.112 PulseSecure: - - - 2026-01-19 10:19:35 - pcs-name - [192.0.2.156] user(REALM)[ROLE] - Primary authentication successful for user/REALM from 192.0.2.156",
+        ),
+        (
+            "vsphere_log",
+            "/process/name",
+            "<166>1 2026-03-03T10:30:00.341Z esxi-01 Vpxa: info vpxa[7653] [Originator@6876 sub=vpxLro opID=abc] [VpxLRO] -- FINISH task-765876",
+        ),
+        (
+            "fortinet_fortiedr_log",
+            "/fortinet",
+            r"<133>1 2026-03-03T10:30:00.000Z 192.0.2.1 enSilo - - - Organization: Demo;Organization ID: 1;Event ID: 2; Raw Data ID: 3;Device Name: HOST;Operating System: Windows 10; Process Name: svchost.exe;Process Path: \Device\x; Process Type: 64bit;Severity: Critical;Classification: Suspicious;Destination: File Creation;Country: N/A;Autonomous System: N/A; First Seen: 03-Mar-2026, 02:42:18;Last Seen: 03-Mar-2026, 02:42:18;Action: Blocked;Count: 1;Certificate: yes;Rules List: x;Users: u;MAC Address: 00-00-5E-00-53-01;Script: N/A;Script Path: N/A",
+        ),
+        (
+            "pfsense_log",
+            "/process",
+            "<30>1 2026-07-03T23:01:56.547105-05:00 fw.example.com charon 18610 - - 08[CFG]   ppk_required = 0",
+        ),
+        (
+            "cisco_aironet_log",
+            "/event/provider",
+            "<189>31174977: Jun  2 16:03:45: %CLIENT_EXCLUSION_SERVER-5-ADD_TO_EXCLUSIONLIST_REASON_DYNAMIC: Chassis 1 R0/0: wncmgrd: Client MAC: 0200.0000.001c was added to exclusion list associated with AP Name:AP-1, BSSID:MAC: 0200.0000.001d, reason:VLAN failure",
+        ),
+        (
+            "cisco_aironet_log",
+            "/event/provider",
+            "<180>3188044: Jun  2 2026 15:54:02.964 GMT: %CAPWAPAC_SMGR_TRACE_MESSAGE-4-AP_MSG_THRESHOLD: Chassis 2 R0/0: wncd: Warning : Mac: 0200.0000.0016 Session-IP: 192.0.2.1[5268] 192.0.2.2[5246] Capwap messages are queued",
+        ),
+        (
+            "barracuda_waf",
+            "/barracuda",
+            r#"<134>2026-03-20 17:24:08.959 +0100  waf-01 TR 192.0.2.1 443 192.0.2.2 8210 "-" "-" GET TLSv1.2 www.example.com HTTP/1.1 404 791 293 0 3 192.0.2.3 443 0 "-" INTERNAL DEFAULT PROTECTED INVALID /x "-" http://www.example.com/ "-" "Mozilla/5.0" 192.0.2.4 8210 "-" "-" "-" "-" 186ffd5c490-e0b89cc7"#,
+        ),
+        (
+            "fortinet_fortimail_log",
+            "/fortinet_fortimail",
+            r#"<190>date=2026-01-30,time=16:09:16.825,device_id=FEVM00000000,log_id=0300003065,type=spam,subtype=default,pri=information,session_id="q6OL7fsQ",client_name="",client_ip="192.0.2.100",dst_ip="192.0.2.225",from="a@example.com",to="b@example.com",subject="Test",msg="mailfilterd: Starting""#,
+        ),
+        (
+            "cisco_meraki",
+            "/cisco_meraki",
+            "<134>1 1639132852.193892187 AP1 events type=multiple_dhcp_servers_detected  vap='0' original_server_ip='192.0.2.130' original_server_mac='00:00:5E:00:53:01' server_ip='192.0.2.131' server_mac='00:00:5E:00:53:02'",
+        ),
+        (
+            "panw",
+            "/panw",
+            "Mar 25 23:58:57 1,2026/03/25 23:58:57,001122334455,CONFIG,0,0,2026/02/25 00:51:50,192.0.2.10,,set,admin,Web,Succeeded, config shared local-user-database user  example,0,0x0",
+        ),
+    ];
+    for (module, field, line) in rows {
+        let source = if module == "panw" {
+            "filebeat.panw.default".to_owned()
+        } else {
+            format!("filebeat.{module}.default")
+        };
+        let received = run(
+            &source,
+            Envelope::Receiver,
+            receiver_delivery(line, "syslog"),
+        )
+        .unwrap_or_else(|| panic!("{source} split, no event: {line}"));
+        let via_beats = run(&source, Envelope::Beats, json!({ "message": line }))
+            .unwrap_or_else(|| panic!("{source} off Beats, no event: {line}"));
+        assert_eq!(
+            via_beats.pointer("/error/message"),
+            None,
+            "{source} off Beats: {line}"
+        );
+        assert!(
+            via_beats.pointer(field).is_some(),
+            "{source} {field}: {via_beats}"
+        );
+        assert_eq!(received.pointer("/error/message"), None, "{source}: {line}");
+        assert!(
+            received.pointer(field).is_some(),
+            "{source} {field}: {received}"
+        );
     }
 }
 
