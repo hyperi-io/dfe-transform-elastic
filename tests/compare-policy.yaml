@@ -104,7 +104,7 @@ known_different:
   - prefix: host.as
     why: DB-IP Lite against MaxMind GeoLite2 ASN.
   - prefix: user_agent
-    why: Our parser against Elastic's ua-parser, differing on edge cases.
+    why: Our uap-core rule table is a newer release than Elasticsearch's, so it names clients Elastic writes as Other.
   - prefix: event.original
     why: Removed from the service output unless the preserve_original_event tag is set, so Elastic's copy is the expected difference.
   - prefix: okta.debug_context.debug_data.flattened.risk_object

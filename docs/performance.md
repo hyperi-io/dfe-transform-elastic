@@ -86,7 +86,7 @@ The benchmarks are Criterion, except `instr`, which counts instructions under Gu
 |---|---|
 | root | `detect.rs`, `envelope.rs`, `original.rs`, and `instr` (above) |
 | `dfe-core` | `codec.rs`, `date_formats.rs`, `event.rs`, `hashing.rs` |
-| `dfe-runtime` | `grok.rs`, `geoip.rs`, `json_parse.rs` |
+| `dfe-runtime` | `convert.rs`, `geoip.rs`, `grok.rs`, `json_parse.rs`, `user_agent.rs` |
 | `dfe-transforms` | `transforms.rs`, `allocations.rs` |
 
 ## Key dependencies
@@ -99,7 +99,7 @@ The libraries the hot path is built on. `Cargo.toml` has the version ranges and 
 | `simd-json` | Dev-dependency of `dfe-runtime` alone, for `crates/dfe-runtime/benches/json_parse.rs`, the bench that demoted it |
 | `scalo` | Config, logging, metrics, Kafka and gRPC transport, deployment, memory guard, scaling and DLQ: the service's runtime. Its `yaml` support parses the config on serde-saphyr |
 | `memchr` | SIMD byte search (`src/pipeline.rs`, `src/detect/verify.rs`) |
-| `regex` | The user agent rules, the dfe-painless script matchers, and `cached_regex!` patterns grippo's Java dialect rejects |
+| `regex` | The dfe-painless script matchers and `cached_regex!` patterns grippo's Java dialect rejects |
 | `scalo::grippo` | The backtracking fallback for the patterns `regex` rejects by design, lookaround and backreferences, reached only when `regex` fails to compile. Also `gsub`'s Java regex reading, `convert`, `urldecode`, `registered_domain` on the compiled-in Public Suffix List, grok with its stock pattern library, the agentless marker scan (`src/detect/`) and the syslog tables |
 | `parking_lot` | The lock in front of the GeoIP cache, taken per event across one transform thread per partition |
 | `chrono` | Timestamp handling |

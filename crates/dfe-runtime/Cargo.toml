@@ -66,3 +66,8 @@ harness = false
 [[bench]]
 name = "convert"
 harness = false
+
+# One `user_agent` processor call, per kind of client.
+[[bench]]
+name = "user_agent"
+harness = false

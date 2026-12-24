@@ -85,12 +85,18 @@ pub struct Stats {
     pub size: usize,
 }
 
+/// Lookups counted since the process started.
+#[derive(Debug, Default)]
+struct Counts {
+    hits: AtomicU64,
+    misses: AtomicU64,
+}
+
 /// A bounded cache of lookup results.
 pub struct Cache {
     entries: RwLock<HashMap<(Database, IpAddr), Entry>>,
     capacity: usize,
-    hits: AtomicU64,
-    misses: AtomicU64,
+    counts: Arc<Counts>,
 }
 
 impl Default for Cache {
@@ -106,9 +112,13 @@ impl Cache {
         Self {
             entries: RwLock::new(HashMap::with_capacity(1024)),
             capacity: capacity.max(1),
-            hits: AtomicU64::new(0),
-            misses: AtomicU64::new(0),
+            counts: Arc::default(),
         }
+    }
+
+    /// Go on counting where `previous` is, and with it while both are in use.
+    pub fn share_counts(&mut self, previous: &Self) {
+        self.counts = Arc::clone(&previous.counts);
     }
 
     /// The cached fields for `ip` in `database`, if any.
@@ -124,9 +134,9 @@ impl Cache {
             .get(&(database, ip))
             .map(|entry| Arc::clone(&entry.fields));
         if hit.is_some() {
-            self.hits.fetch_add(1, Ordering::Relaxed);
+            self.counts.hits.fetch_add(1, Ordering::Relaxed);
         } else {
-            self.misses.fetch_add(1, Ordering::Relaxed);
+            self.counts.misses.fetch_add(1, Ordering::Relaxed);
         }
         hit
     }
@@ -158,15 +168,10 @@ impl Cache {
     pub fn stats(&self) -> Stats {
         let size = self.entries.read().len();
         Stats {
-            hits: self.hits.load(Ordering::Relaxed),
-            misses: self.misses.load(Ordering::Relaxed),
+            hits: self.counts.hits.load(Ordering::Relaxed),
+            misses: self.counts.misses.load(Ordering::Relaxed),
             size,
         }
-    }
-
-    /// Drop every entry, keeping the counters.
-    pub fn clear(&self) {
-        self.entries.write().clear();
     }
 }
 
@@ -343,17 +348,5 @@ mod tests {
                 "capacity {capacity} held {size} entries"
             );
         }
-    }
-
-    #[test]
-    fn clear_drops_entries_but_keeps_counters() {
-        let cache = Cache::default();
-        cache.put(Database::City, addr("8.8.8.8"), fields("US"));
-        let _ = cache.get(Database::City, addr("8.8.8.8"));
-
-        cache.clear();
-
-        assert_eq!(cache.stats().size, 0);
-        assert_eq!(cache.stats().hits, 1);
     }
 }
