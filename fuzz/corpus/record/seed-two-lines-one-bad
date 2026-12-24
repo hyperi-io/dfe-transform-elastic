@@ -1,0 +1,2 @@
+{"message": "1,2026/03/03 10:30:00,001801000000,TRAFFIC,end", "facility": "local0", "severity": "info", "timestamp": "2026-03-03T10:30:00+11:00", "hostname": "fw01", "_source": "syslog"}
+{not json

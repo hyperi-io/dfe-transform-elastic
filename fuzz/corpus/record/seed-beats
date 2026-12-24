@@ -1,0 +1,1 @@
+{"message": "<189>Jun 14 05:10:05 192.0.2.10 6031594: Jun 14 05:10:00.123 UTC: %ETHPORT-5-IF_UP: Interface Ethernet1/10 is up", "agent": {"type": "filebeat"}, "data_stream": {"dataset": "cisco_nexus.log"}}
