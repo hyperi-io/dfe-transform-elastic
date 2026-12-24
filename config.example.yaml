@@ -87,5 +87,11 @@ dlq:
       codec: gzip
     naming: stamped
     durable: false
+  kafka:
+    enabled: true
+    routing: common
+    topic_suffix: .dlq
+    common_topic: dfe_transform_dlq
+    send_timeout_ms: 5000
 kafka:
   allow_insecure_transport: false

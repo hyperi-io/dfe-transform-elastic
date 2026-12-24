@@ -217,8 +217,8 @@ fn shipped_config() -> Config {
         // `/var/lib/dfe/geoip` is dfe-loader's directory too, so one volume
         // serves both stages; scalo's own default is `/var/lib/geoip`.
         geoip: default_geoip(),
-        // A file DLQ on the writable volume the contract declares for it.
-        dlq: scalo::dlq::DlqConfig::default(),
+        // The shared DLQ topic, with files on the writable volume as the fallback.
+        dlq: crate::config::default_dlq(),
         #[cfg(feature = "kafka")]
         kafka: crate::config::KafkaSection::default(),
     }

@@ -24,7 +24,8 @@
 //! transport would refuse, which the pipeline screens out before the send. An
 //! event over `sink.max_message_bytes` and input that is not JSON are dead
 //! letters. Dead letters, the screened records among them, go to the DLQ `dlq`
-//! configures, and the source is released only once the DLQ holds them. With
+//! configures (the `dfe_transform_dlq` topic where there is a broker, else
+//! files), and the source is released only once the DLQ holds them. With
 //! `dlq.enabled: false` they are dropped and counted in
 //! `pipeline_dead_letters_dropped_total`.
 
@@ -146,10 +147,14 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
 
     // Its own token, so the drain outlives the loop's and takes the dead
     // letters of the blocks drained at shutdown.
+    #[cfg(feature = "kafka")]
+    let (dlq_config, dlq_kafka) = dead_letter_backends(&config);
+    #[cfg(not(feature = "kafka"))]
+    let (dlq_config, dlq_kafka) = (config.dlq.clone(), None::<()>);
     let dlq = scalo::dlq::Dlq::spawn(
-        &config.dlq,
+        &dlq_config,
         "dfe-transform-elastic",
-        None,
+        dlq_kafka.as_ref(),
         CancellationToken::new(),
     )
     .map_err(|e| crate::Error::Config(format!("dlq: {e}")))?;
@@ -1237,6 +1242,28 @@ fn producer_config(config: &Config) -> KafkaConfig {
     cap_delivery_timeout(pin_record_ceiling(producer), holds)
 }
 
+/// The DLQ config, and the producer its Kafka backend is built on: the bus
+/// sink's, else one on the bus source's brokers.
+///
+/// With both sides direct there is no broker, so there is no Kafka backend and
+/// no Kafka client, and dead letters go to the files.
+#[cfg(feature = "kafka")]
+fn dead_letter_backends(config: &Config) -> (scalo::dlq::DlqConfig, Option<KafkaConfig>) {
+    let mut dlq = config.dlq.clone();
+    let kafka = if !config.sink.transport.is_direct() {
+        Some(producer_config(config))
+    } else if config.source.transport.is_direct() {
+        None
+    } else {
+        Some(KafkaConfig {
+            brokers: config.source.brokers.clone(),
+            ..producer_config(config)
+        })
+    };
+    dlq.kafka.enabled &= kafka.is_some();
+    (dlq, kafka)
+}
+
 /// Set the producer's `message.max.bytes` to the stack's record ceiling, which
 /// `sink.max_message_bytes` defaults below, unless the producer config names one.
 #[cfg(feature = "kafka")]
@@ -1409,6 +1436,36 @@ mod tests {
             dlq: scalo::dlq::DlqConfig::default(),
             #[cfg(feature = "kafka")]
             kafka: crate::config::KafkaSection::default(),
+        }
+    }
+
+    /// The DLQ writes over the bus the service uses, and a deployment with no
+    /// broker builds no Kafka client.
+    #[cfg(feature = "kafka")]
+    #[test]
+    fn dead_letters_take_the_bus_only_where_there_is_one() {
+        use crate::config::Transport::{Bus, Direct};
+
+        for (source, sink, broker) in [
+            (Bus, Bus, Some("other:9092")),
+            (Direct, Bus, Some("other:9092")),
+            (Bus, Direct, Some("localhost:9092")),
+            (Direct, Direct, None),
+        ] {
+            let mut config = config();
+            config.source.transport = source;
+            config.sink.transport = sink;
+            let (dlq, kafka) = dead_letter_backends(&config);
+            assert_eq!(
+                kafka.map(|k| k.brokers.join(",")).as_deref(),
+                broker,
+                "{source:?} to {sink:?}"
+            );
+            assert_eq!(
+                dlq.kafka.enabled,
+                broker.is_some(),
+                "{source:?} to {sink:?}"
+            );
         }
     }
 

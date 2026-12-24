@@ -31,6 +31,13 @@ impl ApplyFlatEnv for Config {
     fn apply_flat_env(&mut self, prefix: &str) {
         self.source.apply_flat_env(&format!("{prefix}_SOURCE"));
         self.sink.apply_flat_env(&format!("{prefix}_SINK"));
+        // scalo's own names, then the short topic name every DFE app takes.
+        self.dlq.apply_flat_env(&format!("{prefix}_DLQ"));
+        #[cfg(feature = "kafka")]
+        if let Some(topic) = flat_env_string(prefix, "DLQ_TOPIC") {
+            self.dlq.kafka.routing = scalo::dlq::DlqRouting::Common;
+            self.dlq.kafka.common_topic = Some(topic);
+        }
         #[cfg(feature = "kafka")]
         if let Some(allow) = flat_env_bool(prefix, "KAFKA_ALLOW_INSECURE_TRANSPORT") {
             self.kafka.allow_insecure_transport = allow;
@@ -180,6 +187,69 @@ mod tests {
         scalo::yaml::from_str_reporting::<Config>(body, "config.yaml", scalo::yaml::Profile::Config)
             .expect("the body parses")
             .unknown_keys
+    }
+
+    /// The shared DLQ topic holds unless a key names another.
+    #[cfg(feature = "kafka")]
+    #[test]
+    fn the_dlq_keeps_the_shared_topic_unless_told_otherwise() {
+        let topic_of = |body: &str| {
+            let dlq = load_file(&format!("{FILE_BASE}{body}"))
+                .expect("the file loads")
+                .dlq;
+            (dlq.kafka.common_topic, dlq.kafka.routing)
+        };
+        let shared = (
+            Some("dfe_transform_dlq".to_string()),
+            scalo::dlq::DlqRouting::Common,
+        );
+        for body in ["", "dlq:\n", "dlq:\n  file:\n    path: /tmp/dead\n"] {
+            assert_eq!(topic_of(body), shared, "{body:?}");
+        }
+        assert_eq!(
+            topic_of("dlq:\n  kafka:\n    common_topic: mine\n"),
+            (Some("mine".to_string()), scalo::dlq::DlqRouting::Common)
+        );
+        assert_eq!(
+            unread_in(&format!("{FILE_BASE}dlq:\n  kafka:\n    comon_topic: x\n")),
+            ["dlq.kafka.comon_topic"]
+        );
+    }
+
+    #[cfg(feature = "kafka")]
+    #[test]
+    fn the_dlq_env_names_reach_the_config() {
+        let config = temp_env::with_vars(
+            [
+                ("DFE_TRANSFORM_ELASTIC_DLQ_TOPIC", Some("mine")),
+                ("DFE_TRANSFORM_ELASTIC_DLQ_MODE", Some("kafka_only")),
+            ],
+            || load_file(FILE_BASE).expect("the file loads"),
+        );
+        assert_eq!(config.dlq.kafka.common_topic.as_deref(), Some("mine"));
+        assert_eq!(config.dlq.mode, scalo::dlq::DlqMode::KafkaOnly);
+    }
+
+    /// The overlay reads a key only where the defaults serialise one.
+    #[cfg(feature = "kafka")]
+    #[test]
+    fn every_dlq_field_has_a_slot_in_the_defaults() {
+        let schema =
+            serde_json::to_value(schemars::schema_for!(scalo::dlq::DlqConfig)).expect("a schema");
+        let defaults = serde_json::to_value(crate::config::default_dlq()).expect("the defaults");
+        for (section, held) in [
+            (&schema, &defaults),
+            (&schema["$defs"]["FileDlqConfig"], &defaults["file"]),
+            (&schema["$defs"]["KafkaDlqConfig"], &defaults["kafka"]),
+        ] {
+            for field in section["properties"]
+                .as_object()
+                .expect("properties")
+                .keys()
+            {
+                assert!(held.get(field).is_some(), "no slot for {field}");
+            }
+        }
     }
 
     /// A nested env var reaches its field beside a `--config` file, over what
