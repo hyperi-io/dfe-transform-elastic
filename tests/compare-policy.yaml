@@ -143,6 +143,11 @@ known_different:
     why: The other half of the same split.
 
 corrected:
+  - prefix: cisco_meraki.event.sharedSecret
+    sources: [cisco_meraki]
+    why: >-
+      Elastic stores the shared secret a webhook sends with each alert. We check
+      it and never store it.
   - prefix: event.duration
     sources: [azure]
     why: >-

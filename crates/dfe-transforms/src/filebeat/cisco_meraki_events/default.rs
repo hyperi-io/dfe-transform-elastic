@@ -25,6 +25,18 @@ impl Transform for Default {
                 return Ok(TransformResult::Drop);
             }
 
+            let _cond = {
+                event.has_value("_conf.secret")
+                    && event.get_str("_conf.secret") != Some("")
+                    && !condition_eq(event.get("_conf.secret"), event.get("json.sharedSecret"))
+            };
+            if _cond {
+                return Ok(TransformResult::Drop);
+            }
+
+            event.remove("json.sharedSecret");
+            event.remove("_conf.secret");
+
             event.set("ecs.version", json!("8.11.0"))?;
 
             if let Some(v) = event.get("json.deviceSerial").cloned() {

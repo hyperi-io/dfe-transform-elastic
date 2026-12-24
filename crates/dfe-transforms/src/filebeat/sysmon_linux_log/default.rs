@@ -540,7 +540,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "fc140e42e7b91ef9643a4f858ddf0811a0c5a4f02e202ba05efde07b8b5374ae",
-                        r#"{"params":null,"known":[{"JoinOptional":null}]}"#
+                        r#"{"params":null,"known":[{"SplitCommandLine":{"sites":[{"source":"process.command_line","base":"process","count":true,"executable":false},{"source":"process.parent.command_line","base":"process.parent","count":true,"executable":false}],"skip_empty":false}}]}"#
                     ),
                 )?;
             }

@@ -19,6 +19,7 @@ use chrono::{DateTime, SecondsFormat, TimeDelta};
 use serde_json::Value;
 
 use crate::params::{balanced, clean_path, literal_writes, skip_trivia};
+use dfe_core::date_formats::iso8601_plus;
 use dfe_core::event::Event;
 
 /// The calendar unit a `plus...` call adds.
@@ -59,6 +60,46 @@ impl Unit {
         }
     }
 }
+
+/// A configured `<n><d|h|m>` lifetime, or `None` where it is not one.
+pub(crate) fn lifetime(text: &str) -> Option<(char, i64)> {
+    let unit = text.chars().next_back()?;
+    let count = text.strip_suffix(unit)?.parse().ok()?;
+    matches!(unit, 'd' | 'h' | 'm').then_some((unit, count))
+}
+
+/// Date `target` forward from the timestamp at `base` by the configured
+/// lifetime, or by 90 days and a complaint where that is not a lifetime.
+///
+/// `ti_anomali` and `ti_otx` carry one script between them, differing in the
+/// two paths. Java throws on `xd`, which loses the date, so that takes the
+/// default here as an unknown unit does.
+pub(crate) fn expire_from(event: &mut Event, base: &str, target: &str) {
+    let Some(configured) = event.get_str(CONFIGURED) else {
+        return;
+    };
+    let span = lifetime(configured);
+    let (unit, count) = span.unwrap_or(('d', DEFAULT_DAYS));
+    let Some(expiry) = event
+        .get_str(base)
+        .and_then(|from| iso8601_plus(from, unit, count, 0))
+    else {
+        return;
+    };
+    if span.is_none() {
+        let _ = event.append(
+            "error.message",
+            "invalid ioc_expiration_duration: using default 90 days",
+        );
+    }
+    let _ = event.set(target, expiry);
+}
+
+/// Where the integration's own lifetime setting is read from.
+pub(crate) const CONFIGURED: &str = "_conf.ioc_expiration_duration";
+
+/// The days an indicator lasts where the setting is not a lifetime.
+pub(crate) const DEFAULT_DAYS: i64 = 90;
 
 /// One indicator type and the shelf life it earns.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
