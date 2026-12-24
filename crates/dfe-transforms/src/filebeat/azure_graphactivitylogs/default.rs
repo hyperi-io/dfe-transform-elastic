@@ -404,8 +404,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "ef98108d093e325272538ab5fde91dc71d1b679fedaf79a52e2c4d9d83b3334f",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"event.duration","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.duration","value":{"Scaled":{"path":"event.duration","factor":1000000,"divide":false}}}}}],"alt":[]}}],"whole":true}}]}"#,
-                        r#"if (ctx.event.duration!= null) {\n  ctx.event.duration = ctx.event.duration * 1000000;\n}\n"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"event.duration","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.duration","value":{"Scaled":{"path":"event.duration","factor":1000000,"divide":false}}}}}],"alt":[]}}],"whole":true},"fallback":null}}]}"#
                     ),
                 )?;
                 Ok(())

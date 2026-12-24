@@ -377,8 +377,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "95aaeebc685182f1de7002dbfc9a0575dd73dfe4114986673a098f6d361ba76f",
-                        r#"{"params":"IndexedLookup","known":[]}"#,
-                        r#"def deviceTypeValue = Integer.parseInt(ctx.bitwarden.event.device.value);\nif (deviceTypeValue >= 0 && deviceTypeValue < params.DeviceType.length) {\n  ctx.bitwarden.event.device.put('name', params['DeviceType'][deviceTypeValue]);\n}"#
+                        r#"{"params":{"IndexedLookup":{"table":"DeviceType","index":"bitwarden.event.device.value","offset":0,"target":"bitwarden.event.device.name"}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"DeviceType\":[\"Android\",\"iOS\",\"ChromeExtension\",\"FirefoxExtension\",\"OperaExtension\",\"EdgeExtension\",\"WindowsDesktop\",\"MacOsDesktop\",\"LinuxDesktop\",\"ChromeBrowser\",\"FirefoxBrowser\",\"OperaBrowser\",\"EdgeBrowser\",\"IEBrowser\",\"UnknownBrowser\",\"AndroidAmazon\",\"UWP\",\"SafariBrowser\",\"VivaldiBrowser\",\"VivaldiExtension\",\"SafariExtension\",\"SDK\",\"Server\"]}"

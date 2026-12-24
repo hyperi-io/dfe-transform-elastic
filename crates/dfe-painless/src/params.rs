@@ -91,6 +91,10 @@ impl Fold {
     }
 }
 
+/// A params-table matcher, with what its script's parse recovered.
+///
+/// An `Option` payload is `None` where the trigger claims a script the parse
+/// cannot read, and that runner declines every event.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum ParamsPattern {
     /// A scalar written from arithmetic that reads a scale out of `params`.
@@ -236,12 +240,15 @@ pub(crate) enum ParamsPattern {
         /// What the `else` arm writes.
         default: Value,
     },
-    SentinelRemoval,
-    FiletimeFieldList,
-    BitFlags,
+    SentinelRemoval(Option<Box<SentinelRemoval>>),
+    FiletimeFieldList(Option<Box<FiletimeFieldList>>),
+    BitFlags(Option<Box<BitFlags>>),
     FirstContainedMember,
     RenameKeys(Box<RenameKeys>),
-    ValueMaps,
+    ValueMaps {
+        /// The script folds the value to lower case before the lookup.
+        folded: bool,
+    },
     RowColumns(Program),
     RowColumnAppends(Box<RowColumnAppends>),
     InstructionRows(Box<InstructionRows>),
@@ -280,9 +287,9 @@ pub(crate) enum ParamsPattern {
     CollectParamsRows(Box<crate::collect_rows::CollectParamsRows>),
     /// Several fields unwrapped from a delimiter the params table carries.
     TrimDelimited(Box<crate::trim_delimited::TrimDelimited>),
-    IndexedLookup,
+    IndexedLookup(Option<Box<IndexedLookup>>),
     Scale,
-    Replace,
+    Replace(Option<Box<MarkerReplace>>),
     AddUniqueRow,
     FrameworkPreference,
     RowOrDefaults(Box<RowOrDefaults>),
@@ -418,7 +425,9 @@ pub(crate) fn params_pattern(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: strip the vendor's sentinel values out of a map.
     if normalised.contains(".entrySet().removeIf(") && normalised.contains("entry.getValue()") {
-        return Some(ParamsPattern::SentinelRemoval);
+        return Some(ParamsPattern::SentinelRemoval(
+            parse_sentinel_removal(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: symantec_endpoint's CSV layout table, keyed on the fingerprint
@@ -627,12 +636,16 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: convert every named field from Windows FILETIME to UNIX ms.
     if normalised.contains(FILETIME_LITERAL) && normalised.contains("for (def field : params.") {
-        return Some(ParamsPattern::FiletimeFieldList);
+        return Some(ParamsPattern::FiletimeFieldList(
+            parse_filetime_field_list(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: decode a bitfield into one boolean label per set bit.
     if normalised.contains("params.entrySet()") && normalised.contains("& flag") {
-        return Some(ParamsPattern::BitFlags);
+        return Some(ParamsPattern::BitFlags(
+            parse_bit_flags(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the first member of a params list the subject contains.
@@ -686,7 +699,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     // Pattern: several fields each normalised through their own value map.
     // Ahead of the reversible lookup, whose trigger this pattern also matches.
     if normalised.contains(".map?.getOrDefault(") || normalised.contains("param.map.") {
-        return Some(ParamsPattern::ValueMaps);
+        return Some(ParamsPattern::ValueMaps {
+            folded: normalised.contains(".toLowerCase()"),
+        });
     }
 
     // Pattern: the row is a LIST OF INSTRUCTIONS built into a list for a
@@ -989,7 +1004,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: index a params array by a numeric field.
     if normalised.contains(".put(") && normalised.contains("params") {
-        return Some(ParamsPattern::IndexedLookup);
+        return Some(ParamsPattern::IndexedLookup(
+            parse_indexed_lookup(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: scale a numeric field by a params constant.
@@ -999,7 +1016,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: strip a params-named marker out of a string field.
     if normalised.contains(".replace(params.") {
-        return Some(ParamsPattern::Replace);
+        return Some(ParamsPattern::Replace(
+            parse_marker_replace(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: union a table row's list columns into the ECS arrays.
@@ -2216,7 +2235,7 @@ pub(crate) fn run_params_pattern(
         } => run_csv_fingerprint_provider(event, list, map, fingerprint, params),
         ParamsPattern::MessageCodeEventType => run_message_code_event_type(event, params),
         ParamsPattern::SummedDirections => run_summed_directions(event, params),
-        ParamsPattern::SysmonQueryResults => try_sysmon_query_results(event, normalised, params),
+        ParamsPattern::SysmonQueryResults => try_sysmon_query_results(event, params),
         ParamsPattern::SysmonRegistry => crate::windows::run_registry(event, params),
         ParamsPattern::MessageTable => crate::windows::run_message_table(event, params),
         ParamsPattern::FirstAsset => try_first_asset(event, params),
@@ -2382,9 +2401,15 @@ pub(crate) fn run_params_pattern(
             let _ = event.set(target, Value::String(format!("{scheme}://{tail}")));
             true
         }
-        ParamsPattern::SentinelRemoval => try_sentinel_removal(event, normalised, params),
-        ParamsPattern::FiletimeFieldList => try_filetime_field_list(event, normalised, params),
-        ParamsPattern::BitFlags => try_bit_flags(event, normalised, params),
+        ParamsPattern::SentinelRemoval(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_sentinel_removal(event, pattern, params)),
+        ParamsPattern::FiletimeFieldList(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_filetime_field_list(event, pattern, params)),
+        ParamsPattern::BitFlags(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_bit_flags(event, pattern, params)),
         ParamsPattern::FirstContainedMember => {
             try_first_contained_member(event, normalised, params)
         }
@@ -2397,7 +2422,7 @@ pub(crate) fn run_params_pattern(
         ParamsPattern::ConfiguredDateFormat(pattern) => {
             run_configured_date_format(event, pattern, params)
         }
-        ParamsPattern::ValueMaps => try_value_maps(event, normalised, params),
+        ParamsPattern::ValueMaps { folded } => run_value_maps(event, *folded, params),
         ParamsPattern::RowColumns(literals) => try_row_columns(event, normalised, params, literals),
         ParamsPattern::RowColumnAppends(pattern) => run_row_column_appends(event, pattern, params),
         ParamsPattern::InstructionRows(pattern) => run_instruction_rows(event, pattern, params),
@@ -2452,9 +2477,13 @@ pub(crate) fn run_params_pattern(
         ParamsPattern::TrimDelimited(pattern) => {
             crate::trim_delimited::trim_delimited(event, pattern, params)
         }
-        ParamsPattern::IndexedLookup => try_indexed_lookup(event, normalised, params),
+        ParamsPattern::IndexedLookup(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_indexed_lookup(event, pattern, params)),
         ParamsPattern::Scale => try_scale(event, normalised, params),
-        ParamsPattern::Replace => try_replace(event, normalised, params),
+        ParamsPattern::Replace(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_marker_replace(event, pattern, params)),
         ParamsPattern::AddUniqueRow => try_add_unique_row(event, normalised, params),
         ParamsPattern::FrameworkPreference => try_framework_preference(event, normalised, params),
         ParamsPattern::RowOrDefaults(pattern) => run_row_or_defaults(event, pattern, params),
@@ -5896,7 +5925,7 @@ fn parse_protocol_prefix(script: &str) -> Option<ParamsPattern> {
 ///
 /// The `::ffff:` unwrapping and the `convert` to an ip are separate processors
 /// downstream, so this leaves the addresses exactly as the vendor wrote them.
-fn try_sysmon_query_results(event: &mut Event, _script: &str, params: &Map<String, Value>) -> bool {
+fn try_sysmon_query_results(event: &mut Event, params: &Map<String, Value>) -> bool {
     let Some(results) = event.get_str("winlog.event_data.QueryResults") else {
         return false;
     };
@@ -6186,14 +6215,24 @@ fn add_unique_bindings(script: &str) -> Vec<(String, String)> {
 ///
 /// panw's decryption-log flags are the pattern, and they gate two of its largest
 /// remaining blockers -- `labels.nat_translated` and `labels.captive_portal`.
-fn try_bit_flags(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(source) = ctx_path_between(script, "long value = ctx.", ";") else {
-        return false;
-    };
-    // The map the labels land in, from `ctx['labels'] = labels;`.
-    let target = quoted_after(script, "ctx[").unwrap_or_else(|| "labels".to_owned());
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct BitFlags {
+    source: String,
+    /// The map the labels land in, from `ctx['labels'] = labels;`.
+    target: String,
+}
 
-    let Some(bits) = event.get(&source).and_then(as_u64_flags) else {
+/// Read the bitfield's path and the map its labels land in.
+fn parse_bit_flags(script: &str) -> Option<BitFlags> {
+    Some(BitFlags {
+        source: ctx_path_between(script, "long value = ctx.", ";")?,
+        target: quoted_after(script, "ctx[").unwrap_or_else(|| "labels".to_owned()),
+    })
+}
+
+/// Set one label per bit the field has set.
+fn run_bit_flags(event: &mut Event, pattern: &BitFlags, params: &Map<String, Value>) -> bool {
+    let Some(bits) = event.get(&pattern.source).and_then(as_u64_flags) else {
         return false;
     };
 
@@ -6204,7 +6243,7 @@ fn try_bit_flags(event: &mut Event, script: &str, params: &Map<String, Value>) -
             continue;
         };
         if flag != 0 && bits & flag != 0 {
-            let path = format!("{target}.{name}");
+            let path = format!("{}.{name}", pattern.target);
             if event.set(&path, Value::Bool(true)).is_err() {
                 return false;
             }
@@ -6237,29 +6276,46 @@ fn as_u64_flags(value: &Value) -> Option<u64> {
 ///
 /// The sentinel list is the params entry, so a vendor adding `"-"` to it is
 /// picked up by regenerating rather than by editing Rust.
-fn try_sentinel_removal(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(path) = ctx_path_before(script, ".entrySet().removeIf(") else {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct SentinelRemoval {
+    path: String,
+    /// The params list holding the sentinels.
+    list: String,
+    /// The defender pipelines wrap this removal in a recursive drop-empty and
+    /// run `drop(ctx)` after it. The removal claims the script, so the sweep
+    /// that clears what the removal just emptied has to run here too.
+    sweep: Option<crate::common::DropPolicy>,
+}
+
+/// Read the map, the params list and the drop-empty sweep, if there is one.
+fn parse_sentinel_removal(script: &str) -> Option<SentinelRemoval> {
+    let sweeps = script.contains("instanceof Map")
+        && script.contains("instanceof List")
+        && script.contains("(ctx)");
+    Some(SentinelRemoval {
+        path: ctx_path_before(script, ".entrySet().removeIf(")?,
+        list: params_name(script, "params.")?.to_owned(),
+        sweep: sweeps.then(|| crate::common::DropPolicy::read(script)),
+    })
+}
+
+/// Drop every entry whose value is a sentinel, then sweep what that emptied.
+fn run_sentinel_removal(
+    event: &mut Event,
+    pattern: &SentinelRemoval,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Array(sentinels)) = params.get(&pattern.list) else {
         return false;
     };
-    let Some(Value::Array(sentinels)) = params_ref(script, params, "params.") else {
-        return false;
-    };
-    let sentinels = sentinels.clone();
 
     // A missing map is not a failure -- the `if` on the processor already
     // guards it, and Elastic's own script returns without touching ctx.
-    if let Some(Value::Object(map)) = pointer_mut(event, &path) {
-        remove_sentinel_values(map, &sentinels);
+    if let Some(Value::Object(map)) = pointer_mut(event, &pattern.path) {
+        remove_sentinel_values(map, sentinels);
     }
-
-    // The defender pipelines wrap this removal in a recursive drop-empty and
-    // run `drop(ctx)` after it. The removal claims the script, so the sweep
-    // that clears what the removal just emptied has to run here too.
-    if script.contains("instanceof Map")
-        && script.contains("instanceof List")
-        && script.contains("(ctx)")
-    {
-        crate::common::drop_empty_recursive(event, &crate::common::DropPolicy::read(script));
+    if let Some(policy) = &pattern.sweep {
+        crate::common::drop_empty_recursive(event, policy);
     }
     true
 }
@@ -6269,17 +6325,34 @@ fn try_sentinel_removal(event: &mut Event, script: &str, params: &Map<String, Va
 /// Only the numeric conversion is modelled: a value that is neither a number
 /// nor a digit string is left alone, which is what the vendor script's
 /// `instanceof` ladder does.
-fn try_filetime_field_list(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(container) = ctx_path_before(script, "[field]") else {
-        return false;
-    };
-    let Some(Value::Array(fields)) = params_ref(script, params, "for (def field : params.") else {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FiletimeFieldList {
+    container: String,
+    /// The params list naming the fields.
+    list: String,
+}
+
+/// Read the map and the params list naming its FILETIME members.
+fn parse_filetime_field_list(script: &str) -> Option<FiletimeFieldList> {
+    Some(FiletimeFieldList {
+        container: ctx_path_before(script, "[field]")?,
+        list: params_name(script, "for (def field : params.")?.to_owned(),
+    })
+}
+
+/// Convert each listed field in place.
+fn run_filetime_field_list(
+    event: &mut Event,
+    pattern: &FiletimeFieldList,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Array(fields)) = params.get(&pattern.list) else {
         return false;
     };
 
-    for field in fields.clone() {
+    for field in fields {
         let Some(name) = field.as_str() else { continue };
-        let path = format!("{container}.{name}");
+        let path = format!("{}.{name}", pattern.container);
         let converted = match event.get(&path) {
             Some(Value::Number(n)) => n.as_i64().map(filetime_to_unix_ms),
             // The script skips a string holding a fractional value.
@@ -8341,12 +8414,11 @@ fn run_select_rename_keys(
 /// record type the device spells out -- "a host address" -- into the mnemonic
 /// ECS wants, and the response code likewise.
 ///
-/// A key is looked up folded to lower case, because that is what the script
-/// does; a path that names no field is skipped, which is how the entry keyed
+/// A key is looked up folded to lower case where the script folds it. A path
+/// that names no field is skipped, which is how the entry keyed
 /// `ctx._temp_.cisco.message_id` behaves upstream as well. Its `ctx.` prefix
 /// makes the script look for a field of that name, and there is none.
-fn try_value_maps(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let folded = script.contains(".toLowerCase()");
+fn run_value_maps(event: &mut Event, folded: bool, params: &Map<String, Value>) -> bool {
     for (source, entry) in params {
         let Some(entry) = entry.as_object() else {
             continue;
@@ -11673,42 +11745,59 @@ pub(crate) fn scalar_text(value: &Value) -> Option<String> {
 ///
 /// The bounds check the vendor writes around it is the array's own length, so
 /// an index outside it simply leaves the field unset.
-fn try_indexed_lookup(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct IndexedLookup {
+    /// The params array.
+    table: String,
+    /// The `ctx.` path holding the index.
+    index: String,
+    /// What the script subtracts from the index. `params['t'][value - 1]` is
+    /// 1-based, and reading it as 0-based returns the NEXT row, which is a
+    /// plausible value rather than a miss: `checkpoint_email`'s severity 2 wrote
+    /// `Medium` where the vendor writes `Low`, in every event.
+    offset: usize,
+    target: String,
+}
+
+/// Read the table, the index into it and the field the row lands on.
+fn parse_indexed_lookup(script: &str) -> Option<IndexedLookup> {
     // Container and key off the SAME `.put(`, and only one whose key is a
     // literal. cisco_asa, cisco_ftd, fireeye_nx and akamai_siem each open with a
     // `.put(` taking a local, so an unanchored key lands in another statement.
-    let Some((at, key)) = literal_call(script, ".put(") else {
-        return false;
-    };
-    let Some(container) = ctx_path_at_end(&script[..at]) else {
-        return false;
-    };
-    let Some(Value::Array(table)) = params_indexed(script, params) else {
+    let (at, key) = literal_call(script, ".put(")?;
+    let container = ctx_path_at_end(&script[..at])?;
+    Some(IndexedLookup {
+        table: params_indexed_name(script)?,
+        index: ctx_path_before(script, ";")?,
+        offset: subscript_offset(script),
+        target: format!("{container}.{key}"),
+    })
+}
+
+/// Write the row the index names, or nothing where it falls outside the table.
+fn run_indexed_lookup(
+    event: &mut Event,
+    pattern: &IndexedLookup,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Array(table)) = params.get(&pattern.table) else {
         return false;
     };
     // The index is the only ctx field the script reads, and the processor's own
     // `if` guards it being absent -- so a value we cannot read means the path
     // came out wrong, and saying "handled" would hide that.
-    let Some(index_path) = ctx_path_before(script, ";") else {
-        return false;
-    };
     let Some(index) = event
-        .get_as_string(&index_path)
+        .get_as_string(&pattern.index)
         .and_then(|s| s.trim().parse::<usize>().ok())
     else {
         return false;
     };
-
-    // The script says which end it counts from. `params['t'][value - 1]` is
-    // 1-based and reading it as 0-based returns the NEXT row, which is a
-    // plausible value rather than a miss: checkpoint_email's severity 2 wrote
-    // `Medium` where the vendor writes `Low`, in every event.
-    let Some(index) = index.checked_sub(subscript_offset(script)) else {
+    let Some(index) = index.checked_sub(pattern.offset) else {
         return true;
     };
 
     if let Some(value) = table.get(index).cloned() {
-        let _ = event.set(&format!("{container}.{key}"), value);
+        let _ = event.set(&pattern.target, value);
     }
     true
 }
@@ -11848,27 +11937,46 @@ fn add_nanos(event: &mut Event, script: &str, nanos: i64) {
 }
 
 /// `ctx.<field> = ctx.<field>.replace(params.<name>, '<replacement>')`
-fn try_replace(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(path) = ctx_path_before(script, ".replace(params.") else {
-        return false;
-    };
-    let Some(needle) = params_ref(script, params, ".replace(params.").and_then(Value::as_str)
-    else {
-        return false;
-    };
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct MarkerReplace {
+    path: String,
+    /// The params entry holding the marker.
+    marker: String,
+    replacement: String,
+}
+
+/// Read the field, the params entry holding the marker and the replacement.
+fn parse_marker_replace(script: &str) -> Option<MarkerReplace> {
+    const CALL: &str = ".replace(params.";
     // Anchored on the call the replacement belongs to: a bare `,` is the first
     // comma in the SCRIPT, and is this call's only where nothing else has one.
     let replacement = script
-        .split_once(".replace(params.")
+        .split_once(CALL)
         .and_then(|(_, tail)| tail.split_once(','))
         .and_then(|(_, after)| literal_at(after))
         .unwrap_or_default();
-    let Some(current) = event.get_str(&path) else {
+    Some(MarkerReplace {
+        path: ctx_path_before(script, CALL)?,
+        marker: params_name(script, CALL)?.to_owned(),
+        replacement,
+    })
+}
+
+/// Replace the marker in the field, leaving an absent field alone.
+fn run_marker_replace(
+    event: &mut Event,
+    pattern: &MarkerReplace,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(marker) = params.get(&pattern.marker).and_then(Value::as_str) else {
+        return false;
+    };
+    let Some(current) = event.get_str(&pattern.path) else {
         return true;
     };
 
-    let replaced = current.replace(needle, &replacement);
-    let _ = event.set(&path, replaced);
+    let replaced = current.replace(marker, &pattern.replacement);
+    let _ = event.set(&pattern.path, replaced);
     true
 }
 
@@ -11979,7 +12087,7 @@ fn lookup_key_path(script: &str, expr: &str) -> Option<(String, Fold)> {
     Some((clean_path(&path), fold))
 }
 
-/// The params entry an indexed reference names, in either form Painless allows:
+/// The params name an indexed reference spells, in either form Painless allows:
 /// `params['LogLevel'][i]` or `params.LogLevel[i]`.
 ///
 /// Anchored on the bracket's own opening quote, because `params[<ctx path>]` is
@@ -11987,21 +12095,32 @@ fn lookup_key_path(script: &str, expr: &str) -> Option<(String, Fold)> {
 /// is being spelled. `ti_crowdstrike_ioc`'s `params[ctx.ti_crowdstrike.ioc.type]`
 /// is followed by a `'domain'` its block really holds, so an unanchored read
 /// indexes a table the script never named.
-fn params_indexed<'a>(script: &str, params: &'a Map<String, Value>) -> Option<&'a Value> {
+fn params_indexed_name(script: &str) -> Option<String> {
     if let Some((_, name)) = opening_literal(script, "params[") {
-        return params.get(&name);
+        return Some(name);
     }
-    params_ref(script, params, "params.")
+    params_name(script, "params.").map(str::to_owned)
 }
 
-/// The params entry a `params.<name>` reference names, given its lead-in text.
-fn params_ref<'a>(script: &str, params: &'a Map<String, Value>, prefix: &str) -> Option<&'a Value> {
+/// The params entry [`params_indexed_name`] names.
+#[cfg(all(test, dfe_script_tests))]
+fn params_indexed<'a>(script: &str, params: &'a Map<String, Value>) -> Option<&'a Value> {
+    params.get(&params_indexed_name(script)?)
+}
+
+/// The name a `params.<name>` reference spells, given its lead-in text.
+fn params_name<'a>(script: &'a str, prefix: &str) -> Option<&'a str> {
     let start = script.find(prefix)? + prefix.len();
     let tail = &script[start..];
     let end = tail
         .find(|c: char| !c.is_alphanumeric() && c != '_')
         .unwrap_or(tail.len());
-    params.get(&tail[..end])
+    Some(&tail[..end])
+}
+
+/// The params entry a `params.<name>` reference names, given its lead-in text.
+fn params_ref<'a>(script: &str, params: &'a Map<String, Value>, prefix: &str) -> Option<&'a Value> {
+    params.get(params_name(script, prefix)?)
 }
 
 /// The dotted `ctx.` path that immediately precedes `marker`.
@@ -12240,21 +12359,14 @@ impl ParamsPattern {
         matches!(
             self,
             Self::AddUniqueRow
-                | Self::BitFlags
-                | Self::FiletimeFieldList
                 | Self::FirstContainedMember
                 | Self::FrameworkPreference
-                | Self::IndexedLookup
                 | Self::KeyedMessageTable
                 | Self::LookupColumns
                 | Self::LookupMerge(..)
-                | Self::Replace
                 | Self::ReversibleLookup
                 | Self::RowColumns(..)
                 | Self::Scale
-                | Self::SentinelRemoval
-                | Self::SysmonQueryResults
-                | Self::ValueMaps
         )
     }
 }

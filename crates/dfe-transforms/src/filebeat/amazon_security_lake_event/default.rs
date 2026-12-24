@@ -2457,7 +2457,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "c3b64eca13a8362b1f0f127745e462d16a10f1b719ff5322630423046299d6d8",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"Literal":{"Remove":{"path":"ocsf.actor.process.parent_process.parent_process"}}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Remove":{"path":"ocsf.actor.process.parent_process.parent_process"}}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -8150,7 +8150,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "382d1cdbfce492a3b6f6284d62aa0774f922d5cadde6b3e212b650704ee3b044",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"Literal":{"Remove":{"path":"ocsf.process.parent_process.parent_process"}}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Remove":{"path":"ocsf.process.parent_process.parent_process"}}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())
@@ -18998,7 +18998,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "96c350ec2f317e9bd2f86732ad562aedfc3c12ed75a85610d5669a32cd2f6efc",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"Literal":{"Remove":{"path":"ocsf.logon_process.parent_process.parent_process"}}}],"whole":false}}]}"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Remove":{"path":"ocsf.logon_process.parent_process.parent_process"}}}],"whole":false},"fallback":null}}]}"#
                 ),
             )?;
             Ok(())

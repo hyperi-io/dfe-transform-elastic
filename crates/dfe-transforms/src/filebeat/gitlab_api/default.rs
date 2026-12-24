@@ -95,8 +95,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "38c9da11091b50235dc39e7213bb45d5902f6e8bd58309d44775c8aafb0ed0a4",
-                        r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"gitlab.api.duration_s","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.duration","value":{"Scaled":{"path":"gitlab.api.duration_s","factor":1000000,"divide":false}}}}}],"alt":[]}}],"whole":true}}]}"#,
-                        r#"if (ctx.gitlab?.api?.duration_s != null) {\n  ctx.event.duration = ctx.gitlab.api.duration_s * 1000000;\n}"#
+                        r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"gitlab.api.duration_s","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"event.duration","value":{"Scaled":{"path":"gitlab.api.duration_s","factor":1000000,"divide":false}}}}}],"alt":[]}}],"whole":true},"fallback":null}}]}"#
                     ),
                 )?;
                 Ok(())

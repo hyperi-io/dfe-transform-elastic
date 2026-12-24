@@ -165,8 +165,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "c58261190e7db016017a1ea69d0da2cd59a8da4babdce0d11a5e77e256ca0c04",
-                r#"{"params":"FiletimeFieldList","known":[]}"#,
-                r#"def convertToUnix(def longValue) {\n    if (longValue > 0x0100000000000000L) {\n        return (longValue / 10000) - 11644473600000L;\n    }\n    return longValue;\n}\n\nfor (def field : params.values) {\n    def fieldValue = ctx.crowdstrike.event[field];\n    if (fieldValue != null) {\n        if (fieldValue instanceof long) {\n             ctx.crowdstrike.event[field] = convertToUnix(fieldValue);\n        } else if (fieldValue instanceof String) {\n            if (!fieldValue.contains('.')) {\n               def timestamp = Long.parseLong(fieldValue);\n                ctx.crowdstrike.event[field] = convertToUnix(timestamp);\n            }\n        }\n    } \n}\n"#
+                r#"{"params":{"FiletimeFieldList":{"container":"crowdstrike.event","list":"values"}},"known":[]}"#
             ),
             cached_params!(
                 "{\"values\":[\"StartTime\",\"EndTime\",\"ContextTimeStamp\",\"EndTimestamp\",\"IncidentEndTime\",\"IncidentStartTime\",\"ItemPostedTimestamp\",\"MatchedTimestamp\",\"MostRecentActivityTimeStamp\",\"PrecedingActivityTimeStamp\",\"StartTimestamp\",\"UTCTimestamp\"]}"
@@ -302,7 +301,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "4d5e726c166b9f1ae413a9de41a08b352a8634d6bc8f343ac02a3fd272461d22",
-                r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
+                r#"{"params":{"SentinelRemoval":{"path":"crowdstrike.event","list":"values","sweep":null}},"known":["SentinelRemovalLiteral"]}"#,
                 r#"ctx.crowdstrike.event.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));\n"#
             ),
             cached_params!("{\"values\":[null,\"\",\"-\",\"N/A\",\"NA\",0]}"),
@@ -320,7 +319,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e7ebc76b6f2734d8ca6c1db80094223f259537990b405dab051aedd40ddf88ba",
-                r#"{"params":"SentinelRemoval","known":["SentinelRemovalLiteral"]}"#,
+                r#"{"params":{"SentinelRemoval":{"path":"crowdstrike.metadata","list":"values","sweep":null}},"known":["SentinelRemovalLiteral"]}"#,
                 r#"ctx.crowdstrike.metadata.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));\n"#
             ),
             cached_params!("{\"values\":[null,\"\",\"-\",\"N/A\",\"NA\"]}"),

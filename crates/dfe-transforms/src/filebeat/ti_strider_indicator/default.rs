@@ -53,8 +53,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "0eeee68e45ee2e49ddd5421917bb81b67dab004c769c3385063b087f5fee1da4",
-                    r#"{"params":null,"known":[{"GuardedCopy":{"statements":[{"If":{"test":[[{"Compare":{"path":"ti_strider.indicator.is_new","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"ti_strider.indicator.is_new","value":{"Test":[[{"Compare":{"path":"ti_strider.indicator.is_new","wanted":{"Value":1},"negated":false,"lowered":false}}]]}}}}],"alt":[]}}],"whole":true}}]}"#,
-                    r#"if (ctx.ti_strider?.indicator?.is_new != null) {\n  ctx.ti_strider.indicator.is_new = (ctx.ti_strider.indicator.is_new == 1);\n}\n"#
+                    r#"{"params":null,"known":[{"GuardedCopy":{"literals":{"statements":[{"If":{"test":[[{"Compare":{"path":"ti_strider.indicator.is_new","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"ti_strider.indicator.is_new","value":{"Test":[[{"Compare":{"path":"ti_strider.indicator.is_new","wanted":{"Value":1},"negated":false,"lowered":false}}]]}}}}],"alt":[]}}],"whole":true},"fallback":null}}]}"#
                 ),
             )?;
 
