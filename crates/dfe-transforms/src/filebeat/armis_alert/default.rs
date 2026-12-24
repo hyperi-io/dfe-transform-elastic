@@ -400,8 +400,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "8517413bb6373a8f26083e655975174350c334c1b4b706bfb6a3c24f4b409ff2",
-                            r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                            r#"String severity = ctx.armis.alert.severity;\nif (severity.equalsIgnoreCase(\"low\")) {\n  ctx.event.severity = 21;\n} else if (severity.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (severity.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (severity.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                            r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"armis.alert.severity","arms":[{"literals":["low"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                         ),
                     )?;
                     Ok(())

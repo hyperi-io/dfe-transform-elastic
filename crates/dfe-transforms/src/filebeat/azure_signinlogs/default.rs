@@ -291,8 +291,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "ac2cf3f38b7b574df5735ef61263b6c8afcfaf5c675630fc6a3d784442996515",
-                    r#"{"params":null,"known":["JoinOptional"]}"#,
-                    r#"String reason = ctx?.azure?.signinlogs?.properties?.status?.failure_reason; String details = ctx?.azure?.signinlogs?.properties?.status?.additional_details; if (reason != null && details != null) { ctx['message'] = reason + ' (' + details + ')'; } else if (reason != null) { ctx['message'] = reason; } else if (details != null) { ctx['message'] = details; }"#
+                    r#"{"params":null,"known":[{"JoinOptional":{"first":"azure.signinlogs.properties.status.failure_reason","second":"azure.signinlogs.properties.status.additional_details","target":"message","joined":["First",{"Literal":" ("},"Second",{"Literal":")"}]}}]}"#
                 ),
             )?;
 

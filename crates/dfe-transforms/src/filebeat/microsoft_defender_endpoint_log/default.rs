@@ -115,8 +115,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "317639caec782aaa7dee7b247f4a774c18129edb43965a00bb22c867c962344b",
-                        r#"{"params":{"SentinelRemoval":{"path":"json","list":"values","sweep":null}},"known":["SentinelRemovalLiteral"]}"#,
-                        r#"if (!ctx.json.empty) {\n  ctx.json.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));\n}\n"#
+                        r#"{"params":{"SentinelRemoval":{"path":"json","list":"values","sweep":null}},"known":[{"SentinelRemovalLiteral":null}]}"#
                     ),
                     cached_params!("{\"values\":[null,\"\",\"-\",\"N/A\"]}"),
                 )?;
@@ -239,8 +238,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "82f5bf626aa0625c08c50c5d9153d4353b54f27f086b000087d50df55354bd12",
-                            r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                            r#"ctx.event = ctx.event ?: [:];\nString risk_score_value = ctx.json.severity;\nif (risk_score_value.equalsIgnoreCase(\"low\") || risk_score_value.equalsIgnoreCase(\"informational\")) {\n  ctx.event.severity = 21;\n} else if (risk_score_value.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (risk_score_value.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (risk_score_value.equalsIgnoreCase(\"critical\")) {\n  ctx.event.severity = 99;\n}"#
+                            r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"json.severity","arms":[{"literals":["low","informational"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                         ),
                     )?;
                     Ok(())

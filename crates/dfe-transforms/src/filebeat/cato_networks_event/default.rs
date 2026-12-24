@@ -1207,8 +1207,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "4014e04cb18de945103ade47c5611f222ec4c9bb0b927b0e628c44d4485da440",
-                            r#"{"params":"FirstContainedMember","known":[]}"#,
-                            r#"String os_type = ctx.cato_networks.event.os_type.toLowerCase();\nctx.host = ctx.host ?: [:];\nctx.host.os = ctx.host.os ?: [:];\nfor (String os: params.os_type) {\n  if (os_type.contains(os)) {\n    ctx.host.os.put('type', os);\n    return;\n  }\n}\nif (os_type.contains('centos') || os_type.contains('ubuntu')) {\n  ctx.host.os.put('type', 'linux');\n}\n"#
+                            r#"{"params":{"FirstContainedMember":{"subjects":[["cato_networks.event.os_type",true]],"list":"os_type","target":"host.os.type","tail":[[["centos","ubuntu"],"linux"]]}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

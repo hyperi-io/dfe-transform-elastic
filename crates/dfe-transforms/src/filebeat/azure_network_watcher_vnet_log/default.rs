@@ -322,7 +322,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event,
                 compiled_painless!(
                     "56ee775ebf8a06b2180f32fea3e22e1716f363a41cd89941d5d5f2069dd60c28",
-                    r#"{"params":"FirstContainedMember","known":[]}"#
+                    r#"{"params":{"FirstContainedMember":null},"known":[]}"#
                 ),
             )?;
             Ok(())

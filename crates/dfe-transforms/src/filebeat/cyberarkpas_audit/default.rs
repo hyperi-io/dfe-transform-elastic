@@ -123,8 +123,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "6ce783a25f96f131a2c46b1feb9720af7873cb1892f1f0dd91e2d55097315636",
-                        r#"{"params":{"SentinelRemoval":null},"known":["SentinelRemovalLiteral"]}"#,
-                        r#"ctx.cyberarkpas.audit.entrySet().removeIf(entry -> entry.getValue() == \"\");"#
+                        r#"{"params":{"SentinelRemoval":null},"known":[{"SentinelRemovalLiteral":{"paths":["cyberarkpas.audit"],"sentinels":[""],"drops_null":false,"drops_odd_keys":false,"empty":{"nulls":false,"empty_strings":true,"empty_collections":false}}}]}"#
                     ),
                 )?;
                 if event.has_value("_tmp.json.raw") {

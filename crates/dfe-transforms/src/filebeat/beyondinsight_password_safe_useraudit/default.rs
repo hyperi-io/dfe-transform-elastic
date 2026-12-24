@@ -48,8 +48,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "cdf6f3414d39de10823482d65c476595253e4b07647bf68987629e9d95056eff",
-                    r#"{"params":{"SentinelRemoval":null},"known":["SentinelRemovalLiteral"]}"#,
-                    r#"ctx.beyondinsight_password_safe.useraudit.entrySet().removeIf(entry ->\n  entry.getValue() == null ||\n  (entry.getValue() instanceof String && entry.getValue().isEmpty())\n);\n"#
+                    r#"{"params":{"SentinelRemoval":null},"known":[{"SentinelRemovalLiteral":{"paths":["beyondinsight_password_safe.useraudit"],"sentinels":[],"drops_null":false,"drops_odd_keys":false,"empty":{"nulls":true,"empty_strings":true,"empty_collections":false}}}]}"#
                 ),
             )?;
 

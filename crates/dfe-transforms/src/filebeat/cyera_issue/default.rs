@@ -654,8 +654,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "f701f9cd084feaad6d9b7f00b42e40a2950b67f5c2a6519ace6082a12637a00a",
-                        r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                        r#"ctx.event = ctx.event ?: [:];\nString severity_in_text = ctx.cyera.issue.severity;\nif (severity_in_text.equalsIgnoreCase(\"Low\")) {\n  ctx.event.severity = 21;\n} else if (severity_in_text.equalsIgnoreCase(\"Medium\")) {\n  ctx.event.severity = 47;\n} else if (severity_in_text.equalsIgnoreCase(\"High\")) {\n  ctx.event.severity = 73;\n} else if (severity_in_text.equalsIgnoreCase(\"Critical\")) {\n  ctx.event.severity = 99;\n}"#
+                        r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"cyera.issue.severity","arms":[{"literals":["low"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                     ),
                 )?;
             }

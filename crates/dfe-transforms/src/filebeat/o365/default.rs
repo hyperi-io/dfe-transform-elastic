@@ -608,8 +608,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "58d84a7a6731d833ac1909d91bcddce5c9bea82ee182271a87dd5bcee4ac2008",
-            r#"{"params":null,"known":["SplitTrimCollect"]}"#,
-            r#"void splitTrimAdd(Set acc, String str) {\n    if (str != null && str != '') {\n        String[] parts = str.splitOnToken(';');\n        for (int i = 0; i < parts.length; i++) {\n            acc.add(parts[i].trim());\n        }\n    }\n}\ndef addressSet = new HashSet(ctx.email?.to?.address ?: []);\nsplitTrimAdd(addressSet, ctx.o365audit?.Parameters?.ForwardAsAttachmentTo); splitTrimAdd(addressSet, ctx.o365audit?.Parameters?.ForwardTo); splitTrimAdd(addressSet, ctx.o365audit?.Parameters?.RedirectTo);\nif (!addressSet.isEmpty()) {\n  ctx.email = ctx.email ?: [:];\n  ctx.email.to = ctx.email.to ?: [:];\n  ctx.email.to.address = addressSet.asList();\n}\n"#
+            r#"{"params":null,"known":[{"SplitTrimCollect":{"separator":";","seed":"email.to.address","target":"email.to.address","fields":["o365audit.Parameters.ForwardAsAttachmentTo","o365audit.Parameters.ForwardTo","o365audit.Parameters.RedirectTo"]}}]}"#
         ),
     )?;
 

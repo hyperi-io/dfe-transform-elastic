@@ -1,0 +1,42 @@
+# Project:   dfe-transform-elastic
+# File:      .alint.yml
+# Purpose:   hyperi-ci's shipped alint config, with one accepted finding
+#
+# License:   BUSL-1.1
+# Copyright: (c) 2026 HYPERI PTY LIMITED
+#
+# This file replaces the shipped config rather than adding to it, so it repeats the parts this repo uses.
+
+version: 1
+
+extends:
+  - alint://bundled/oss-baseline@v1
+  - alint://bundled/python@v1
+  - alint://bundled/rust@v1
+
+rules:
+  # uap-core's file is an unedited upstream copy, and a comment in it holds one left-to-right mark (U+200E).
+  - id: oss-no-bidi-controls
+    paths:
+      include: ["**/*.md", "**/*.txt", "**/*.toml", "**/*.yml", "**/*.yaml", "**/*.json"]
+      exclude: ["crates/dfe-runtime/data/uap-core/regexes.yaml"]
+
+  # A test fixture can be a byte-exact response body, so its last byte is data.
+  - id: oss-final-newline
+    paths:
+      include: ["**/*.md", "**/*.txt", "**/*.toml", "**/*.yml", "**/*.yaml"]
+      exclude: ["**/fixtures/**", "**/testdata/**"]
+
+  # Crates the Rust 1.100 floor replaces with std.
+  - id: rust-floor-cfg-if
+    kind: toml_path_absent
+    paths: "**/Cargo.toml"
+    path: "$..['cfg-if']"
+    level: warning
+    message: "cfg-if is a dependency: std's cfg_select! (Rust 1.95) replaces it"
+  - id: rust-floor-itoa
+    kind: toml_path_absent
+    paths: "**/Cargo.toml"
+    path: "$..itoa"
+    level: warning
+    message: "itoa is a dependency: core::fmt::NumBuffer with format_into (Rust 1.98) replaces it"

@@ -33,8 +33,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "2faab67f39077cee83c4c744655747c4ae40cc2e709435b645afd0d6c50496aa",
-                    r#"{"params":"FirstContainedMember","known":[{"LabelledKeyRename":{"container":"cef.extensions","suffix":"Label"}}]}"#,
-                    r#"void changeLabelsToKeys(Map input) {\n    List keys = new ArrayList(input.keySet()); // To avoid conflicts\n    for (String key : keys) {\n        if (key.endsWith(\"Label\")) {\n            String valueKey = key.substring(0, key.length() - 5);\n            if (input.containsKey(valueKey) && input.get(valueKey) != null && !input.get(valueKey).toString().isEmpty()) {\n                input.put(input.get(key), input.get(valueKey));\n                input.remove(valueKey);\n                input.remove(key);\n            } else {\n                input.remove(key);\n            }\n        }\n    }\n}\nchangeLabelsToKeys(ctx.cef.extensions);\n"#
+                    r#"{"params":{"FirstContainedMember":null},"known":[{"LabelledKeyRename":{"container":"cef.extensions","suffix":"Label"}}]}"#
                 ),
             )?;
 

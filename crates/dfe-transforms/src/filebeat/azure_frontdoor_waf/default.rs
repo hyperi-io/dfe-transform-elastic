@@ -345,7 +345,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "4cc72b37368e6420efad78b8f8fb881d85bff9811b21b3fac776b18e837efe9f",
-                            r#"{"params":"ReversibleLookup","known":[]}"#
+                            r#"{"params":{"ReversibleLookup":null},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"surname\":\"http://schemas_xmlsoap_org/ws/2005/05/identity/claims/surname\",\"name\":\"http://schemas_xmlsoap_org/ws/2005/05/identity/claims/name\",\"givenname\":\"http://schemas_xmlsoap_org/ws/2005/05/identity/claims/givenname\",\"objectidentifier\":\"http://schemas_microsoft_com/identity/claims/objectidentifier\",\"tenantid\":\"http://schemas_microsoft_com/identity/claims/tenantid\"}"

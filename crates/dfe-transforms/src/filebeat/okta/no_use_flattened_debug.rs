@@ -501,8 +501,7 @@ impl Transform for NoUseFlattenedDebug {
                     event,
                     compiled_painless!(
                         "3d6b8535a233ffaa40ffeb52baeaaa6d0053893ba235198481626a228e959c93",
-                        r#"{"params":null,"known":["JoinOptional"]}"#,
-                        r#"String underscore(String s) {\n  return /[ -]/.matcher(s).replaceAll('_');\n}\ndef renameKeys(Map src) {\n  def dst = new HashMap();\n  for (def entry: src.entrySet()) {\n    def key = entry.getKey();\n    def value = entry.getValue();\n    if (value instanceof Map) {\n      dst[underscore(key)] = renameKeys(value);\n    } else if (value instanceof List) {\n      for (int i = 0; i < value.length; i++) {\n        if (value[i] instanceof Map) {\n          value[i] = renameKeys(value[i]);\n        }\n      }\n      dst[underscore(key)] = value;\n    } else {\n      dst[underscore(key)] = value;\n    }\n  }\n  return dst;\n}\nctx.okta.debug_context.debug_data = renameKeys(ctx.okta.debug_context.debug_data)\n"#
+                        r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                     ),
                 )?;
             }

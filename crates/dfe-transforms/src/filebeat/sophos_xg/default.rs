@@ -501,8 +501,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event,
         compiled_painless!(
             "b0d96cef2c3a53d6576a15d645ddfe31320d8adc28fdbda41caec72ccca1a002",
-            r#"{"params":{"SentinelRemoval":{"path":"sophos.xg","list":"values","sweep":null}},"known":["SentinelRemovalLiteral"]}"#,
-            r#"ctx.sophos?.xg.entrySet().removeIf(entry -> params.values.contains(entry.getValue()));"#
+            r#"{"params":{"SentinelRemoval":{"path":"sophos.xg","list":"values","sweep":null}},"known":[{"SentinelRemovalLiteral":null}]}"#
         ),
         cached_params!("{\"values\":[\"\",\"-\",\"N/A\"]}"),
     )?;

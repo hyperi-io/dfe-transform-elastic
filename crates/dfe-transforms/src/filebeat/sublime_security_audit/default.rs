@@ -920,7 +920,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "97b190dba1e498e83bfa24ce6702e83ff90c93afb2021e8cfca24234136b4258",
-                            r#"{"params":null,"known":["JoinOptional"]}"#
+                            r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                         ),
                         cached_params!(
                             "{\"email_resources\":[\"message\",\"message_group\",\"email_bomb\"],\"iam_resources\":[\"user\",\"rbac\",\"api_key\",\"external_api_credential\",\"api_key_max_duration_set\",\"api_key_max_duration_cleared\",\"generate_password_reset\"],\"configuration_resources\":[\"rules\",\"list\",\"global_exclusion\",\"auth_settings\",\"org\",\"org_settings\",\"child_org\",\"descendant_org\",\"mailbox\",\"message_source\",\"abuse_mailbox\",\"quarantine_digest\",\"ip_allowlist\",\"trusted_sender_ips\",\"folder_routing\",\"github_app\",\"vendor\",\"logo_image\",\"create_child_organization\",\"dlp_toggled\",\"graymail_user_preference_changed\",\"auto_confirm_discovered_vendors_toggled\",\"synchronous_processing_monitoring_toggled\",\"dlp_alerts_webhook_deleted\",\"dlp_alerts_webhook_upserted\",\"inline_alerts_webhook_deleted\",\"inline_alerts_webhook_upserted\",\"inline_processing_toggled\",\"inline_signing_key_created\",\"inline_signing_key_deleted\",\"inline_signed_headers_retrieved\",\"inline_probe_injected\"],\"configuration_types\":[\"link_clicks.exceptions_updated\"]}"

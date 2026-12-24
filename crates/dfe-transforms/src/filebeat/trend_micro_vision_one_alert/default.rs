@@ -2394,7 +2394,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "d60d35ac2a0e7913dc5ea001d2d462b6b5e884cd3857d91584fb143af41e4d22",
-                            r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#
+                            r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"trend_micro_vision_one.alert.severity","arms":[{"literals":["low"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["critical"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                         ),
                     )?;
                     Ok(())

@@ -62,7 +62,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "20f909e105ccd81059eaf32797e146f533ba06a5db97c877ba9607b5b0dfcb18",
-                        r#"{"params":null,"known":["SentinelRemovalLiteral"]}"#
+                        r#"{"params":null,"known":[{"SentinelRemovalLiteral":{"paths":["json"],"sentinels":[],"drops_null":false,"drops_odd_keys":false,"empty":{"nulls":true,"empty_strings":false,"empty_collections":false}}}]}"#
                     ),
                 )?;
             }

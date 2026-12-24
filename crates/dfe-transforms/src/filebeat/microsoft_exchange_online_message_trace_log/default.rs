@@ -477,8 +477,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "b907613780f43c3038ce3eaaa3675b1b7985ee515e2d89a755b6887b8166afcb",
-                        r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                        r#"if (!(ctx._conf.local_domains instanceof List)) {ctx._conf.local_domains = [ctx._conf.local_domains]}\ndef destination_internal = 0;\ndef source_internal = 0;\nfor (local_domain in ctx._conf.local_domains) {\n  if (ctx.destination?.domain instanceof String && ctx.destination.domain.equalsIgnoreCase(local_domain)){\n    destination_internal = 1;\n  }\n  if (ctx.source?.domain instanceof String && ctx.source.domain.equalsIgnoreCase(local_domain)){\n    source_internal = 1;\n  }\n}\nif (source_internal == 1 && destination_internal == 1){ctx.email.direction = \"internal\";}\nelse if (source_internal == 0 && destination_internal == 0){ctx.email.direction = \"external\";}\nelse if (source_internal == 1 && destination_internal == 0){ctx.email.direction = \"outbound\";}\nelse if (source_internal == 0 && destination_internal == 1){ctx.email.direction = \"inbound\";}\nelse {ctx.email.direction = \"unknown\";}\n"#
+                        r#"{"params":null,"known":[{"CaseInsensitiveLadder":null}]}"#
                     ),
                 )?;
             }

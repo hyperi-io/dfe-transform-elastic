@@ -243,13 +243,13 @@ pub(crate) enum ParamsPattern {
     SentinelRemoval(Option<Box<SentinelRemoval>>),
     FiletimeFieldList(Option<Box<FiletimeFieldList>>),
     BitFlags(Option<Box<BitFlags>>),
-    FirstContainedMember,
+    FirstContainedMember(Option<Box<FirstContainedMember>>),
     RenameKeys(Box<RenameKeys>),
     ValueMaps {
         /// The script folds the value to lower case before the lookup.
         folded: bool,
     },
-    RowColumns(Program),
+    RowColumns(Option<Box<RowColumns>>),
     RowColumnAppends(Box<RowColumnAppends>),
     InstructionRows(Box<InstructionRows>),
     /// A row overwrites the field it was looked up by, fans several more
@@ -263,8 +263,8 @@ pub(crate) enum ParamsPattern {
         source: String,
     },
     KeyedRowAppends(Box<KeyedRowAppends>),
-    KeyedMessageTable,
-    ReversibleLookup,
+    KeyedMessageTable(Option<Box<KeyedMessageTable>>),
+    ReversibleLookup(Option<Box<ReversibleLookup>>),
     /// The flag names a field's own characters spell, read off the params keys
     /// as a substring test rather than a lookup.
     ContainsFlags(Box<ContainsFlags>),
@@ -290,8 +290,8 @@ pub(crate) enum ParamsPattern {
     IndexedLookup(Option<Box<IndexedLookup>>),
     Scale,
     Replace(Option<Box<MarkerReplace>>),
-    AddUniqueRow,
-    FrameworkPreference,
+    AddUniqueRow(Option<Box<AddUniqueRow>>),
+    FrameworkPreference(Vec<FrameworkSource>),
     RowOrDefaults(Box<RowOrDefaults>),
     /// Literal arms answering the keys a params table does not carry, then the
     /// table.
@@ -650,7 +650,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: the first member of a params list the subject contains.
     if normalised.contains("for (String ") && normalised.contains(".put(") {
-        return Some(ParamsPattern::FirstContainedMember);
+        return Some(ParamsPattern::FirstContainedMember(
+            parse_first_contained_member(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the same lookup, but keeping the KEY where the table has no
@@ -728,14 +730,16 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     if (normalised.contains("params.get(ctx.") || normalised.contains("params.get((ctx."))
         && normalised.contains(").get('")
     {
-        return Some(ParamsPattern::RowColumns(Program::parse(row_columns_tail(
-            normalised,
-        ))));
+        return Some(ParamsPattern::RowColumns(
+            parse_row_columns(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: fan a parsed key/value message out through a params table.
     if normalised.contains("appendOrCreate(") && normalised.contains("params.get(entry.getKey())") {
-        return Some(ParamsPattern::KeyedMessageTable);
+        return Some(ParamsPattern::KeyedMessageTable(
+            parse_keyed_message_table(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: the security pipeline's msobjs message-table decode, keyed on
@@ -859,7 +863,9 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
     // Pattern: map a field through a params table in whichever direction it
     // was written -- name to number, or a number already there back to a name.
     if normalised.contains("params.entrySet()") && normalised.contains("entry.getKey()") {
-        return Some(ParamsPattern::ReversibleLookup);
+        return Some(ParamsPattern::ReversibleLookup(
+            parse_reversible_lookup(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: look a field up in a static table and merge the row into ctx.
@@ -1023,12 +1029,16 @@ fn params_pattern_tail(normalised: &str) -> Option<ParamsPattern> {
 
     // Pattern: union a table row's list columns into the ECS arrays.
     if normalised.contains("addUnique(") && normalised.contains("params[ctx.") {
-        return Some(ParamsPattern::AddUniqueRow);
+        return Some(ParamsPattern::AddUniqueRow(
+            parse_add_unique_row(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: pick one framework name from the prefixes of several ID lists.
     if normalised.contains("new HashSet()") && normalised.contains("params.framework_preference") {
-        return Some(ParamsPattern::FrameworkPreference);
+        return Some(ParamsPattern::FrameworkPreference(
+            parse_framework_preference(normalised),
+        ));
     }
 
     params_pattern_rest(normalised)
@@ -2410,9 +2420,9 @@ pub(crate) fn run_params_pattern(
         ParamsPattern::BitFlags(pattern) => pattern
             .as_deref()
             .is_some_and(|pattern| run_bit_flags(event, pattern, params)),
-        ParamsPattern::FirstContainedMember => {
-            try_first_contained_member(event, normalised, params)
-        }
+        ParamsPattern::FirstContainedMember(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_first_contained_member(event, pattern, params)),
         ParamsPattern::RenameKeys(pattern) => run_rename_keys(event, pattern, params),
         ParamsPattern::SelectRenameKeys(pattern) => run_select_rename_keys(event, pattern, params),
         ParamsPattern::FieldTables(pattern) => {
@@ -2423,15 +2433,21 @@ pub(crate) fn run_params_pattern(
             run_configured_date_format(event, pattern, params)
         }
         ParamsPattern::ValueMaps { folded } => run_value_maps(event, *folded, params),
-        ParamsPattern::RowColumns(literals) => try_row_columns(event, normalised, params, literals),
+        ParamsPattern::RowColumns(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_row_columns(event, pattern, params)),
         ParamsPattern::RowColumnAppends(pattern) => run_row_column_appends(event, pattern, params),
         ParamsPattern::InstructionRows(pattern) => run_instruction_rows(event, pattern, params),
         ParamsPattern::KeyedActionRow { table, source } => {
             run_keyed_action_row(event, table, source, params)
         }
         ParamsPattern::KeyedRowAppends(pattern) => run_keyed_row_appends(event, pattern, params),
-        ParamsPattern::KeyedMessageTable => try_keyed_message_table(event, normalised, params),
-        ParamsPattern::ReversibleLookup => try_reversible_lookup(event, normalised, params),
+        ParamsPattern::KeyedMessageTable(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_keyed_message_table(event, pattern, params)),
+        ParamsPattern::ReversibleLookup(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_reversible_lookup(event, pattern, params)),
         ParamsPattern::ContainsFlags(pattern) => run_contains_flags(event, pattern, params),
         ParamsPattern::LookupMerge(literals) => {
             try_lookup_merge(event, normalised, params, literals)
@@ -2484,8 +2500,12 @@ pub(crate) fn run_params_pattern(
         ParamsPattern::Replace(pattern) => pattern
             .as_deref()
             .is_some_and(|pattern| run_marker_replace(event, pattern, params)),
-        ParamsPattern::AddUniqueRow => try_add_unique_row(event, normalised, params),
-        ParamsPattern::FrameworkPreference => try_framework_preference(event, normalised, params),
+        ParamsPattern::AddUniqueRow(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_add_unique_row(event, pattern, params)),
+        ParamsPattern::FrameworkPreference(sources) => {
+            run_framework_preference(event, sources, params)
+        }
         ParamsPattern::RowOrDefaults(pattern) => run_row_or_defaults(event, pattern, params),
         ParamsPattern::ArmedTable(pattern) => {
             crate::named_arms::armed_table(event, pattern, params)
@@ -5980,56 +6000,73 @@ fn try_sysmon_query_results(event: &mut Event, params: &Map<String, Value>) -> b
 /// too. Every name, prefix and list member is read out of the script and its
 /// params rather than transcribed, so the vendor extending any of them is picked
 /// up by regenerating.
-fn try_framework_preference(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FrameworkSource {
+    /// The id or name list one loop walks.
+    path: String,
+    /// Each prefix, and the params entry naming its framework.
+    prefixes: Vec<(String, String)>,
+    /// Each params list, and the params entry naming its members' framework.
+    lists: Vec<(String, String)>,
+}
+
+/// Read each loop's list and the rules in its body.
+fn parse_framework_preference(script: &str) -> Vec<FrameworkSource> {
+    loop_blocks(script)
+        .into_iter()
+        .filter_map(|(var, block)| {
+            Some(FrameworkSource {
+                path: crate::common::ctx_path_bound_to(script, &var)?,
+                prefixes: prefix_rules(block),
+                lists: membership_rules(block),
+            })
+        })
+        .collect()
+}
+
+/// Collect the names each list's members earn, then write the preferred one.
+fn run_framework_preference(
+    event: &mut Event,
+    sources: &[FrameworkSource],
+    params: &Map<String, Value>,
+) -> bool {
     let Some(Value::Array(preference)) = params.get("framework_preference") else {
         return false;
     };
 
-    let mut found: Vec<Value> = Vec::new();
-    for (var, block) in loop_blocks(script) {
-        let Some(path) = crate::common::ctx_path_bound_to(script, &var) else {
-            continue;
-        };
-        for member in string_members(event, &path) {
-            for (prefix, key) in prefix_rules(block) {
-                if member.starts_with(&prefix)
-                    && let Some(name) = params.get(&key)
-                    && !found.contains(name)
+    let mut found: Vec<&Value> = Vec::new();
+    for source in sources {
+        for member in string_members(event, &source.path) {
+            let lowered = Value::String(member.to_lowercase());
+            let by_prefix = source
+                .prefixes
+                .iter()
+                .filter(|(prefix, _)| member.starts_with(prefix));
+            let by_list = source.lists.iter().filter(|(list, _)| {
+                matches!(params.get(list), Some(Value::Array(names)) if names.contains(&lowered))
+            });
+            for (_, key) in by_prefix.chain(by_list) {
+                if let Some(name) = params.get(key)
+                    && !found.contains(&name)
                 {
-                    found.push(name.clone());
-                }
-            }
-            for (list_key, key) in membership_rules(block) {
-                let Some(Value::Array(list)) = params.get(&list_key) else {
-                    continue;
-                };
-                let lowered = Value::String(member.to_lowercase());
-                if list.contains(&lowered)
-                    && let Some(name) = params.get(&key)
-                    && !found.contains(name)
-                {
-                    found.push(name.clone());
+                    found.push(name);
                 }
             }
         }
     }
 
-    if found.is_empty() {
-        return true;
-    }
-    let chosen = if found.len() == 1 {
-        found[0].clone()
-    } else {
-        // The preference list decides; a framework absent from it falls back to
-        // whichever was collected first, which is what the script's final line
-        // does with an unordered set.
-        preference
+    // The preference list decides; a framework absent from it falls back to
+    // whichever was collected first, which is what the script's final line
+    // does with an unordered set.
+    let chosen = match found.as_slice() {
+        [] => return true,
+        [only] => *only,
+        [first, ..] => preference
             .iter()
             .find(|wanted| found.contains(wanted))
-            .unwrap_or(&found[0])
-            .clone()
+            .unwrap_or(*first),
     };
-    let _ = event.set("threat.framework", chosen);
+    let _ = event.set("threat.framework", chosen.clone());
     true
 }
 
@@ -6129,6 +6166,21 @@ fn string_members(event: &Event, path: &str) -> Vec<String> {
 /// package that maps a vendor event name onto ECS categorisation, so the table
 /// is the params block and a vendor adding an event type is picked up by
 /// regenerating rather than by editing Rust.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct AddUniqueRow {
+    subject: String,
+    /// Each path, and the row's column united into it.
+    columns: Vec<(String, String)>,
+}
+
+/// Read the subject and each column the script adds.
+fn parse_add_unique_row(script: &str) -> Option<AddUniqueRow> {
+    let subject = ctx_path_between(script, "params[ctx.", "]")?;
+    let columns = add_unique_bindings(script);
+    (!columns.is_empty()).then_some(AddUniqueRow { subject, columns })
+}
+
+/// Unite the row's columns into the event's.
 ///
 /// `addUnique` is a set union, and the ECS arrays it writes are compared as
 /// sets -- `tests/compare-policy.yaml` names both -- so the Java `HashSet`
@@ -6137,28 +6189,23 @@ fn string_members(event: &Event, path: &str) -> Vec<String> {
 /// A subject with no row throws in Painless, and the sub-pipeline's `on_failure`
 /// turns that into `event.kind: pipeline_error`. Nothing here models the throw,
 /// so an unknown event type leaves the event as it was.
-fn try_add_unique_row(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
-    let Some(subject) = ctx_path_between(script, "params[ctx.", "]") else {
-        return false;
-    };
-    let bindings = add_unique_bindings(script);
-    if bindings.is_empty() {
-        return false;
-    }
-
-    let Some(key) = event.get_as_string(&subject) else {
+fn run_add_unique_row(
+    event: &mut Event,
+    pattern: &AddUniqueRow,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(Value::Object(row)) = event
+        .get_as_string(&pattern.subject)
+        .and_then(|key| params.get(&key))
+    else {
         return true;
     };
-    let Some(Value::Object(row)) = params.get(&key) else {
-        return true;
-    };
-    let row = row.clone();
 
-    for (target, column) in bindings {
-        let Some(Value::Array(additions)) = row.get(&column) else {
+    for (target, column) in &pattern.columns {
+        let Some(Value::Array(additions)) = row.get(column) else {
             continue;
         };
-        let mut merged = match event.get(&target) {
+        let mut merged = match event.get(target) {
             Some(Value::Array(existing)) => existing.clone(),
             Some(other) => vec![other.clone()],
             None => Vec::new(),
@@ -6168,7 +6215,7 @@ fn try_add_unique_row(event: &mut Event, script: &str, params: &Map<String, Valu
                 merged.push(addition.clone());
             }
         }
-        let _ = event.set(&target, Value::Array(merged));
+        let _ = event.set(target, Value::Array(merged));
     }
     true
 }
@@ -7417,59 +7464,77 @@ fn member_lookup(
 /// contains `linux` is Linux, a vulnerability id that contains `CVE` is a CVE.
 /// The list is the params, and a trailing block of literal `contains` tests
 /// catches what the list misses.
-fn try_first_contained_member(
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FirstContainedMember {
+    /// The fields offered as the subject, and whether each folds DOWN rather
+    /// than up. The first one the event carries is the subject.
+    subjects: Vec<(String, bool)>,
+    /// The params list.
+    list: String,
+    target: String,
+    /// The tail's literals and what each group of them writes.
+    tail: Vec<(Vec<String>, String)>,
+}
+
+/// Read the subjects, the list, the target and the tail of literal tests.
+fn parse_first_contained_member(script: &str) -> Option<FirstContainedMember> {
+    // The tail: `if (x.contains('centos') || ...) { ctx.a.put('b', 'linux'); }`
+    let tail = script
+        .split("if (")
+        .skip(1)
+        .filter_map(|block| {
+            // `) {` ends the header; the first `)` alone sits inside `contains(`.
+            let (guard, body) = block.split_once(") {")?;
+            let literals: Vec<String> = guard
+                .split("||")
+                .filter_map(|term| quoted_after(term, ".contains("))
+                .collect();
+            (!literals.is_empty()).then_some((literals, quoted_after(body, ", ")?))
+        })
+        .collect();
+    Some(FirstContainedMember {
+        subjects: subjects_of_bindings(script),
+        list: params_name(script, "params.")?.to_owned(),
+        target: put_target(script)?,
+        tail,
+    })
+}
+
+/// Write the first member the subject contains, or what the tail names.
+fn run_first_contained_member(
     event: &mut Event,
-    script: &str,
+    pattern: &FirstContainedMember,
     params: &Map<String, Value>,
 ) -> bool {
-    let Some((text, folded)) = subjects_of_bindings(script)
-        .into_iter()
-        .find_map(|(subject, folded)| Some((event.get_as_string(&subject)?, folded)))
-    else {
+    let Some(text) = pattern.subjects.iter().find_map(|(subject, folded)| {
+        let text = event.get_as_string(subject)?;
+        Some(if *folded {
+            text.to_lowercase()
+        } else {
+            text.to_uppercase()
+        })
+    }) else {
         return false;
     };
-    let text = if folded {
-        text.to_lowercase()
-    } else {
-        text.to_uppercase()
-    };
-
-    let Some(members) = params_ref(script, params, "params.").and_then(Value::as_array) else {
-        return false;
-    };
-    let Some(target) = put_target(script) else {
+    let Some(Value::Array(members)) = params.get(&pattern.list) else {
         return false;
     };
 
-    for member in members {
-        let Some(member) = member.as_str() else {
-            continue;
-        };
-        if text.contains(member) {
-            let _ = event.set(&target, member);
-            return true;
-        }
-    }
-
-    // The tail: `if (x.contains('centos') || ...) { ctx.a.put('b', 'linux'); }`
-    // Its subject is the same local, already folded, so the literals are
+    // The tail's subject is the same local, already folded, so its literals are
     // tested against the text in hand rather than re-read from the event.
-    for block in script.split("if (").skip(1) {
-        // `) {` ends the header; the first `)` alone sits inside `contains(`.
-        let Some((guard, body)) = block.split_once(") {") else {
-            continue;
-        };
-        if !guard.contains(".contains(") {
-            continue;
-        }
-        let matched = guard
-            .split("||")
-            .filter_map(|term| quoted_after(term, ".contains("))
-            .any(|literal| text.contains(&literal));
-        if matched && let Some(literal) = quoted_after(body, ", ") {
-            let _ = event.set(&target, literal);
-            break;
-        }
+    let written = members
+        .iter()
+        .filter_map(Value::as_str)
+        .find(|member| text.contains(member))
+        .or_else(|| {
+            pattern
+                .tail
+                .iter()
+                .find(|(literals, _)| literals.iter().any(|literal| text.contains(literal)))
+                .map(|(_, written)| written.as_str())
+        });
+    if let Some(written) = written {
+        let _ = event.set(&pattern.target, written);
     }
     true
 }
@@ -8458,36 +8523,50 @@ fn run_value_maps(event: &mut Event, folded: bool, params: &Map<String, Value>) 
 /// guarded statements then adds `allowed` or `denied` and rewrites the outcome
 /// into an ECS one. It is `cisco_ftd`'s remaining 398 corpus events, and the
 /// same pattern appears wherever a package maps an action onto categorisation.
-fn try_row_columns(
-    event: &mut Event,
-    script: &str,
-    params: &Map<String, Value>,
-    literals: &Program,
-) -> bool {
-    let Some(key_path) = row_key_path(script) else {
-        return false;
-    };
-    let Some(key) = event.get_as_string(&key_path) else {
-        return true;
-    };
-    let Some(row) = params.get(&key).and_then(Value::as_object).cloned() else {
-        // Every one of these scripts returns early on a key it has no row for.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct RowColumns {
+    /// The field the row is keyed by.
+    key: String,
+    /// Each path written, and the row's column it takes.
+    columns: Vec<(String, String)>,
+    tail: Program,
+    /// The fields the script removes once the row is written.
+    removes: Vec<String>,
+}
+
+/// Read the key, the columns, the tail and the removals.
+fn parse_row_columns(script: &str) -> Option<RowColumns> {
+    let columns = ctx_writes(script)
+        .into_iter()
+        .filter(|(_, rhs)| rhs.contains("params.get("))
+        .filter_map(|(path, rhs)| {
+            let (column, _) = rhs.rsplit_once(".get('")?.1.split_once('\'')?;
+            Some((path, column.to_owned()))
+        })
+        .collect();
+    Some(RowColumns {
+        key: row_key_path(script)?,
+        columns,
+        tail: Program::parse(row_columns_tail(script)),
+        removes: parse_removes(script),
+    })
+}
+
+/// Write the row's columns, declining where it holds none of them.
+fn run_row_columns(event: &mut Event, pattern: &RowColumns, params: &Map<String, Value>) -> bool {
+    // Every one of these scripts returns early on a key it has no row for.
+    let Some(row) = event
+        .get_as_string(&pattern.key)
+        .and_then(|key| params.get(&key))
+        .and_then(Value::as_object)
+    else {
         return true;
     };
 
     let mut wrote = false;
-    for (path, rhs) in ctx_writes(script) {
-        if !rhs.contains("params.get(") {
-            continue;
-        }
-        let Some(column) = rhs
-            .rsplit_once(".get('")
-            .and_then(|(_, s)| s.split_once('\''))
-        else {
-            continue;
-        };
-        if let Some(value) = row.get(column.0) {
-            let _ = event.set(&path, value.clone());
+    for (path, column) in &pattern.columns {
+        if let Some(value) = row.get(column) {
+            let _ = event.set(path, value.clone());
             wrote = true;
         }
     }
@@ -8495,10 +8574,10 @@ fn try_row_columns(
         return false;
     }
 
-    literals.run(event);
+    pattern.tail.run(event);
     // A script that drops the field it keyed by leaves it behind otherwise.
-    for removed in parse_removes(script) {
-        event.remove(&removed);
+    for removed in &pattern.removes {
+        event.remove(removed);
     }
     true
 }
@@ -10880,13 +10959,13 @@ fn resolve_rhs(event: &Event, value: &Rhs) -> Option<Value> {
             factor,
             divide,
         } => event.get(path).and_then(|value| {
-            // A whole number keeps integer arithmetic, exactly as Painless
-            // does for `long * long`.
+            // A whole number keeps integer arithmetic, and a result past `i64`
+            // wraps, exactly as Painless does for `long * long`.
             if let Some(whole) = value.as_i64() {
                 return Some(Value::from(if *divide {
-                    whole / factor
+                    whole.wrapping_div(*factor)
                 } else {
-                    whole * factor
+                    whole.wrapping_mul(*factor)
                 }));
             }
             // A FRACTIONAL source widens to a double before multiplying.
@@ -11033,39 +11112,58 @@ pub(crate) fn literal_value(text: &str) -> Option<Value> {
 ///
 /// This one script is the whole security-event family -- connection, file,
 /// malware, intrusion and DNS -- 398 of `cisco_ftd`'s 432 corpus events.
-fn try_keyed_message_table(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct KeyedMessageTable {
+    source: String,
+    /// The targets the script lists, which land under `listed_path` where every
+    /// other one lands under `other_path`.
+    listed: Vec<String>,
+    listed_path: String,
+    other_path: String,
+    /// The message id the vote fills in.
+    decided: Option<String>,
+}
+
+/// Read the source map, the listed targets and both destinations.
+fn parse_keyed_message_table(script: &str) -> Option<KeyedMessageTable> {
     let script = expand_locals(script);
-    let Some(source) = ctx_path_before(&script, ".entrySet()") else {
-        return false;
-    };
-    let Some(message) = event.get(&source).and_then(Value::as_object).cloned() else {
-        // The processor's `if` guards the map being absent, so nothing to read
-        // means the path came out wrong rather than the event being quiet.
-        return false;
-    };
+    let source = ctx_path_before(&script, ".entrySet()")?;
 
     // Which of the two maps a row lands in is decided by a list written into
     // the script, and each map's destination by the local it was assigned to.
     let writes = ctx_writes(&script);
-    let Some(list_local) = identifier_before(&script, ".contains(param.target)") else {
-        return false;
-    };
-    let listed = script_string_list(&script, &list_local);
-    let Some(listed_local) = local_indexed_by(&script, "contains(param.target)){") else {
-        return false;
-    };
-    let Some(other_local) = local_indexed_by(&script, "else{") else {
-        return false;
-    };
+    let list_local = identifier_before(&script, ".contains(param.target)")?;
     let destination = |local: &str| {
         writes
             .iter()
             .find(|(_, rhs)| rhs == local)
             .map(|(path, _)| path.clone())
     };
-    let (Some(listed_path), Some(other_path)) =
-        (destination(&listed_local), destination(&other_local))
+    Some(KeyedMessageTable {
+        listed: script_string_list(&script, &list_local),
+        listed_path: destination(&local_indexed_by(&script, "contains(param.target)){")?)?,
+        other_path: destination(&local_indexed_by(&script, "else{")?)?,
+        decided: writes
+            .iter()
+            .find(|(_, rhs)| rhs.ends_with("getKey()"))
+            .map(|(path, _)| path.clone()),
+        source,
+    })
+}
+
+/// Fan the message out, then vote on its id where the header had none.
+fn run_keyed_message_table(
+    event: &mut Event,
+    pattern: &KeyedMessageTable,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(message) = event
+        .get(&pattern.source)
+        .and_then(Value::as_object)
+        .cloned()
     else {
+        // The processor's `if` guards the map being absent, so nothing to read
+        // means the path came out wrong rather than the event being quiet.
         return false;
     };
 
@@ -11104,18 +11202,18 @@ fn try_keyed_message_table(event: &mut Event, script: &str, params: &Map<String,
         let Some(target) = row.get("target").and_then(Value::as_str) else {
             continue;
         };
-        if listed.iter().any(|name| name == target) {
+        if pattern.listed.iter().any(|name| name == target) {
             listed_map.insert(target.to_string(), value.clone());
         } else {
             other_map.insert(target.to_string(), value.clone());
         }
     }
 
-    let _ = event.set(&listed_path, Value::Object(listed_map));
-    let _ = event.set(&other_path, Value::Object(other_map));
+    let _ = event.set(&pattern.listed_path, Value::Object(listed_map));
+    let _ = event.set(&pattern.other_path, Value::Object(other_map));
 
     // The header's own id wins where there was one; the vote is the fallback.
-    let Some((decided, _)) = writes.iter().find(|(_, rhs)| rhs.ends_with("getKey()")) else {
+    let Some(decided) = &pattern.decided else {
         return true;
     };
     if event
@@ -11367,57 +11465,70 @@ fn run_contains_flags(
 /// Everything is read out of the script -- which field, which two destinations,
 /// and the table itself -- so the vendor renaming or extending any of them is
 /// picked up by regenerating rather than by editing this.
-fn try_reversible_lookup(event: &mut Event, script: &str, params: &Map<String, Value>) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ReversibleLookup {
+    source: String,
+    /// Where the value of a key the table lists goes.
+    forward: String,
+    /// The writes made when the field holds a VALUE of the table instead, each
+    /// with whether it takes what the field held rather than the key found.
+    reverse: Vec<(String, bool)>,
+}
+
+/// Read the field and both destinations.
+fn parse_reversible_lookup(script: &str) -> Option<ReversibleLookup> {
     let script = expand_locals(script);
-    let Some(source) = ctx_path_between(&script, "params[ctx.", "]") else {
-        return false;
-    };
-    let Some(forward_local) = local_bound_to(&script, "params[") else {
-        return false;
-    };
+    let source = ctx_path_between(&script, "params[ctx.", "]")?;
+    let forward_local = local_bound_to(&script, "params[")?;
     let writes = ctx_writes(&script);
+    let (forward, _) = writes.iter().find(|(_, rhs)| *rhs == forward_local)?;
 
-    let Some(forward_target) = writes
+    let echo = format!("ctx.{source}");
+    let reverse = writes
         .iter()
-        .find(|(_, rhs)| *rhs == forward_local)
-        .map(|(path, _)| path.clone())
-    else {
-        return false;
-    };
+        .filter_map(|(path, rhs)| {
+            let echoed = *rhs == echo;
+            // The only other local in play is the reverse lookup's result.
+            let found = *rhs != forward_local
+                && !rhs.is_empty()
+                && rhs.chars().all(|c| c.is_alphanumeric() || c == '_');
+            (echoed || found).then(|| (path.clone(), echoed))
+        })
+        .collect();
+    Some(ReversibleLookup {
+        forward: forward.clone(),
+        source,
+        reverse,
+    })
+}
 
-    let Some(key) = event.get_as_string(&source) else {
+/// Look the field up by key, then by value.
+fn run_reversible_lookup(
+    event: &mut Event,
+    pattern: &ReversibleLookup,
+    params: &Map<String, Value>,
+) -> bool {
+    let Some(key) = event.get_as_string(&pattern.source) else {
         // The processor's own `if` guards the field being absent, so reaching
         // here with nothing to read means the path came out wrong.
         return false;
     };
 
     if let Some(value) = params.get(&key) {
-        let _ = event.set(&forward_target, value.clone());
+        let _ = event.set(&pattern.forward, value.clone());
         return true;
     }
 
     // The reverse table is built by value, so the field already holds a number
-    // and the name has to be put back. Both destinations come from the script:
-    // the one assigned the field itself, and the one assigned the lookup.
-    let Some(name) = params
+    // and the name has to be put back.
+    let Some((name, _)) = params
         .iter()
         .find(|(_, value)| scalar_text(value).as_deref() == Some(key.as_str()))
-        .map(|(name, _)| name.clone())
     else {
         return true;
     };
-    let echo = format!("ctx.{source}");
-    for (path, rhs) in &writes {
-        if *rhs == echo {
-            // What the field already held, moved across untouched.
-            let _ = event.set(path, key.clone());
-        } else if *rhs != forward_local
-            && !rhs.is_empty()
-            && rhs.chars().all(|c| c.is_alphanumeric() || c == '_')
-        {
-            // The only other local in play is the reverse lookup's result.
-            let _ = event.set(path, name.clone());
-        }
+    for (path, echoed) in &pattern.reverse {
+        let _ = event.set(path, if *echoed { key.as_str() } else { name.as_str() });
     }
     true
 }
@@ -12358,15 +12469,7 @@ impl ParamsPattern {
     pub(crate) fn reads_text(&self) -> bool {
         matches!(
             self,
-            Self::AddUniqueRow
-                | Self::FirstContainedMember
-                | Self::FrameworkPreference
-                | Self::KeyedMessageTable
-                | Self::LookupColumns
-                | Self::LookupMerge(..)
-                | Self::ReversibleLookup
-                | Self::RowColumns(..)
-                | Self::Scale
+            Self::LookupColumns | Self::LookupMerge(..) | Self::Scale
         )
     }
 }

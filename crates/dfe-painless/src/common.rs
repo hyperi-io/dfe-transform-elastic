@@ -10618,56 +10618,75 @@ fn try_related_from_dns_answers(event: &mut Event) -> bool {
 /// opening `serviceAccount:` is a service, one holding `@` is a user, one
 /// holding `/instances` is a host, and the rest fall to a catch-all. The
 /// ladders, the tests and the destinations all come off the script.
-///
-/// One pass per `if (ctx.<path> instanceof List)` block, so the actor list
-/// and the target list are read separately with their own ladders.
-fn try_classify_members(event: &mut Event, script: &str) -> bool {
-    let mut classified = false;
-    for (at, _) in script.match_indices("instanceof List") {
-        // The list is named just before the test; the ladder is the braced
-        // body just after the `) {` that closes it.
-        let Some(source) = painless_path(&script[..at]) else {
-            continue;
-        };
-        let Some(after) = script[at..].split_once(") {").map(|(_, tail)| tail) else {
-            continue;
-        };
-        let Some((body, _)) = crate::params::balanced(&format!("{{{after}"), '{', '}')
-            .map(|(body, rest)| (body.to_string(), rest.to_string()))
-        else {
-            continue;
-        };
-        let Some(Value::Array(members)) = event.get(&source).cloned() else {
-            continue;
-        };
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ClassifiedList {
+    source: String,
+    /// Each arm's test, `||` of `&&`, and the path its block names.
+    arms: Vec<(Vec<Vec<MemberTerm>>, Option<String>)>,
+    /// The trailing `else`'s path.
+    otherwise: Option<String>,
+}
 
+/// Read one ladder per `if (ctx.<path> instanceof List)` block, so the actor
+/// list and the target list keep their own.
+fn parse_classify_members(script: &str) -> Vec<ClassifiedList> {
+    script
+        .match_indices("instanceof List")
+        .filter_map(|(at, _)| {
+            // The list is named just before the test; the ladder is the braced
+            // body just after the `) {` that closes it.
+            let source = painless_path(&script[..at])?;
+            let (_, after) = script[at..].split_once(") {")?;
+            let braced = format!("{{{after}");
+            let (ladder, _) = crate::params::balanced(&braced, '{', '}')?;
+            Some(ClassifiedList {
+                source,
+                arms: ladder
+                    .split("if (")
+                    .skip(1)
+                    .filter_map(|arm| arm.split_once(") {"))
+                    .map(|(test, tail)| (member_test(test), destination(tail)))
+                    .collect(),
+                // The trailing `else { addNestedValue(ctx, "entity.id", actor); }`.
+                otherwise: ladder
+                    .rsplit_once("else {")
+                    .and_then(|(_, last)| destination(last)),
+            })
+        })
+        .collect()
+}
+
+impl ClassifiedList {
+    /// The destination the first holding arm names.
+    fn classify(&self, member: &str) -> Option<&str> {
+        self.arms
+            .iter()
+            .find(|(test, _)| {
+                test.iter()
+                    .any(|terms| terms.iter().all(|term| term.holds(member)))
+            })
+            .map_or(&self.otherwise, |(_, target)| target)
+            .as_deref()
+    }
+}
+
+/// Append each member to the path its ladder names.
+fn run_classify_members(event: &mut Event, lists: &[ClassifiedList]) -> bool {
+    let mut classified = false;
+    for list in lists {
+        let Some(Value::Array(members)) = event.get(&list.source).cloned() else {
+            continue;
+        };
         for member in &members {
-            let Some(text) = member.as_str() else {
-                continue;
-            };
-            if let Some(target) = classify(&body, text) {
-                let _ = event.append_unique(&target, Value::from(text));
+            if let Some(text) = member.as_str()
+                && let Some(target) = list.classify(text)
+            {
+                let _ = event.append_unique(target, Value::from(text));
                 classified = true;
             }
         }
     }
     classified
-}
-
-/// The destination the first holding arm of a ladder names.
-fn classify(ladder: &str, member: &str) -> Option<String> {
-    for arm in ladder.split("if (").skip(1) {
-        let Some((test, tail)) = arm.split_once(") {") else {
-            continue;
-        };
-        if !string_predicate(test, member) {
-            continue;
-        }
-        return destination(tail);
-    }
-    // The trailing `else { addNestedValue(ctx, "entity.id", actor); }`.
-    let (_, last) = ladder.rsplit_once("else {")?;
-    destination(last)
 }
 
 /// The path an arm's own block names, bounded by that block's braces so a
@@ -10679,36 +10698,50 @@ fn destination(tail: &str) -> Option<String> {
     quoted_first(arguments)
 }
 
-/// One arm's test, evaluated against the member rather than the event.
+/// One arm's test, over the member rather than the event.
 ///
 /// The grammar is what these ladders use: `||`, `&&`, `!`, `startsWith` and
 /// `contains`, each over a quoted literal.
-fn string_predicate(test: &str, member: &str) -> bool {
-    test.split("||").any(|conjunction| {
-        conjunction
-            .split("&&")
-            .all(|term| string_term(term.trim(), member))
-    })
+fn member_test(test: &str) -> Vec<Vec<MemberTerm>> {
+    test.split("||")
+        .map(|conjunction| conjunction.split("&&").map(MemberTerm::parse).collect())
+        .collect()
 }
 
-fn string_term(term: &str, member: &str) -> bool {
-    // A grouping paren is not part of the term, and there may be several.
-    let term = term.trim().trim_start_matches('(').trim();
-    if let Some(inner) = term.strip_prefix('!') {
-        return !string_term(inner, member);
+/// One string test a ladder asks of a member.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+enum MemberTerm {
+    Not(Box<MemberTerm>),
+    StartsWith(String),
+    Contains(String),
+    /// A term outside the grammar, which no member meets.
+    Never,
+}
+
+impl MemberTerm {
+    fn parse(term: &str) -> Self {
+        // A grouping paren is not part of the term, and there may be several.
+        let term = term.trim().trim_start_matches('(').trim();
+        if let Some(inner) = term.strip_prefix('!') {
+            return Self::Not(Box::new(Self::parse(inner)));
+        }
+        let Some((call, argument)) = term.split_once('(') else {
+            return Self::Never;
+        };
+        match quoted_first(argument) {
+            Some(wanted) if call.ends_with(".startsWith") => Self::StartsWith(wanted),
+            Some(wanted) if call.ends_with(".contains") => Self::Contains(wanted),
+            _ => Self::Never,
+        }
     }
-    let Some((call, argument)) = term.split_once('(') else {
-        return false;
-    };
-    let Some(wanted) = quoted_first(argument) else {
-        return false;
-    };
-    if call.ends_with(".startsWith") {
-        member.starts_with(&wanted)
-    } else if call.ends_with(".contains") {
-        member.contains(&wanted)
-    } else {
-        false
+
+    fn holds(&self, member: &str) -> bool {
+        match self {
+            Self::Not(inner) => !inner.holds(member),
+            Self::StartsWith(wanted) => member.starts_with(wanted),
+            Self::Contains(wanted) => member.contains(wanted),
+            Self::Never => false,
+        }
     }
 }
 
@@ -10718,56 +10751,88 @@ fn string_term(term: &str, member: &str) -> bool {
 /// `additionalEventData` twice: once as Java's `toString` under
 /// `aws.cloudtrail.<name>`, and once whole under `aws.cloudtrail.flattened
 /// .<name>` when the deployment asked to keep the duplicate.
-///
-/// Two scripts run back to back and both come through here. The first only
-/// decides the flag, which is a plain read of `_conf.retain`; the second does
-/// the copying, and the pairs it copies are read off its own text.
-fn try_flattened_duplicates(event: &mut Event, script: &str) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) enum FlattenedDuplicates {
+    /// The first of two scripts run back to back, which only decides the flag
+    /// from a plain read of `_conf.retain`.
+    Decide,
+    /// The second, which does the copying.
+    Copy(Vec<FlattenedCopy>),
+}
+
+/// One object rendered into `target`, and where the whole copy goes.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct FlattenedCopy {
+    source: String,
+    target: String,
+    flattened: Option<String>,
+}
+
+/// Tell the two scripts apart, and read the pairs the second one copies.
+fn parse_flattened_duplicates(script: &str) -> FlattenedDuplicates {
     // `ctx._conf.keep_flattened_duplicates = ctx._conf.retain == null || ...`
     if script.contains("keep_flattened_duplicates = ") {
-        let retain = event.get_str("_conf.retain").map(str::to_string);
-        let keep = retain.is_none_or(|value| {
-            ["all", "flattened", "minimal"]
-                .iter()
-                .any(|wanted| value.contains(wanted))
-        });
-        let _ = event.set("_conf.keep_flattened_duplicates", keep);
-        return true;
+        return FlattenedDuplicates::Decide;
     }
 
-    let keep = event.get("_conf.keep_flattened_duplicates") == Some(&Value::Bool(true));
     // Only the chunks a `.toString();` FOLLOWS are assignments; `split` hands
     // back a final chunk with no separator after it, and reading that one as
     // an assignment wrote the rendered copy over the flattened one.
     let chunks: Vec<&str> = script.split(".toString();").collect();
-    for statement in chunks.iter().rev().skip(1).rev() {
-        let Some((assignment, source_expression)) = statement.rsplit_once(" = ") else {
-            continue;
-        };
-        let (Some(target), Some(source)) =
-            (painless_path(assignment), painless_path(source_expression))
-        else {
-            continue;
-        };
-        let Some(value) = event.get(&source).cloned() else {
+    let copies = chunks[..chunks.len() - 1]
+        .iter()
+        .filter_map(|statement| {
+            let (assignment, source_expression) = statement.rsplit_once(" = ")?;
+            let target = painless_path(assignment)?;
+            Some(FlattenedCopy {
+                source: painless_path(source_expression)?,
+                flattened: target
+                    .rsplit_once('.')
+                    .map(|(prefix, name)| format!("{prefix}.flattened.{name}")),
+                target,
+            })
+        })
+        .collect();
+    FlattenedDuplicates::Copy(copies)
+}
+
+/// Decide the flag, or render each object and keep the whole one where it is set.
+fn run_flattened_duplicates(event: &mut Event, pattern: &FlattenedDuplicates) -> bool {
+    let copies = match pattern {
+        FlattenedDuplicates::Copy(copies) => copies,
+        FlattenedDuplicates::Decide => {
+            let keep = event.get_str("_conf.retain").is_none_or(|value| {
+                ["all", "flattened", "minimal"]
+                    .iter()
+                    .any(|wanted| value.contains(wanted))
+            });
+            let _ = event.set("_conf.keep_flattened_duplicates", keep);
+            return true;
+        }
+    };
+
+    let keep = event.get("_conf.keep_flattened_duplicates") == Some(&Value::Bool(true));
+    for copy in copies {
+        let Some(value) = event.get(&copy.source).cloned() else {
             continue;
         };
 
         // Rendered at the path it was pruned at: an empty-value prune that
         // crossed a bucket-table boundary left the map iterating through the
         // table it was BUILT with, which reorders the members.
-        let rendered = crate::helpers::java_to_string_sized(&value, &mut source.clone(), &|at| {
-            event.map_capacity(at)
-        });
+        let rendered =
+            crate::helpers::java_to_string_sized(&value, &mut copy.source.clone(), &|at| {
+                event.map_capacity(at)
+            });
         // Elasticsearch's keyword ceiling. Over it the rendered copy is kept
         // and the flattened one is not.
         let short_enough = rendered.len() < 32766;
-        let _ = event.set(&target, rendered);
-        if keep && short_enough {
-            let Some((prefix, name)) = target.rsplit_once('.') else {
-                continue;
-            };
-            let _ = event.set(&format!("{prefix}.flattened.{name}"), value);
+        let _ = event.set(&copy.target, rendered);
+        if keep
+            && short_enough
+            && let Some(flattened) = &copy.flattened
+        {
+            let _ = event.set(flattened, value);
         }
     }
     true
@@ -12012,27 +12077,32 @@ fn run_duration_to_nanos(event: &mut Event, field: &str) -> bool {
 /// lists in the script, and how it is written by the helper it calls -- a host
 /// or user name is set only if absent, a network name is appended to a list.
 /// All of it is read from the script rather than transcribed.
-fn try_parallel_dispatch(event: &mut Event, script: &str) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ParallelDispatch {
+    kinds: String,
+    values: String,
+    rules: Vec<DispatchRule>,
+}
+
+/// The kinds one helper handles, and where it writes.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct DispatchRule {
+    kinds: Vec<String>,
+    target: String,
+    /// Appended to a list rather than set where absent.
+    appends: bool,
+}
+
+/// Read both lists and each rule, a literal list of kinds and its helper.
+fn parse_parallel_dispatch(script: &str) -> Option<ParallelDispatch> {
     let helpers = helper_targets(script);
     if helpers.is_empty() {
-        return false;
+        return None;
     }
-    let Some((variable, kinds_path, body)) = dispatch_loop(script) else {
-        return false;
-    };
-    let Some(values_path) = crate::params::ctx_path_between(&body, "(ctx, ctx.", "[i]") else {
-        return false;
-    };
+    let (variable, kinds, body) = dispatch_loop(script)?;
+    let values = crate::params::ctx_path_between(&body, "(ctx, ctx.", "[i]")?;
 
-    let Some(kinds) = event.get(&kinds_path).and_then(Value::as_array).cloned() else {
-        return false;
-    };
-    let Some(values) = event.get(&values_path).and_then(Value::as_array).cloned() else {
-        return false;
-    };
-
-    // Each rule is a literal list of kinds and the helper they are handled by.
-    let mut rules: Vec<(Vec<String>, String)> = Vec::new();
+    let mut rules = Vec::new();
     let mut rest = body.as_str();
     while let Some(at) = rest.find("([") {
         let after = &rest[at + 1..];
@@ -12047,38 +12117,54 @@ fn try_parallel_dispatch(event: &mut Event, script: &str) -> bool {
             break;
         };
         // The call inside the block, not the `.contains(` that opened it.
-        let Some(helper) = block
+        if let Some((target, appends)) = block
             .split_once('(')
-            .map(|(head, _)| head.trim().to_string())
-        else {
-            continue;
-        };
-        rules.push((quoted_members(literals), helper));
+            .and_then(|(head, _)| helpers.get(head.trim()))
+        {
+            rules.push(DispatchRule {
+                kinds: quoted_members(literals),
+                target: target.clone(),
+                appends: *appends,
+            });
+        }
     }
+    Some(ParallelDispatch {
+        kinds,
+        values,
+        rules,
+    })
+}
 
-    for (index, kind) in kinds.iter().enumerate() {
+/// Write each value where its kind's rules send it.
+fn run_parallel_dispatch(event: &mut Event, pattern: &ParallelDispatch) -> bool {
+    let Some(kinds) = event.get(&pattern.kinds).and_then(Value::as_array).cloned() else {
+        return false;
+    };
+    let Some(values) = event
+        .get(&pattern.values)
+        .and_then(Value::as_array)
+        .cloned()
+    else {
+        return false;
+    };
+
+    for (kind, value) in kinds.iter().zip(&values) {
         let Some(kind) = kind.as_str() else { continue };
-        let Some(value) = values.get(index) else {
-            continue;
-        };
-        for (members, helper) in &rules {
-            if !members.iter().any(|m| m == kind) {
+        for rule in &pattern.rules {
+            if !rule.kinds.iter().any(|named| named == kind) {
                 continue;
             }
-            let Some((path, append)) = helpers.get(helper) else {
-                continue;
-            };
-            if *append {
-                let mut items = match event.get(path) {
+            if rule.appends {
+                let mut items = match event.get(&rule.target) {
                     Some(Value::Array(existing)) => existing.clone(),
                     _ => Vec::new(),
                 };
                 if !items.contains(value) {
                     items.push(value.clone());
                 }
-                let _ = event.set(path, Value::Array(items));
-            } else if !event.has_value(path) {
-                let _ = event.set(path, value.clone());
+                let _ = event.set(&rule.target, Value::Array(items));
+            } else if !event.has_value(&rule.target) {
+                let _ = event.set(&rule.target, value.clone());
             }
         }
     }
@@ -13378,34 +13464,48 @@ fn run_version_split(event: &mut Event, pattern: &VersionSplit) -> bool {
 ///
 /// o365's forwarding rules are nearly the whole of what the runtime was still
 /// skipping -- 1,483 of 1,487 scripts, this one pattern.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct SplitTrimCollect {
+    separator: String,
+    /// The list the set starts from.
+    seed: String,
+    target: String,
+    fields: Vec<String>,
+}
+
+/// Read the separator, the seed, the target and every field the helper is given.
+fn parse_split_trim_collect(script: &str) -> Option<SplitTrimCollect> {
+    let (_, rest) = script.split_once(".splitOnToken('")?;
+    let (separator, _) = rest.split_once('\'')?;
+
+    // `def <acc> = new HashSet(ctx.<seed> ?: []);`
+    let (before, after) = script.split_once(" = new HashSet(ctx.")?;
+    let accumulator = before.split_whitespace().next_back()?;
+    let (target, _) = ctx_target_assigned_from(script, ".asList()")?;
+
+    let call = format!("({accumulator}, ctx.");
+    Some(SplitTrimCollect {
+        separator: separator.to_owned(),
+        seed: clean_path(after.split([' ', ')', ';']).next().unwrap_or_default()),
+        target,
+        fields: script
+            .match_indices(&call)
+            .filter_map(|(at, _)| script[at + call.len()..].split_once(')'))
+            .map(|(path, _)| clean_path(path))
+            .collect(),
+    })
+}
+
+/// Collect the parts of every field into the target.
 ///
 /// The list keeps INSERTION order where Elastic's `HashSet` iterates by hash
 /// bucket. That order carries no meaning, so `tests/compare-policy.yaml`
 /// records the field as a set rather than a sequence; reproducing Java's table
 /// layout would be precision nothing can check.
-fn try_split_trim_collect(event: &mut Event, script: &str) -> bool {
-    let Some(separator) = script
-        .split_once(".splitOnToken('")
-        .and_then(|(_, rest)| rest.split_once('\'').map(|(sep, _)| sep))
-    else {
-        return false;
-    };
-
-    // `def <acc> = new HashSet(ctx.<seed> ?: []);`
-    let Some((before, after)) = script.split_once(" = new HashSet(ctx.") else {
-        return false;
-    };
-    let Some(accumulator) = before.split_whitespace().next_back() else {
-        return false;
-    };
-    let seed = clean_path(after.split([' ', ')', ';']).next().unwrap_or_default());
-    let Some((target, _)) = ctx_target_assigned_from(script, ".asList()") else {
-        return false;
-    };
-
+fn run_split_trim_collect(event: &mut Event, pattern: &SplitTrimCollect) -> bool {
     // The set is seeded from whatever the target already holds, so the script
     // adds to a list an earlier processor built rather than replacing it.
-    let mut collected: Vec<String> = match event.get(&seed) {
+    let mut collected: Vec<String> = match event.get(&pattern.seed) {
         Some(Value::Array(items)) => items
             .iter()
             .filter_map(Value::as_str)
@@ -13415,19 +13515,13 @@ fn try_split_trim_collect(event: &mut Event, script: &str) -> bool {
         _ => Vec::new(),
     };
 
-    let call = format!("({accumulator}, ctx.");
-    for (at, _) in script.match_indices(&call) {
-        let rest = &script[at + call.len()..];
-        let Some(end) = rest.find(')') else { continue };
-        let Some(text) = event.get_str(&clean_path(&rest[..end])).map(str::to_owned) else {
-            continue;
-        };
+    for field in &pattern.fields {
         // `if (str != null && str != '')` guards the WHOLE string, never the
         // parts, so `a;;b` really does collect an empty one.
-        if text.is_empty() {
+        let Some(text) = event.get_str(field).filter(|text| !text.is_empty()) else {
             continue;
-        }
-        for part in text.split(separator) {
+        };
+        for part in text.split(&pattern.separator) {
             let part = part.trim();
             if !collected.iter().any(|held| held == part) {
                 collected.push(part.to_string());
@@ -13437,7 +13531,7 @@ fn try_split_trim_collect(event: &mut Event, script: &str) -> bool {
 
     if !collected.is_empty() {
         let _ = event.set(
-            &target,
+            &pattern.target,
             Value::Array(collected.into_iter().map(Value::String).collect()),
         );
     }
@@ -13724,52 +13818,57 @@ pub(crate) fn ctx_path_bound_to(script: &str, name: &str) -> Option<String> {
 /// The two-patterns-one-field ending is the part the plain ladder cannot express,
 /// and `CrowdStrike`'s `network.direction` rides entirely on it -- every rename
 /// of `LocalAddress` and `RemoteAddress` after it is gated on the result.
-fn try_collecting_ladder(event: &mut Event, script: &str) -> bool {
-    let start = match script.find("if (ctx.") {
-        Some(at) => at + "if (ctx.".len(),
-        None => return false,
-    };
-    let Some(end) = script[start..].find("==") else {
-        return false;
-    };
-    let subject = clean_path(script[start..start + end].trim());
-    let Some(target) = collecting_target(script) else {
-        return false;
-    };
-    let Some(value) = event.get_as_string(&subject) else {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct CollectingLadder {
+    subject: String,
+    target: String,
+    /// Each arm's literal and what it writes, `None` where it collects nothing.
+    arms: Vec<(String, Option<Value>)>,
+}
+
+/// Read the subject, the target and what each arm collects.
+fn parse_collecting_ladder(script: &str) -> Option<CollectingLadder> {
+    let (_, tail) = script.split_once("if (ctx.")?;
+    let (subject, _) = tail.split_once("==")?;
+    let target = collecting_target(script)?;
+
+    let arms = script
+        .split("if (")
+        .skip(1)
+        .filter_map(|segment| {
+            let (cond, body) = segment.split_once(") {")?;
+            // Only the arms testing the subject; the size tests at the end are
+            // the same pattern and must not be mistaken for one.
+            let (_, rhs) = cond.split_once("==").filter(|_| cond.contains("ctx."))?;
+            let literal = quoted_first(rhs)?;
+            let mut collected: Vec<Value> = body
+                .split(".add(")
+                .skip(1)
+                .filter_map(quoted_first)
+                .map(Value::String)
+                .collect();
+            let written = if collected.len() > 1 {
+                Some(Value::Array(collected))
+            } else {
+                collected.pop()
+            };
+            Some((literal, written))
+        })
+        .collect();
+    Some(CollectingLadder {
+        subject: clean_path(subject.trim()),
+        target: clean_path(&target),
+        arms,
+    })
+}
+
+/// Write what the first arm naming the subject's value collects.
+fn run_collecting_ladder(event: &mut Event, ladder: &CollectingLadder) -> bool {
+    let Some(value) = event.get_as_string(&ladder.subject) else {
         return true;
     };
-
-    for segment in script.split("if (").skip(1) {
-        let Some((cond, body)) = segment.split_once(") {") else {
-            continue;
-        };
-        // Only the arms testing the subject; the size tests at the end are the
-        // same pattern and must not be mistaken for one.
-        let Some((_, rhs)) = cond.split_once("==") else {
-            continue;
-        };
-        if !cond.contains("ctx.") || quoted_first(rhs).as_deref() != Some(value.as_str()) {
-            continue;
-        }
-
-        let collected: Vec<Value> = body
-            .split(".add(")
-            .skip(1)
-            .filter_map(quoted_first)
-            .map(Value::String)
-            .collect();
-        let target = clean_path(&target);
-        match collected.len() {
-            0 => {}
-            1 => {
-                let _ = event.set(&target, collected[0].clone());
-            }
-            _ => {
-                let _ = event.set(&target, Value::Array(collected));
-            }
-        }
-        return true;
+    if let Some((_, Some(written))) = ladder.arms.iter().find(|(literal, _)| *literal == value) {
+        let _ = event.set(&ladder.target, written.clone());
     }
     true
 }
@@ -13905,42 +14004,54 @@ fn expand_concat(
 /// client and `locip` the firewall, so the pipeline renames them the obvious way
 /// and then swaps the whole objects. `user` stays with the source, because it
 /// describes the person rather than the address.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct SwapSubtrees {
+    first: String,
+    second: String,
+    /// The keys that stay on the first side.
+    kept: Vec<String>,
+}
+
+/// Read both sides and the keys that do not move.
+fn parse_swap_subtrees(script: &str) -> Option<SwapSubtrees> {
+    let (local, first) = local_and_ctx_path(script)?;
+    let second = assigned_from_ctx(script, &first)?;
+    // The third leg is what makes it a swap rather than a copy.
+    script
+        .contains(&format!("ctx.{second} = {local};"))
+        .then(|| SwapSubtrees {
+            kept: kept_keys(script, &local),
+            first,
+            second,
+        })
+}
+
+/// Swap the two sides.
 ///
 /// A side that ends up with nothing is REMOVED rather than written as null:
 /// that is what the captured Elasticsearch output shows for a VPN event
 /// carrying only `remip`.
-fn try_swap_subtrees(event: &mut Event, script: &str) -> bool {
-    let Some((local, first)) = local_and_ctx_path(script) else {
-        return false;
-    };
-    let Some(second) = assigned_from_ctx(script, &first) else {
-        return false;
-    };
-    // The third leg is what makes it a swap rather than a copy.
-    if !script.contains(&format!("ctx.{second} = {local};")) {
-        return false;
-    }
-
-    let was_first = event.get(&first).cloned();
-    let was_second = event.get(&second).cloned();
+fn run_swap_subtrees(event: &mut Event, pattern: &SwapSubtrees) -> bool {
+    let was_first = event.get(&pattern.first).cloned();
+    let was_second = event.get(&pattern.second).cloned();
 
     let mut new_first = was_second.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
     let mut new_second = was_first.unwrap_or(Value::Null);
 
-    for key in kept_keys(script, &local) {
-        let Some(moved) = new_second.get(&key).cloned() else {
+    for key in &pattern.kept {
+        let Some(moved) = new_second.get(key).cloned() else {
             continue;
         };
         if let Some(map) = new_first.as_object_mut() {
             map.insert(key.clone(), moved);
         }
         if let Some(map) = new_second.as_object_mut() {
-            map.shift_remove(&key);
+            map.shift_remove(key);
         }
     }
 
-    write_or_remove(event, &first, new_first);
-    write_or_remove(event, &second, new_second);
+    write_or_remove(event, &pattern.first, new_first);
+    write_or_remove(event, &pattern.second, new_second);
     true
 }
 
@@ -13988,54 +14099,74 @@ fn kept_keys(script: &str, local: &str) -> Vec<String> {
 /// Two things the `==` ladder cannot read: an arm matching several literals,
 /// and a numeric right-hand side. `CrowdStrike`'s `SeverityName` mapping is
 /// both, and severity ladders are written this way across the vendor pipelines.
-///
-/// Only the FIRST matching arm fires, which is what an `else if` chain does.
-fn try_case_insensitive_ladder(event: &mut Event, script: &str) -> bool {
-    let Some(var) = ladder_local(script) else {
-        return false;
-    };
-    let Some(subject) = ctx_path_bound_to(script, var) else {
-        return false;
-    };
-    let passthrough = ladder_passthrough(script, var);
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct CaseInsensitiveLadder {
+    subject: String,
+    arms: Vec<CaseInsensitiveArm>,
+    /// Where the `else` writes the subject unchanged.
+    passthrough: Option<String>,
+}
+
+/// One arm, with its literals in lower case.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct CaseInsensitiveArm {
+    literals: Vec<String>,
+    target: String,
+    value: Value,
+}
+
+/// Read the subject and every arm that assigns a literal to a ctx path.
+fn parse_case_insensitive_ladder(script: &str) -> Option<CaseInsensitiveLadder> {
+    let local = ladder_local(script)?;
+    let subject = ctx_path_bound_to(script, local)?;
+    let arms = script
+        .split("if (")
+        .skip(1)
+        .filter_map(|segment| {
+            let (cond, body) = segment.split_once(") {")?;
+            let literals: Vec<String> = cond
+                .split(".equalsIgnoreCase(")
+                .skip(1)
+                .filter_map(quoted_first)
+                .map(|literal| literal.to_lowercase())
+                .collect();
+            let (lhs, rhs) = body.split(';').next()?.split_once('=')?;
+            let target = lhs.trim().strip_prefix("ctx.")?;
+            let value = painless_literal(rhs.trim())?;
+            (!literals.is_empty()).then(|| CaseInsensitiveArm {
+                literals,
+                target: clean_path(target),
+                value,
+            })
+        })
+        .collect();
+    Some(CaseInsensitiveLadder {
+        subject,
+        arms,
+        passthrough: ladder_passthrough(script, local),
+    })
+}
+
+/// Write the FIRST matching arm, which is what an `else if` chain does, or pass
+/// the subject through where the script's own `else` does.
+fn run_case_insensitive_ladder(event: &mut Event, ladder: &CaseInsensitiveLadder) -> bool {
     // Absent is not a miss: every one of these scripts is gated on the field
     // being a String, so it never runs without one.
-    let Some(held) = event.get_str(&subject) else {
+    let Some(held) = event.get_str(&ladder.subject) else {
         return true;
     };
-    let value = held.to_lowercase();
-    // Only where the script has somewhere to pass it, so the common ladder
-    // keeps its one allocation.
-    let raw = passthrough.is_some().then(|| held.to_string());
-
-    for segment in script.split("if (").skip(1) {
-        let Some((cond, body)) = segment.split_once(") {") else {
-            continue;
-        };
-        let matched = cond
-            .split(".equalsIgnoreCase(")
-            .skip(1)
-            .filter_map(quoted_first)
-            .any(|literal| literal.to_lowercase() == value);
-        if !matched {
-            continue;
-        }
-
-        let Some((lhs, rhs)) = body.split(';').next().and_then(|s| s.split_once('=')) else {
-            continue;
-        };
-        let Some(target) = lhs.trim().strip_prefix("ctx.") else {
-            continue;
-        };
-        let Some(assigned) = painless_literal(rhs.trim()) else {
-            continue;
-        };
-        let _ = event.set(&clean_path(target), assigned);
-        return true;
-    }
-    // No arm matched, and the script's own `else` still writes.
-    if let (Some(target), Some(raw)) = (passthrough, raw) {
-        let _ = event.set(&target, Value::String(raw));
+    let folded = held.to_lowercase();
+    let write = ladder
+        .arms
+        .iter()
+        .find(|arm| arm.literals.contains(&folded))
+        .map(|arm| (&arm.target, arm.value.clone()))
+        .or_else(|| {
+            let target = ladder.passthrough.as_ref()?;
+            Some((target, Value::from(held)))
+        });
+    if let Some((target, value)) = write {
+        let _ = event.set(target, value);
     }
     true
 }
@@ -15247,33 +15378,64 @@ fn quoted_first(text: &str) -> Option<String> {
     Some(text[start + 1..=start + end].to_string())
 }
 
-/// Join two optional fields, falling back to whichever one is present.
-fn try_join_optional(event: &mut Event, script: &str) -> bool {
+/// Two optional fields joined into one, falling back to whichever is present.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct JoinOptional {
+    first: String,
+    second: String,
+    target: String,
+    /// The text written when both are present. `None` is an expression the
+    /// parse cannot read, which declines on that event alone.
+    joined: Option<Vec<JoinPart>>,
+}
+
+/// One piece of a join.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+enum JoinPart {
+    Literal(String),
+    First,
+    Second,
+}
+
+/// Read both fields, the target and the expression that joins them.
+fn parse_join_optional(script: &str) -> Option<JoinOptional> {
     let bindings = string_bindings(script);
     let [(first, first_path), (second, second_path)] = bindings.as_slice() else {
-        return false;
+        return None;
     };
-    let Some(target) = bracket_assignment_target(script) else {
-        return false;
-    };
+    Some(JoinOptional {
+        first: clean_path(first_path),
+        second: clean_path(second_path),
+        target: bracket_assignment_target(script)?,
+        joined: both_present_expression(script).map(|expr| join_parts(&expr, first, second)),
+    })
+}
 
-    let a = event.get_str(&clean_path(first_path)).map(str::to_string);
-    let b = event.get_str(&clean_path(second_path)).map(str::to_string);
-
-    let joined = match (a, b) {
-        (Some(a), Some(b)) => {
-            let Some(expr) = both_present_expression(script) else {
+/// Write the join, or the one field there is.
+fn run_join_optional(event: &mut Event, pattern: &JoinOptional) -> bool {
+    let joined = match (
+        event.get_str(&pattern.first),
+        event.get_str(&pattern.second),
+    ) {
+        (Some(first), Some(second)) => {
+            let Some(parts) = &pattern.joined else {
                 return false;
             };
-            concat_expression(&expr, &[(first.as_str(), &a), (second.as_str(), &b)])
+            parts
+                .iter()
+                .map(|part| match part {
+                    JoinPart::Literal(text) => text.as_str(),
+                    JoinPart::First => first,
+                    JoinPart::Second => second,
+                })
+                .collect()
         }
-        (Some(a), None) => a,
-        (None, Some(b)) => b,
+        (Some(only), None) | (None, Some(only)) => only.to_owned(),
         // Neither present -- the script assigns nothing.
         (None, None) => return true,
     };
 
-    let _ = event.set(&target, json!(joined));
+    let _ = event.set(&pattern.target, Value::String(joined));
     true
 }
 
@@ -15316,22 +15478,28 @@ fn assignment_offset(text: &str) -> Option<usize> {
         .map(|at| at + 1)
 }
 
-/// Evaluate a `a + ' (' + b + ')'` concatenation against the bound variables.
-fn concat_expression(expr: &str, bound: &[(&str, &String)]) -> String {
-    let mut out = String::new();
-    for token in expr.split('+') {
-        let token = token.trim();
-        if let Some(literal) = token
-            .strip_prefix('\'')
-            .and_then(|t| t.strip_suffix('\''))
-            .or_else(|| token.strip_circumfix('"', '"'))
-        {
-            out.push_str(literal);
-        } else if let Some((_, value)) = bound.iter().find(|(name, _)| *name == token) {
-            out.push_str(value);
-        }
-    }
-    out
+/// The parts of an `a + ' (' + b + ')'` concatenation over two locals.
+///
+/// A token that is neither a literal nor one of the locals adds nothing.
+fn join_parts(expr: &str, first: &str, second: &str) -> Vec<JoinPart> {
+    expr.split('+')
+        .filter_map(|token| {
+            let token = token.trim();
+            if let Some(literal) = token
+                .strip_prefix('\'')
+                .and_then(|t| t.strip_suffix('\''))
+                .or_else(|| token.strip_circumfix('"', '"'))
+            {
+                Some(JoinPart::Literal(literal.to_owned()))
+            } else if token == first {
+                Some(JoinPart::First)
+            } else if token == second {
+                Some(JoinPart::Second)
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 /// Where a `{key, value}` fold puts each pair.
@@ -16408,7 +16576,19 @@ fn apply_tail_default(event: &mut Event, script: &str, target: &str) {
 /// the one that spells its sentinels out as literals. Fortinet ORs in a key
 /// test as well -- `pat.matcher(entry.getKey()).find()` over `/\W+/` -- which
 /// drops every key holding a character a vendor never means as a field name.
-fn try_sentinel_removal_literal(event: &mut Event, script: &str) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct SentinelRemovalLiteral {
+    /// Each map the prune is applied to.
+    paths: Vec<String>,
+    sentinels: Vec<String>,
+    drops_null: bool,
+    /// A key with a character outside `\w` goes whatever it holds.
+    drops_odd_keys: bool,
+    empty: EmptyArms,
+}
+
+/// Read the maps and what the predicate calls a sentinel.
+fn parse_sentinel_removal_literal(script: &str) -> Option<SentinelRemovalLiteral> {
     // The map is named inline, bound to a local read from ctx, or handed to a
     // HELPER the script then applies to one path per call.
     let paths = ctx_path_before(script, ".entrySet().removeIf(")
@@ -16419,7 +16599,7 @@ fn try_sentinel_removal_literal(event: &mut Event, script: &str) -> bool {
             |path| vec![clean_path(&path)],
         );
     if paths.is_empty() {
-        return false;
+        return None;
     }
 
     // Two spellings: `entry.getValue() == '<s>'` chains, and the security
@@ -16441,21 +16621,36 @@ fn try_sentinel_removal_literal(event: &mut Event, script: &str) -> bool {
     // `.equals("")` belonging to some other statement cannot widen the prune.
     let empty = EmptyArms::read(remove_if_predicate(script));
 
-    if sentinels.is_empty() && !drops_odd_keys && !drops_null && !empty.any() {
-        return false;
-    }
+    (!sentinels.is_empty() || drops_odd_keys || drops_null || empty.any()).then_some(
+        SentinelRemovalLiteral {
+            paths,
+            sentinels,
+            drops_null,
+            drops_odd_keys,
+            empty,
+        },
+    )
+}
 
-    // ONE LEVEL per path, never a descent: Elasticsearch keeps the empty
-    // strings under `carbonblack.edr.digsig.*` because the prune the vendor
-    // wrote never reaches them.
-    for path in &paths {
+impl SentinelRemovalLiteral {
+    /// Whether the predicate drops this entry.
+    fn drops(&self, key: &str, value: &Value) -> bool {
+        (self.drops_null && value.is_null())
+            || value
+                .as_str()
+                .is_some_and(|text| self.sentinels.iter().any(|sentinel| sentinel == text))
+            || (self.drops_odd_keys && key.chars().any(|c| !c.is_alphanumeric() && c != '_'))
+            || self.empty.drops(value)
+    }
+}
+
+/// Prune ONE LEVEL per path, never a descent: Elasticsearch keeps the empty
+/// strings under `carbonblack.edr.digsig.*` because the prune the vendor wrote
+/// never reaches them.
+fn run_sentinel_removal_literal(event: &mut Event, pattern: &SentinelRemovalLiteral) -> bool {
+    for path in &pattern.paths {
         if let Some(Value::Object(map)) = crate::params::pointer_mut(event, path) {
-            map.retain(|k, v| {
-                let sentinel = (drops_null && v.is_null())
-                    || v.as_str().is_some_and(|s| sentinels.iter().any(|x| x == s));
-                let odd_key = drops_odd_keys && k.chars().any(|c| !c.is_alphanumeric() && c != '_');
-                !sentinel && !odd_key && !empty.drops(v)
-            });
+            map.retain(|key, value| !pattern.drops(key, value));
         }
     }
     true
@@ -23160,8 +23355,8 @@ pub(crate) enum KnownPattern {
         array: String,
         target: String,
     },
-    ClassifyMembers,
-    FlattenedDuplicates,
+    ClassifyMembers(Vec<ClassifiedList>),
+    FlattenedDuplicates(FlattenedDuplicates),
     CollectEntities,
     /// The field holding the answer lines.
     DnsRdataAnswers(Option<String>),
@@ -23181,7 +23376,7 @@ pub(crate) enum KnownPattern {
     ByteSizeFields(Box<crate::byte_size::ByteSizeFields>),
     GuardedRecords(Box<crate::guarded_records::GuardedRecords>),
     ThreatArtifacts(Box<crate::threat_artifacts::ThreatArtifacts>),
-    SplitTrimCollect,
+    SplitTrimCollect(Option<Box<SplitTrimCollect>>),
     SumDirections {
         units: Vec<String>,
         /// The script creates `ctx.network` before writing into it, so an
@@ -23198,11 +23393,11 @@ pub(crate) enum KnownPattern {
     FirstPresentKeyName(Box<FirstPresentKeyName>),
     FloatSecondsToNanos(Box<FloatSecondsToNanos>),
     FlowDuration,
-    ParallelDispatch,
+    ParallelDispatch(Option<Box<ParallelDispatch>>),
     ConcatMessage,
-    SwapSubtrees,
-    CollectingLadder,
-    CaseInsensitiveLadder,
+    SwapSubtrees(Option<Box<SwapSubtrees>>),
+    CollectingLadder(Option<Box<CollectingLadder>>),
+    CaseInsensitiveLadder(Option<Box<CaseInsensitiveLadder>>),
     /// A ladder banding one member of every element of a list.
     MemberLadder(Box<crate::member_ladder::MemberLadder>),
     /// Words collected into `HashSet` accumulators and written out as lists.
@@ -23214,7 +23409,7 @@ pub(crate) enum KnownPattern {
     /// A threat indicator's expiry, dated forward from when it was last seen.
     IndicatorExpiry(Box<crate::indicator_expiry::IndicatorExpiry>),
     EqualityLadder(Ladder),
-    SentinelRemovalLiteral,
+    SentinelRemovalLiteral(Option<Box<SentinelRemovalLiteral>>),
     ListMemberSelect(Box<ListMemberSelect>),
     RowLookupWithFallback(Box<RowLookup>),
     SchemelessUrl,
@@ -23228,7 +23423,7 @@ pub(crate) enum KnownPattern {
     ArrayToIndexedObject(Option<Box<ArrayToIndexedObject>>),
     ListRenameTable(Box<ListRenameTable>),
     KeyValuePairs(Box<KeyValueFold>),
-    JoinOptional,
+    JoinOptional(Option<Box<JoinOptional>>),
     AppendEach(Box<AppendEach>),
     LiteralValueMap(Box<LiteralValueMap>),
     KeysToSnakeCase(Option<String>, SnakeRule),
@@ -24914,13 +25109,17 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: classify each member of a list by string tests on the member.
     if normalised.contains("addNestedValue(") && normalised.contains("instanceof List") {
-        patterns.push(KnownPattern::ClassifyMembers);
+        patterns.push(KnownPattern::ClassifyMembers(parse_classify_members(
+            normalised,
+        )));
         return patterns;
     }
 
     // Pattern: keep a rendered copy of a nested object beside the object.
     if normalised.contains("keep_flattened_duplicates") {
-        patterns.push(KnownPattern::FlattenedDuplicates);
+        patterns.push(KnownPattern::FlattenedDuplicates(
+            parse_flattened_duplicates(normalised),
+        ));
         return patterns;
     }
 
@@ -24974,7 +25173,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // Checked early: the script also spells `.add(` and `.splitOnToken(`, which
     // a later matcher reads as a different pattern entirely.
     if normalised.contains("new HashSet(") && normalised.contains(".asList()") {
-        patterns.push(KnownPattern::SplitTrimCollect);
+        patterns.push(KnownPattern::SplitTrimCollect(
+            parse_split_trim_collect(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -25070,7 +25271,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: two parallel arrays, one naming what the other holds.
     if normalised.contains("(ctx, ctx.") && normalised.contains("[i])") {
-        patterns.push(KnownPattern::ParallelDispatch);
+        patterns.push(KnownPattern::ParallelDispatch(
+            parse_parallel_dispatch(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -25094,7 +25297,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
 
     // Pattern: swap two ctx subtrees, keeping named keys on one side.
     if normalised.contains("def tmp = ctx.") {
-        patterns.push(KnownPattern::SwapSubtrees);
+        patterns.push(KnownPattern::SwapSubtrees(
+            parse_swap_subtrees(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: a list of records folded into a map keyed by one member's VALUE.
@@ -25142,7 +25347,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         && normalised.contains(".size()")
         && normalised.contains("else if (")
     {
-        patterns.push(KnownPattern::CollectingLadder);
+        patterns.push(KnownPattern::CollectingLadder(
+            parse_collecting_ladder(normalised).map(Box::new),
+        ));
     }
 
     // Pattern: a ladder banding one MEMBER of every element of a list. Ahead of
@@ -25161,7 +25368,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     // Tried before the `==` ladder, which cannot read either the multi-literal
     // arms or the numeric right-hand sides.
     if normalised.contains(".equalsIgnoreCase(") && normalised.contains("else if (") {
-        patterns.push(KnownPattern::CaseInsensitiveLadder);
+        patterns.push(KnownPattern::CaseInsensitiveLadder(
+            parse_case_insensitive_ladder(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -25182,7 +25391,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
     if normalised.contains(".entrySet().removeIf(")
         && (normalised.contains("entry.getValue()") || removes_empties_only(normalised))
     {
-        patterns.push(KnownPattern::SentinelRemovalLiteral);
+        patterns.push(KnownPattern::SentinelRemovalLiteral(
+            parse_sentinel_removal_literal(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -25491,7 +25702,9 @@ pub(crate) fn known_patterns(normalised: &str) -> Vec<KnownPattern> {
         && normalised.contains("} else if (")
         && parse_append_each(normalised).is_none()
     {
-        patterns.push(KnownPattern::JoinOptional);
+        patterns.push(KnownPattern::JoinOptional(
+            parse_join_optional(normalised).map(Box::new),
+        ));
         return patterns;
     }
 
@@ -27120,8 +27333,8 @@ pub(crate) fn run_known_pattern(
             }
             true
         }
-        KnownPattern::ClassifyMembers => try_classify_members(event, normalised),
-        KnownPattern::FlattenedDuplicates => try_flattened_duplicates(event, normalised),
+        KnownPattern::ClassifyMembers(lists) => run_classify_members(event, lists),
+        KnownPattern::FlattenedDuplicates(pattern) => run_flattened_duplicates(event, pattern),
         KnownPattern::CollectEntities => try_collect_entities(event, normalised),
         KnownPattern::DnsRdataAnswers(source) => source
             .as_deref()
@@ -27167,7 +27380,9 @@ pub(crate) fn run_known_pattern(
         KnownPattern::ThreatArtifacts(pattern) => {
             crate::threat_artifacts::run_threat_artifacts(event, pattern)
         }
-        KnownPattern::SplitTrimCollect => try_split_trim_collect(event, normalised),
+        KnownPattern::SplitTrimCollect(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_split_trim_collect(event, pattern)),
         KnownPattern::SumDirections {
             units,
             creates_parent,
@@ -27190,11 +27405,19 @@ pub(crate) fn run_known_pattern(
         KnownPattern::DedupeMapValues(pattern) => dedupe_map_values(event, pattern),
         KnownPattern::EmailsToRelatedUsers(pattern) => run_emails_to_related_users(event, pattern),
         KnownPattern::FlowDuration => try_flow_duration(event, normalised),
-        KnownPattern::ParallelDispatch => try_parallel_dispatch(event, normalised),
+        KnownPattern::ParallelDispatch(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_parallel_dispatch(event, pattern)),
         KnownPattern::ConcatMessage => try_concat_message(event, normalised),
-        KnownPattern::SwapSubtrees => try_swap_subtrees(event, normalised),
-        KnownPattern::CollectingLadder => try_collecting_ladder(event, normalised),
-        KnownPattern::CaseInsensitiveLadder => try_case_insensitive_ladder(event, normalised),
+        KnownPattern::SwapSubtrees(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_swap_subtrees(event, pattern)),
+        KnownPattern::CollectingLadder(ladder) => ladder
+            .as_deref()
+            .is_some_and(|ladder| run_collecting_ladder(event, ladder)),
+        KnownPattern::CaseInsensitiveLadder(ladder) => ladder
+            .as_deref()
+            .is_some_and(|ladder| run_case_insensitive_ladder(event, ladder)),
         KnownPattern::MemberLadder(pattern) => crate::member_ladder::member_ladder(event, pattern),
         KnownPattern::SetLadder(pattern) => crate::set_ladder::set_ladder(event, pattern),
         KnownPattern::MemberKvFold(pattern) => {
@@ -27207,7 +27430,9 @@ pub(crate) fn run_known_pattern(
             crate::indicator_expiry::indicator_expiry(event, pattern)
         }
         KnownPattern::EqualityLadder(ladder) => try_ladder(event, ladder),
-        KnownPattern::SentinelRemovalLiteral => try_sentinel_removal_literal(event, normalised),
+        KnownPattern::SentinelRemovalLiteral(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_sentinel_removal_literal(event, pattern)),
         KnownPattern::ListMemberSelect(pattern) => run_list_member_select(event, pattern),
         KnownPattern::RowLookupWithFallback(pattern) => {
             try_row_lookup_with_fallback(event, normalised, pattern)
@@ -27224,7 +27449,9 @@ pub(crate) fn run_known_pattern(
             .is_some_and(|pattern| run_array_to_indexed_object(event, pattern)),
         KnownPattern::ListRenameTable(pattern) => run_list_rename_table(event, pattern),
         KnownPattern::KeyValuePairs(pattern) => run_key_value_fold(event, pattern),
-        KnownPattern::JoinOptional => try_join_optional(event, normalised),
+        KnownPattern::JoinOptional(pattern) => pattern
+            .as_deref()
+            .is_some_and(|pattern| run_join_optional(event, pattern)),
         KnownPattern::AppendEach(pattern) => try_append_each(event, pattern),
         KnownPattern::LiteralValueMap(pattern) => literal_value_map(event, pattern),
         KnownPattern::KeysToSnakeCase(field, rule) => {
@@ -27847,19 +28074,10 @@ impl KnownPattern {
     pub(crate) fn reads_text(&self) -> bool {
         matches!(
             self,
-            Self::CaseInsensitiveLadder
-                | Self::ClassifyMembers
-                | Self::CollectEntities
-                | Self::CollectingLadder
+            Self::CollectEntities
                 | Self::ConcatMessage
-                | Self::FlattenedDuplicates
                 | Self::FlowDuration
-                | Self::JoinOptional
-                | Self::ParallelDispatch
                 | Self::RowLookupWithFallback(..)
-                | Self::SentinelRemovalLiteral
-                | Self::SplitTrimCollect
-                | Self::SwapSubtrees
         )
     }
 }

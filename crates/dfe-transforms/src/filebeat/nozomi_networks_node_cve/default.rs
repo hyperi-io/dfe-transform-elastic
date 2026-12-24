@@ -276,8 +276,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "4aecbc0f134cefa3dc8eb91d1c84dea53cf33032587cf0ba977fadab8b616dd8",
-                        r#"{"params":"FirstContainedMember","known":[]}"#,
-                        r#"String vulnerability_id = ctx.vulnerability.id.toUpperCase();\nfor (String enum: params.vulnerability_enumeration) {\n  if (vulnerability_id.contains(enum)) {\n    ctx.vulnerability.put('enumeration', enum);\n    return;\n  }\n}\n"#
+                        r#"{"params":{"FirstContainedMember":{"subjects":[["vulnerability.id",false]],"list":"vulnerability_enumeration","target":"vulnerability.enumeration","tail":[]}},"known":[]}"#
                     ),
                     cached_params!("{\"vulnerability_enumeration\":[\"CVE\",\"TVM\"]}"),
                 )?;
