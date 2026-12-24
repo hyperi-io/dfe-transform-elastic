@@ -5,7 +5,7 @@
 //! `user_agent` processor reads them with too.
 //!
 //! `data/uap-core/regexes.yaml` is uap-core v0.18.0's rule table less one device
-//! rule: commit d668d6c6157db7737edfc0280adc6610c1b88029, Apache-2.0
+//! rule and a left-to-right mark in a comment: commit d668d6c6157db7737edfc0280adc6610c1b88029, Apache-2.0
 //! (`LICENSES/uap-core-Apache-2.0.txt`). Elasticsearch 9.2.2 ships v0.10.0's,
 //! which has no name for clients released since.
 
@@ -13,6 +13,8 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::sync::LazyLock;
 
+use quick_cache::Weighter;
+use quick_cache::sync::Cache;
 use scalo::grippo::ua::{Rules, UaParser, UaScratch};
 use scalo::yaml::{self, Profile};
 
@@ -28,6 +30,46 @@ const OTHER: &str = "Other";
 /// magnitude above the longest real one, and every product token that decides
 /// the answer sits in the first few hundred bytes.
 const UA_MAX_BYTES: usize = 8 * 1024;
+
+/// The longest User-Agent whose answer is kept, so a few long strings can't fill the cache.
+const CACHED_UA_MAX_BYTES: usize = 1024;
+
+/// What the cache may weigh: about 7,000 browser strings, where the compat corpus holds 400 distinct.
+const CACHE_MAX_BYTES: u64 = 4 * 1024 * 1024;
+
+/// What an entry costs beside its text, taken from the resident memory a full cache adds.
+const ENTRY_BYTES: usize = 448;
+
+/// The answers already read, keyed on the whole User-Agent.
+type UaCache = Cache<Box<str>, UserAgentResult, EntryWeight>;
+
+static CACHE: LazyLock<UaCache> = LazyLock::new(new_cache);
+
+fn new_cache() -> UaCache {
+    // The item estimate only sets how many shards the cache is split into.
+    Cache::with_weighter(8 * 1024, CACHE_MAX_BYTES, EntryWeight)
+}
+
+/// An entry weighs the bytes it holds, so one cap bounds both entries and memory.
+#[derive(Clone)]
+struct EntryWeight;
+
+impl Weighter<Box<str>, UserAgentResult> for EntryWeight {
+    fn weight(&self, ua: &Box<str>, read: &UserAgentResult) -> u64 {
+        let text: usize = [
+            &read.name,
+            &read.version,
+            &read.os_name,
+            &read.os_version,
+            &read.device,
+        ]
+        .into_iter()
+        .flatten()
+        .map(String::len)
+        .sum();
+        (ua.len() + text + ENTRY_BYTES) as u64
+    }
+}
 
 /// The parser over [`RULES`], built on the first User-Agent a process reads.
 static PARSER: LazyLock<Option<UaParser>> = LazyLock::new(|| {
@@ -73,6 +115,28 @@ pub fn parse(ua: &str) -> UserAgentResult {
     let Some(parser) = PARSER.as_ref().filter(|_| !ua.is_empty()) else {
         return UserAgentResult::default();
     };
+    cached(&CACHE, ua, |ua| read_with(parser, ua))
+}
+
+/// The answer `cache` holds for `ua`, else what `read` gives, kept if `ua` is short enough.
+fn cached(
+    cache: &UaCache,
+    ua: &str,
+    read: impl FnOnce(&str) -> UserAgentResult,
+) -> UserAgentResult {
+    if ua.len() > CACHED_UA_MAX_BYTES {
+        return read(ua);
+    }
+    if let Some(hit) = cache.get(ua) {
+        return hit;
+    }
+    let result = read(ua);
+    cache.insert(ua.into(), result.clone());
+    result
+}
+
+/// What `parser`'s rules make of `ua`.
+fn read_with(parser: &UaParser, ua: &str) -> UserAgentResult {
     // Cut on a character boundary, so an oversized value is truncated rather
     // than rejected and a real browser at the front is still recognised.
     let ua = &ua[..ua.floor_char_boundary(UA_MAX_BYTES)];
@@ -156,6 +220,11 @@ fn device_type(ua: &str, os: Option<&str>, device: &str) -> &'static str {
 mod tests {
     use super::*;
 
+    /// What the rules give with no cache in the way, as text so two answers compare.
+    fn uncached(ua: &str) -> String {
+        format!("{:?}", read_with(PARSER.as_ref().unwrap(), ua))
+    }
+
     /// The rows are uap-core v0.18.0's own cases, each string one that
     /// `tests/test_ua.yaml`, `tests/test_os.yaml` and `tests/test_device.yaml`
     /// all carry, with the versions joined as Elasticsearch joins them. The
@@ -233,6 +302,8 @@ mod tests {
             );
             assert_eq!(read.device.as_deref(), Some(device), "{ua}");
             assert_eq!(read.device_type(), Some(device_type), "{ua}");
+            assert!(CACHE.get(ua).is_some(), "{ua}");
+            assert_eq!(format!("{:?}", parse(ua)), uncached(ua), "{ua}");
         }
     }
 
@@ -257,6 +328,82 @@ mod tests {
         assert!(read.os_name.is_none());
         assert!(read.device.is_none());
         assert!(read.device_type().is_none());
+        assert!(CACHE.get("").is_none());
+    }
+
+    #[test]
+    fn a_string_seen_before_is_not_read_again() {
+        let cache = new_cache();
+        let mut reads = 0;
+        for _ in 0..2 {
+            let answer = cached(&cache, "curl/7.47.0", |ua| {
+                reads += 1;
+                read_with(PARSER.as_ref().unwrap(), ua)
+            });
+            assert_eq!(answer.name.as_deref(), Some("curl"));
+        }
+        assert_eq!(reads, 1);
+    }
+
+    #[test]
+    fn a_flood_of_distinct_strings_stays_inside_the_cap() {
+        let cache = new_cache();
+        for i in 0..100_000 {
+            let ua = format!("{i:0>CACHED_UA_MAX_BYTES$}");
+            cached(&cache, &ua, |_| UserAgentResult::default());
+        }
+        assert!(cache.weight() <= CACHE_MAX_BYTES, "{}", cache.weight());
+        let key_bytes = cache.len() * CACHED_UA_MAX_BYTES;
+        assert!(key_bytes as u64 <= CACHE_MAX_BYTES, "{key_bytes}");
+        assert!(!cache.is_empty());
+    }
+
+    #[test]
+    fn an_entry_weighs_its_key_its_text_and_its_fixed_cost() {
+        let ua = "curl/7.47.0";
+        let read = read_with(PARSER.as_ref().unwrap(), ua);
+        // "curl", "7.47.0" and "Other".
+        assert_eq!(
+            EntryWeight.weight(&ua.into(), &read),
+            (ua.len() + 15 + ENTRY_BYTES) as u64
+        );
+    }
+
+    #[test]
+    fn a_long_user_agent_reads_right_and_is_not_kept() {
+        let at_limit = format!("curl/7.29.0 {}", "a".repeat(CACHED_UA_MAX_BYTES - 12));
+        let over = format!("{at_limit}a");
+        for ua in [&at_limit, &over] {
+            assert_eq!(parse(ua).name.as_deref(), Some("curl"));
+        }
+        assert!(CACHE.get(at_limit.as_str()).is_some());
+        assert!(CACHE.get(over.as_str()).is_none());
+
+        // The parser cuts at 8 KiB, so what follows changes neither answer.
+        let shared = format!("curl/7.29.0 {}", "a".repeat(UA_MAX_BYTES));
+        for tail in [" Firefox/1.0", " Chrome/2.0"] {
+            let ua = format!("{shared}{tail}");
+            assert_eq!(format!("{:?}", parse(&ua)), uncached(&ua));
+            assert!(CACHE.get(ua.as_str()).is_none());
+        }
+    }
+
+    #[test]
+    fn threads_agree_with_the_rules_on_shared_and_distinct_strings() {
+        std::thread::scope(|scope| {
+            for thread in 0..8 {
+                scope.spawn(move || {
+                    for i in 0..50 {
+                        for ua in [
+                            format!("curl/7.{i}.0"),
+                            format!("curl/8.{i}.0 thread/{thread}"),
+                        ] {
+                            assert_eq!(format!("{:?}", parse(&ua)), uncached(&ua), "{ua}");
+                        }
+                    }
+                });
+            }
+        });
     }
 
     /// The cut lands inside a two-byte character, and the browser ahead of it

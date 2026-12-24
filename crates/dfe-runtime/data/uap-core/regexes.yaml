@@ -1,4 +1,4 @@
-# uap-core v0.18.0, changed: one device rule and its comments removed.
+# uap-core v0.18.0, changed: one device rule and its comments removed, and a left-to-right mark taken out of a comment.
 user_agent_parsers:
   #### SPECIAL CASES TOP ####
 
@@ -4474,7 +4474,7 @@ device_parsers:
 
   #########
   # Tecno
-  # @ref: www.tecno-mobile.com/‎
+  # @ref: www.tecno-mobile.com/
   #########
   - regex: '; {0,2}(TECNO[ _])([^;/]{1,100}?)(?: Build|\) AppleWebKit)'
     device_replacement: '$1$2'
