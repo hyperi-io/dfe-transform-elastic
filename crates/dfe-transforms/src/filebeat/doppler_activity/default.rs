@@ -433,7 +433,7 @@ impl Transform for Default {
                             event,
                             compiled_painless!(
                                 "b22150d21cc216ed618f1769110ec48c3fd267b7eddade7f406b9e79f022fae7",
-                                r#"{"params":null,"known":["CollectingLadder"]}"#
+                                r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
                             ),
                         )?;
                         Ok(())

@@ -361,7 +361,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "120e71425894e85aaef2bb7bec37950a10924faf506202507a0bb7bed8ee52c6",
-                        r#"{"params":null,"known":["JoinOptional"]}"#
+                        r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                     ),
                     cached_params!(
                         "{\"exact\":{\"User logged in\":{\"category\":[\"authentication\",\"session\"],\"type\":[\"start\"],\"outcome\":\"success\"},\"User logged out\":{\"category\":[\"authentication\",\"session\"],\"type\":[\"end\"],\"outcome\":\"success\"},\"Created API key\":{\"category\":[\"iam\"],\"type\":[\"creation\"]},\"Created personal API key\":{\"category\":[\"iam\"],\"type\":[\"creation\"]},\"Deleted API key\":{\"category\":[\"iam\"],\"type\":[\"deletion\"]},\"Deleted personal API key\":{\"category\":[\"iam\"],\"type\":[\"deletion\"]},\"Added user\":{\"category\":[\"iam\"],\"type\":[\"user\",\"creation\"]},\"Invited user\":{\"category\":[\"iam\"],\"type\":[\"user\",\"creation\"]},\"Accepted invitation\":{\"category\":[\"iam\"],\"type\":[\"user\",\"info\"]},\"Assigned roles\":{\"category\":[\"iam\"],\"type\":[\"user\",\"change\"]},\"Unassigned roles\":{\"category\":[\"iam\"],\"type\":[\"user\",\"change\"]},\"Updated profile\":{\"category\":[\"iam\"],\"type\":[\"user\",\"change\"]},\"Activated account\":{\"category\":[\"iam\"],\"type\":[\"user\",\"change\"]},\"Enabled MFA\":{\"category\":[\"iam\"],\"type\":[\"user\",\"change\"]},\"Disabled MFA\":{\"category\":[\"iam\"],\"type\":[\"user\",\"change\"]}}}"

@@ -143,8 +143,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "e5db9eb3633b4753703de6805af81b4f5781cf6585f09ffffa5741e5b1c74eb3",
-                            r#"{"params":null,"known":["JoinOptional"]}"#,
-                            r#"def dur = ctx._conf.ioc_expiration_duration; String added_at = ctx.json.added_at; ZonedDateTime _tmp_deleted_at; if (dur instanceof String){\n  char time_unit;\n  String time_value;\n  if (dur.length() != 0){\n    time_unit = dur.charAt(dur.length() - 1);\n    time_value = dur.substring(0, dur.length() - 1);\n  }\n  if (time_unit == (char)'d') {\n    _tmp_deleted_at = ZonedDateTime.parse(added_at, DateTimeFormatter.ISO_LOCAL_DATE_TIME.withZone(ZoneId.of('Z'))).plusDays(Long.parseLong(time_value));\n  } else if (time_unit == (char)'h') {\n    _tmp_deleted_at = ZonedDateTime.parse(added_at, DateTimeFormatter.ISO_LOCAL_DATE_TIME.withZone(ZoneId.of('Z'))).plusHours(Long.parseLong(time_value));\n  } else if (time_unit == (char)'m') {\n    _tmp_deleted_at = ZonedDateTime.parse(added_at, DateTimeFormatter.ISO_LOCAL_DATE_TIME.withZone(ZoneId.of('Z'))).plusMinutes(Long.parseLong(time_value));\n  } else {\n    if (ctx.error == null) {\n      ctx.error = new HashMap();\n    }\n    if (ctx.error.message == null) {\n      ctx.error.message = new ArrayList();\n    }\n    ctx.error.message.add('invalid ioc_expiration_duration: using default 90 days');\n    _tmp_deleted_at = ZonedDateTime.parse(added_at, DateTimeFormatter.ISO_LOCAL_DATE_TIME.withZone(ZoneId.of('Z'))).plusDays(90L);\n  }\n  ctx.json.deleted_at = _tmp_deleted_at;\n}\n"#
+                            r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                         ),
                     )?;
                     Ok(())
@@ -781,8 +780,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "46dd881b651e872d3425f948452ca351740f8b9e18b89e65525c1258012ba17d",
-                            r#"{"params":null,"known":["CaseInsensitiveLadder"]}"#,
-                            r#"ctx.event = ctx.event ?: [:];\nString severity_value = ctx.json.severity;\nif (severity_value.equalsIgnoreCase(\"low\")) {\n  ctx.event.severity = 21;\n} else if (severity_value.equalsIgnoreCase(\"medium\")) {\n  ctx.event.severity = 47;\n} else if (severity_value.equalsIgnoreCase(\"high\")) {\n  ctx.event.severity = 73;\n} else if (severity_value.equalsIgnoreCase(\"very-high\")) {\n  ctx.event.severity = 99;\n}"#
+                            r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"json.severity","arms":[{"literals":["low"],"target":"event.severity","value":21},{"literals":["medium"],"target":"event.severity","value":47},{"literals":["high"],"target":"event.severity","value":73},{"literals":["very-high"],"target":"event.severity","value":99}],"passthrough":null}}]}"#
                         ),
                     )?;
                     Ok(())

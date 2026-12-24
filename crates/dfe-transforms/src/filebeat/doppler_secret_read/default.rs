@@ -146,7 +146,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "cac35b05661399615e274177475e826063593c576fe575f34c5cecc7687c2eaa",
-                            r#"{"params":null,"known":["CollectingLadder"]}"#
+                            r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
                         ),
                     )?;
                     Ok(())

@@ -582,7 +582,7 @@ impl Transform for Device {
                         event,
                         compiled_painless!(
                             "0b58725d27662d90f95ee8f9d2d426ac93fa0ac7406f537c911581eb7be1ead6",
-                            r#"{"params":null,"known":["CollectingLadder","CaseInsensitiveLadder"]}"#
+                            r#"{"params":null,"known":[{"CollectingLadder":null},{"CaseInsensitiveLadder":null}]}"#
                         ),
                     )?;
                     Ok(())

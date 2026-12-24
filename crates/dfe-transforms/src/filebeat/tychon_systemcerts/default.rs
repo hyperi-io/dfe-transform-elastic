@@ -458,7 +458,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "1d88a383a4f792e064058a0dc70648068ec579e9f0779f803ae450a430d8df39",
-                    r#"{"params":null,"known":["JoinOptional"]}"#
+                    r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                 ),
                 cached_params!(
                     "{\"party_names\":[\"issuer\",\"subject\"],\"field_names\":[\"common_name\",\"country\",\"distinguished_name\",\"locality\",\"organizational_unit\",\"organization\",\"state_or_province\"]}"

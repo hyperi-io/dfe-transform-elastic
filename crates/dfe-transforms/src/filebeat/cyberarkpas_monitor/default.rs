@@ -117,8 +117,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "50197b3d9d09105e9f99f91230993f6b91ebd33ff51ab06632b52576fd20362c",
-                    r#"{"params":{"SentinelRemoval":null},"known":["SentinelRemovalLiteral"]}"#,
-                    r#"ctx.cyberarkpas.monitor.entrySet().removeIf(entry -> entry.getValue() == \"\");"#
+                    r#"{"params":{"SentinelRemoval":null},"known":[{"SentinelRemovalLiteral":{"paths":["cyberarkpas.monitor"],"sentinels":[""],"drops_null":false,"drops_odd_keys":false,"empty":{"nulls":false,"empty_strings":true,"empty_collections":false}}}]}"#
                 ),
             )?;
 

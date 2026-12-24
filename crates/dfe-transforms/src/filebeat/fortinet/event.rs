@@ -490,8 +490,7 @@ impl Transform for Event {
                     event,
                     compiled_painless!(
                         "cc05dd074aca0a18e177668b06d68ee80724a7dd1b0b7e51a800673817af8a39",
-                        r#"{"params":null,"known":["SwapSubtrees",{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Set":{"path":"source","value":{"Field":"destination"}}}},{"If":{"test":[[{"Compare":{"path":"source","wanted":"Null","negated":false,"lowered":false}}]],"then":[],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"source.user","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"source.user","value":{"Field":"source.user"}}}},{"Literal":{"Remove":{"path":"source.user"}}}],"alt":[]}},{"Literal":{"Set":{"path":"destination","value":{"Field":"source"}}}}],"whole":false},"fallback":null}}]}"#,
-                        r#"def tmp = ctx.source;\nctx.source = ctx.destination;\nif (ctx.source == null) { ctx.source = [:]; }\nif ( tmp?.user != null ) {\n    ctx.source.user = tmp.user;\n    tmp.remove(\"user\");\n}\nctx.destination = tmp;\n"#
+                        r#"{"params":null,"known":[{"SwapSubtrees":{"first":"source","second":"destination","kept":["user"]}},{"GuardedCopy":{"literals":{"statements":[{"Literal":{"Set":{"path":"source","value":{"Field":"destination"}}}},{"If":{"test":[[{"Compare":{"path":"source","wanted":"Null","negated":false,"lowered":false}}]],"then":[],"alt":[]}},{"If":{"test":[[{"Compare":{"path":"source.user","wanted":"Null","negated":true,"lowered":false}}]],"then":[{"Literal":{"Set":{"path":"source.user","value":{"Field":"source.user"}}}},{"Literal":{"Remove":{"path":"source.user"}}}],"alt":[]}},{"Literal":{"Set":{"path":"destination","value":{"Field":"source"}}}}],"whole":false},"fallback":null}}]}"#
                     ),
                 )?;
             }

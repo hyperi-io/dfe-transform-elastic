@@ -281,7 +281,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "daba4304391af0936d260eedf4719c3e36b44c4493e57d7f412b777c0aaa30cd",
-                        r#"{"params":null,"known":["JoinOptional"]}"#
+                        r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                     ),
                 )?;
             }

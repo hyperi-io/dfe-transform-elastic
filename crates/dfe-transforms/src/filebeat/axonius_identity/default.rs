@@ -133,7 +133,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "006e09306a16955e39ef85a98ebcc9c9edbc51a826e36678c65ece0f53b2cedb",
-                r#"{"params":null,"known":["CollectingLadder"]}"#
+                r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
             ),
         )?;
         Ok(())

@@ -511,8 +511,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "ec98350b337e10fb3340cbc6e35a7ffd839ea36b22954f22ee3742e707dda7b6",
-                            r#"{"params":null,"known":["JoinOptional"]}"#,
-                            r#"def dur = ctx._conf.ioc_expiration_duration; def last_updated = ctx.json.last_updated; if (dur instanceof String){\n  String time_unit = dur.substring(dur.length() -  1, dur.length());\n  String time_value = dur.substring(0, dur.length() - 1);\n  if (time_unit == 'd') {\n    ctx.json.deleted_at = last_updated + Long.parseLong(time_value)*24*60*60;\n  } else if (time_unit == 'h') {\n    ctx.json.deleted_at = last_updated + Long.parseLong(time_value)*60*60;\n  } else if (time_unit == 'm') {\n    ctx.json.deleted_at = last_updated + Long.parseLong(time_value)*60;\n  } else {\n    ctx.json.deleted_at = last_updated + 90*24*60*60;\n  }\n}\n"#
+                            r#"{"params":null,"known":[{"JoinOptional":null}]}"#
                         ),
                     )?;
                     Ok(())

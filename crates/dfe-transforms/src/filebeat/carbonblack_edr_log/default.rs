@@ -368,8 +368,7 @@ impl Transform for Default {
                 event,
                 compiled_painless!(
                     "911836a388c6563a0d322524924e7957b17373a7b49962bd11bd950369bd1b75",
-                    r#"{"params":null,"known":["SentinelRemovalLiteral"]}"#,
-                    r#"void removeEmptyStr(Map m) {\n  if (m != null) m.entrySet().removeIf( e -> e.value == \"\");\n}\nremoveEmptyStr(ctx.json);\nremoveEmptyStr(ctx.json.doc);"#
+                    r#"{"params":null,"known":[{"SentinelRemovalLiteral":{"paths":["json","json.doc"],"sentinels":[],"drops_null":false,"drops_odd_keys":false,"empty":{"nulls":false,"empty_strings":true,"empty_collections":false}}}]}"#
                 ),
             )?;
 

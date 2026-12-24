@@ -770,7 +770,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "26af47fb381e55afc57a8edc20b0d9d9d3d965dd4775a03f74c9326ab9707e7e",
-                        r#"{"params":"FirstContainedMember","known":[]}"#
+                        r#"{"params":{"FirstContainedMember":null},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"items\":[\"rules\",\"ruleActions\",\"ruleData\",\"ruleMessages\",\"ruleTags\",\"ruleSelectors\",\"ruleVersions\"]}"
@@ -1073,7 +1073,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e6417ca378779da63a580d6bf04abc51375a6b83dd6b0cfd9cf9db4df7578321",
-                        r#"{"params":"FirstContainedMember","known":[]}"#
+                        r#"{"params":{"FirstContainedMember":null},"known":[]}"#
                     ),
                 )?;
             }

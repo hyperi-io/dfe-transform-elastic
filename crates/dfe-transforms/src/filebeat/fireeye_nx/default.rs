@@ -896,8 +896,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e75d0bd66ee8847684b929ca67d03079890b4b986bf916174a071058b8c418dc",
-                        r#"{"params":"ReversibleLookup","known":[]}"#,
-                        r#"def net = ctx.network; def iana = params[net.transport]; if (iana != null) {\n  net['iana_number'] = iana;\n  return;\n} def reverse = new HashMap(); def[] arr = new def[] { null }; for (entry in params.entrySet()) {\n  arr[0] = entry.getValue();\n  reverse.put(String.format(\"%d\", arr), entry.getKey());\n} def trans = reverse[net.transport]; if (trans != null) {\n  net['iana_number'] = net.transport;\n  net['transport'] = trans;\n}\n"#
+                        r#"{"params":{"ReversibleLookup":{"source":"network.transport","forward":"network.iana_number","reverse":[["network.iana_number",true],["network.transport",false]]}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"icmp\":\"1\",\"igmp\":\"2\",\"ipv4\":\"4\",\"tcp\":\"6\",\"egp\":\"8\",\"igp\":\"9\",\"pup\":\"12\",\"udp\":\"17\",\"rdp\":\"27\",\"irtp\":\"28\",\"dccp\":\"33\",\"idpr\":\"35\",\"ipv6\":\"41\",\"ipv6-route\":\"43\",\"ipv6-frag\":\"44\",\"rsvp\":\"46\",\"gre\":\"47\",\"esp\":\"50\",\"ipv6-icmp\":\"58\",\"ipv6-nonxt\":\"59\",\"ipv6-opts\":\"60\"}"

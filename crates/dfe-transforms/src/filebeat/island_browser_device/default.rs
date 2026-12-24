@@ -1478,8 +1478,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "07f0db347753e9ae577d17805f1a0ce95ba98e444d8be813f9b910f8cb368195",
-                            r#"{"params":"FirstContainedMember","known":[]}"#,
-                            r#"ctx.host = ctx.host ?: [:];\nctx.host.os = ctx.host.os ?: [:];\ndef os_platform = ctx.island_browser.device.os_platform.toLowerCase();\nfor (String os: params.os_type) {\n  if (os_platform.contains(os)) {\n    ctx.host.os.put('type', os);\n    return;\n  }\n}\n"#
+                            r#"{"params":{"FirstContainedMember":{"subjects":[["island_browser.device.os_platform",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"
