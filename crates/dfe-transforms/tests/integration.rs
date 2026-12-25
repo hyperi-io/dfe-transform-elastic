@@ -45,6 +45,9 @@ macro_rules! floor {
 #[path = "integration/azure.rs"]
 mod azure;
 
+#[path = "integration/cisco_meraki.rs"]
+mod cisco_meraki;
+
 #[path = "integration/crowdstrike.rs"]
 mod crowdstrike;
 
@@ -53,3 +56,6 @@ mod okta;
 
 #[path = "integration/remaining.rs"]
 mod remaining;
+
+#[path = "integration/script_effects.rs"]
+mod script_effects;

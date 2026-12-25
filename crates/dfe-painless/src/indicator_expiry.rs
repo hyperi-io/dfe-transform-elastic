@@ -19,6 +19,7 @@ use chrono::{DateTime, SecondsFormat, TimeDelta};
 use serde_json::Value;
 
 use crate::params::{balanced, clean_path, literal_writes, skip_trivia};
+use dfe_core::date_formats::iso8601_plus;
 use dfe_core::event::Event;
 
 /// The calendar unit a `plus...` call adds.
@@ -59,6 +60,57 @@ impl Unit {
         }
     }
 }
+
+/// The longest lifetime in days, about 7,900 years, so the date it gives has a
+/// four-digit year.
+const MAX_DAYS: u64 = 2_900_000;
+
+/// A configured `<n><d|h|m>` lifetime, or `None` where it is not one or is too
+/// long for a date.
+pub(crate) fn lifetime(text: &str) -> Option<(char, i64)> {
+    let unit = text.chars().next_back()?;
+    let count: i64 = text.strip_suffix(unit)?.parse().ok()?;
+    let longest = match unit {
+        'd' => MAX_DAYS,
+        'h' => MAX_DAYS * 24,
+        'm' => MAX_DAYS * 24 * 60,
+        _ => return None,
+    };
+    (count.unsigned_abs() <= longest).then_some((unit, count))
+}
+
+/// Date `target` forward from the timestamp at `base` by the configured
+/// lifetime, or by 90 days and a complaint where that is not a lifetime.
+///
+/// `ti_anomali` and `ti_otx` carry one script between them, differing in the
+/// two paths. Java throws on `xd`, which loses the date, so that takes the
+/// default here as an unknown unit does.
+pub(crate) fn expire_from(event: &mut Event, base: &str, target: &str) {
+    let Some(configured) = event.get_str(CONFIGURED) else {
+        return;
+    };
+    let span = lifetime(configured);
+    let (unit, count) = span.unwrap_or(('d', DEFAULT_DAYS));
+    let Some(expiry) = event
+        .get_str(base)
+        .and_then(|from| iso8601_plus(from, unit, count, 0))
+    else {
+        return;
+    };
+    if span.is_none() {
+        let _ = event.append(
+            "error.message",
+            "invalid ioc_expiration_duration: using default 90 days",
+        );
+    }
+    let _ = event.set(target, expiry);
+}
+
+/// Where the integration's own lifetime setting is read from.
+pub(crate) const CONFIGURED: &str = "_conf.ioc_expiration_duration";
+
+/// The days an indicator lasts where the setting is not a lifetime.
+pub(crate) const DEFAULT_DAYS: i64 = 90;
 
 /// One indicator type and the shelf life it earns.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -343,10 +395,7 @@ pub fn indicator_expiry(event: &mut Event, pattern: &IndicatorExpiry) -> bool {
         let Value::String(text) = held else {
             return true;
         };
-        let Some(span) = configured_span(event, &pattern.configured, &text) else {
-            return true;
-        };
-        span
+        configured_span(event, &pattern.configured, &text)
     };
 
     let Some(span) = unit.span(amount) else {
@@ -362,30 +411,23 @@ pub fn indicator_expiry(event: &mut Event, pattern: &IndicatorExpiry) -> bool {
     true
 }
 
-/// The span a `<n><unit>` duration names, complaining where the unit is not one
-/// the script knows.
-fn configured_span(
-    event: &mut Event,
-    configured: &ConfiguredExpiry,
-    text: &str,
-) -> Option<(Unit, i64)> {
-    let letter = text.chars().next_back()?;
-    let Some(unit) = configured
-        .units
-        .iter()
-        .find_map(|(spelling, unit)| (*spelling == letter).then_some(*unit))
-    else {
-        // The unknown-unit branch ignores the number entirely and says so.
+/// The span a `<n><unit>` duration names, or the default and a complaint where
+/// it is not a lifetime in a unit the script knows.
+fn configured_span(event: &mut Event, configured: &ConfiguredExpiry, text: &str) -> (Unit, i64) {
+    let span = lifetime(text).and_then(|(letter, amount)| {
+        let (_, unit) = configured
+            .units
+            .iter()
+            .find(|(known, _)| *known == letter)?;
+        Some((*unit, amount))
+    });
+    span.unwrap_or_else(|| {
         let _ = event.append(
             &configured.message_target,
             Value::String(configured.message.clone()),
         );
-        return Some((configured.default_unit, configured.default_amount));
-    };
-    // A number Java's `parseLong` would throw on kills the script before it
-    // writes the date, so nothing is written here either.
-    let amount = text[..text.len() - letter.len_utf8()].parse::<i64>().ok()?;
-    Some((unit, amount))
+        (configured.default_unit, configured.default_amount)
+    })
 }
 
 /// The same shelf life, chosen by a FLAG rather than by the indicator's type.

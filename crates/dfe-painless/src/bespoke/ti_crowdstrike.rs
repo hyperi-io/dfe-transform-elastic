@@ -7,6 +7,7 @@
 use serde_json::Value;
 
 use super::Entry;
+use crate::indicator_expiry::{CONFIGURED, DEFAULT_DAYS, lifetime};
 use dfe_core::event::Event;
 
 /// `ti_crowdstrike/ioc`, the untagged STIX mapping processor:
@@ -45,10 +46,42 @@ fn ioc_value_by_type(event: &mut Event, params: &Value) {
     let _ = event.set(target, value);
 }
 
-/// The script equivalent this module registers.
-pub const ENTRIES: &[Entry] = &[Entry {
-    hash: "605fb98ed9cea0256ae2a57306b745f29b40ce092b84f2c13a4080f5c23ef5e7",
-    source: "ti_crowdstrike",
-    name: "ioc_value_by_type",
-    run: ioc_value_by_type,
-}];
+/// `ti_crowdstrike/intel`, `script-default-deleted_at`: `json.deleted_at`, the
+/// configured lifetime after `json.last_updated`, both in epoch seconds.
+///
+/// A setting that is not a lifetime takes 90 days. Java throws on `xd`, which
+/// loses the date, so that takes 90 days here too.
+fn intel_deleted_at(event: &mut Event, _params: &Value) {
+    let Some(configured) = event.get_str(CONFIGURED) else {
+        return;
+    };
+    let (unit, count) = lifetime(configured).unwrap_or(('d', DEFAULT_DAYS));
+    let seconds = match unit {
+        'd' => 24 * 60 * 60,
+        'h' => 60 * 60,
+        _ => 60,
+    };
+    let expiry = event
+        .get("json.last_updated")
+        .and_then(Value::as_i64)
+        .and_then(|from| from.checked_add(count.checked_mul(seconds)?));
+    if let Some(expiry) = expiry {
+        let _ = event.set("json.deleted_at", expiry);
+    }
+}
+
+/// The script equivalents this module registers.
+pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "605fb98ed9cea0256ae2a57306b745f29b40ce092b84f2c13a4080f5c23ef5e7",
+        source: "ti_crowdstrike",
+        name: "ioc_value_by_type",
+        run: ioc_value_by_type,
+    },
+    Entry {
+        hash: "ec98350b337e10fb3340cbc6e35a7ffd839ea36b22954f22ee3742e707dda7b6",
+        source: "ti_crowdstrike",
+        name: "intel_deleted_at",
+        run: intel_deleted_at,
+    },
+];

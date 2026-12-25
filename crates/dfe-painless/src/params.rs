@@ -17,7 +17,9 @@ use std::borrow::Cow;
 
 use serde_json::{Map, Value, json};
 
-use crate::helpers::{filetime_to_unix_ms, remove_sentinel_values};
+use crate::helpers::{
+    filetime_to_unix_ms, java_bucket, java_bucket_order, java_table_size, remove_sentinel_values,
+};
 use dfe_core::event::Event;
 
 /// A processor's `params` block, parsed once per CALL SITE.
@@ -5071,8 +5073,6 @@ fn try_invocation_details(event: &mut Event, params: &Map<String, Value>) -> boo
 /// [`crate::helpers::java_bucket`] reproduces -- the corpus's own
 /// single-winner strings depend on them.
 fn try_mimecast_log_type(event: &mut Event, params: &Map<String, Value>) -> bool {
-    use crate::helpers::{java_bucket, java_table_size};
-
     let Some(Value::Object(mimecast)) = event.get("mimecast") else {
         return true;
     };
@@ -5105,7 +5105,7 @@ fn try_mimecast_log_type(event: &mut Event, params: &Map<String, Value>) -> bool
         seen
     };
     let set_table = java_table_size(keys.len());
-    let keys = crate::helpers::java_bucket_order(keys, |key| java_bucket(key, set_table));
+    let keys = java_bucket_order(keys, |key| java_bucket(key, set_table));
 
     for key in &keys {
         if let Some(kind) = definite.get(key).and_then(Value::as_str) {
@@ -11195,9 +11195,9 @@ pub(crate) fn literal_value(text: &str) -> Option<Value> {
 pub(crate) struct KeyedMessageTable {
     source: String,
     /// The targets the script lists, which land under `listed_path` where every
-    /// other one lands under `other_path`.
+    /// other one lands under `other_path`. A script with one map lists none.
     listed: Vec<String>,
-    listed_path: String,
+    listed_path: Option<String>,
     other_path: String,
     /// The message id the vote fills in.
     decided: Option<String>,
@@ -11211,17 +11211,31 @@ fn parse_keyed_message_table(script: &str) -> Option<KeyedMessageTable> {
     // Which of the two maps a row lands in is decided by a list written into
     // the script, and each map's destination by the local it was assigned to.
     let writes = ctx_writes(&script);
-    let list_local = identifier_before(&script, ".contains(param.target)")?;
     let destination = |local: &str| {
         writes
             .iter()
             .find(|(_, rhs)| rhs == local)
             .map(|(path, _)| path.clone())
     };
+    let (listed, listed_path, other_path) =
+        if let Some(list_local) = identifier_before(&script, ".contains(param.target)") {
+            (
+                script_string_list(&script, &list_local),
+                Some(destination(&local_indexed_by(
+                    &script,
+                    "contains(param.target)){",
+                )?)?),
+                destination(&local_indexed_by(&script, "else{")?)?,
+            )
+        } else {
+            // cisco_asa's copy keeps every row in one map.
+            let map = identifier_before(&script, "[param.target]")?;
+            (Vec::new(), None, destination(&map)?)
+        };
     Some(KeyedMessageTable {
-        listed: script_string_list(&script, &list_local),
-        listed_path: destination(&local_indexed_by(&script, "contains(param.target)){")?)?,
-        other_path: destination(&local_indexed_by(&script, "else{")?)?,
+        listed,
+        listed_path,
+        other_path,
         decided: writes
             .iter()
             .find(|(_, rhs)| rhs.ends_with("getKey()"))
@@ -11288,7 +11302,9 @@ fn run_keyed_message_table(
         }
     }
 
-    let _ = event.set(&pattern.listed_path, Value::Object(listed_map));
+    if let Some(listed_path) = &pattern.listed_path {
+        let _ = event.set(listed_path, Value::Object(listed_map));
+    }
     let _ = event.set(&pattern.other_path, Value::Object(other_map));
 
     // The header's own id wins where there was one; the vote is the fallback.
@@ -11301,8 +11317,14 @@ fn run_keyed_message_table(
     {
         return true;
     }
-    if let Some((best, _)) = counters.iter().max_by_key(|(_, count)| *count) {
-        let _ = event.set(decided, best.clone());
+    // On a tie the script keeps the first id its `HashMap` iterates, which
+    // reads a connection that shows no end as started.
+    let table = java_table_size(counters.len());
+    let winner = java_bucket_order(counters, |(id, _)| java_bucket(id, table))
+        .into_iter()
+        .reduce(|best, next| if next.1 > best.1 { next } else { best });
+    if let Some((id, _)) = winner {
+        let _ = event.set(decided, id);
     }
     true
 }

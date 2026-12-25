@@ -1,0 +1,425 @@
+// SPDX-License-Identifier: BUSL-1.1
+// Copyright (c) 2026 HYPERI PTY LIMITED
+
+//! What a pipeline script writes, read off the event its whole transform emits.
+//!
+//! Most of these need a setting no recorded sample carries, so the corpus never
+//! reaches them.
+
+use dfe_runtime::{Event, Transform, TransformResult};
+use dfe_transforms::filebeat::{
+    cisco_asa, cisco_ftd, elasticsearch_server, microsoft_exchange_online_message_trace_log, okta,
+    sysmon_linux_log, ti_anomali_threatstream, ti_crowdstrike_intel, ti_otx_pulses_subscribed,
+};
+use serde_json::{Value, json};
+
+/// Every case whose event does not hold `expected` at `path`.
+fn check(transform: &dyn Transform, cases: Vec<(&str, Value, &str, Value)>) {
+    let wrong: Vec<_> = cases
+        .into_iter()
+        .filter_map(|(case, input, path, expected)| {
+            let mut event = Event::new(input);
+            let outcome = transform
+                .transform(&mut event)
+                .expect("the transform handles its own failures");
+            assert_eq!(outcome, TransformResult::Continue, "{case}");
+            let held = event.get(path).cloned().unwrap_or(Value::Null);
+            (held != expected)
+                .then(|| format!("{case}: {path} is {held}, not {expected}\n{event:?}"))
+        })
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn cisco_asa_decodes_the_ftd_security_events_it_receives() {
+    let pairs = "AccessControlRuleAction: Allow, SrcIP: 192.0.2.1, DstIP: 198.51.100.2, \
+                 SrcPort: 40000, DstPort: 443, Protocol: tcp, ACPolicy: Default";
+    let event = |rest: &str| json!({ "message": format!("Jan 01 2026 00:00:00 fw1 {rest}") });
+    let start = || event(&format!("%FTD-1-430002: {pairs}"));
+    let undated = || event(&format!("SFIMS: {pairs}"));
+    let start_as = |user: &str| event(&format!("%FTD-1-430002: {pairs}, User: {user}"));
+    let (action, code) = ("event.action", "event.code");
+    check(
+        &cisco_asa::default::Default,
+        vec![
+            ("the source", start(), "source.ip", json!("192.0.2.1")),
+            (
+                "the destination port",
+                start(),
+                "destination.port",
+                json!(443),
+            ),
+            (
+                "the policy",
+                start(),
+                "cisco.asa.security.ac_policy",
+                json!("Default"),
+            ),
+            ("the action", start(), action, json!("connection-started")),
+            (
+                "no id before FTD 6.3",
+                undated(),
+                "source.ip",
+                json!("192.0.2.1"),
+            ),
+            ("the id its keys vote for", undated(), code, json!("430002")),
+            (
+                "a named user",
+                start_as("alice"),
+                "user.name",
+                json!("alice"),
+            ),
+            (
+                "no user",
+                start_as("No Authentication Required"),
+                "user.name",
+                Value::Null,
+            ),
+            (
+                "no user id",
+                start_as("No Authentication Required"),
+                "user.id",
+                Value::Null,
+            ),
+            (
+                "a user it can't find",
+                start_as("Not Found"),
+                "related.user",
+                Value::Null,
+            ),
+            (
+                "a tunnel with no user",
+                event(
+                    "%ASA-6-602303: IPSEC: An outbound LAN-to-LAN SA (SPI= 0x1) between \
+                     192.0.2.1 and 198.51.100.2 (user= Not Found) has been created.",
+                ),
+                "error",
+                Value::Null,
+            ),
+            (
+                "other text with a colon",
+                event("sw01: Interface state: down, reason: unplugged"),
+                "cisco.asa.security",
+                Value::Null,
+            ),
+            (
+                "a pair with no value",
+                event("%FTD-1-430002: SrcIP: 192.0.2.1, DstIP: 198.51.100.2, broken"),
+                "event.kind",
+                json!("event"),
+            ),
+        ],
+    );
+    check(
+        &cisco_ftd::default::Default,
+        vec![(
+            "a connection that shows no end",
+            undated(),
+            action,
+            json!("connection-started"),
+        )],
+    );
+}
+
+#[test]
+fn elasticsearch_brings_gc_times_to_milliseconds() {
+    let gc = |took: &str, over: &str| {
+        let message =
+            format!("[gc][1234] overhead, spent [{took}] collecting in the last [{over}]");
+        let line = json!({
+            "@timestamp": "2026-01-01T00:00:00.000Z", "log.level": "INFO", "message": message,
+            "event.dataset": "elasticsearch.server",
+        });
+        json!({ "message": line.to_string() })
+    };
+    let took = "elasticsearch.server.gc.collection_duration.ms";
+    let over = "elasticsearch.server.gc.observation_duration.ms";
+    check(
+        &elasticsearch_server::default::Default,
+        vec![
+            ("milliseconds", gc("266ms", "1.5s"), took, json!(266)),
+            ("seconds", gc("266ms", "1.5s"), over, json!(1500.0)),
+            ("minutes", gc("30s", "1.5m"), over, json!(90000.0)),
+            (
+                "a unit it does not name",
+                gc("30s", "1h"),
+                over,
+                Value::Null,
+            ),
+        ],
+    );
+}
+
+#[test]
+fn exchange_online_reads_direction_off_the_local_domains() {
+    let mail = |from: &str, to: &str, local: Value| {
+        let line = json!({
+            "SenderAddress": format!("a@{from}"), "RecipientAddress": format!("b@{to}"),
+            "Received": "2026-01-01T00:00:00.0000000", "Status": "Delivered",
+            "MessageId": "<1@example.com>", "MessageTraceId": "1",
+        });
+        json!({ "message": line.to_string(), "_conf": { "local_domains": local } })
+    };
+    let (ours, theirs) = ("example.com", "example.net");
+    let list = || json!(["example.org", "Example.COM"]);
+    let path = "email.direction";
+    check(
+        &microsoft_exchange_online_message_trace_log::default::Default,
+        vec![
+            (
+                "both ends",
+                mail(ours, ours, list()),
+                path,
+                json!("internal"),
+            ),
+            (
+                "neither end",
+                mail(theirs, theirs, list()),
+                path,
+                json!("external"),
+            ),
+            (
+                "the sender",
+                mail(ours, theirs, list()),
+                path,
+                json!("outbound"),
+            ),
+            (
+                "the recipient",
+                mail(theirs, ours, list()),
+                path,
+                json!("inbound"),
+            ),
+            (
+                "one domain, no list",
+                mail(theirs, ours, json!(ours)),
+                path,
+                json!("inbound"),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn okta_debug_keys_lose_their_spaces_and_dashes() {
+    let line = json!({
+        "published": "2026-01-01T00:00:00.000Z", "eventType": "user.session.start",
+        "debugContext": { "debugData": {
+            "Risk Level": "LOW",
+            "Log-Only": { "Inner Key": 1 },
+            "a-list": [{ "Row Key": 2 }, "left alone"],
+        } },
+    });
+    let event =
+        || json!({ "message": line.to_string(), "_conf": { "remove_flattened_debug": true } });
+    check(
+        &okta::default::Default,
+        vec![
+            (
+                "a space",
+                event(),
+                "okta.debug_context.debug_data.Risk_Level",
+                json!("LOW"),
+            ),
+            (
+                "a map",
+                event(),
+                "okta.debug_context.debug_data.Log_Only",
+                json!({ "Inner_Key": 1 }),
+            ),
+            (
+                "a list",
+                event(),
+                "okta.debug_context.debug_data.a_list",
+                json!([{ "Row_Key": 2 }, "left alone"]),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn sysmon_linux_splits_both_command_lines() {
+    let event = || {
+        json!({ "winlog": {
+            "channel": "Linux-Sysmon/Operational", "event_id": "1", "computer_name": "host-1",
+            "time_created": "2026-01-01T00:00:00.000Z",
+            "event_data": {
+                "UtcTime": "2026-01-01 00:00:00.000", "Image": "/usr/bin/tar",
+                "CommandLine": "tar -c \"my file\"", "ParentCommandLine": "bash -l",
+            },
+        } })
+    };
+    check(
+        &sysmon_linux_log::default::Default,
+        vec![
+            (
+                "args",
+                event(),
+                "process.args",
+                json!(["tar", "-c", "my file"]),
+            ),
+            ("the count", event(), "process.args_count", json!(3)),
+            (
+                "the parent",
+                event(),
+                "process.parent.args",
+                json!(["bash", "-l"]),
+            ),
+            (
+                "the parent's count",
+                event(),
+                "process.parent.args_count",
+                json!(2),
+            ),
+        ],
+    );
+}
+
+const COMPLAINT: &str = "invalid ioc_expiration_duration: using default 90 days";
+
+#[test]
+fn an_anomali_indicator_expires_after_the_configured_lifetime() {
+    let event = |span: &str| {
+        json!({
+            "json": {
+                "added_at": "2026-01-01T00:00:00.500", "itype": "mal_ip", "srcip": "192.0.2.1",
+                "id": 1, "value_type": "ip",
+            },
+            "_conf": { "ioc_expiration_duration": span },
+        })
+    };
+    let path = "anomali.threatstream.deleted_at";
+    check(
+        &ti_anomali_threatstream::default::Default,
+        vec![
+            ("days", event("5d"), path, json!("2026-01-06T00:00:00.500Z")),
+            (
+                "hours",
+                event("5h"),
+                path,
+                json!("2026-01-01T05:00:00.500Z"),
+            ),
+            (
+                "minutes",
+                event("5m"),
+                path,
+                json!("2026-01-01T00:05:00.500Z"),
+            ),
+            (
+                "too long to add",
+                event("99999999999999999d"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
+                "past the year 9999",
+                event("3000000000d"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
+                "an unknown unit",
+                event("5y"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
+                "no count",
+                event("xd"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
+                "the complaint",
+                event("5y"),
+                "error.message",
+                json!([COMPLAINT]),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn an_otx_indicator_expires_after_the_configured_lifetime() {
+    let event = |span: &str| {
+        let line = json!({
+            "created": "2026-01-01T00:00:00", "expiration": null, "id": 1, "count": 1,
+            "indicator": "192.0.2.1", "type": "IPv4",
+        });
+        json!({ "message": line.to_string(), "_conf": { "ioc_expiration_duration": span } })
+    };
+    let path = "otx.expiration";
+    check(
+        &ti_otx_pulses_subscribed::default::Default,
+        vec![
+            ("days", event("5d"), path, json!("2026-01-06T00:00:00.000Z")),
+            (
+                "too long to add",
+                event("99999999999999999d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "past the year 9999",
+                event("3000000000d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "an unknown unit",
+                event("5y"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn a_crowdstrike_indicator_expires_after_the_configured_lifetime() {
+    let event = |span: &str| {
+        let line = json!({
+            "id": "ip_address_192.0.2.1", "indicator": "192.0.2.1", "type": "ip_address",
+            "last_updated": 1_767_225_600, "published_date": 1_767_225_600,
+        });
+        json!({ "message": line.to_string(), "_conf": { "ioc_expiration_duration": span } })
+    };
+    let path = "ti_crowdstrike.intel.deleted_at";
+    check(
+        &ti_crowdstrike_intel::default::Default,
+        vec![
+            ("days", event("5d"), path, json!("2026-01-06T00:00:00.000Z")),
+            (
+                "hours",
+                event("5h"),
+                path,
+                json!("2026-01-01T05:00:00.000Z"),
+            ),
+            (
+                "minutes",
+                event("5m"),
+                path,
+                json!("2026-01-01T00:05:00.000Z"),
+            ),
+            (
+                "too long to add",
+                event("99999999999999999d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "past the year 9999",
+                event("3000000000d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "an unknown unit",
+                event("5y"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+        ],
+    );
+}

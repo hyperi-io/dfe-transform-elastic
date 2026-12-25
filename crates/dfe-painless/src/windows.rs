@@ -94,6 +94,7 @@ fn clean(path: &str) -> String {
 fn local_binding(script: &str, local: &str) -> Option<String> {
     for opener in [
         format!("def {local} = ctx."),
+        format!("def {local} = ctx?."),
         format!("String {local} = ctx."),
     ] {
         if let Some(at) = script.find(&opener) {

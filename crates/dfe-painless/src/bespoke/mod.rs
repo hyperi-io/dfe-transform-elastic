@@ -68,6 +68,7 @@ mod cef;
 mod ceph;
 mod checkpoint;
 mod cisco_ise;
+mod cisco_meraki;
 mod cisco_secure_endpoint;
 mod citrix_adc;
 mod claroty_ctd;
@@ -81,6 +82,7 @@ mod dataminr_pulse;
 mod doppler;
 mod elastic_agent;
 mod elastic_package_registry;
+mod elasticsearch;
 mod entityanalytics_ad;
 mod entityanalytics_okta;
 mod eset_protect;
@@ -102,6 +104,7 @@ mod kolide;
 mod kubernetes;
 mod lastpass;
 mod microsoft_defender_cloud;
+mod microsoft_exchange_online;
 mod microsoft_intune;
 mod microsoft_sqlserver;
 mod modsecurity;
@@ -109,6 +112,7 @@ mod mongodb_atlas;
 mod netbox;
 mod nginx;
 mod nozomi_networks;
+mod okta;
 mod prisma_access;
 mod prisma_cloud;
 mod proofpoint_365totalprotection;
@@ -130,11 +134,13 @@ mod tanium;
 mod tenable_io;
 mod tenable_ot_security;
 mod tenable_sc;
+mod ti_anomali;
 mod ti_crowdstrike;
 mod ti_custom;
 mod ti_mandiant_advantage;
 mod ti_misp;
 mod ti_opencti;
+mod ti_otx;
 mod ti_rapid7_threat_command;
 mod ti_recordedfuture;
 mod ti_socradar_feeds;
@@ -213,6 +219,7 @@ const ENTRIES: &[&[Entry]] = &[
     ceph::ENTRIES,
     checkpoint::ENTRIES,
     cisco_ise::ENTRIES,
+    cisco_meraki::ENTRIES,
     cisco_secure_endpoint::ENTRIES,
     citrix_adc::ENTRIES,
     claroty_ctd::ENTRIES,
@@ -226,6 +233,7 @@ const ENTRIES: &[&[Entry]] = &[
     doppler::ENTRIES,
     elastic_agent::ENTRIES,
     elastic_package_registry::ENTRIES,
+    elasticsearch::ENTRIES,
     entityanalytics_ad::ENTRIES,
     entityanalytics_okta::ENTRIES,
     eset_protect::ENTRIES,
@@ -247,6 +255,7 @@ const ENTRIES: &[&[Entry]] = &[
     kubernetes::ENTRIES,
     lastpass::ENTRIES,
     microsoft_defender_cloud::ENTRIES,
+    microsoft_exchange_online::ENTRIES,
     microsoft_intune::ENTRIES,
     microsoft_sqlserver::ENTRIES,
     modsecurity::ENTRIES,
@@ -254,6 +263,7 @@ const ENTRIES: &[&[Entry]] = &[
     netbox::ENTRIES,
     nginx::ENTRIES,
     nozomi_networks::ENTRIES,
+    okta::ENTRIES,
     prisma_access::ENTRIES,
     prisma_cloud::ENTRIES,
     proofpoint_365totalprotection::ENTRIES,
@@ -275,11 +285,13 @@ const ENTRIES: &[&[Entry]] = &[
     tenable_io::ENTRIES,
     tenable_ot_security::ENTRIES,
     tenable_sc::ENTRIES,
+    ti_anomali::ENTRIES,
     ti_crowdstrike::ENTRIES,
     ti_custom::ENTRIES,
     ti_mandiant_advantage::ENTRIES,
     ti_misp::ENTRIES,
     ti_opencti::ENTRIES,
+    ti_otx::ENTRIES,
     ti_rapid7_threat_command::ENTRIES,
     ti_recordedfuture::ENTRIES,
     ti_socradar_feeds::ENTRIES,

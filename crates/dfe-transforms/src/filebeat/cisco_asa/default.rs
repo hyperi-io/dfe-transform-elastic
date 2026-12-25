@@ -2882,41 +2882,60 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
 
     let _cond = {
-        ["430001", "430002", "430003", "430004", "430005", ""]
-            .contains(&event.get_str("_temp_.cisco.message_id").unwrap_or(""))
-            && event.has_value("cisco.message")
-            && event.get("cisco.message").is_some_and(|v| match v {
+        event.has_value("message")
+            && event.get("message").is_some_and(|v| match v {
                 serde_json::Value::Array(a) => a.iter().any(|x| x.as_str() == Some(":")),
                 serde_json::Value::String(s) => s.contains(":"),
                 _ => false,
             })
+            && (["430001", "430002", "430003", "430004", "430005"]
+                .contains(&event.get_str("_temp_.cisco.message_id").unwrap_or(""))
+                || (event.get_str("_temp_.cisco.message_id") == Some("")
+                    && event.get("message").is_some_and(|v| match v {
+                        serde_json::Value::Array(a) => {
+                            a.iter().any(|x| x.as_str() == Some("SrcIP:"))
+                        }
+                        serde_json::Value::String(s) => s.contains("SrcIP:"),
+                        _ => false,
+                    })
+                    && event.get("message").is_some_and(|v| match v {
+                        serde_json::Value::Array(a) => {
+                            a.iter().any(|x| x.as_str() == Some("DstIP:"))
+                        }
+                        serde_json::Value::String(s) => s.contains("DstIP:"),
+                        _ => false,
+                    })))
     };
     if _cond {
-        if let Some(kv_str) = event.get_string("message") {
-            let mut kv_gap = false;
-            for pair in cached_regex!(",(?=[A-za-z1-9\\s]+:)")
-                .split(&kv_str)
-                .into_iter()
-            {
-                if pair.is_empty() {
-                    kv_gap = true;
-                    continue;
-                }
-                let Some((key, value)) = pair.split_once(":").filter(|_| !kv_gap) else {
-                    return Err(TransformError::KvValueSplit {
-                        field: "message".into(),
-                        split: ":".into(),
-                    });
-                };
+        // ignore_failure: true
+        let _ = (|| -> Result<()> {
+            if let Some(kv_str) = event.get_string("message") {
+                let mut kv_gap = false;
+                for pair in cached_regex!(",(?=[A-za-z1-9\\s]+:)")
+                    .split(&kv_str)
+                    .into_iter()
                 {
-                    let key = key.trim_matches(|c: char| matches!(c, ' '));
-                    let value = value.trim_matches(|c: char| matches!(c, ' '));
-                    if !key.is_empty() {
-                        kv_put(event, &format!("_temp_.orig_security.{}", key), value)?;
+                    if pair.is_empty() {
+                        kv_gap = true;
+                        continue;
+                    }
+                    let Some((key, value)) = pair.split_once(":").filter(|_| !kv_gap) else {
+                        return Err(TransformError::KvValueSplit {
+                            field: "message".into(),
+                            split: ":".into(),
+                        });
+                    };
+                    {
+                        let key = key.trim_matches(|c: char| matches!(c, ' '));
+                        let value = value.trim_matches(|c: char| matches!(c, ' '));
+                        if !key.is_empty() {
+                            kv_put(event, &format!("_temp_.orig_security.{}", key), value)?;
+                        }
                     }
                 }
             }
-        }
+            Ok(())
+        })();
     }
 
     let _cond = {
@@ -3042,7 +3061,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e0d8041bc18890b044ef8b79914aa0dfa8ef54706430fb9758721e471f1b19c9",
-                r#"{"params":{"KeyedMessageTable":null},"known":[]}"#
+                r#"{"params":{"KeyedMessageTable":{"source":"_temp_.orig_security","listed":[],"listed_path":null,"other_path":"_temp_.cisco.security","decided":"_temp_.cisco.message_id"}},"known":[]}"#
             ),
             cached_params!(
                 "{\"ACPolicy\":{\"target\":\"ac_policy\",\"id\":[\"430001\",\"430002\",\"430003\"],\"ecs\":[\"_temp_.cisco.rule_name\"]},\"AccessControlRuleAction\":{\"target\":\"access_control_rule_action\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"event.outcome\"]},\"AccessControlRuleName\":{\"target\":\"access_control_rule_name\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"_temp_.cisco.rule_name\"]},\"AccessControlRuleReason\":{\"target\":\"access_control_rule_reason\",\"id\":[\"430002\",\"430003\"]},\"ApplicationProtocol\":{\"target\":\"application_protocol\",\"ecs\":[\"network.protocol\"]},\"ArchiveDepth\":{\"target\":\"archive_depth\",\"id\":[\"430004\",\"430005\"]},\"ArchiveFileName\":{\"target\":\"archive_file_name\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"file.name\"]},\"ArchiveFileStatus\":{\"target\":\"archive_file_status\",\"id\":[\"430004\",\"430005\"]},\"ArchiveSHA256\":{\"target\":\"archive_sha256\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"file.hash.sha256\"]},\"Classification\":{\"target\":\"classification\",\"id\":[\"430001\"]},\"Client\":{\"target\":\"client\",\"ecs\":[\"network.application\"]},\"ClientVersion\":{\"target\":\"client_version\",\"id\":[\"430002\",\"430003\"]},\"ConnectionDuration\":{\"target\":\"connection_duration\",\"id\":[\"430003\"],\"ecs\":[\"event.duration\"]},\"DNS_Sinkhole\":{\"target\":\"dns_sinkhole\",\"id\":[\"430002\",\"430003\"]},\"DNS_TTL\":{\"target\":\"dns_ttl\",\"id\":[\"430002\",\"430003\"]},\"DNSQuery\":{\"target\":\"dns_query\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"dns.question.name\"]},\"DNSRecordType\":{\"target\":\"dns_record_type\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"dns.question.type\"]},\"DNSResponseType\":{\"target\":\"dns_response_type\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"dns.response_code\"]},\"DNSSICategory\":{\"target\":\"dnssi_category\",\"id\":[\"430002\",\"430003\"]},\"DstIP\":{\"target\":\"dst_ip\",\"ecs\":[\"destination.address\"]},\"DstPort\":{\"target\":\"dst_port\",\"ecs\":[\"destination.port\"]},\"EgressInterface\":{\"target\":\"egress_interface\",\"id\":[\"430001\",\"430002\",\"430003\"],\"ecs\":[\"_temp_.cisco.destination_interface\"]},\"EgressZone\":{\"target\":\"egress_zone\",\"id\":[\"430001\",\"430002\",\"430003\"]},\"Endpoint Profile\":{\"target\":\"endpoint_profile\",\"id\":[\"430002\",\"430003\"]},\"FileAction\":{\"target\":\"file_action\",\"id\":[\"430004\",\"430005\"]},\"FileCount\":{\"target\":\"file_count\",\"id\":[\"430002\",\"430003\"]},\"FileDirection\":{\"target\":\"file_direction\",\"id\":[\"430004\",\"430005\"]},\"FileName\":{\"target\":\"file_name\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"file.name\"]},\"FilePolicy\":{\"target\":\"file_policy\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"_temp_.cisco.rule_name\"]},\"FileSHA256\":{\"target\":\"file_sha256\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"file.hash.sha256\"]},\"FileSandboxStatus\":{\"target\":\"file_sandbox_status\",\"id\":[\"430004\",\"430005\"]},\"FileSize\":{\"target\":\"file_size\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"file.size\"]},\"FileStorageStatus\":{\"target\":\"file_storage_status\",\"id\":[\"430004\",\"430005\"]},\"FileType\":{\"target\":\"file_type\",\"id\":[\"430004\",\"430005\"]},\"FirstPacketSecond\":{\"target\":\"first_packet_second\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"event.start\"]},\"GID\":{\"target\":\"gid\",\"id\":[\"430001\"],\"ecs\":[\"service.id\"]},\"HTTPReferer\":{\"target\":\"http_referer\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"http.request.referrer\"]},\"HTTPResponse\":{\"target\":\"http_response\",\"id\":[\"430001\",\"430002\",\"430003\"],\"ecs\":[\"http.response.status_code\"]},\"ICMPCode\":{\"target\":\"icmp_code\",\"id\":[\"430001\",\"430002\",\"430003\"]},\"ICMPType\":{\"target\":\"icmp_type\",\"id\":[\"430001\",\"430002\",\"430003\"]},\"IPReputationSICategory\":{\"target\":\"ip_reputation_si_category\",\"id\":[\"430002\",\"430003\"]},\"IPSCount\":{\"target\":\"ips_count\",\"id\":[\"430002\",\"430003\"]},\"IngressInterface\":{\"target\":\"ingress_interface\",\"id\":[\"430001\",\"430002\",\"430003\"],\"ecs\":[\"_temp_.cisco.source_interface\"]},\"IngressZone\":{\"target\":\"ingress_zone\",\"id\":[\"430001\",\"430002\",\"430003\"]},\"InitiatorBytes\":{\"target\":\"initiator_bytes\",\"id\":[\"430003\"],\"ecs\":[\"source.bytes\"]},\"InitiatorPackets\":{\"target\":\"initiator_packets\",\"id\":[\"430003\"],\"ecs\":[\"source.packets\"]},\"InlineResult\":{\"target\":\"inline_result\",\"id\":[\"430001\"],\"ecs\":[\"event.outcome\"]},\"IntrusionPolicy\":{\"target\":\"intrusion_policy\",\"id\":[\"430001\"],\"ecs\":[\"_temp_.cisco.rule_name\"]},\"MPLS_Label\":{\"target\":\"mpls_label\",\"id\":[\"430001\"]},\"Message\":{\"target\":\"message\",\"id\":[\"430001\"],\"ecs\":[\"message\"]},\"NAPPolicy\":{\"target\":\"nap_policy\",\"id\":[\"430001\",\"430002\",\"430003\"]},\"NetBIOSDomain\":{\"target\":\"net_bios_domain\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"host.hostname\"]},\"NumIOC\":{\"target\":\"num_ioc\",\"id\":[\"430001\"]},\"Prefilter Policy\":{\"target\":\"prefilter_policy\",\"id\":[\"430002\",\"430003\"]},\"Priority\":{\"target\":\"priority\",\"id\":[\"430001\"]},\"Protocol\":{\"target\":\"protocol\",\"ecs\":[\"network.transport\"]},\"ReferencedHost\":{\"target\":\"referenced_host\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"url.domain\"]},\"ResponderBytes\":{\"target\":\"responder_bytes\",\"id\":[\"430003\"],\"ecs\":[\"destination.bytes\"]},\"ResponderPackets\":{\"target\":\"responder_packets\",\"id\":[\"430003\"],\"ecs\":[\"destination.packets\"]},\"Revision\":{\"target\":\"revision\",\"id\":[\"430001\"]},\"SHA_Disposition\":{\"target\":\"sha_disposition\",\"id\":[\"430004\",\"430005\"]},\"SID\":{\"target\":\"sid\",\"id\":[\"430001\"]},\"SSLActualAction\":{\"target\":\"ssl_actual_action\",\"ecs\":[\"event.outcome\"]},\"SSLCertificate\":{\"target\":\"ssl_certificate\",\"id\":[\"430002\",\"430003\",\"430004\",\"430005\"]},\"SSLExpectedAction\":{\"target\":\"ssl_expected_action\",\"id\":[\"430002\",\"430003\"]},\"SSLFlowStatus\":{\"target\":\"ssl_flow_status\",\"id\":[\"430002\",\"430003\",\"430004\",\"430005\"]},\"SSLPolicy\":{\"target\":\"ssl_policy\",\"id\":[\"430002\",\"430003\"]},\"SSLRuleName\":{\"target\":\"ssl_rule_name\",\"id\":[\"430002\",\"430003\"]},\"SSLServerCertStatus\":{\"target\":\"ssl_server_cert_status\",\"id\":[\"430002\",\"430003\"]},\"SSLServerName\":{\"target\":\"ssl_server_name\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"server.domain\"]},\"SSLSessionID\":{\"target\":\"ssl_session_id\",\"id\":[\"430002\",\"430003\"]},\"SSLTicketID\":{\"target\":\"ssl_ticket_id\",\"id\":[\"430002\",\"430003\"]},\"SSLURLCategory\":{\"target\":\"sslurl_category\",\"id\":[\"430002\",\"430003\"]},\"SSLVersion\":{\"target\":\"ssl_version\",\"id\":[\"430002\",\"430003\"]},\"SSSLCipherSuite\":{\"target\":\"sssl_cipher_suite\",\"id\":[\"430002\",\"430003\"]},\"SecIntMatchingIP\":{\"target\":\"sec_int_matching_ip\",\"id\":[\"430002\",\"430003\"]},\"Security Group\":{\"target\":\"security_group\",\"id\":[\"430002\",\"430003\"]},\"SperoDisposition\":{\"target\":\"spero_disposition\",\"id\":[\"430004\",\"430005\"]},\"SrcIP\":{\"target\":\"src_ip\",\"ecs\":[\"source.address\"]},\"SrcPort\":{\"target\":\"src_port\",\"ecs\":[\"source.port\"]},\"TCPFlags\":{\"target\":\"tcp_flags\",\"id\":[\"430002\",\"430003\"]},\"ThreatName\":{\"target\":\"threat_name\",\"id\":[\"430005\"],\"ecs\":[\"_temp_.cisco.threat_category\"]},\"ThreatScore\":{\"target\":\"threat_score\",\"id\":[\"430005\"],\"ecs\":[\"_temp_.cisco.threat_level\"]},\"Tunnel or Prefilter Rule\":{\"target\":\"tunnel_or_prefilter_rule\",\"id\":[\"430002\",\"430003\"]},\"URI\":{\"target\":\"uri\",\"id\":[\"430004\",\"430005\"],\"ecs\":[\"url.original\"]},\"URL\":{\"target\":\"url\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"url.original\"]},\"URLCategory\":{\"target\":\"url_category\",\"id\":[\"430002\",\"430003\"]},\"URLReputation\":{\"target\":\"url_reputation\",\"id\":[\"430002\",\"430003\"]},\"URLSICategory\":{\"target\":\"urlsi_category\",\"id\":[\"430002\",\"430003\"]},\"User\":{\"target\":\"user\",\"ecs\":[\"user.id\",\"user.name\"]},\"UserAgent\":{\"target\":\"user_agent\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"user_agent.original\"]},\"VLAN_ID\":{\"target\":\"vlan_id\",\"id\":[\"430001\",\"430002\",\"430003\"]},\"WebApplication\":{\"target\":\"web_application\",\"ecs\":[\"network.application\"]},\"originalClientSrcIP\":{\"target\":\"original_client_src_ip\",\"id\":[\"430002\",\"430003\"],\"ecs\":[\"client.address\"]}}"
@@ -4177,6 +4196,15 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         event.append("event.category", json!("file"))?;
+    }
+
+    let _cond = {
+        event.get_str("user.name") == Some("Not Found")
+            || event.get_str("user.name") == Some("No Authentication Required")
+    };
+    if _cond {
+        event.remove("user.id");
+        event.remove("user.name");
     }
 
     let _cond = { !event.has_value("user.name") };

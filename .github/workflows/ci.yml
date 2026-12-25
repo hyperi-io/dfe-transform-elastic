@@ -8,7 +8,9 @@
 name: CI
 
 on:
-  # No nightly schedule: no test is #[ignore]d, so core is the full tier (docs/testing.md).
+  # Weekly after Rust's Thursday releases, so a new clippy lint fails here before it fails a PR. Not nightly: no test is #[ignore]d, so core is the full tier (docs/testing.md).
+  schedule:
+    - cron: '23 17 * * 5'
   push:
     branches: ["**"]
     paths-ignore:
