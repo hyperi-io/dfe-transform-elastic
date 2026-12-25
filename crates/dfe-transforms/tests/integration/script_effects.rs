@@ -856,3 +856,31 @@ fn an_okta_entity_keeps_the_event_as_it_arrived() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+#[test]
+fn a_secops_alert_places_each_address() {
+    let event = |locations: Value| {
+        line(json!({ "event": { "principal": { "ipGeoArtifact": locations } } }))
+    };
+    let at = |latitude: f64| {
+        json!({ "ip": "192.0.2.1", "location": {
+            "countryOrRegion": "United States",
+            "regionCoordinates": { "latitude": latitude, "longitude": -122.5 },
+        } })
+    };
+    let nowhere = json!({ "ip": "192.0.2.1", "location": { "countryOrRegion": "United States" } });
+    let place = |latitude: f64| json!({ "lat": latitude, "lon": -122.5 });
+    let path = "host.geo.location";
+    check(
+        &filebeat::google_secops_alert::default::Default,
+        vec![
+            (
+                "two places",
+                event(json!([at(37.5), nowhere, at(38.5)])),
+                path,
+                json!([place(37.5), place(38.5)]),
+            ),
+            ("no place", event(json!([nowhere])), path, Value::Null),
+        ],
+    );
+}

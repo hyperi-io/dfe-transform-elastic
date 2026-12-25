@@ -99,6 +99,7 @@ mod gcp_vertexai;
 mod github;
 mod gitlab;
 mod google_scc;
+mod google_secops;
 mod google_workspace;
 mod grafana;
 mod hackerone;
@@ -268,6 +269,7 @@ const ENTRIES: &[&[Entry]] = &[
     github::ENTRIES,
     gitlab::ENTRIES,
     google_scc::ENTRIES,
+    google_secops::ENTRIES,
     google_workspace::ENTRIES,
     grafana::ENTRIES,
     hackerone::ENTRIES,
