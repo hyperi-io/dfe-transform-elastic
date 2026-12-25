@@ -794,3 +794,24 @@ fn claude_code_keeps_the_event_as_it_arrived() {
     check(&filebeat::claude_code_events::default::Default, cases());
     check(&filebeat::claude_cowork_events::default::Default, cases());
 }
+
+#[test]
+fn a_vault_monitor_record_is_tagged_as_one() {
+    let event = |tags: Value| {
+        let mut event = line(json!({ "format": "elastic", "version": "1.0", "syslog": {
+            "monitor_record": { "IsoTimestamp": "2026-10-15T00:00:00Z", "Hostname": "vault-1" },
+        } }));
+        event["tags"] = tags;
+        event
+    };
+    let audit = json!(["forwarded", "cyberarkpas-audit"]);
+    let monitor = json!(["forwarded", "cyberarkpas-monitor"]);
+    let other = json!(["forwarded"]);
+    check(
+        &filebeat::cyberarkpas_monitor::default::Default,
+        vec![
+            ("the default tag", event(audit), "tags", monitor),
+            ("no such tag", event(other.clone()), "tags", other),
+        ],
+    );
+}

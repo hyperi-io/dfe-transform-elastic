@@ -79,6 +79,7 @@ mod cloudflare_logpush;
 mod couchbase;
 mod crowdstrike;
 mod cyberark_pta;
+mod cyberarkpas;
 mod cybereason;
 mod cyera;
 mod darktrace;
@@ -247,6 +248,7 @@ const ENTRIES: &[&[Entry]] = &[
     couchbase::ENTRIES,
     crowdstrike::ENTRIES,
     cyberark_pta::ENTRIES,
+    cyberarkpas::ENTRIES,
     cybereason::ENTRIES,
     cyera::ENTRIES,
     darktrace::ENTRIES,
