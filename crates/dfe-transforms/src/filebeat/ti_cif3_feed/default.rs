@@ -660,7 +660,9 @@ impl Transform for Default {
 
             let _cond = { !event.has_value("cif3.expiration_duration") };
             if _cond {
-                event.rename("_conf.ioc_expiration_duration", "cif3.expiration_duration")?;
+                if event.has_value("_conf.ioc_expiration_duration") {
+                    event.rename("_conf.ioc_expiration_duration", "cif3.expiration_duration")?;
+                }
             }
 
             let _cond = { event.has_value("cif3") };

@@ -63,10 +63,10 @@ impl Unit {
 
 /// The longest lifetime in days, about 7,900 years, so the date it gives has a
 /// four-digit year.
-const MAX_DAYS: u64 = 2_900_000;
+const MAX_DAYS: i64 = 2_900_000;
 
-/// A configured `<n><d|h|m>` lifetime, or `None` where it is not one or is too
-/// long for a date.
+/// A configured `<n><d|h|m>` lifetime, or `None` where it is not one, is negative
+/// or is too long for a date.
 pub(crate) fn lifetime(text: &str) -> Option<(char, i64)> {
     let unit = text.chars().next_back()?;
     let count: i64 = text.strip_suffix(unit)?.parse().ok()?;
@@ -76,7 +76,7 @@ pub(crate) fn lifetime(text: &str) -> Option<(char, i64)> {
         'm' => MAX_DAYS * 24 * 60,
         _ => return None,
     };
-    (count.unsigned_abs() <= longest).then_some((unit, count))
+    (0..=longest).contains(&count).then_some((unit, count))
 }
 
 /// Date `target` forward from the timestamp at `base` by the configured

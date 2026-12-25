@@ -459,20 +459,20 @@ mod tests {
     }
 
     #[test]
-    fn run_integration_test_semantic_skips_timestamp() {
+    fn run_integration_test_semantic_skips_the_write_time() {
         let dir = tempfile::tempdir().expect("create temp dir");
 
         let input = dir.path().join("input.json");
         std::fs::write(
             &input,
-            r#"{"events": [{"@timestamp": "2024-01-01", "message": "hi"}]}"#,
+            r#"{"events": [{"event": {"ingested": "2024-01-01"}, "message": "hi"}]}"#,
         )
         .expect("write");
 
         let expected = dir.path().join("expected.json");
         std::fs::write(
             &expected,
-            r#"{"expected": [{"@timestamp": "2020-06-15", "message": "hi"}]}"#,
+            r#"{"expected": [{"event": {"ingested": "2020-06-15"}, "message": "hi"}]}"#,
         )
         .expect("write");
 

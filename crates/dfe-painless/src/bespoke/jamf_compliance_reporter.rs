@@ -149,8 +149,29 @@ fn exec_env_host_os_type(event: &mut Event, params: &Value) {
     event.remove("json.exec_env.env.ARCH");
 }
 
+/// `jamf_compliance_reporter/log`, the `audit` pipeline: the header's epoch
+/// seconds and millisecond offset as one count, for the `date` step that follows.
+fn audit_time_in_millis(event: &mut Event, _params: &Value) {
+    let offset = event
+        .get_i64("json.header.time_milliseconds_offset")
+        .unwrap_or_default();
+    let millis = event
+        .get_i64("json.header.time_seconds_epoch")
+        .and_then(|seconds| seconds.checked_mul(1000))
+        .and_then(|millis| millis.checked_add(offset));
+    if let Some(millis) = millis {
+        let _ = event.set("json.time_milliseconds", millis);
+    }
+}
+
 /// The script equivalents this module registers.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "2271af75b9e99fdcd92d62fa29fd3ecace6f99e5d0d10a2be82003ca7bb3640b",
+        source: "jamf_compliance_reporter",
+        name: "audit_time_in_millis",
+        run: audit_time_in_millis,
+    },
     Entry {
         hash: "f6892470e60c11b72f56cc6f5a5fe237eec6f7d46c498ab7ad95cc3144bc11e1",
         source: "jamf_compliance_reporter",

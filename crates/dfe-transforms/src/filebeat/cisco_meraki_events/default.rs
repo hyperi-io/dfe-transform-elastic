@@ -20,7 +20,7 @@ impl Transform for Default {
             painless_exec_plan(
                 event,
                 compiled_painless!(
-                    "2a02385eb08466833b1582dc5f3f3e09fdefcd33b0c5b2768b363dfd095fcf6c",
+                    "3370748e08f39713982f99eec10ab322b924a6be9c307d9bc0f6d23d1db0fd47",
                     r#"{"params":null,"known":[]}"#
                 ),
             )?;

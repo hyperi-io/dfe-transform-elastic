@@ -727,6 +727,16 @@ fn text_zone(zone: &str) -> Option<ProcessorZone> {
         .or_else(|| java_short_zone(zone))
 }
 
+/// The zone a log line's abbreviation stands for, spelt as a processor's
+/// `timezone` setting takes it: `CEST` is `+02:00` and `CST` `America/Chicago`.
+#[must_use]
+pub fn zone_for_abbreviation(name: &str) -> Option<String> {
+    Some(match text_zone(name)? {
+        ProcessorZone::Fixed(offset) => offset.to_string(),
+        ProcessorZone::Named(zone) => zone.name().to_owned(),
+    })
+}
+
 /// The same text read with Java's `Z` spelling of a zero offset.
 ///
 /// `OffsetIdPrinterParser` prints and parses UTC as the single letter `Z` for
@@ -878,33 +888,58 @@ fn parse_inner_zone(input: &str, chrono: &str) -> Option<(NaiveDateTime, String)
 const ZONE_ABBREVIATIONS: &[(&str, i32)] = &[
     ("ACDT", 630),
     ("ACST", 570),
+    ("ADT", -180),
     ("AEDT", 660),
     ("AEST", 600),
+    ("AFT", 270),
     ("AKDT", -480),
     ("AKST", -540),
     ("AWST", 480),
+    ("BRT", -180),
     ("BST", 60),
     ("CDT", -300),
     ("CEST", 120),
     ("CET", 60),
+    ("CLT", -240),
+    ("COT", -300),
     ("EDT", -240),
     ("EEST", 180),
     ("EET", 120),
     ("EST", -300),
+    ("GST", 240),
     ("HKT", 480),
     ("HST", -600),
+    ("ICT", 420),
+    ("IDT", 180),
+    ("IRST", 210),
     ("JST", 540),
     ("KST", 540),
     ("MDT", -360),
+    ("MEST", 120),
+    ("MESZ", 120),
+    ("MET", 60),
     ("MSK", 180),
     ("MST", -420),
+    ("MYT", 480),
+    ("NDT", -150),
+    ("NPT", 345),
     ("NZDT", 780),
     ("NZST", 720),
     ("PDT", -420),
+    ("PET", -300),
+    ("PKT", 300),
     ("PST", -480),
+    ("SAST", 120),
     ("SGT", 480),
+    ("TRT", 180),
+    ("UZT", 300),
+    ("VET", -240),
+    ("WAT", 60),
     ("WEST", 60),
     ("WET", 0),
+    ("WIB", 420),
+    ("WIT", 540),
+    ("WITA", 480),
 ];
 
 /// `java.time.ZoneId.SHORT_IDS`, verbatim: the abbreviation and the zone it
@@ -1113,6 +1148,12 @@ pub fn iso8601_plus_nanos(input: &str, nanos: i64) -> Option<String> {
 #[must_use]
 pub fn epoch_seconds_to_iso8601(seconds: i64) -> Option<String> {
     DateTime::from_timestamp(seconds, 0).map(|at| at.format(ISO_OUT).to_string())
+}
+
+/// Render epoch MILLISECONDS the way the `date` processor renders a timestamp.
+#[must_use]
+pub fn epoch_millis_to_iso8601(millis: i64) -> Option<String> {
+    DateTime::from_timestamp_millis(millis).map(|at| at.format(ISO_OUT).to_string())
 }
 
 /// Whether one ISO 8601 timestamp is strictly before another.

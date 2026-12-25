@@ -140,6 +140,9 @@ fn compare_flat(
 
     let policy = super::policy::policy();
     let skipped = |key: &str| mode == MatchMode::Semantic && policy.skips(source, key);
+    let excused = |key: &str, elastic: Option<&Value>| {
+        mode == MatchMode::Semantic && policy.excuses(source, key, elastic)
+    };
 
     for (key, expected_val) in expected {
         if skipped(key) {
@@ -156,7 +159,9 @@ fn compare_flat(
                 });
             }
             Some(actual_val) => {
-                if !values_equal(key, expected_val, actual_val, mode) {
+                if !values_equal(key, expected_val, actual_val, mode)
+                    && !excused(key, Some(expected_val))
+                {
                     diffs.push(FieldDiff {
                         path: key.clone(),
                         kind: DiffKind::Mismatch {
@@ -174,7 +179,7 @@ fn compare_flat(
             if skipped(key) {
                 continue;
             }
-            if !expected.contains_key(key) {
+            if !expected.contains_key(key) && !excused(key, None) {
                 diffs.push(FieldDiff {
                     path: key.clone(),
                     kind: DiffKind::Extra {
@@ -355,9 +360,9 @@ mod tests {
     }
 
     #[test]
-    fn semantic_skips_timestamp() {
-        let expected = json!({"a": 1, "@timestamp": "2020-01-01T00:00:00Z"});
-        let actual = json!({"a": 1, "@timestamp": "2024-06-15T12:00:00Z"});
+    fn semantic_skips_the_write_time() {
+        let expected = json!({"a": 1, "event": {"ingested": "2020-01-01T00:00:00Z"}});
+        let actual = json!({"a": 1, "event": {"ingested": "2024-06-15T12:00:00Z"}});
         let diff = JsonDiff::compare(&expected, &actual, MatchMode::Semantic);
         assert!(diff.is_match(), "{diff}");
     }
@@ -368,6 +373,30 @@ mod tests {
         let actual = json!({"a": 1, "@metadata": {"beat": "filebeat"}});
         let diff = JsonDiff::compare(&expected, &actual, MatchMode::Semantic);
         assert!(diff.is_match(), "{diff}");
+    }
+
+    #[test]
+    fn an_event_time_may_differ_only_from_the_capture_clock_or_a_time_elastic_failed_to_read() {
+        let at = |time: &str| json!({"@timestamp": time});
+        let (one, other) = ("2026-01-01T00:00:00.000Z", "2027-01-01T00:00:00.000Z");
+        let clock = "2026-11-13T23:01:06.034319416Z";
+        for (source, expected, actual, matches) in [
+            ("aws", at(one), at(one), true),
+            ("aws", at(one), at(other), false),
+            ("aws", at(one), json!({}), false),
+            ("aws", at(clock), at(other), true),
+            ("aws", at(clock), json!({}), false),
+            ("aws", json!({}), at(one), false),
+            ("zoom", json!({}), at(one), true),
+            ("zoom", at(one), at(other), false),
+        ] {
+            let diff = JsonDiff::compare_for(Some(source), &expected, &actual, MatchMode::Semantic);
+            assert_eq!(
+                diff.is_match(),
+                matches,
+                "{source} {expected} {actual}: {diff}"
+            );
+        }
     }
 
     #[test]

@@ -44,13 +44,19 @@ fn redact_raw_copies(event: &mut Event, _params: &Value) {
 }
 
 /// An alert's JSON text with its secret replaced and every other byte kept, or
-/// `None` where the text isn't an alert or holds the secret anywhere else.
+/// `None` where the text could still hold it.
 fn redact(text: &str, mut secrets: Vec<String>) -> Option<String> {
-    let Members(members) = serde_json::from_str(text).ok()?;
+    let Ok(Members(members)) = serde_json::from_str(text) else {
+        // An escape can spell the key, so only text without one is clear of it.
+        let clear = secrets.is_empty() && !text.contains(KEY) && !text.contains("\\u");
+        return clear.then(|| text.to_owned());
+    };
     let mut redacted = String::with_capacity(text.len());
     let mut kept = 0;
+    let mut others = Vec::with_capacity(members.len());
     for (key, value) in members {
         if key != KEY {
+            others.push((key, value));
             continue;
         }
         match serde_json::from_str(value.get()).ok()? {
@@ -65,32 +71,49 @@ fn redact(text: &str, mut secrets: Vec<String>) -> Option<String> {
         kept = start + value.get().len();
     }
     redacted.push_str(&text[kept..]);
-
-    let Value::Object(alert) = serde_json::from_str(&redacted).ok()? else {
-        return None;
-    };
-    let leaks = alert.iter().any(|(key, value)| {
-        (key != KEY && holds(key, &secrets)) || holds_anywhere(value, &secrets)
-    });
-    (!leaks).then_some(redacted)
+    (!members_may_hold(&others, &secrets, MAX_DEPTH)).then_some(redacted)
 }
 
-/// Whether a value names the secret's key or holds the secret at any depth.
-fn holds_anywhere(value: &Value, secrets: &[String]) -> bool {
-    match value {
-        Value::String(text) => holds(text, secrets),
-        Value::Array(items) => items.iter().any(|item| holds_anywhere(item, secrets)),
-        Value::Object(members) => members
-            .iter()
-            .any(|(key, value)| holds(key, secrets) || holds_anywhere(value, secrets)),
-        Value::Number(number) => secrets.contains(&number.to_string()),
-        Value::Null | Value::Bool(_) => false,
+/// How deep an alert is read before it counts as holding the secret.
+const MAX_DEPTH: usize = 64;
+
+/// Whether any member may hold the secret, by its name or in its value.
+fn members_may_hold(members: &[(String, &RawValue)], secrets: &[String], depth: usize) -> bool {
+    members.iter().any(|(key, value)| {
+        key.contains(KEY) || holds(key, secrets) || may_hold(value, secrets, depth)
+    })
+}
+
+/// Whether a value may hold the secret at any depth, every member of a repeated
+/// key included.
+fn may_hold(value: &RawValue, secrets: &[String], depth: usize) -> bool {
+    let Some(depth) = depth.checked_sub(1) else {
+        return true;
+    };
+    let text = value.get();
+    match text.as_bytes().first() {
+        Some(b'{') => serde_json::from_str(text).map_or(true, |Members(members)| {
+            members_may_hold(&members, secrets, depth)
+        }),
+        Some(b'[') => serde_json::from_str::<Vec<&RawValue>>(text).map_or(true, |items| {
+            items.iter().any(|item| may_hold(item, secrets, depth))
+        }),
+        Some(b'"') => {
+            serde_json::from_str::<String>(text).map_or(true, |held| holds(&held, secrets))
+        }
+        _ => secrets.iter().any(|secret| secret == text),
     }
 }
 
-/// Whether text names the secret's key or holds the secret.
+/// Whether text holds the secret, or its key with a value after it.
 fn holds(text: &str, secrets: &[String]) -> bool {
-    text.contains(KEY) || secrets.iter().any(|secret| text.contains(secret.as_str()))
+    let assigned = |(at, key): (usize, &str)| {
+        text[at + key.len()..]
+            .trim_start_matches(|c: char| c.is_whitespace() || "\\\"'".contains(c))
+            .starts_with([':', '='])
+    };
+    secrets.iter().any(|secret| text.contains(secret.as_str()))
+        || text.match_indices(KEY).any(assigned)
 }
 
 /// An object's members in order, a repeated key included, each value as the
@@ -123,7 +146,7 @@ impl<'de: 'a, 'a> Deserialize<'de> for Members<'a> {
 
 /// The script equivalent this module registers.
 pub const ENTRIES: &[Entry] = &[Entry {
-    hash: "2a02385eb08466833b1582dc5f3f3e09fdefcd33b0c5b2768b363dfd095fcf6c",
+    hash: "3370748e08f39713982f99eec10ab322b924a6be9c307d9bc0f6d23d1db0fd47",
     source: "cisco_meraki",
     name: "redact_raw_copies",
     run: redact_raw_copies,

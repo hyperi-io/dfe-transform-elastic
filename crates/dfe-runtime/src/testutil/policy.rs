@@ -11,6 +11,7 @@ use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use serde::Deserialize;
+use serde_json::Value;
 
 /// Where the policy sits, relative to this crate.
 const POLICY: &str = concat!(
@@ -47,6 +48,10 @@ struct Rule {
     /// show up as a difference at all.
     #[serde(default)]
     sources: Vec<String>,
+    /// How Elastic's value starts where the rule holds, empty where Elastic wrote
+    /// none. A document without the field is still wrong.
+    #[serde(default)]
+    elastic_wrote: Option<String>,
 }
 
 impl Rule {
@@ -60,6 +65,15 @@ impl Rule {
         let in_scope = self.sources.is_empty()
             || source.is_none_or(|name| self.sources.iter().any(|s| s == name));
         in_scope && prefixes(&self.path, path)
+    }
+
+    /// Whether Elastic's value is the one this rule names.
+    fn names(&self, elastic: Option<&Value>) -> bool {
+        match (self.elastic_wrote.as_deref(), elastic) {
+            (Some(""), held) => held.is_none(),
+            (Some(start), Some(Value::String(held))) => held.starts_with(start),
+            _ => false,
+        }
     }
 }
 
@@ -85,7 +99,18 @@ impl Policy {
     /// Whether a dotted path is excluded from comparison for a given source.
     #[must_use]
     pub fn skips(&self, source: Option<&str>, path: &str) -> bool {
-        self.skip.iter().any(|rule| rule.covers(source, path))
+        self.skip
+            .iter()
+            .any(|rule| rule.elastic_wrote.is_none() && rule.covers(source, path))
+    }
+
+    /// Whether our value may differ from the one Elastic wrote, or `None` for a
+    /// field Elastic left out.
+    #[must_use]
+    pub fn excuses(&self, source: Option<&str>, path: &str, elastic: Option<&Value>) -> bool {
+        self.skip
+            .iter()
+            .any(|rule| rule.names(elastic) && rule.covers(source, path))
     }
 
     /// How many rules the file defines, for the parse check.
@@ -179,6 +204,7 @@ mod tests {
         let scoped = Rule {
             path: "event.kind".to_string(),
             sources: vec!["cisco_nexus".to_string()],
+            elastic_wrote: None,
         };
         assert!(scoped.covers(Some("cisco_nexus"), "event.kind"));
         assert!(!scoped.covers(Some("gcp"), "event.kind"));
@@ -191,6 +217,7 @@ mod tests {
         let global = Rule {
             path: "event.ingested".to_string(),
             sources: Vec::new(),
+            elastic_wrote: None,
         };
         assert!(global.covers(Some("anything"), "event.ingested"));
     }
