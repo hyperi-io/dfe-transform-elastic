@@ -28,7 +28,9 @@ Elasticsearch 9.2.2 multiplies milliseconds into a 32-bit int, so azure's 2,826 
 
 A pipeline that never does what it is written to do gets the same treatment. cisco_asa has a step that decodes FTD security events (ids 430001 to 430005), but its condition tests a field nothing writes, so Elasticsearch drops `message` with the pairs still in it. Ours decodes them into `source.ip`, `event.action` and `cisco.asa.security`.
 
-A setting that hides a value hides all of it. With github_secret_scanning's `hide_secret` set, Elasticsearch keeps the leaked secret's first and last two characters, all of a four-character one, and the whole alert in `event.original`. Ours stores `XXXXXXXX` and drops `event.original`. An alert that repeats the secret in another field keeps it there.
+A setting that hides a value hides all of it. With github_secret_scanning's `hide_secret` set, Elasticsearch keeps the leaked secret's first and last two characters, all of a four-character one, and the whole alert in `event.original`. Ours stores `XXXXXXXX` and drops `event.original`. An alert that repeats the secret in another field keeps it there. Elasticsearch quotes an alert that isn't valid JSON in `error.message`. Ours doesn't.
+
+### Event times
 
 A log line's time is read the way its sender meant it:
 
