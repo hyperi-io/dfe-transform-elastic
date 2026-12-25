@@ -9,6 +9,7 @@
 
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -48,10 +49,14 @@ struct Rule {
     /// show up as a difference at all.
     #[serde(default)]
     sources: Vec<String>,
-    /// How Elastic's value starts where the rule holds, empty where Elastic wrote
-    /// none. A document without the field is still wrong.
+    /// How Elastic's value starts where the rule holds, or how one member of its
+    /// list does. Empty where Elastic wrote none. A document without the field is
+    /// still wrong.
     #[serde(default)]
     elastic_wrote: Option<String>,
+    /// Whether a comparison has needed the rule.
+    #[serde(skip)]
+    used: AtomicBool,
 }
 
 impl Rule {
@@ -67,14 +72,45 @@ impl Rule {
         in_scope && prefixes(&self.path, path)
     }
 
-    /// Whether Elastic's value is the one this rule names.
-    fn names(&self, elastic: Option<&Value>) -> bool {
+    /// Whether Elastic's value is the one this rule names. In a list every other
+    /// member has to agree with ours.
+    fn names(&self, elastic: Option<&Value>, ours: Option<&Value>) -> bool {
         match (self.elastic_wrote.as_deref(), elastic) {
             (Some(""), held) => held.is_none(),
             (Some(start), Some(Value::String(held))) => held.starts_with(start),
+            (Some(start), Some(Value::Array(_))) => spells_out(start, elastic, ours),
             _ => false,
         }
     }
+}
+
+/// Whether ours is Elastic's list with the one member that starts with `start`, a
+/// list as text like `{0=a, 1=b}`, taken apart into `a` and `b`.
+fn spells_out(start: &str, elastic: Option<&Value>, ours: Option<&Value>) -> bool {
+    let texts = |list: Option<&Value>| -> Option<Vec<String>> {
+        let items = list?.as_array()?.iter();
+        items.map(|item| item.as_str().map(str::to_owned)).collect()
+    };
+    let (Some(elastic), Some(ours)) = (texts(elastic), texts(ours)) else {
+        return false;
+    };
+    let (named, others): (Vec<_>, Vec<_>) =
+        elastic.iter().partition(|text| text.starts_with(start));
+    let [named] = named[..] else {
+        return false;
+    };
+    let values = named
+        .trim_matches(['{', '}'])
+        .split(", ")
+        .filter_map(|member| member.split_once('='))
+        .map(|(_, value)| value);
+    let expected: BTreeSet<&str> = others
+        .into_iter()
+        .map(String::as_str)
+        .chain(values)
+        .collect();
+    let held: BTreeSet<&str> = ours.iter().map(String::as_str).collect();
+    ours.len() == held.len() && held == expected
 }
 
 /// Whether `prefix` is `path` or names one of its ancestors.
@@ -107,10 +143,34 @@ impl Policy {
     /// Whether our value may differ from the one Elastic wrote, or `None` for a
     /// field Elastic left out.
     #[must_use]
-    pub fn excuses(&self, source: Option<&str>, path: &str, elastic: Option<&Value>) -> bool {
+    pub fn excuses(
+        &self,
+        source: Option<&str>,
+        path: &str,
+        elastic: Option<&Value>,
+        ours: Option<&Value>,
+    ) -> bool {
+        let rule = self
+            .skip
+            .iter()
+            .find(|rule| rule.covers(source, path) && rule.names(elastic, ours));
+        if let Some(rule) = rule {
+            rule.used.store(true, Ordering::Relaxed);
+        }
+        rule.is_some()
+    }
+
+    /// The rules on what Elastic wrote that no comparison has needed so far.
+    #[must_use]
+    pub fn unused(&self) -> Vec<String> {
         self.skip
             .iter()
-            .any(|rule| rule.names(elastic) && rule.covers(source, path))
+            .filter(|rule| !rule.used.load(Ordering::Relaxed))
+            .filter_map(|rule| {
+                let start = rule.elastic_wrote.as_ref()?;
+                Some(format!("{} {:?} {start:?}", rule.path, rule.sources))
+            })
+            .collect()
     }
 
     /// How many rules the file defines, for the parse check.
@@ -205,6 +265,7 @@ mod tests {
             path: "event.kind".to_string(),
             sources: vec!["cisco_nexus".to_string()],
             elastic_wrote: None,
+            used: AtomicBool::new(false),
         };
         assert!(scoped.covers(Some("cisco_nexus"), "event.kind"));
         assert!(!scoped.covers(Some("gcp"), "event.kind"));
@@ -218,8 +279,26 @@ mod tests {
             path: "event.ingested".to_string(),
             sources: Vec::new(),
             elastic_wrote: None,
+            used: AtomicBool::new(false),
         };
         assert!(global.covers(Some("anything"), "event.ingested"));
+    }
+
+    #[test]
+    fn a_rule_on_what_elastic_wrote_holds_for_that_value_alone() {
+        let excuses = |elastic: &[&str], ours: &[&str]| {
+            let (elastic, ours) = (Value::from(elastic.to_vec()), Value::from(ours.to_vec()));
+            policy().excuses(Some("o365"), "related.user", Some(&elastic), Some(&ours))
+        };
+        let named = "{0=b, 1=c}";
+        assert!(excuses(&["a", named], &["a", "b", "c"]), "taken apart");
+        assert!(excuses(&["a", "b", "c", named], &["a", "b", "c"]), "there");
+        assert!(!excuses(&["a", named], &["a", "b"]), "a value missing");
+        assert!(!excuses(&["a", named], &["b", "c"]), "a member missing");
+        assert!(!excuses(&["a", named], &["a", "b", "c", "d"]), "one more");
+        assert!(!excuses(&["a", named], &["a", "b", "b"]), "one twice");
+        assert!(!excuses(&["a"], &["a", "b"]), "no member it names");
+        assert!(!policy().excuses(Some("o365"), "related.user", None, None));
     }
 
     #[test]

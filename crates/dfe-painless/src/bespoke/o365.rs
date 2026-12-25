@@ -8,6 +8,8 @@
 //! A member of a type its script can't read stays as it came, where
 //! Elasticsearch drops the rest of the pipeline.
 
+use std::{mem, slice};
+
 use serde_json::{Map, Value, json};
 
 use dfe_core::Event;
@@ -18,7 +20,19 @@ const PLATFORM: &str = "o365audit.Platform";
 const ACTIONS: &str = "o365audit.Actions";
 const ALERT_LINKS: &str = "o365audit.AlertLinks";
 const EXCEPTION: &str = "o365audit.ExceptionInfo";
-const MODIFIED_PROPERTIES: &str = "o365audit.ModifiedProperties";
+
+/// The audit record's own member under `key`.
+fn record_member<'e>(event: &'e mut Event, key: &str) -> Option<&'e mut Value> {
+    event.as_value_mut().get_mut("o365audit")?.get_mut(key)
+}
+
+/// Say which member of the record was left as it came.
+fn unread(event: &mut Event, key: &str) {
+    let _ = event.append(
+        "error.message",
+        json!(format!("can't read o365audit.{key}")),
+    );
+}
 
 /// `set_event_original`: the record as it arrived, for a shipper that sends it decoded.
 fn event_original(event: &mut Event, _params: &Value) {
@@ -48,16 +62,31 @@ fn numbers_as_text(event: &mut Event, params: &Value) {
 }
 
 /// A number, or text in scientific notation, without its exponent or fraction.
-///
-/// Text that isn't a whole number has no such form.
 fn whole_number(value: &Value) -> Option<String> {
-    let number: f64 = match value {
-        Value::Number(number) if number.is_f64() => number.as_f64()?.trunc(),
-        Value::Number(number) => return Some(number.to_string()),
-        Value::String(text) if text.contains(['e', 'E']) => text.parse().ok()?,
-        _ => return None,
-    };
-    (number.is_finite() && number.fract() == 0.0).then(|| format!("{number:.0}"))
+    match value {
+        Value::Number(number) if number.is_f64() => {
+            Some(format!("{:.0}", number.as_f64()?.trunc()))
+        }
+        Value::Number(number) => Some(number.to_string()),
+        Value::String(text) => scientific(text).map(|number| number.to_string()),
+        _ => None,
+    }
+}
+
+/// The whole number that text like `1.3405E4` holds, `None` where it isn't one
+/// or has more digits than any id.
+fn scientific(text: &str) -> Option<i128> {
+    let (mantissa, exponent) = text.split_once(['e', 'E'])?;
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let digits: i128 = format!("{whole}{fraction}").parse().ok()?;
+    let exponent: i64 = exponent.parse().ok()?;
+    let places = exponent.checked_sub(i64::try_from(fraction.len()).ok()?)?;
+    let scale = 10_i128.checked_pow(u32::try_from(places.unsigned_abs()).ok()?)?;
+    if places < 0 {
+        (digits % scale == 0).then_some(digits / scale)
+    } else {
+        digits.checked_mul(scale)
+    }
 }
 
 /// `script_select_string_actions`: the actions sent as JSON text, set aside to be parsed.
@@ -84,14 +113,20 @@ fn split_actions(event: &mut Event, _params: &Value) {
 /// The JSON text without each `QueryTime` in AM/PM form.
 ///
 /// The record holds the same member in ISO 8601, and a JSON object keeps one of the two.
+/// A `QueryTime` on its own stays.
 fn without_local_query_time(text: &str) -> String {
     const MEMBER: &str = "\"QueryTime\":\"";
+    if text.matches(MEMBER).count() < 2 {
+        return text.to_owned();
+    }
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some((before, value)) = rest.split_once(MEMBER) {
         out.push_str(before);
         match value.split_once('"') {
-            Some((time, after)) if is_local_time(time) => {
+            Some((time, after))
+                if is_local_time(time) && (out.ends_with(',') || after.starts_with(',')) =>
+            {
                 rest = if out.ends_with(',') {
                     out.pop();
                     after
@@ -123,70 +158,127 @@ fn is_local_time(text: &str) -> bool {
 
 /// `script_9062a98b`: the `Parameters` list as one member a name.
 fn parameters(event: &mut Event, _params: &Value) {
-    named_values(event, "o365audit.Parameters");
+    named_values(event, "Parameters");
 }
 
 /// `script_3607a99b`: the `ExtendedProperties` list as one member a name.
 fn extended_properties(event: &mut Event, _params: &Value) {
-    named_values(event, "o365audit.ExtendedProperties");
+    named_values(event, "ExtendedProperties");
 }
 
 /// A list of `{Name, Value}` rows as an object, leaving out the rows with no value.
-fn named_values(event: &mut Event, path: &str) {
-    let Some(rows) = event.take_array(path) else {
+fn named_values(event: &mut Event, key: &str) {
+    let Some(held) = record_member(event, key) else {
         return;
     };
+    let Value::Array(rows) = held else {
+        return;
+    };
+    let read = rows.iter().all(|row| match row {
+        Value::Object(row) => is_named(row, &["Value"]),
+        row => row.is_null(),
+    });
+    if !read {
+        unread(event, key);
+        return;
+    }
     let mut named = Map::with_capacity(rows.len());
-    for row in rows {
-        if let [Some(Value::String(name)), Some(value)] = members(row, ["Name", "Value"]) {
+    for row in mem::take(rows) {
+        let Value::Object(row) = row else {
+            continue;
+        };
+        let (mut name, mut value) = (Value::Null, Value::Null);
+        for (key, held) in row {
+            match key.as_str() {
+                "Name" => name = held,
+                "Value" => value = held,
+                _ => {}
+            }
+        }
+        if let Some(name) = name_text(name)
+            && !value.is_null()
+        {
             named.insert(name, value);
         }
     }
-    event.update(path, named);
+    *held = named.into();
 }
 
-/// A row's members under `keys`, none for a null.
-fn members<const N: usize>(row: Value, keys: [&str; N]) -> [Option<Value>; N] {
-    let mut found = [const { None }; N];
-    if let Value::Object(row) = row {
-        for (key, value) in row {
-            if let Some(at) = keys.iter().position(|wanted| *wanted == key)
-                && !value.is_null()
-            {
-                found[at] = Some(value);
-            }
-        }
+/// Whether a row has a name, or lacks one of the values it can't count without.
+fn is_named(row: &Map<String, Value>, values: &[&str]) -> bool {
+    row.iter()
+        .any(|(key, held)| key == "Name" && (held.is_string() || held.is_number()))
+        || values
+            .iter()
+            .any(|value| row.get(*value).is_none_or(Value::is_null))
+}
+
+/// A row's name, where a number's is its digits.
+fn name_text(name: Value) -> Option<String> {
+    match name {
+        Value::String(name) => Some(name),
+        Value::Number(name) => Some(name.to_string()),
+        _ => None,
     }
-    found
 }
 
 /// `script_fc4d1742`: the `ModifiedProperties` list as an old and a new value for each name.
 fn modified_properties(event: &mut Event, _params: &Value) {
-    let Some(rows) = event.take_array(MODIFIED_PROPERTIES) else {
+    const KEY: &str = "ModifiedProperties";
+    let Some(held) = record_member(event, KEY) else {
         return;
     };
+    let Value::Array(rows) = held else {
+        return;
+    };
+    let read = rows
+        .iter()
+        .filter_map(Value::as_object)
+        .all(|row| is_named(row, &["OldValue", "NewValue"]));
+    if !read {
+        unread(event, KEY);
+        return;
+    }
     let mut named = Map::with_capacity(rows.len());
-    for row in rows {
-        if let [Some(Value::String(name)), Some(old), Some(new)] =
-            members(row, ["Name", "OldValue", "NewValue"])
+    for row in mem::take(rows) {
+        let Value::Object(mut change) = row else {
+            continue;
+        };
+        let mut name = Value::Null;
+        change.retain(|key, held| match key.as_str() {
+            "Name" => {
+                name = held.take();
+                false
+            }
+            "OldValue" | "NewValue" => !held.is_null(),
+            _ => false,
+        });
+        if change.len() == 2
+            && let Some(name) = name_text(name)
         {
-            let change =
-                Map::from_iter([("NewValue".to_owned(), new), ("OldValue".to_owned(), old)]);
-            named.insert(name.replace([' ', '.'], "_"), change.into());
+            let name = if name.contains([' ', '.']) {
+                name.replace([' ', '.'], "_")
+            } else {
+                name
+            };
+            named.insert(name, change.into());
         }
     }
     if named.is_empty() {
-        event.remove(MODIFIED_PROPERTIES);
+        event.remove("o365audit.ModifiedProperties");
     } else {
-        event.update(MODIFIED_PROPERTIES, named);
+        *held = named.into();
     }
 }
 
 /// `script_fb390089`: the platform's name for its code, from `params`.
 fn platform_name(event: &mut Event, params: &Value) {
-    if let Some(code) = event.get_as_string(PLATFORM)
-        && let Some(name) = params.get(&code)
-    {
+    let name = match event.get(PLATFORM) {
+        Some(Value::String(code)) => params.get(code),
+        Some(Value::Number(code)) => params.get(code.to_string()),
+        _ => None,
+    };
+    if let Some(name) = name {
         event.update(PLATFORM, name.clone());
     }
 }
@@ -201,10 +293,15 @@ fn host_os_type(event: &mut Event, _params: &Value) {
         ("ios", "ios"),
         ("android", "android"),
     ];
-    let Some(platform) = event.get_str(PLATFORM).map(str::to_ascii_lowercase) else {
+    let Some(platform) = event.get_str(PLATFORM).map(str::as_bytes) else {
         return;
     };
-    if let Some((_, kind)) = TYPES.iter().find(|(part, _)| platform.contains(part)) {
+    let names = |part: &str| {
+        platform
+            .windows(part.len())
+            .any(|held| held.eq_ignore_ascii_case(part.as_bytes()))
+    };
+    if let Some((_, kind)) = TYPES.iter().find(|(part, _)| names(part)) {
         let _ = event.set("host.os.type", *kind);
     }
 }
@@ -242,59 +339,104 @@ fn mail_recipients(event: &mut Event, _params: &Value) {
     let _ = event.set("destination.user.email", recipients);
 }
 
+/// The rules a policy match hit.
+#[derive(Default)]
+struct RulesHit {
+    ids: Vec<Value>,
+    names: Vec<Value>,
+    severity: i64,
+    blocked: bool,
+    /// Whether part of the match had a type no rule comes in.
+    unread: bool,
+}
+
+impl RulesHit {
+    fn read(policies: &Value) -> Self {
+        let mut hit = Self::default();
+        for policy in hit.objects(policies, "Rules") {
+            for rule in hit.objects(&policy["Rules"], "Actions") {
+                hit.add(rule);
+            }
+        }
+        hit
+    }
+
+    /// A list of objects, or the one object with a `member` sent in place of a list.
+    fn objects<'a>(&mut self, held: &'a Value, member: &str) -> &'a [Value] {
+        let objects: &'a [Value] = match held {
+            Value::Array(items) => items,
+            Value::Object(one) if one.contains_key(member) => slice::from_ref(held),
+            Value::Null => &[],
+            _ => {
+                self.unread = true;
+                &[]
+            }
+        };
+        self.unread |= !objects
+            .iter()
+            .all(|held| held.is_object() || held.is_null());
+        objects
+    }
+
+    fn add(&mut self, rule: &Value) {
+        let (id, name) = (&rule["RuleId"], &rule["RuleName"]);
+        if !id.is_null() && !name.is_null() {
+            self.ids.push(id.clone());
+            self.names.push(name.clone());
+        }
+        match &rule["Severity"] {
+            Value::String(name) => self.severity = self.severity.max(severity_code(name)),
+            held => self.unread |= !held.is_null(),
+        }
+        match &rule["Actions"] {
+            Value::String(actions) => self.blocked |= actions.contains("BlockAccess"),
+            Value::Array(actions) => {
+                self.blocked |= actions.iter().any(|action| action == "BlockAccess");
+                self.unread |= !actions.iter().all(|action| action.is_string());
+            }
+            held => self.unread |= !held.is_null(),
+        }
+    }
+}
+
 /// `script_3a5b43dc`: the rules a policy match hit, the worst severity among
 /// them and whether any blocked access.
 fn policy_rules(event: &mut Event, _params: &Value) {
-    let (mut ids, mut rule_names) = (Vec::new(), Vec::new());
-    let (mut severity, mut blocked) = (0, false);
-    let policies = event.get_array("o365audit.PolicyDetails");
-    for rule in policies
-        .into_iter()
-        .flatten()
-        .filter_map(|policy| policy.get("Rules")?.as_array())
-        .flatten()
-    {
-        let member = |key: &str| rule.get(key).filter(|value| !value.is_null());
-        if let (Some(id), Some(name)) = (member("RuleId"), member("RuleName")) {
-            ids.push(id.clone());
-            rule_names.push(name.clone());
-        }
-        severity = severity.max(member("Severity").map_or(0, severity_code));
-        blocked |= match member("Actions") {
-            Some(Value::Array(actions)) => actions.iter().any(|action| action == "BlockAccess"),
-            Some(Value::String(actions)) => actions.contains("BlockAccess"),
-            _ => false,
-        };
-    }
-    for (path, matched) in [("rule.id", ids), ("rule.name", rule_names)] {
+    let Some(hit) = event.get("o365audit.PolicyDetails").map(RulesHit::read) else {
+        return;
+    };
+    for (path, matched) in [("rule.id", hit.ids), ("rule.name", hit.names)] {
         for value in matched {
             let _ = event.append(path, value);
         }
     }
-    let _ = event.set("event.severity", severity);
-
     let let_through = match event.get_str("event.action") {
         Some("DlpRuleUndo") => true,
         Some("DlpInfo") => false,
         _ => event.has_value(EXCEPTION) && !event.is_empty_container(EXCEPTION),
     };
-    let outcome = if blocked && !let_through {
-        "failure"
+    if hit.blocked && !let_through {
+        let _ = event.set("event.outcome", "failure");
+    } else if let_through || !hit.unread {
+        let _ = event.set("event.outcome", "success");
+    } else if event.get_str("event.outcome") == Some("success") {
+        // An earlier step writes success for a record that gives no result.
+        event.remove("event.outcome");
+    }
+    if hit.unread {
+        unread(event, "PolicyDetails");
     } else {
-        "success"
-    };
-    let _ = event.set("event.outcome", outcome);
+        let _ = event.set("event.severity", hit.severity);
+    }
 }
 
 /// The number a policy rule's severity ranks at, 0 for a name it doesn't know.
-fn severity_code(severity: &Value) -> i64 {
-    match severity.as_str().map(str::to_ascii_lowercase).as_deref() {
-        Some("informational") => 1,
-        Some("low") => 2,
-        Some("medium") => 3,
-        Some("high") => 4,
-        _ => 0,
-    }
+fn severity_code(severity: &str) -> i64 {
+    const RANKED: [&str; 4] = ["informational", "low", "medium", "high"];
+    (1..)
+        .zip(RANKED)
+        .find_map(|(code, name)| severity.eq_ignore_ascii_case(name).then_some(code))
+        .unwrap_or(0)
 }
 
 /// `script_ee9fc2d4`: each team member's address as a related user.

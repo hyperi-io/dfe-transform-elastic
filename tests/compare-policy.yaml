@@ -190,6 +190,17 @@ corrected:
     sources: [cisco_ios]
     elastic_wrote: "2026-01-16T22:11:43.000-05:00"
     why: The same reading of EDT in January, on a line with no year.
+  - path: related.user
+    sources: [o365]
+    elastic_wrote: "{0="
+    why: >-
+      Elastic adds an alert's list of recipients as one text,
+      `{0=a@example.com, 1=b@example.com}`. We add each address.
+  - path: email.attachments
+    sources: [o365]
+    elastic_wrote: ""
+    why: >-
+      Elastic leaves out an attachment whose name has no extension. We keep it.
   - path: github.secret_scanning.secret
     sources: [github]
     why: >-
