@@ -33,6 +33,52 @@ impl Transform for Default {
             parse_json_field(event, "event.original", "github.secret_scanning")?;
 
             let _cond = {
+                event.has_value("tags")
+                    && event.get("tags").is_some_and(|v| match v {
+                        serde_json::Value::Array(a) => {
+                            a.iter().any(|x| x.as_str() == Some("hide_secret"))
+                        }
+                        serde_json::Value::String(s) => s.contains("hide_secret"),
+                        _ => false,
+                    })
+                    && !(event
+                        .get("github.secret_scanning")
+                        .is_some_and(|v| v.is_object()))
+            };
+            if _cond {
+                event.remove("github.secret_scanning");
+            }
+
+            let _cond = {
+                event.has_value("tags")
+                    && event.get("tags").is_some_and(|v| match v {
+                        serde_json::Value::Array(a) => {
+                            a.iter().any(|x| x.as_str() == Some("hide_secret"))
+                        }
+                        serde_json::Value::String(s) => s.contains("hide_secret"),
+                        _ => false,
+                    })
+                    && event.has_value("github.secret_scanning.secret")
+            };
+            if _cond {
+                event.set("github.secret_scanning.secret", json!("XXXXXXXX"))?;
+            }
+
+            let _cond = {
+                event.has_value("tags")
+                    && event.get("tags").is_some_and(|v| match v {
+                        serde_json::Value::Array(a) => {
+                            a.iter().any(|x| x.as_str() == Some("hide_secret"))
+                        }
+                        serde_json::Value::String(s) => s.contains("hide_secret"),
+                        _ => false,
+                    })
+            };
+            if _cond {
+                event.remove("event.original");
+            }
+
+            let _cond = {
                 !(event
                     .get("github.secret_scanning")
                     .is_some_and(|v| v.is_object()))
@@ -424,28 +470,6 @@ impl Transform for Default {
                 )?;
             }
 
-            let _cond = {
-                event.has_value("tags")
-                    && event.get("tags").is_some_and(|v| match v {
-                        serde_json::Value::Array(a) => {
-                            a.iter().any(|x| x.as_str() == Some("hide_secret"))
-                        }
-                        serde_json::Value::String(s) => s.contains("hide_secret"),
-                        _ => false,
-                    })
-                    && event.has_value("github.secret_scanning.secret")
-            };
-            if _cond {
-                // The pipeline's script, run by the runtime's equivalent
-                painless_exec_plan(
-                    event,
-                    compiled_painless!(
-                        "c6de198000bf271071761a0253759effcfc21dd63547e9dcc0022a2d8e8a52df",
-                        r#"{"params":null,"known":[]}"#
-                    ),
-                )?;
-            }
-
             let _cond = { event.has_value("github.secret_scanning.resolved_at") };
             if _cond {
                 // The pipeline's script, run by the runtime's equivalent
@@ -481,6 +505,19 @@ impl Transform for Default {
             Ok(_) => {}
             Err(err) => {
                 event.set("_ingest.on_failure_message", err.to_string())?;
+                let _cond = {
+                    event.has_value("tags")
+                        && event.get("tags").is_some_and(|v| match v {
+                            serde_json::Value::Array(a) => {
+                                a.iter().any(|x| x.as_str() == Some("hide_secret"))
+                            }
+                            serde_json::Value::String(s) => s.contains("hide_secret"),
+                            _ => false,
+                        })
+                };
+                if _cond {
+                    event.remove("event.original");
+                }
                 event.set("event.kind", json!("pipeline_error"))?;
                 event.append_unique("tags", json!("preserve_original_event"))?;
                 event.append(

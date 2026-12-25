@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! `checkpoint`'s dropped-packet tuples and its protocol ladder, as the runtime runs them.
+//! `checkpoint`'s event time, dropped-packet tuples and protocol ladder, as the runtime runs them.
 
 use serde_json::{Map, Value, json};
 
 use dfe_core::Event;
+use dfe_core::date_formats::{parse_date, parse_date_out};
 
 use super::Entry;
 
@@ -115,8 +116,56 @@ fn transport_from_iana_number(event: &mut Event, _params: &Value) {
     let _ = event.set("network.transport", transport);
 }
 
+/// `checkpoint/firewall`: the firewall's own `time` as an instant, for the
+/// rename to `@timestamp` that follows.
+///
+/// A line that names several keeps them all, and the earliest is the event's.
+fn event_time(event: &mut Event, _params: &Value) {
+    let zone = event.get_str("event.timezone");
+    let read = |time: &Value| read_time(time.as_str()?, zone);
+    let times = match event.get("checkpoint.time") {
+        Some(Value::Array(times)) => times
+            .iter()
+            .map(read)
+            .collect::<Option<Vec<_>>>()
+            .map(|times| (times.iter().min().cloned(), Some(times))),
+        Some(time) => read(time).map(|time| (Some(time), None)),
+        None => return,
+    };
+    let Some((earliest, several)) = times else {
+        let _ = event.append(
+            "error.message",
+            json!("fail-checkpoint_time_conversion_script"),
+        );
+        return;
+    };
+    if let Some(earliest) = earliest {
+        let _ = event.set("checkpoint._temp_unixms", earliest);
+    }
+    if let Some(times) = several {
+        let _ = event.set("checkpoint.times", times);
+    }
+}
+
+/// Epoch seconds, epoch milliseconds past ten digits, or ISO 8601 in `zone`
+/// where the text names no offset. All in UTC, so they sort as text.
+fn read_time(time: &str, zone: Option<&str>) -> Option<String> {
+    match time.parse::<i64>() {
+        Ok(count) if count > 9_999_999_999 => parse_date(time, &["UNIX_MS"], None),
+        Ok(_) => parse_date(time, &["UNIX"], None),
+        Err(_) => parse_date(time, &["ISO_INSTANT"], None)
+            .or_else(|| parse_date_out(time, &["ISO8601"], zone, Some("ISO8601"))),
+    }
+}
+
 /// Every checkpoint script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "d470aa098a6f0951d803f0eb735f4b2f6761c451b4d15833e1a6509488479476",
+        source: "checkpoint",
+        name: "event_time",
+        run: event_time,
+    },
     Entry {
         hash: "33d6ddb34a78692a6890108f2e0e945eb7ae4c18872230fc5794606007eb1c8f",
         source: "checkpoint",

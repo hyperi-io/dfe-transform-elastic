@@ -9,12 +9,13 @@
 use dfe_runtime::{Event, Transform, TransformResult};
 use dfe_transforms::filebeat::{
     cisco_asa, cisco_ftd, elasticsearch_server, microsoft_exchange_online_message_trace_log, okta,
-    sysmon_linux_log, ti_anomali_threatstream, ti_crowdstrike_intel, ti_otx_pulses_subscribed,
+    sysmon_linux_log, ti_anomali_threatstream, ti_cif3_feed, ti_crowdstrike_intel,
+    ti_otx_pulses_subscribed,
 };
 use serde_json::{Value, json};
 
 /// Every case whose event does not hold `expected` at `path`.
-fn check(transform: &dyn Transform, cases: Vec<(&str, Value, &str, Value)>) {
+pub(crate) fn check(transform: &dyn Transform, cases: Vec<(&str, Value, &str, Value)>) {
     let wrong: Vec<_> = cases
         .into_iter()
         .filter_map(|(case, input, path, expected)| {
@@ -319,6 +320,12 @@ fn an_anomali_indicator_expires_after_the_configured_lifetime() {
                 json!("2026-04-01T00:00:00.500Z"),
             ),
             (
+                "a negative one",
+                event("-5d"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
                 "an unknown unit",
                 event("5y"),
                 path,
@@ -363,6 +370,12 @@ fn an_otx_indicator_expires_after_the_configured_lifetime() {
             (
                 "past the year 9999",
                 event("3000000000d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "a negative one",
+                event("-5d"),
                 path,
                 json!("2026-04-01T00:00:00.000Z"),
             ),
@@ -415,9 +428,50 @@ fn a_crowdstrike_indicator_expires_after_the_configured_lifetime() {
                 json!("2026-04-01T00:00:00.000Z"),
             ),
             (
+                "a negative one",
+                event("-5d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
                 "an unknown unit",
                 event("5y"),
                 path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn a_cif3_indicator_needs_no_configured_lifetime() {
+    let event = |conf: Value| {
+        let line = json!({
+            "indicator": "a@example.com", "itype": "email", "tlp": "white", "count": 1,
+            "provider": "example.org", "confidence": 8.0, "uuid": "1", "rdata": "",
+            "firsttime": "2026-01-01T00:00:00.000000Z", "lasttime": "2026-01-01T00:00:00.000000Z",
+            "reporttime": "2026-01-01T00:00:00.000000Z", "tags": ["botnet"],
+        });
+        json!({ "message": line.to_string(), "_conf": conf })
+    };
+    let lasting = |span: &str| event(json!({ "ioc_expiration_duration": span }));
+    let expiry = "cif3.deleted_at";
+    check(
+        &ti_cif3_feed::default::Default,
+        vec![
+            ("none", event(json!({})), "event.kind", json!("enrichment")),
+            ("no complaint", event(json!({})), "error", Value::Null),
+            ("no expiry", event(json!({})), expiry, Value::Null),
+            (
+                "days",
+                lasting("5d"),
+                expiry,
+                json!("2026-01-06T00:00:00.000Z"),
+            ),
+            (
+                "a negative one",
+                lasting("-5d"),
+                expiry,
                 json!("2026-04-01T00:00:00.000Z"),
             ),
         ],

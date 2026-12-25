@@ -10,7 +10,8 @@ nondeterministic:
   - path: event.created
     why: Agent read time, not event time.
   - path: "@timestamp"
-    why: Pipelines that fall back to now() when the payload carries no time.
+    elastic_wrote: "2026-11-13T23:"
+    why: The clock of the capture, on the sources whose payload carries no time.
   - path: ticura.indicator.feed_ingest_timestamp
     why: >
       `set` with `value: "{{{_ingest.timestamp}}}"`, so it is the capture's own
@@ -164,6 +165,36 @@ corrected:
       zoom_webhook names Java's ISO_INSTANT constant as its date format.
       Elasticsearch reads it as a pattern, rejects `I` and leaves event.start
       unset under ignore_failure. We parse the ISO 8601 instant it means.
+  - path: "@timestamp"
+    sources: [zoom]
+    elastic_wrote: ""
+    why: The same ISO_INSTANT failure on the event's own time.
+  - path: "@timestamp"
+    sources: [azure_app_service]
+    elastic_wrote: ""
+    why: >-
+      Elasticsearch's ISO8601 format rejects a space in place of the `T`, and
+      ignore_failure hides it. We parse the time the log line holds.
+  - path: "@timestamp"
+    sources: [cisco_ios]
+    elastic_wrote: "2050-01-06T22:11:43.398+11:00"
+    why: >-
+      Elastic reads a zone abbreviation as the region it belongs to, so AEST in
+      January becomes Sydney's summer time, an hour early. We read the offset the
+      line names.
+  - path: "@timestamp"
+    sources: [cisco_ios]
+    elastic_wrote: "2050-01-16T22:11:43.000-05:00"
+    why: The same reading of EDT in January.
+  - path: "@timestamp"
+    sources: [cisco_ios]
+    elastic_wrote: "2026-01-16T22:11:43.000-05:00"
+    why: The same reading of EDT in January, on a line with no year.
+  - path: github.secret_scanning.secret
+    sources: [github]
+    why: >-
+      Elastic masks all but the first and last two characters of a leaked secret,
+      and none of a four-character one. We never store any of it.
   - prefix: error.message
     sources: [cisco_nexus]
     why: >-

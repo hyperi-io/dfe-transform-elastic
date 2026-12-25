@@ -51,6 +51,12 @@ mod cisco_meraki;
 #[path = "integration/crowdstrike.rs"]
 mod crowdstrike;
 
+#[path = "integration/event_time.rs"]
+mod event_time;
+
+#[path = "integration/github_secret_scanning.rs"]
+mod github_secret_scanning;
+
 #[path = "integration/okta.rs"]
 mod okta;
 

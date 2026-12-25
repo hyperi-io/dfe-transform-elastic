@@ -17,6 +17,8 @@ use chrono::{
 use chrono_tz::Tz;
 use scalo::grippo::time::{self, IsoProfile, TimeDefaults, TimeFormat};
 
+use crate::event::now;
+
 /// The output shape: ISO 8601 with milliseconds, ending in `Z`.
 ///
 /// Everything is converted to UTC before it is formatted, and Elastic writes
@@ -673,46 +675,66 @@ fn parse_java_exact_chrono(
         Cow::Borrowed(input)
     };
 
-    // Java resolves a partial date against `Instant.EPOCH` with the ingesting
-    // node's year written over it, so a missing year is the current one and a
-    // missing month and day are January 1 rather than today's date. The text is
-    // prefixed rather than the parse failing.
-    let (has_year, has_month_or_day) = date_parts(&chrono);
-    let input = match (has_year, has_month_or_day) {
-        // Complete, or a year with no month and day -- which no vendor pattern
-        // spells, so it is left to parse as it stands.
-        (true, _) => input,
+    match date_parts(&chrono) {
+        // Complete, or a year with no month and day, which no pipeline spells.
+        (true, _) => parse_with_year(&input, &chrono, timezone),
         // A BSD syslog date: the month and day are in the text, the year is not.
-        (false, true) => {
-            chrono = Cow::Owned(format!("%Y {chrono}"));
-            Cow::Owned(format!("{} {input}", Utc::now().year()))
-        }
-        // No date at all, which is sentinel_one's `HH:mm:ss.SSS`.
-        (false, false) => {
-            chrono = Cow::Owned(format!("%Y-%m-%d {chrono}"));
-            Cow::Owned(format!("{}-01-01 {input}", Utc::now().year()))
-        }
-    };
+        (false, true) => parse_without_year(&input, &chrono, timezone, now()),
+        // No date at all, which is sentinel_one's `HH:mm:ss.SSS`: Java reads it
+        // on January 1 of the current year.
+        (false, false) => parse_with_year(
+            &format!("{}-01-01 {input}", now().year()),
+            &format!("%Y-%m-%d {chrono}"),
+            timezone,
+        ),
+    }
+}
 
-    if let Ok(dt) = DateTime::parse_from_str(&input, &chrono) {
+/// A date with no year, as the latest one no more than a day past `now`.
+///
+/// Java writes the current year over it, which puts a line from 31 December a
+/// year ahead when it is read on 1 January.
+fn parse_without_year(
+    input: &str,
+    chrono: &str,
+    timezone: Option<&str>,
+    now: DateTime<Utc>,
+) -> Option<DateTime<FixedOffset>> {
+    let latest = now + TimeDelta::days(1);
+    let chrono = format!("%Y {chrono}");
+    let in_year = |year: i32| parse_with_year(&format!("{year} {input}"), &chrono, timezone);
+    let parsed = in_year(latest.year())?;
+    if parsed > latest {
+        return in_year(latest.year() - 1);
+    }
+    Some(parsed)
+}
+
+/// `input` read against a pattern that names a full date.
+fn parse_with_year(
+    input: &str,
+    chrono: &str,
+    timezone: Option<&str>,
+) -> Option<DateTime<FixedOffset>> {
+    if let Ok(dt) = DateTime::parse_from_str(input, chrono) {
         return Some(dt);
     }
 
     // Java's `X` spells a zero offset as the single letter `Z`, and chrono's
     // `%z` family takes only the numeric forms.
-    if let Some(dt) = parse_zulu_offset(&input, &chrono) {
+    if let Some(dt) = parse_zulu_offset(input, chrono) {
         return Some(dt);
     }
 
     // Java's `z` takes a zone NAME or a numeric OFFSET, and chrono's `%Z` takes
     // only the name.
-    if let Some(dt) = parse_offset_for_zone_name(&input, &chrono) {
+    if let Some(dt) = parse_offset_for_zone_name(input, chrono) {
         return Some(dt);
     }
 
     // A zone NAME cannot be resolved to an offset by chrono, so the text is
     // re-parsed without it and the trailing abbreviation is read separately.
-    let (naive, named) = parse_naive(&input, &chrono)?;
+    let (naive, named) = parse_naive(input, chrono)?;
     named
         .and_then(|zone| text_zone(&zone))
         .or_else(|| timezone.and_then(resolve_zone))
@@ -725,6 +747,21 @@ fn text_zone(zone: &str) -> Option<ProcessorZone> {
     zone_offset(zone)
         .map(ProcessorZone::Fixed)
         .or_else(|| java_short_zone(zone))
+}
+
+/// The offset a log line's own zone names, spelt as a processor's `timezone`
+/// setting takes it: `CEST` is `+02:00`.
+///
+/// `None` for an abbreviation that names no zone, or more than one.
+#[must_use]
+pub fn zone_in_line(name: &str) -> Option<String> {
+    zone_offset(name).map(|offset| offset.to_string())
+}
+
+/// Whether a processor's `timezone` setting takes this zone.
+#[must_use]
+pub fn is_configured_zone(zone: &str) -> bool {
+    resolve_zone(zone).is_some()
 }
 
 /// The same text read with Java's `Z` spelling of a zero offset.
@@ -869,42 +906,68 @@ fn parse_inner_zone(input: &str, chrono: &str) -> Option<(NaiveDateTime, String)
     Some((naive, zone.to_string()))
 }
 
-/// Zone abbreviations with one unambiguous offset, in minutes east.
+/// The offset of each zone abbreviation a log line may carry, in minutes east.
 ///
-/// Deliberately partial. `CST` and `IST` each name several zones, so an
-/// entry for them would silently pick one; they are left out and
-/// [`JAVA_SHORT_ZONE_IDS`] below says which one Java picks, for a `z` reading a
-/// zone out of the TEXT.
+/// `CST` is RFC 822's -06:00, and `AST` and `NST` are North America's too.
+/// `IST` and `SST` each name several zones, so they are left out.
 const ZONE_ABBREVIATIONS: &[(&str, i32)] = &[
     ("ACDT", 630),
     ("ACST", 570),
+    ("ADT", -180),
     ("AEDT", 660),
     ("AEST", 600),
+    ("AFT", 270),
     ("AKDT", -480),
     ("AKST", -540),
+    ("AST", -240),
     ("AWST", 480),
+    ("BRT", -180),
     ("BST", 60),
     ("CDT", -300),
     ("CEST", 120),
     ("CET", 60),
+    ("CLT", -240),
+    ("COT", -300),
+    ("CST", -360),
     ("EDT", -240),
     ("EEST", 180),
     ("EET", 120),
     ("EST", -300),
+    ("GST", 240),
     ("HKT", 480),
     ("HST", -600),
+    ("ICT", 420),
+    ("IDT", 180),
+    ("IRST", 210),
     ("JST", 540),
     ("KST", 540),
     ("MDT", -360),
+    ("MEST", 120),
+    ("MESZ", 120),
+    ("MET", 60),
     ("MSK", 180),
     ("MST", -420),
+    ("MYT", 480),
+    ("NDT", -150),
+    ("NPT", 345),
+    ("NST", -210),
     ("NZDT", 780),
     ("NZST", 720),
     ("PDT", -420),
+    ("PET", -300),
+    ("PKT", 300),
     ("PST", -480),
+    ("SAST", 120),
     ("SGT", 480),
+    ("TRT", 180),
+    ("UZT", 300),
+    ("VET", -240),
+    ("WAT", 60),
     ("WEST", 60),
     ("WET", 0),
+    ("WIB", 420),
+    ("WIT", 540),
+    ("WITA", 480),
 ];
 
 /// `java.time.ZoneId.SHORT_IDS`, verbatim: the abbreviation and the zone it
@@ -915,8 +978,7 @@ const ZONE_ABBREVIATIONS: &[(&str, i32)] = &[
 /// which for cisco/ftd removes `event.timezone` and re-parses as UTC, and
 /// reading it as an offset kept a field Elasticsearch had deleted. A `z` in a
 /// FORMAT is the other question: `ZoneTextPrinterParser` builds its tree from
-/// this map, so `CST` in the TEXT resolves to `America/Chicago` and carries
-/// that zone's summer-time rules with it.
+/// this map, so `IST` in the TEXT resolves to `Asia/Kolkata`.
 const JAVA_SHORT_ZONE_IDS: [(&str, &str); 28] = [
     ("ACT", "Australia/Darwin"),
     ("AET", "Australia/Sydney"),
@@ -954,9 +1016,7 @@ const JAVA_SHORT_ZONE_IDS: [(&str, &str); 28] = [
 /// [`ZONE_ABBREVIATIONS`] answers first and keeps its reading where it has one:
 /// `PST` in a log means Pacific STANDARD time at -08:00, and Java's map sends
 /// it to `America/Los_Angeles`, which is -07:00 for half the year. What is left
-/// are the abbreviations that table deliberately omits -- `CST` above all, and
-/// watchguard's `Sat., Jan 5, 11:27:23 CST 2013` was read as UTC and stamped
-/// six hours early.
+/// are the abbreviations that table omits, `IST` above all.
 fn java_short_zone(zone: &str) -> Option<ProcessorZone> {
     let (_, id) = JAVA_SHORT_ZONE_IDS.iter().find(|(name, _)| *name == zone)?;
     match id.strip_prefix(['+', '-']) {
@@ -1113,6 +1173,12 @@ pub fn iso8601_plus_nanos(input: &str, nanos: i64) -> Option<String> {
 #[must_use]
 pub fn epoch_seconds_to_iso8601(seconds: i64) -> Option<String> {
     DateTime::from_timestamp(seconds, 0).map(|at| at.format(ISO_OUT).to_string())
+}
+
+/// Render epoch MILLISECONDS the way the `date` processor renders a timestamp.
+#[must_use]
+pub fn epoch_millis_to_iso8601(millis: i64) -> Option<String> {
+    DateTime::from_timestamp_millis(millis).map(|at| at.format(ISO_OUT).to_string())
 }
 
 /// Whether one ISO 8601 timestamp is strictly before another.
@@ -1376,11 +1442,69 @@ mod tests {
     /// from the clock while the month and day stay the text's own.
     #[test]
     fn a_date_with_no_year_keeps_its_month_and_day() {
-        let expected = format!("{}-06-11T09:30:00.000Z", Utc::now().year());
-        assert_eq!(
-            parse_date_out("Jun 11 09:30:00", &["MMM d HH:mm:ss"], None, None).as_deref(),
-            Some(expected.as_str())
-        );
+        let read = parse_date_out("Jun 11 09:30:00", &["MMM d HH:mm:ss"], None, None);
+        let read = read.expect("a date");
+        assert!(read.ends_with("-06-11T09:30:00.000Z"), "{read}");
+    }
+
+    /// The latest year that puts the date no more than a day past the clock, on
+    /// either side of New Year.
+    #[test]
+    fn a_date_with_no_year_takes_the_year_it_was_written_in() {
+        const SYDNEY: Option<&str> = Some("Australia/Sydney");
+        const NEW_YORK: Option<&str> = Some("America/New_York");
+        let table = [
+            (
+                "Dec 31 23:59:59",
+                None,
+                "2027-01-01T00:00:05Z",
+                "2026-12-31T23:59:59+00:00",
+            ),
+            (
+                "Dec 31 23:59:59",
+                None,
+                "2026-12-31T23:59:59Z",
+                "2026-12-31T23:59:59+00:00",
+            ),
+            // Sydney is in the new year eleven hours before UTC is.
+            (
+                "Jan 1 00:30:00",
+                SYDNEY,
+                "2026-12-31T13:30:05Z",
+                "2027-01-01T00:30:00+11:00",
+            ),
+            (
+                "Dec 31 23:30:00",
+                NEW_YORK,
+                "2027-01-01T04:30:05Z",
+                "2026-12-31T23:30:00-05:00",
+            ),
+            // A sender's clock may run ahead, by a day and no more.
+            (
+                "Jan 2 11:59:59",
+                None,
+                "2027-01-01T12:00:00Z",
+                "2027-01-02T11:59:59+00:00",
+            ),
+            (
+                "Jan 2 12:00:01",
+                None,
+                "2027-01-01T12:00:00Z",
+                "2026-01-02T12:00:01+00:00",
+            ),
+            (
+                "Feb 29 10:00:00",
+                None,
+                "2028-03-01T00:00:00Z",
+                "2028-02-29T10:00:00+00:00",
+            ),
+        ];
+        for (input, zone, now, expected) in table {
+            let now = now.parse().expect("a clock");
+            let read = parse_without_year(input, "%b %-d %H:%M:%S", zone, now);
+            let read = read.expect("a date").to_rfc3339();
+            assert_eq!(read, expected, "{input} in {zone:?} at {now}");
+        }
     }
 
     /// A year-less syslog time with milliseconds, read in the processor's zone.
@@ -2352,23 +2476,21 @@ mod tests {
         assert!(parse_date_out("2024-07-17,12:05:32", &["ISO8601"], None, None).is_none());
     }
 
-    /// A `z` reads a zone name wherever the pattern puts it, and an
-    /// abbreviation Java resolves through `SHORT_IDS` carries that zone's
-    /// summer-time rules -- watchguard's expiry stamp is `CST` in January.
+    /// A `z` reads a zone name wherever the pattern puts it: its own offset in
+    /// any month, else the zone Java's `SHORT_IDS` gives it.
     #[test]
-    fn a_zone_name_mid_pattern_resolves_through_the_short_ids() {
-        const FORMAT: [&str; 1] = ["EEE., MMM d, HH:mm:ss z yyyy"];
-
-        assert_eq!(
-            parse_date_out("Sat., Jan 5, 11:27:23 CST 2013", &FORMAT, None, None).as_deref(),
-            Some("2013-01-05T17:27:23.000Z")
-        );
-        // July is the same zone at -05:00, which is what makes it a zone rather
-        // than an offset.
-        assert_eq!(
-            parse_date_out("Mon., Jul 1, 11:27:23 CST 2013", &FORMAT, None, None).as_deref(),
-            Some("2013-07-01T16:27:23.000Z")
-        );
+    fn a_zone_name_mid_pattern_resolves() {
+        for (text, expected) in [
+            ("Sat., Jan 5, 11:27:23 CST 2013", "2013-01-05T17:27:23.000Z"),
+            ("Mon., Jul 1, 11:27:23 CST 2013", "2013-07-01T17:27:23.000Z"),
+            ("Mon., Jul 1, 11:27:23 IST 2013", "2013-07-01T05:57:23.000Z"),
+        ] {
+            assert_eq!(
+                parse_date_out(text, &["EEE., MMM d, HH:mm:ss z yyyy"], None, None).as_deref(),
+                Some(expected),
+                "{text}"
+            );
+        }
     }
 
     /// `ZONE_ABBREVIATIONS` answers first, so `PST` in a text keeps the

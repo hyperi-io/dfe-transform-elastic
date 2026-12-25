@@ -99,48 +99,87 @@ fn body(secret: &str, note: &str) -> String {
     )
 }
 
-/// Each body as it arrives and as it is stored, `None` where it can't be kept.
-fn raw_bodies() -> Vec<(&'static str, String, Option<String>)> {
+/// What is stored of a raw copy.
+enum Stored {
+    /// The text as it came.
+    Whole,
+    /// This text.
+    As(String),
+    /// Nothing: it can't be shown free of the secret.
+    Dropped,
+    /// The text as it came, unless a secret is configured.
+    UnlessConfigured,
+}
+
+fn raw_bodies() -> Vec<(&'static str, String, Stored)> {
+    use Stored::{As, Dropped, UnlessConfigured, Whole};
     let member = |key: &str, value: &str| format!(r#""{key}": "{value}","#);
     let sent = |value: &str| member("sharedSecret", value);
     let hidden = sent("XXXXXXXX");
     let escaped = format!("\\u{:04x}{}", u32::from(SECRET.as_bytes()[0]), &SECRET[1..]);
     let key = "shared\\u0053ecret";
     let plain = body(&sent(SECRET), "up");
-    let same = |body: String| (body.clone(), Some(body));
-    let (none, none_kept) = same(body("", "up"));
-    let (empty, empty_kept) = same(body(&sent(""), "up"));
+    let repeated = member("note", SECRET) + &member("note", "up");
+    let nested = format!(r#""alertData": {{{repeated} "id": 1}},"#);
+    let deep = format!(r#""deep": {}{},"#, "[".repeat(5000), "]".repeat(5000));
     vec![
-        ("the alert", plain.clone(), Some(body(&hidden, "up"))),
+        ("the alert", plain.clone(), As(body(&hidden, "up"))),
         (
             "an escaped secret",
             body(&sent(&escaped), "up"),
-            Some(body(&hidden, "up")),
+            As(body(&hidden, "up")),
         ),
         (
             "an escaped key",
             body(&member(key, SECRET), "up"),
-            Some(body(&member(key, "XXXXXXXX"), "up")),
+            As(body(&member(key, "XXXXXXXX"), "up")),
         ),
         (
             "the key twice",
             body(&(sent("first") + &sent(SECRET)), "up"),
-            Some(body(&(hidden.clone() + &hidden), "up")),
+            As(body(&(hidden.clone() + &hidden), "up")),
         ),
-        ("no secret", none, none_kept),
-        ("an empty secret", empty, empty_kept),
-        ("the secret again", body(&sent(SECRET), SECRET), None),
+        ("no secret", body("", "up"), Whole),
+        ("an empty secret", body(&sent(""), "up"), Whole),
+        (
+            "the key's name in a note",
+            body("", "no sharedSecret set"),
+            Whole,
+        ),
+        (
+            "the key and a value in a note",
+            body("", "sharedSecret=hunter"),
+            Dropped,
+        ),
+        ("the secret again", body(&sent(SECRET), SECRET), Dropped),
+        (
+            "the secret under a repeated key",
+            body(&(sent(SECRET) + &repeated), "up"),
+            Dropped,
+        ),
+        (
+            "the secret under a repeated key further down",
+            body(&(sent(SECRET) + &nested), "up"),
+            Dropped,
+        ),
+        ("an alert too deep to read", body(&deep, "up"), Dropped),
         (
             "an alert in other text",
             format!("POST /hook {plain}"),
-            None,
+            Dropped,
         ),
-        ("a list of alerts", format!("[{plain}]"), None),
+        ("a list of alerts", format!("[{plain}]"), Dropped),
         (
             "an alert cut short",
             plain[..plain.len() - 1].to_owned(),
-            None,
+            Dropped,
         ),
+        (
+            "an escape in text that isn't JSON",
+            format!("{key} x"),
+            Dropped,
+        ),
+        ("other text", "uplink down".to_owned(), UnlessConfigured),
     ]
 }
 
@@ -158,8 +197,14 @@ fn the_shared_secret_is_never_stored_in_a_raw_copy() {
                     let (outcome, written) = run(event);
                     assert_eq!(outcome, TransformResult::Continue, "{case}");
                     let held = Event::new(serde_json::from_str(&written).expect("json"));
+                    let expected = match &stored {
+                        Stored::Whole => Some(sent.as_str()),
+                        Stored::As(text) => Some(text.as_str()),
+                        Stored::Dropped => None,
+                        Stored::UnlessConfigured => configured.is_none().then_some(sent.as_str()),
+                    };
                     let kept = held.get_str(copy);
-                    if kept != stored.as_deref() || written.contains(&SECRET[1..]) {
+                    if kept != expected || written.contains(&SECRET[1..]) {
                         wrong.push(format!(
                             "{case} in {copy}, {occurred_at}, {configured:?}: {kept:?}"
                         ));

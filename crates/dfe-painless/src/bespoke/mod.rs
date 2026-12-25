@@ -67,6 +67,7 @@ mod cato_networks;
 mod cef;
 mod ceph;
 mod checkpoint;
+mod cisco_ios;
 mod cisco_ise;
 mod cisco_meraki;
 mod cisco_secure_endpoint;
@@ -89,6 +90,7 @@ mod eset_protect;
 mod ess_billing;
 mod extrahop;
 mod f5_bigip;
+mod falco;
 mod github;
 mod gitlab;
 mod google_scc;
@@ -103,6 +105,7 @@ mod jamf_pro;
 mod kolide;
 mod kubernetes;
 mod lastpass;
+mod line_time_zone;
 mod microsoft_defender_cloud;
 mod microsoft_exchange_online;
 mod microsoft_intune;
@@ -113,6 +116,7 @@ mod netbox;
 mod nginx;
 mod nozomi_networks;
 mod okta;
+mod postgresql;
 mod prisma_access;
 mod prisma_cloud;
 mod proofpoint_365totalprotection;
@@ -123,6 +127,7 @@ mod sentinel_one_cloud_funnel;
 mod servicenow;
 mod snyk;
 mod splunk;
+mod squid;
 mod stormshield;
 mod sublime_security;
 mod suricata;
@@ -218,6 +223,7 @@ const ENTRIES: &[&[Entry]] = &[
     cef::ENTRIES,
     ceph::ENTRIES,
     checkpoint::ENTRIES,
+    cisco_ios::ENTRIES,
     cisco_ise::ENTRIES,
     cisco_meraki::ENTRIES,
     cisco_secure_endpoint::ENTRIES,
@@ -240,6 +246,7 @@ const ENTRIES: &[&[Entry]] = &[
     ess_billing::ENTRIES,
     extrahop::ENTRIES,
     f5_bigip::ENTRIES,
+    falco::ENTRIES,
     github::ENTRIES,
     gitlab::ENTRIES,
     google_scc::ENTRIES,
@@ -264,6 +271,7 @@ const ENTRIES: &[&[Entry]] = &[
     nginx::ENTRIES,
     nozomi_networks::ENTRIES,
     okta::ENTRIES,
+    postgresql::ENTRIES,
     prisma_access::ENTRIES,
     prisma_cloud::ENTRIES,
     proofpoint_365totalprotection::ENTRIES,
@@ -274,6 +282,7 @@ const ENTRIES: &[&[Entry]] = &[
     servicenow::ENTRIES,
     snyk::ENTRIES,
     splunk::ENTRIES,
+    squid::ENTRIES,
     stormshield::ENTRIES,
     sublime_security::ENTRIES,
     suricata::ENTRIES,

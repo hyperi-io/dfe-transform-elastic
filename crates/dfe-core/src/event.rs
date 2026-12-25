@@ -9,7 +9,7 @@
 
 use std::sync::OnceLock;
 
-use chrono::{SecondsFormat, Utc};
+use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Map, Value};
 
 use crate::error::{Result, TransformError};
@@ -591,8 +591,9 @@ impl From<Event> for Value {
     }
 }
 
-/// Pin the instant every minted `_ingest.timestamp` takes, for a harness whose
-/// output is compared against a stored capture.
+/// Pin the instant every minted `_ingest.timestamp` takes and a date with no
+/// year is read at, for a harness whose output is compared against a stored
+/// capture.
 ///
 /// The stamp is the ingesting node's clock, so a harness that leaves it
 /// unpinned compares against the calendar and drifts. Returns whether the pin
@@ -606,6 +607,14 @@ pub fn pin_ingest_instant(instant: impl Into<String>) -> bool {
 }
 
 // -- Internal helpers ----------------------------------------------------
+
+/// The clock, or the instant [`pin_ingest_instant`] fixed.
+pub(crate) fn now() -> DateTime<Utc> {
+    PINNED_INGEST
+        .get()
+        .and_then(|pinned| pinned.parse().ok())
+        .unwrap_or_else(Utc::now)
+}
 
 /// Now, in the nanosecond ISO 8601 Elasticsearch renders `_ingest.timestamp` as.
 ///
