@@ -8681,8 +8681,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
     // ignore_failure: true
     let _ = (|| -> Result<()> {
-        // The pipeline's script, emitted as the runtime's equivalent
-        sum_directions(event, &["bytes"]);
+        // The pipeline's script, run by the runtime's equivalent
+        painless_exec_plan(
+            event,
+            compiled_painless!(
+                "a5720e1ab5bc767655f8265a42db3fcb582e3a478a16ee4732e924ddfb19cf0b",
+                r#"{"params":null,"known":[{"SumDirections":{"units":["bytes"],"creates_parent":true}}]}"#
+            ),
+        )?;
         Ok(())
     })();
     let _cond = {

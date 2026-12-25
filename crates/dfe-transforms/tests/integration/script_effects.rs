@@ -623,6 +623,71 @@ fn a_sysmon_qword_keeps_its_high_half() {
 }
 
 #[test]
+fn a_panw_file_is_named_from_either_kind_of_path() {
+    let event = |path: &str| {
+        let columns = format!("192.0.2.1,198.51.100.2{},{path}", ",".repeat(22));
+        json!({ "message": columns, "panw": { "panos": { "sub_type": "file" } } })
+    };
+    let name = "file.name";
+    check(
+        &filebeat::panw::threat::Threat,
+        vec![
+            ("windows", event(r"C:\tmp\b.exe"), name, json!("b.exe")),
+            ("unix", event("/tmp/b.sh"), name, json!("b.sh")),
+        ],
+    );
+}
+
+#[test]
+fn a_sentinel_one_process_keeps_its_container_image() {
+    let image = "registry.example.com/app:1";
+    let event = line(json!({
+        "event.category": "process", "event.type": "Process Creation",
+        "k8sCluster.containerImage": image, "k8sCluster.containerImage.sha256": "ab",
+    }));
+    check(
+        &filebeat::sentinel_one_cloud_funnel_event::default::Default,
+        vec![("the image", event, "container.image.name", json!(image))],
+    );
+}
+
+#[test]
+fn cisco_asa_reads_the_message_inside_a_repeated_one() {
+    let event = || {
+        json!({ "message": "Jan 01 2026 00:00:00 fw1 %ASA-2-106017: message repeated 5 times: \
+             [ Deny IP due to Land Attack from 192.0.2.1 to 192.0.2.1]" })
+    };
+    let repeats = "cisco.asa.message_repeats";
+    check(
+        &cisco_asa::default::Default,
+        vec![
+            ("the source", event(), "source.ip", json!("192.0.2.1")),
+            ("the count", event(), repeats, json!(5)),
+        ],
+    );
+}
+
+#[test]
+fn okta_lists_risky_behaviours_without_the_flattened_copy() {
+    let mut event = line(json!({
+        "uuid": "1", "published": "2026-01-01T00:00:00.000Z",
+        "debugContext": { "debugData": {
+            "behaviors": "{New IP=POSITIVE, Velocity=NEGATIVE, New City=POSITIVE}",
+        } },
+    }));
+    event["_conf"] = json!({ "remove_flattened_debug": true });
+    check(
+        &okta::default::Default,
+        vec![(
+            "two of three",
+            event,
+            "okta.debug_context.debug_data.risk_behaviors",
+            json!(["New IP", "New City"]),
+        )],
+    );
+}
+
+#[test]
 fn a_jamf_screen_sharing_session_ends_with_its_address_type() {
     let event = |code: Value| {
         line(
@@ -637,6 +702,57 @@ fn a_jamf_screen_sharing_session_ends_with_its_address_type() {
         vec![
             ("a number", event(json!(2)), path, json!("IPv6")),
             ("a code it lacks", event(json!(9)), path, json!("Unknown")),
+        ],
+    );
+}
+
+#[test]
+fn vertexai_renames_the_keys_of_the_prompt_too() {
+    let event = json!({ "gcp": { "vertexai_logs": {
+        "full_request": { "generationConfig": { "maxOutputTokens": 256 } },
+        "full_response": { "modelVersion": "m" },
+    } } });
+    check(
+        &filebeat::gcp_vertexai_prompt_response_logs::default::Default,
+        vec![(
+            "the token limit",
+            event,
+            "gcp.vertexai.prompt_response_logs.full_request.generation_config.max_output_tokens",
+            json!(256),
+        )],
+    );
+}
+
+#[test]
+fn a_firewall_totals_one_direction_or_both() {
+    let event = |member: &str, sent: i64| {
+        let mut record = json!({ "class": "class com.untangle.uvm.app.SessionStatsEvent" });
+        record["c2pBytes"] = json!(95);
+        record[member] = json!(sent);
+        json!({ "message": format!("<174>Jul  8 08:58:34 INFO  uvm[0]:  {record}") })
+    };
+    let total = "network.bytes";
+    check(
+        &filebeat::arista_ngfw_log::default::Default,
+        vec![
+            ("both", event("s2pBytes", 5), total, json!(100)),
+            ("sent alone", event("c2pBytes", 95), total, json!(95)),
+        ],
+    );
+    let traffic = |counts: &str| {
+        json!({ "message": format!(
+            "<142>May 20 15:19:05 host-1 FVE000 (2026-01-10T09:49:17) firewall: \
+             msg_id=\"3000-0151\" Allow 1-Trusted 0-External tcp 192.0.2.1 198.51.100.2 \
+             53018 80 {counts} (HTTP-00)"
+        ) })
+    };
+    let both = r#"sent_bytes="652" rcvd_bytes="423""#;
+    let received = r#"rcvd_bytes="423""#;
+    check(
+        &filebeat::watchguard_firebox_log::default::Default,
+        vec![
+            ("watchguard, both", traffic(both), total, json!(1075)),
+            ("watchguard, received", traffic(received), total, json!(423)),
         ],
     );
 }

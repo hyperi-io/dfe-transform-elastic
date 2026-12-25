@@ -27892,6 +27892,7 @@ fn try_risk_behaviors(event: &mut Event) -> bool {
     // No behaviors, or not an object -- the script returns early.
     let Some(Value::Object(behaviors)) = event
         .get("okta.debug_context.debug_data.flattened.behaviors")
+        .or_else(|| event.get("okta.debug_context.debug_data.behaviors"))
         .cloned()
     else {
         return true;

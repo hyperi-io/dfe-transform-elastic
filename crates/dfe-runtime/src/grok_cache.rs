@@ -172,7 +172,8 @@ pub fn grok_mapped(pattern: &str, extra: &[(&str, &str)]) -> &'static CompiledGr
         pattern: pattern.into(),
         renames: extra
             .iter()
-            .map(|(capture, path)| ((*capture).to_owned(), Destination::read(path)))
+            // grippo reports `INT:a:int` as `a`.
+            .map(|(capture, path)| (Destination::read(capture).path, Destination::read(path)))
             .collect(),
         grok: build(&[pattern]),
     }));

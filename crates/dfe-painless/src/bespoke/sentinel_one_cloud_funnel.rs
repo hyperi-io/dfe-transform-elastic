@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! The DNS, registry and file scripts of `sentinel_one_cloud_funnel/event`,
+//! The DNS, registry, file and container scripts of `sentinel_one_cloud_funnel/event`,
 //! as the runtime runs them.
 
 use serde_json::{Map, Value, json};
@@ -158,8 +158,24 @@ fn file_info_from_tgt_path(event: &mut Event, _params: &Value) {
     }
 }
 
+/// `script_to_change_name_of_k8sCluster_containerImage`: the image under a name
+/// its own members can expand beside.
+fn container_image(event: &mut Event, _params: &Value) {
+    if let Some(Value::Object(record)) = event.as_value_mut().get_mut("json")
+        && let Some(image) = record.shift_remove("k8sCluster.containerImage")
+    {
+        record.insert("k8sCluster.containerImage.value".to_owned(), image);
+    }
+}
+
 /// Every `sentinel_one_cloud_funnel` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "22b5134d065e2c2c5321b74b88a4a5cb02d0021ad77662fb99fa97a1bc27c64b",
+        source: "sentinel_one_cloud_funnel",
+        name: "container_image",
+        run: container_image,
+    },
     Entry {
         hash: "dfdc942f9327060a0fd95800eef850a11b2a19b4847833e404ecdd6acc626d59",
         source: "sentinel_one_cloud_funnel",

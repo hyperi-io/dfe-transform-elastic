@@ -67,6 +67,7 @@ mod cato_networks;
 mod cef;
 mod ceph;
 mod checkpoint;
+mod cisco_asa;
 mod cisco_ios;
 mod cisco_ise;
 mod cisco_meraki;
@@ -92,6 +93,7 @@ mod ess_billing;
 mod extrahop;
 mod f5_bigip;
 mod falco;
+mod gcp_vertexai;
 mod github;
 mod gitlab;
 mod google_scc;
@@ -119,6 +121,7 @@ mod nginx;
 mod nozomi_networks;
 mod o365;
 mod okta;
+mod panw;
 mod postgresql;
 mod prisma_access;
 mod prisma_cloud;
@@ -227,6 +230,7 @@ const ENTRIES: &[&[Entry]] = &[
     cef::ENTRIES,
     ceph::ENTRIES,
     checkpoint::ENTRIES,
+    cisco_asa::ENTRIES,
     cisco_ios::ENTRIES,
     cisco_ise::ENTRIES,
     cisco_meraki::ENTRIES,
@@ -252,6 +256,7 @@ const ENTRIES: &[&[Entry]] = &[
     extrahop::ENTRIES,
     f5_bigip::ENTRIES,
     falco::ENTRIES,
+    gcp_vertexai::ENTRIES,
     github::ENTRIES,
     gitlab::ENTRIES,
     google_scc::ENTRIES,
@@ -278,6 +283,7 @@ const ENTRIES: &[&[Entry]] = &[
     nozomi_networks::ENTRIES,
     o365::ENTRIES,
     okta::ENTRIES,
+    panw::ENTRIES,
     postgresql::ENTRIES,
     prisma_access::ENTRIES,
     prisma_cloud::ENTRIES,
