@@ -75,6 +75,7 @@ mod citrix_adc;
 mod claroty_ctd;
 mod cloudflare_logpush;
 mod couchbase;
+mod crowdstrike;
 mod cyberark_pta;
 mod cybereason;
 mod cyera;
@@ -232,6 +233,7 @@ const ENTRIES: &[&[Entry]] = &[
     claroty_ctd::ENTRIES,
     cloudflare_logpush::ENTRIES,
     couchbase::ENTRIES,
+    crowdstrike::ENTRIES,
     cyberark_pta::ENTRIES,
     cybereason::ENTRIES,
     cyera::ENTRIES,

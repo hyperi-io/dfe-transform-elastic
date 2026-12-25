@@ -13030,7 +13030,8 @@ fn parse_first_element(script: &str) -> Option<FirstElement> {
 
 fn run_first_element(event: &mut Event, pattern: &FirstElement) -> bool {
     for take in &pattern.takes {
-        if take.only_if_unset && event.has_value(&take.target) {
+        let held = event.get(&take.target);
+        if take.only_if_unset && held.is_some_and(|held| !held.is_null() && held != "") {
             continue;
         }
         let first = match event.get(&take.array) {

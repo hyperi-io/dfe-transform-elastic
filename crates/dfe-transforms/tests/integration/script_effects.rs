@@ -8,8 +8,8 @@
 
 use dfe_runtime::{Event, Transform, TransformResult};
 use dfe_transforms::filebeat::{
-    cisco_asa, cisco_ftd, elasticsearch_server, microsoft_exchange_online_message_trace_log, okta,
-    sysmon_linux_log, ti_anomali_threatstream, ti_cif3_feed, ti_crowdstrike_intel,
+    self, cisco_asa, cisco_ftd, elasticsearch_server, microsoft_exchange_online_message_trace_log,
+    okta, sysmon_linux_log, ti_anomali_threatstream, ti_cif3_feed, ti_crowdstrike_intel,
     ti_otx_pulses_subscribed,
 };
 use serde_json::{Value, json};
@@ -474,6 +474,58 @@ fn a_cif3_indicator_needs_no_configured_lifetime() {
                 expiry,
                 json!("2026-04-01T00:00:00.000Z"),
             ),
+        ],
+    );
+}
+
+/// An event whose message is one JSON record.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "every case builds its own record"
+)]
+fn line(record: Value) -> Value {
+    json!({ "message": record.to_string() })
+}
+
+#[test]
+fn crowdstrike_names_the_user_the_file_and_the_hosts() {
+    let file = |name: &str| {
+        line(json!({
+            "metadata": { "eventType": "DataProtectionDetectionSummaryEvent" },
+            "event": { "Filename": name },
+        }))
+    };
+    let extension = "file.extension";
+    check(
+        &filebeat::crowdstrike::default::Default,
+        vec![
+            ("upper case", file("Q3.PDF"), extension, json!("pdf")),
+            ("two dots", file("a.tar.GZ"), extension, json!("gz")),
+            ("no dot", file("README"), extension, Value::Null),
+        ],
+    );
+    let user = |addresses: Value| line(json!({ "userEntity": { "emailAddresses": addresses } }));
+    let two = json!(["a@example.com", "b@example.com"]);
+    let email = "user.email";
+    check(
+        &filebeat::crowdstrike_identity_protection_timeline::default::Default,
+        vec![
+            ("the first", user(two), email, json!("a@example.com")),
+            ("none", user(json!([])), email, Value::Null),
+        ],
+    );
+    let alert = |name: &str| {
+        let mut event = line(json!({
+            "product": "ngsiem", "type": "correlation-detection", "user_names": ["alice", "bob"],
+        }));
+        event["user"] = json!({ "name": name });
+        event
+    };
+    check(
+        &filebeat::crowdstrike_alert::default::Default,
+        vec![
+            ("an empty name", alert(""), "user.name", json!("alice")),
+            ("a name", alert("carol"), "user.name", json!("carol")),
         ],
     );
 }
