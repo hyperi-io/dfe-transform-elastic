@@ -140,8 +140,8 @@ fn compare_flat(
 
     let policy = super::policy::policy();
     let skipped = |key: &str| mode == MatchMode::Semantic && policy.skips(source, key);
-    let excused = |key: &str, elastic: Option<&Value>| {
-        mode == MatchMode::Semantic && policy.excuses(source, key, elastic)
+    let excused = |key: &str, elastic: Option<&Value>, ours: &Value| {
+        mode == MatchMode::Semantic && policy.excuses(source, key, elastic, Some(ours))
     };
 
     for (key, expected_val) in expected {
@@ -160,7 +160,7 @@ fn compare_flat(
             }
             Some(actual_val) => {
                 if !values_equal(key, expected_val, actual_val, mode)
-                    && !excused(key, Some(expected_val))
+                    && !excused(key, Some(expected_val), actual_val)
                 {
                     diffs.push(FieldDiff {
                         path: key.clone(),
@@ -179,7 +179,7 @@ fn compare_flat(
             if skipped(key) {
                 continue;
             }
-            if !expected.contains_key(key) && !excused(key, None) {
+            if !expected.contains_key(key) && !excused(key, None, actual_val) {
                 diffs.push(FieldDiff {
                     path: key.clone(),
                     kind: DiffKind::Extra {

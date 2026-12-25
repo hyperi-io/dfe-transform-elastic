@@ -1,6 +1,6 @@
 # compat policy -- what counts as a difference
 
-`tests/compare-policy.yaml` is the one definition of which differences between our output and Elasticsearch's are defects. The comparison harness reads it through `crates/dfe-runtime/src/testutil/policy.rs`, which is why it lives here beside the runtime. The known limits are in [compat.md](compat.md), and what parity means is [parity.md](parity.md).
+`tests/compare-policy.yaml` is the one definition of which differences between our output and Elasticsearch's are defects. The comparison harness reads it through `crates/dfe-runtime/src/testutil/policy.rs`. The known limits are in [compat.md](compat.md), and what parity means is [parity.md](parity.md).
 
 Byte equality is not the goal. Every rule has a `why:` that says why the difference is not a defect, because adding a rule hides that difference from every run. The section a rule lands in states a claim, and that claim decides what follows:
 
@@ -18,13 +18,13 @@ An unscoped quirk is the expensive mistake. `event.kind` and `error.message` wer
 
 `policy.rs` honours `sources` and chains the four rule sections into one skip set, so a skipped path is not compared whichever section it came from. A comparison that doesn't know its source can't honour scoping, so every scoped rule applies to it.
 
-`elastic_wrote` on a rule limits it to the events where Elastic's value starts with that text, or where it wrote none if the text is empty. `@timestamp` uses it. Elastic stamps the capture's own clock where a payload has no time, leaves the field out where its date parser fails on a time we read, and reads AEST in January as Sydney's summer time. Every other `@timestamp` is compared, and an event that leaves without one is a defect.
+`elastic_wrote` on a rule limits it to the events where Elastic's value starts with that text, or where it wrote none if the text is empty. In a list it names one member and the rest must match. `ours_each` is a pattern for our members. An unmet rule fails the corpus. `@timestamp` uses it. Elastic stamps the capture's own clock where a payload has no time, leaves the field out where its date parser fails on a time we read, and reads AEST in January as Sydney's summer time. Every other `@timestamp` is compared, and an event that leaves without one is a defect.
 
 ## Correct beats bug-compatible
 
 Elasticsearch's output is the reference for what a pipeline means, not a specification of what it does in every case. Where its output is wrong, we emit the right value and record the divergence in `corrected` rather than reproduce the bug.
 
-Elasticsearch 9.2.2 multiplies milliseconds into a 32-bit int, so azure's 2,826 ms duration becomes `event.duration: -1468967296` where the correct value is 2,826,000,000. symantec_endpoint_security has events with a non-JSON `event.original`, so both engines fail the same `json` processor and report it in different words: the failure agrees and the wording differs. Both rules name the bug in their `why:`, so the difference is left out of the score and stays visible to anyone reading the file.
+Elasticsearch 9.2.2 multiplies milliseconds into a 32-bit int, so azure's 2,826 ms duration becomes `event.duration: -1468967296` where the correct value is 2,826,000,000. The rule names the bug in its `why:`, so the difference is left out of the score and stays visible to anyone reading the file.
 
 A pipeline that never does what it is written to do gets the same treatment. cisco_asa has a step that decodes FTD security events (ids 430001 to 430005), but its condition tests a field nothing writes, so Elasticsearch drops `message` with the pairs still in it. Ours decodes them into `source.ip`, `event.action` and `cisco.asa.security`.
 

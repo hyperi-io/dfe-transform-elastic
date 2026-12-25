@@ -9,7 +9,9 @@
 
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
+use regex::Regex;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -48,10 +50,17 @@ struct Rule {
     /// show up as a difference at all.
     #[serde(default)]
     sources: Vec<String>,
-    /// How Elastic's value starts where the rule holds, empty where Elastic wrote
-    /// none. A document without the field is still wrong.
+    /// How Elastic's value starts where the rule holds, or how one member of its
+    /// list does. Empty where Elastic wrote none. A document without the field is
+    /// still wrong.
     #[serde(default)]
     elastic_wrote: Option<String>,
+    /// What each member of our list has to match as JSON where Elastic wrote none.
+    #[serde(default)]
+    ours_each: Option<String>,
+    /// Whether a comparison has met the rule.
+    #[serde(skip)]
+    used: AtomicBool,
 }
 
 impl Rule {
@@ -67,14 +76,73 @@ impl Rule {
         in_scope && prefixes(&self.path, path)
     }
 
-    /// Whether Elastic's value is the one this rule names.
-    fn names(&self, elastic: Option<&Value>) -> bool {
+    /// Whether Elastic's value is the one this rule names. In a list every other
+    /// member has to agree with ours.
+    fn names(&self, elastic: Option<&Value>, ours: Option<&Value>) -> bool {
         match (self.elastic_wrote.as_deref(), elastic) {
-            (Some(""), held) => held.is_none(),
-            (Some(start), Some(Value::String(held))) => held.starts_with(start),
+            (Some(""), held) => held.is_none() && self.takes_ours(ours),
+            (Some(start), Some(Value::String(held))) => {
+                !start.starts_with('{') && held.starts_with(start)
+            }
+            (Some(start), Some(Value::Array(elastic))) => spells_out(start, elastic, ours),
             _ => false,
         }
     }
+
+    /// Whether each member of our list is one `ours_each` describes.
+    fn takes_ours(&self, ours: Option<&Value>) -> bool {
+        let Some(pattern) = &self.ours_each else {
+            return true;
+        };
+        let Ok(pattern) = Regex::new(pattern) else {
+            return false;
+        };
+        ours.and_then(Value::as_array).is_some_and(|members| {
+            !members.is_empty()
+                && members
+                    .iter()
+                    .all(|member| pattern.is_match(&member.to_string()))
+        })
+    }
+}
+
+/// Whether ours is Elastic's list with the one member that starts with `start`, a
+/// list as text like `{0=a, 1=b}`, taken apart into `a` and `b`.
+fn spells_out(start: &str, elastic: &[Value], ours: Option<&Value>) -> bool {
+    let texts = |list: &[Value]| -> Option<Vec<String>> {
+        let items = list.iter().map(|item| item.as_str().map(str::to_owned));
+        items.collect()
+    };
+    let ours = ours.and_then(Value::as_array).and_then(|ours| texts(ours));
+    let (Some(elastic), Some(ours)) = (texts(elastic), ours) else {
+        return false;
+    };
+    let (named, others): (Vec<_>, Vec<_>) =
+        elastic.iter().partition(|text| text.starts_with(start));
+    let [named] = named[..] else {
+        return false;
+    };
+    let Some(values) = listed(named) else {
+        return false;
+    };
+    let expected: BTreeSet<&str> = others
+        .into_iter()
+        .map(String::as_str)
+        .chain(values)
+        .collect();
+    let held: BTreeSet<&str> = ours.iter().map(String::as_str).collect();
+    ours.len() == held.len() && held == expected
+}
+
+/// The members of `{0=a, 1=b}`, `None` where they aren't numbered in turn.
+///
+/// A member that itself holds `, 1=` reads as two.
+fn listed(text: &str) -> Option<Vec<&str>> {
+    let members = text.strip_prefix('{')?.strip_suffix('}')?.split(", ");
+    members
+        .enumerate()
+        .map(|(at, member)| member.strip_prefix(&format!("{at}=")))
+        .collect()
 }
 
 /// Whether `prefix` is `path` or names one of its ancestors.
@@ -99,18 +167,46 @@ impl Policy {
     /// Whether a dotted path is excluded from comparison for a given source.
     #[must_use]
     pub fn skips(&self, source: Option<&str>, path: &str) -> bool {
-        self.skip
-            .iter()
-            .any(|rule| rule.elastic_wrote.is_none() && rule.covers(source, path))
+        let mut skipped = false;
+        for rule in &self.skip {
+            if rule.elastic_wrote.is_none() && rule.covers(source, path) {
+                rule.used.store(true, Ordering::Relaxed);
+                skipped = true;
+            }
+        }
+        skipped
     }
 
     /// Whether our value may differ from the one Elastic wrote, or `None` for a
     /// field Elastic left out.
     #[must_use]
-    pub fn excuses(&self, source: Option<&str>, path: &str, elastic: Option<&Value>) -> bool {
+    pub fn excuses(
+        &self,
+        source: Option<&str>,
+        path: &str,
+        elastic: Option<&Value>,
+        ours: Option<&Value>,
+    ) -> bool {
+        let rule = self.skip.iter().find(|rule| {
+            rule.path == path && rule.covers(source, path) && rule.names(elastic, ours)
+        });
+        if let Some(rule) = rule {
+            rule.used.store(true, Ordering::Relaxed);
+        }
+        rule.is_some()
+    }
+
+    /// The rules no comparison has met so far.
+    ///
+    /// One on a path alone is met by the path. One on what Elastic wrote is met by a
+    /// difference it excuses.
+    #[must_use]
+    pub fn unused(&self) -> Vec<String> {
         self.skip
             .iter()
-            .any(|rule| rule.names(elastic) && rule.covers(source, path))
+            .filter(|rule| !rule.used.load(Ordering::Relaxed))
+            .map(|rule| format!("{} {:?} {:?}", rule.path, rule.sources, rule.elastic_wrote))
+            .collect()
     }
 
     /// How many rules the file defines, for the parse check.
@@ -166,6 +262,8 @@ pub fn policy() -> &'static Policy {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     #[test]
@@ -205,6 +303,8 @@ mod tests {
             path: "event.kind".to_string(),
             sources: vec!["cisco_nexus".to_string()],
             elastic_wrote: None,
+            ours_each: None,
+            used: AtomicBool::new(false),
         };
         assert!(scoped.covers(Some("cisco_nexus"), "event.kind"));
         assert!(!scoped.covers(Some("gcp"), "event.kind"));
@@ -218,8 +318,56 @@ mod tests {
             path: "event.ingested".to_string(),
             sources: Vec::new(),
             elastic_wrote: None,
+            ours_each: None,
+            used: AtomicBool::new(false),
         };
         assert!(global.covers(Some("anything"), "event.ingested"));
+    }
+
+    #[test]
+    fn a_rule_on_what_elastic_wrote_holds_for_that_value_alone() {
+        let excuses = |elastic: &[&str], ours: &[&str]| {
+            let (elastic, ours) = (Value::from(elastic.to_vec()), Value::from(ours.to_vec()));
+            policy().excuses(Some("o365"), "related.user", Some(&elastic), Some(&ours))
+        };
+        let named = "{0=b, 1=c}";
+        assert!(excuses(&["a", named], &["a", "b", "c"]), "taken apart");
+        assert!(excuses(&["a", "b", "c", named], &["a", "b", "c"]), "there");
+        assert!(!excuses(&["a", named], &["a", "b"]), "a value missing");
+        assert!(!excuses(&["a", named], &["b", "c"]), "a member missing");
+        assert!(!excuses(&["a", named], &["a", "b", "c", "d"]), "one more");
+        assert!(!excuses(&["a", named], &["a", "b", "b"]), "one twice");
+        assert!(!excuses(&["a"], &["a", "b"]), "no member it names");
+        assert!(!excuses(&["{0=a, b}"], &["a"]), "a member with no number");
+        assert!(!excuses(&["{0=Doe, J}"], &["Doe"]), "a comma in a name");
+
+        let wrong = [None, Some(json!(["WRONG"])), Some(json!(7))];
+        for ours in &wrong {
+            let text = json!("{0=b, 1=c}");
+            let held = policy().excuses(Some("o365"), "related.user", Some(&text), ours.as_ref());
+            assert!(!held, "{ours:?} for text in place of a list");
+        }
+    }
+
+    #[test]
+    fn a_rule_on_a_field_elastic_left_out_says_what_ours_may_be() {
+        let excuses = |path: &str, ours: &Value| {
+            let elastic = None;
+            policy().excuses(Some("o365"), path, elastic, Some(ours))
+        };
+        let readme = json!({ "file": { "name": "README", "size": 12 } });
+        let program = json!({ "file": { "name": "WRONG.exe", "size": 12 } });
+        let named = json!({ "file": { "extension": "exe", "name": "WRONG.exe", "size": 12 } });
+        let path = "email.attachments";
+        assert!(excuses(path, &json!([readme, readme])), "no extension");
+        assert!(!excuses(path, &json!([program])), "a name with one");
+        assert!(!excuses(path, &json!([readme, named])), "one of two");
+        assert!(!excuses(path, &json!([])), "none");
+        assert!(!excuses(path, &json!("junk")), "text");
+        assert!(
+            !excuses("email.attachments.file", &json!([readme])),
+            "a path inside the field"
+        );
     }
 
     #[test]
