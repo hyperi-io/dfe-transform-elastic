@@ -774,3 +774,23 @@ fn a_tag_that_picks_cloud_metadata_goes_once_it_is_read() {
         vec![("teleport", event(), "tags", kept())],
     );
 }
+
+#[test]
+fn claude_code_keeps_the_event_as_it_arrived() {
+    let raw = json!({ "attributes": { "elastic.preserve_original_event": "true" } });
+    let (original, tags) = ("event.original", "tags");
+    let cases = || {
+        vec![
+            ("marked", raw.clone(), original, json!(raw.to_string())),
+            (
+                "the tag",
+                raw.clone(),
+                tags,
+                json!(["preserve_original_event"]),
+            ),
+            ("not marked", json!({}), original, Value::Null),
+        ]
+    };
+    check(&filebeat::claude_code_events::default::Default, cases());
+    check(&filebeat::claude_cowork_events::default::Default, cases());
+}

@@ -74,6 +74,7 @@ mod cisco_meraki;
 mod cisco_secure_endpoint;
 mod citrix_adc;
 mod claroty_ctd;
+mod claude_code;
 mod cloudflare_logpush;
 mod couchbase;
 mod crowdstrike;
@@ -241,6 +242,7 @@ const ENTRIES: &[&[Entry]] = &[
     cisco_secure_endpoint::ENTRIES,
     citrix_adc::ENTRIES,
     claroty_ctd::ENTRIES,
+    claude_code::ENTRIES,
     cloudflare_logpush::ENTRIES,
     couchbase::ENTRIES,
     crowdstrike::ENTRIES,

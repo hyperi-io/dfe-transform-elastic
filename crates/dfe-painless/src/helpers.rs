@@ -8,7 +8,19 @@
 //! modules can express the same semantics natively. All functions are pure --
 //! no I/O, no side effects beyond operating on the provided values.
 
+use dfe_core::Event;
+use serde::Serializer;
 use serde_json::{Map, Value, json};
+
+/// The whole event as JSON text, without the `_ingest` metadata no sender wrote.
+pub fn event_text(event: &Event) -> Option<String> {
+    let members = event.as_value().as_object()?.iter();
+    let mut text = Vec::new();
+    serde_json::Serializer::new(&mut text)
+        .collect_map(members.filter(|(key, _)| *key != "_ingest"))
+        .ok()?;
+    String::from_utf8(text).ok()
+}
 
 /// Painless truthiness: `null`/`false`/`0`/`""` -> false, everything else -> true.
 ///
