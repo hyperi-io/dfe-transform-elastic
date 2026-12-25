@@ -15,6 +15,9 @@ use crate::helpers::painless_mul;
 ///
 /// A unit the script does not name writes nothing.
 fn gc_durations_in_ms(event: &mut Event, params: &Value) {
+    if !event.has_value("elasticsearch.server.gc") {
+        return;
+    }
     for span in ["observation_duration", "collection_duration"] {
         let base = format!("elasticsearch.server.gc.{span}");
         let Some(unit) = event.get(&format!("{base}.unit")) else {

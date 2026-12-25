@@ -61,11 +61,22 @@ impl Unit {
     }
 }
 
-/// A configured `<n><d|h|m>` lifetime, or `None` where it is not one.
+/// The longest lifetime in days, about 7,900 years, so the date it gives has a
+/// four-digit year.
+const MAX_DAYS: u64 = 2_900_000;
+
+/// A configured `<n><d|h|m>` lifetime, or `None` where it is not one or is too
+/// long for a date.
 pub(crate) fn lifetime(text: &str) -> Option<(char, i64)> {
     let unit = text.chars().next_back()?;
-    let count = text.strip_suffix(unit)?.parse().ok()?;
-    matches!(unit, 'd' | 'h' | 'm').then_some((unit, count))
+    let count: i64 = text.strip_suffix(unit)?.parse().ok()?;
+    let longest = match unit {
+        'd' => MAX_DAYS,
+        'h' => MAX_DAYS * 24,
+        'm' => MAX_DAYS * 24 * 60,
+        _ => return None,
+    };
+    (count.unsigned_abs() <= longest).then_some((unit, count))
 }
 
 /// Date `target` forward from the timestamp at `base` by the configured
@@ -384,10 +395,7 @@ pub fn indicator_expiry(event: &mut Event, pattern: &IndicatorExpiry) -> bool {
         let Value::String(text) = held else {
             return true;
         };
-        let Some(span) = configured_span(event, &pattern.configured, &text) else {
-            return true;
-        };
-        span
+        configured_span(event, &pattern.configured, &text)
     };
 
     let Some(span) = unit.span(amount) else {
@@ -403,30 +411,23 @@ pub fn indicator_expiry(event: &mut Event, pattern: &IndicatorExpiry) -> bool {
     true
 }
 
-/// The span a `<n><unit>` duration names, complaining where the unit is not one
-/// the script knows.
-fn configured_span(
-    event: &mut Event,
-    configured: &ConfiguredExpiry,
-    text: &str,
-) -> Option<(Unit, i64)> {
-    let letter = text.chars().next_back()?;
-    let Some(unit) = configured
-        .units
-        .iter()
-        .find_map(|(spelling, unit)| (*spelling == letter).then_some(*unit))
-    else {
-        // The unknown-unit branch ignores the number entirely and says so.
+/// The span a `<n><unit>` duration names, or the default and a complaint where
+/// it is not a lifetime in a unit the script knows.
+fn configured_span(event: &mut Event, configured: &ConfiguredExpiry, text: &str) -> (Unit, i64) {
+    let span = lifetime(text).and_then(|(letter, amount)| {
+        let (_, unit) = configured
+            .units
+            .iter()
+            .find(|(known, _)| *known == letter)?;
+        Some((*unit, amount))
+    });
+    span.unwrap_or_else(|| {
         let _ = event.append(
             &configured.message_target,
             Value::String(configured.message.clone()),
         );
-        return Some((configured.default_unit, configured.default_amount));
-    };
-    // A number Java's `parseLong` would throw on kills the script before it
-    // writes the date, so nothing is written here either.
-    let amount = text[..text.len() - letter.len_utf8()].parse::<i64>().ok()?;
-    Some((unit, amount))
+        (configured.default_unit, configured.default_amount)
+    })
 }
 
 /// The same shelf life, chosen by a FLAG rather than by the indicator's type.

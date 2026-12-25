@@ -91,3 +91,87 @@ fn the_shared_secret_is_never_stored() {
         assert!(written.contains("cellular_up"), "{case} lost the alert");
     }
 }
+
+/// An alert's JSON body, `secret` being the member that holds one.
+fn body(secret: &str, note: &str) -> String {
+    format!(
+        r#"{{"version" : "0.1", {secret} "alertType":"Cellular came up", "alertData":{{"note":"{note}"}}}}"#
+    )
+}
+
+/// Each body as it arrives and as it is stored, `None` where it can't be kept.
+fn raw_bodies() -> Vec<(&'static str, String, Option<String>)> {
+    let member = |key: &str, value: &str| format!(r#""{key}": "{value}","#);
+    let sent = |value: &str| member("sharedSecret", value);
+    let hidden = sent("XXXXXXXX");
+    let escaped = format!("\\u{:04x}{}", u32::from(SECRET.as_bytes()[0]), &SECRET[1..]);
+    let key = "shared\\u0053ecret";
+    let plain = body(&sent(SECRET), "up");
+    let same = |body: String| (body.clone(), Some(body));
+    let (none, none_kept) = same(body("", "up"));
+    let (empty, empty_kept) = same(body(&sent(""), "up"));
+    vec![
+        ("the alert", plain.clone(), Some(body(&hidden, "up"))),
+        (
+            "an escaped secret",
+            body(&sent(&escaped), "up"),
+            Some(body(&hidden, "up")),
+        ),
+        (
+            "an escaped key",
+            body(&member(key, SECRET), "up"),
+            Some(body(&member(key, "XXXXXXXX"), "up")),
+        ),
+        (
+            "the key twice",
+            body(&(sent("first") + &sent(SECRET)), "up"),
+            Some(body(&(hidden.clone() + &hidden), "up")),
+        ),
+        ("no secret", none, none_kept),
+        ("an empty secret", empty, empty_kept),
+        ("the secret again", body(&sent(SECRET), SECRET), None),
+        (
+            "an alert in other text",
+            format!("POST /hook {plain}"),
+            None,
+        ),
+        ("a list of alerts", format!("[{plain}]"), None),
+        (
+            "an alert cut short",
+            plain[..plain.len() - 1].to_owned(),
+            None,
+        ),
+    ]
+}
+
+#[test]
+fn the_shared_secret_is_never_stored_in_a_raw_copy() {
+    let mut wrong = Vec::new();
+    for (case, sent, stored) in raw_bodies() {
+        for copy in ["event.original", "message"] {
+            for occurred_at in ["2026-01-01T00:00:00Z", "not a date"] {
+                for configured in [None, Some(SECRET)] {
+                    let mut event = alert(configured.map(Value::from), configured, occurred_at);
+                    event.set(copy, sent.as_str()).expect("a raw copy");
+                    let tags = json!(["preserve_original_event"]);
+                    event.set("tags", tags).expect("tags");
+                    let (outcome, written) = run(event);
+                    assert_eq!(outcome, TransformResult::Continue, "{case}");
+                    let held = Event::new(serde_json::from_str(&written).expect("json"));
+                    let kept = held.get_str(copy);
+                    if kept != stored.as_deref() || written.contains(&SECRET[1..]) {
+                        wrong.push(format!(
+                            "{case} in {copy}, {occurred_at}, {configured:?}: {kept:?}"
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        wrong.is_empty(),
+        "{} wrong:\n{}",
+        wrong.len(),
+        wrong.join("\n")
+    );
+}

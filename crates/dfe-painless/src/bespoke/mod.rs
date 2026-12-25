@@ -68,6 +68,7 @@ mod cef;
 mod ceph;
 mod checkpoint;
 mod cisco_ise;
+mod cisco_meraki;
 mod cisco_secure_endpoint;
 mod citrix_adc;
 mod claroty_ctd;
@@ -218,6 +219,7 @@ const ENTRIES: &[&[Entry]] = &[
     ceph::ENTRIES,
     checkpoint::ENTRIES,
     cisco_ise::ENTRIES,
+    cisco_meraki::ENTRIES,
     cisco_secure_endpoint::ENTRIES,
     citrix_adc::ENTRIES,
     claroty_ctd::ENTRIES,

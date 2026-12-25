@@ -38,6 +38,7 @@ fn cisco_asa_decodes_the_ftd_security_events_it_receives() {
     let event = |rest: &str| json!({ "message": format!("Jan 01 2026 00:00:00 fw1 {rest}") });
     let start = || event(&format!("%FTD-1-430002: {pairs}"));
     let undated = || event(&format!("SFIMS: {pairs}"));
+    let start_as = |user: &str| event(&format!("%FTD-1-430002: {pairs}, User: {user}"));
     let (action, code) = ("event.action", "event.code");
     check(
         &cisco_asa::default::Default,
@@ -63,6 +64,39 @@ fn cisco_asa_decodes_the_ftd_security_events_it_receives() {
                 json!("192.0.2.1"),
             ),
             ("the id its keys vote for", undated(), code, json!("430002")),
+            (
+                "a named user",
+                start_as("alice"),
+                "user.name",
+                json!("alice"),
+            ),
+            (
+                "no user",
+                start_as("No Authentication Required"),
+                "user.name",
+                Value::Null,
+            ),
+            (
+                "no user id",
+                start_as("No Authentication Required"),
+                "user.id",
+                Value::Null,
+            ),
+            (
+                "a user it can't find",
+                start_as("Not Found"),
+                "related.user",
+                Value::Null,
+            ),
+            (
+                "a tunnel with no user",
+                event(
+                    "%ASA-6-602303: IPSEC: An outbound LAN-to-LAN SA (SPI= 0x1) between \
+                     192.0.2.1 and 198.51.100.2 (user= Not Found) has been created.",
+                ),
+                "error",
+                Value::Null,
+            ),
             (
                 "other text with a colon",
                 event("sw01: Interface state: down, reason: unplugged"),
@@ -273,6 +307,18 @@ fn an_anomali_indicator_expires_after_the_configured_lifetime() {
                 json!("2026-01-01T00:05:00.500Z"),
             ),
             (
+                "too long to add",
+                event("99999999999999999d"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
+                "past the year 9999",
+                event("3000000000d"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
                 "an unknown unit",
                 event("5y"),
                 path,
@@ -309,6 +355,18 @@ fn an_otx_indicator_expires_after_the_configured_lifetime() {
         vec![
             ("days", event("5d"), path, json!("2026-01-06T00:00:00.000Z")),
             (
+                "too long to add",
+                event("99999999999999999d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "past the year 9999",
+                event("3000000000d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
                 "an unknown unit",
                 event("5y"),
                 path,
@@ -343,6 +401,18 @@ fn a_crowdstrike_indicator_expires_after_the_configured_lifetime() {
                 event("5m"),
                 path,
                 json!("2026-01-01T00:05:00.000Z"),
+            ),
+            (
+                "too long to add",
+                event("99999999999999999d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "past the year 9999",
+                event("3000000000d"),
+                path,
+                json!("2026-04-01T00:00:00.000Z"),
             ),
             (
                 "an unknown unit",

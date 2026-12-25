@@ -16,6 +16,15 @@ impl Transform for Default {
     fn transform(&self, event: &mut dfe_runtime::Event) -> Result<TransformResult> {
         // A `drop` returns through here, so the closure carries the outcome.
         let outcome = (|event: &mut dfe_runtime::Event| -> Result<TransformResult> {
+            // The pipeline's script, run by the runtime's equivalent
+            painless_exec_plan(
+                event,
+                compiled_painless!(
+                    "2a02385eb08466833b1582dc5f3f3e09fdefcd33b0c5b2768b363dfd095fcf6c",
+                    r#"{"params":null,"known":[]}"#
+                ),
+            )?;
+
             let _cond = {
                 event.has_value("json.sharedSecret")
                     && event.get_str("json.sharedSecret") != Some("")

@@ -4198,6 +4198,15 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.append("event.category", json!("file"))?;
     }
 
+    let _cond = {
+        event.get_str("user.name") == Some("Not Found")
+            || event.get_str("user.name") == Some("No Authentication Required")
+    };
+    if _cond {
+        event.remove("user.id");
+        event.remove("user.name");
+    }
+
     let _cond = { !event.has_value("user.name") };
     if _cond {
         let v = json!(

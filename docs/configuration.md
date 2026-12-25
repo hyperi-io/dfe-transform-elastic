@@ -99,7 +99,7 @@ Elastic Agent sets an integration's settings on every event as `_conf`, and the 
 - In agentless mode every detected source gets the map and ignores the keys it doesn't read. Startup rejects a key that none of the candidates and the fallback read.
 - A key named `secret`, `password`, `token`, `api_key` or `client_secret` is rejected when it holds a plain value or sits below the top level, in any case. The map is written into the deployment's config in plain text, and there is no machine-readable list of which keys the integrations mark secret.
 - A top-level key of those names holds a secret reference instead: `file:PATH` (a mounted Secret) or `env:NAME`. scalo reads it once at start, so a rotated secret takes a restart, and a trailing newline is dropped. A reference that doesn't resolve, or resolves to nothing, stops the start. The value reaches `_conf` and nowhere else: `Debug` leaves it out, and a rejected value is never quoted. `vault:` and `aws:` references are rejected, because this build compiles only scalo's `secrets` feature.
-- cisco_meraki's events source reads `secret` and drops an alert whose `sharedSecret` differs, so it takes the shared secret this way:
+- cisco_meraki's events source reads `secret` and drops an alert whose `sharedSecret` differs. It stores the secret nowhere: `event.original` and `message` hold `XXXXXXXX` in its place, and a copy that isn't the alert's JSON is dropped. It takes the shared secret this way:
 
       source:
         name: filebeat.cisco_meraki_events.default
