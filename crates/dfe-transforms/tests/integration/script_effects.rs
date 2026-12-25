@@ -963,3 +963,39 @@ fn a_cortex_event_names_the_host_in_full() {
         ],
     );
 }
+
+#[test]
+fn an_anomali_indicator_says_when_it_is_deleted() {
+    let event = |lifetime: &str, expires: &str| {
+        json!({
+            "_ingest": { "timestamp": "2026-01-01T00:00:00.000Z" },
+            "_conf": { "ioc_duration_before_deletion": lifetime },
+            "json": { "itype": "apt_ip", "expiration_ts": expires },
+        })
+    };
+    let never = "9999-12-31T00:00:00.000Z";
+    let path = "anomali.threatstream.deletion_scheduled_at";
+    let day = |date: &str| json!(format!("2026-{date}T00:00:00.000Z"));
+    let complaint = json!(["invalid ioc_duration_before_deletion: using default 90 days"]);
+    let soon = event("10d", "2026-01-02T00:00:00.000Z");
+    check(
+        &filebeat::ti_anomali_intelligence::default::Default,
+        vec![
+            ("the setting", event("10d", never), path, day("01-11")),
+            ("its own expiry first", soon, path, day("01-02")),
+            ("no expiry", event("48h", ""), path, day("01-03")),
+            (
+                "a unit it can't read",
+                event("10w", never),
+                path,
+                day("04-01"),
+            ),
+            (
+                "and it says so",
+                event("10w", never),
+                "error.message",
+                complaint,
+            ),
+        ],
+    );
+}
