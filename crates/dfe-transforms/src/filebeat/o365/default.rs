@@ -3353,7 +3353,24 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    let _cond = { event.has_value("user.email") };
+    let _cond = { event.get("user.email").is_some_and(|v| v.is_array()) };
+    if _cond {
+        foreach_array(event, "user.email", |event| {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("_ingest._value")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+            Ok(())
+        })?;
+    }
+
+    let _cond = {
+        event.has_value("user.email") && !(event.get("user.email").is_some_and(|v| v.is_array()))
+    };
     if _cond {
         event.append_unique(
             "related.user",

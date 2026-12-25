@@ -1,6 +1,6 @@
 # compat policy -- what counts as a difference
 
-`tests/compare-policy.yaml` is the one definition of which differences between our output and Elasticsearch's are defects. The comparison harness reads it through `crates/dfe-runtime/src/testutil/policy.rs`, which is why it lives here beside the runtime. The known limits are in [compat.md](compat.md), and what parity means is [parity.md](parity.md).
+`tests/compare-policy.yaml` is the one definition of which differences between our output and Elasticsearch's are defects. The comparison harness reads it through `crates/dfe-runtime/src/testutil/policy.rs`. The known limits are in [compat.md](compat.md), and what parity means is [parity.md](parity.md).
 
 Byte equality is not the goal. Every rule has a `why:` that says why the difference is not a defect, because adding a rule hides that difference from every run. The section a rule lands in states a claim, and that claim decides what follows:
 
@@ -18,7 +18,7 @@ An unscoped quirk is the expensive mistake. `event.kind` and `error.message` wer
 
 `policy.rs` honours `sources` and chains the four rule sections into one skip set, so a skipped path is not compared whichever section it came from. A comparison that doesn't know its source can't honour scoping, so every scoped rule applies to it.
 
-`elastic_wrote` on a rule limits it to the events where Elastic's value starts with that text, or where it wrote none if the text is empty. `@timestamp` uses it. Elastic stamps the capture's own clock where a payload has no time, leaves the field out where its date parser fails on a time we read, and reads AEST in January as Sydney's summer time. Every other `@timestamp` is compared, and an event that leaves without one is a defect.
+`elastic_wrote` on a rule limits it to the events where Elastic's value starts with that text, or where it wrote none if the text is empty. In a list it names one member and the rest must match. A rule like this fails the corpus if no event needs it. `@timestamp` uses it. Elastic stamps the capture's own clock where a payload has no time, leaves the field out where its date parser fails on a time we read, and reads AEST in January as Sydney's summer time. Every other `@timestamp` is compared, and an event that leaves without one is a defect.
 
 ## Correct beats bug-compatible
 
