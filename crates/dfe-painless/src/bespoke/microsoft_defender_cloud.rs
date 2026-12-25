@@ -11,6 +11,7 @@
 use serde_json::{Map, Value};
 
 use super::Entry;
+use dfe_core::date_formats::iso8601_is_before;
 use dfe_core::event::Event;
 
 /// The finding's own `additional_data`.
@@ -255,8 +256,31 @@ fn host_os_type(event: &mut Event, params: &Value) {
     }
 }
 
+/// `microsoft_defender_cloud/assessment`, `script_to_parse_event_created`: the
+/// later of the first evaluation and the last change of status.
+fn assessment_created(event: &mut Event, _params: &Value) {
+    const STATUS: &str = "microsoft_defender_cloud.assessment.status";
+    let at = |member: &str| event.get_str(&format!("{STATUS}.{member}"));
+    let (changed, evaluated) = (at("status_change_date"), at("first_evaluation_date"));
+    let created = match (changed, evaluated) {
+        (Some(changed), Some(evaluated)) if iso8601_is_before(evaluated, changed) == Some(true) => {
+            changed
+        }
+        (_, Some(evaluated)) => evaluated,
+        (Some(changed), None) => changed,
+        (None, None) => return,
+    };
+    let _ = event.set("event.created", created.to_owned());
+}
+
 /// Every `microsoft_defender_cloud` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "65d8fa634d80946ac9148b623828adc7c654cee169a52c38eea18c063998202a",
+        source: "microsoft_defender_cloud",
+        name: "assessment_created",
+        run: assessment_created,
+    },
     Entry {
         hash: "476f0bc89929d00b14ed03099f6460e621ea6e79f7aa83f7c5b7159979b2809d",
         source: "microsoft_defender_cloud",

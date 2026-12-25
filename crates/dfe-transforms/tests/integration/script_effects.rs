@@ -529,3 +529,69 @@ fn crowdstrike_names_the_user_the_file_and_the_hosts() {
         ],
     );
 }
+
+#[test]
+fn a_threatq_indicator_says_when_it_expires_and_why() {
+    let event = |span: &str, member: &str, value: &str| {
+        let mut record = json!({ "id": 1, "updated_at": "2026-01-01 00:00:00" });
+        record[member] = json!(value);
+        let mut event = line(record);
+        event["@timestamp"] = json!("2026-03-01T00:00:00.000Z");
+        event["_conf"] = json!({ "ioc_expiration_duration": span });
+        event
+    };
+    let active = |span: &str| event(span, "status", "Active");
+    let expired = || event("10d", "status", "Expired");
+    let due = || event("10d", "expires_at", "2026-02-01 00:00:00");
+    let (expiry, reason) = ("threatq.ioc_expired_at", "threatq.ioc_expiration_reason");
+    let day = |date: &str| json!(format!("2026-{date}T00:00:00.000Z"));
+    let setting = "Expiration set by Elastic from the integration's parameter \
+                   `IOC Expiration Duration`";
+    let status = "Expiration set by Elastic when threatq.status is 'Expired'";
+    let theirs = "Expiration set by ThreatQ from expires_at field";
+    check(
+        &filebeat::ti_threatq_threat::default::Default,
+        vec![
+            ("the setting", active("10d"), expiry, day("01-11")),
+            (
+                "the setting's reason",
+                active("10d"),
+                reason,
+                json!(setting),
+            ),
+            ("a unit it can't read", active("10w"), expiry, day("04-01")),
+            ("already expired", expired(), expiry, day("01-01")),
+            ("the status as reason", expired(), reason, json!(status)),
+            ("ThreatQ's own", due(), expiry, day("02-01")),
+            ("ThreatQ's reason", due(), reason, json!(theirs)),
+        ],
+    );
+}
+
+#[test]
+fn a_defender_assessment_is_created_at_its_later_date() {
+    let event = |evaluated: &str, changed: &str| {
+        line(json!({ "id": "/a", "properties": { "status": {
+            "code": "Healthy", "firstEvaluationDate": evaluated, "statusChangeDate": changed,
+        } } }))
+    };
+    let (january, february) = ("2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z");
+    let created = "event.created";
+    check(
+        &filebeat::microsoft_defender_cloud_assessment::default::Default,
+        vec![
+            (
+                "changed later",
+                event(january, february),
+                created,
+                json!("2026-02-01T00:00:00.000Z"),
+            ),
+            (
+                "evaluated later",
+                event(february, january),
+                created,
+                json!("2026-02-01T00:00:00.000Z"),
+            ),
+        ],
+    );
+}

@@ -152,6 +152,7 @@ mod ti_rapid7_threat_command;
 mod ti_recordedfuture;
 mod ti_socradar_feeds;
 mod ti_socradar_taxii;
+mod ti_threatq;
 mod ti_ticura;
 mod traefik;
 mod trend_micro_vision_one;
@@ -309,6 +310,7 @@ const ENTRIES: &[&[Entry]] = &[
     ti_recordedfuture::ENTRIES,
     ti_socradar_feeds::ENTRIES,
     ti_socradar_taxii::ENTRIES,
+    ti_threatq::ENTRIES,
     ti_ticura::ENTRIES,
     traefik::ENTRIES,
     trend_micro_vision_one::ENTRIES,
