@@ -45,7 +45,19 @@ fn numbers_become_the_text_they_are_matched_and_stored_as() {
             json!("15e-1"),
         ),
         (
-            "scientific text past a double",
+            "scientific text past a double's digits",
+            of("Version", json!("9.007199254740993E15")),
+            version,
+            json!("9007199254740993"),
+        ),
+        (
+            "a fraction too small for a double",
+            of("Version", json!("1.0000000000000000001E1")),
+            version,
+            json!("1.0000000000000000001E1"),
+        ),
+        (
+            "scientific text longer than any id",
             of("Version", json!("1e999")),
             version,
             json!("1e999"),
@@ -75,16 +87,13 @@ fn name_and_value_lists_become_objects() {
         { "Name": "Dotted.name", "Value": ["a"] },
         { "Name": "Nothing", "Value": null },
         { "Name": 7, "Value": "a" },
-        { "Value": "a" },
-        "text",
         null,
     ]);
-    let named = json!({ "Kept": "a", "Twice": "b", "Dotted.name": ["a"] });
+    let named = json!({ "Kept": "a", "Twice": "b", "Dotted.name": ["a"], "7": "a" });
     let changes = json!([
         { "Name": "Display Name", "OldValue": "a", "NewValue": "b" },
         { "Name": "Target.Id", "OldValue": "", "NewValue": "b" },
         { "Name": "Added", "OldValue": null, "NewValue": "b" },
-        { "Name": null, "OldValue": "a", "NewValue": "b" },
         "Text",
     ]);
     let changed = json!({
@@ -179,6 +188,84 @@ fn actions_sent_as_text_are_parsed() {
             json!(["{\"QueryTime\":\""]),
         ),
     ];
+    check(&Default, cases);
+}
+
+#[test]
+fn a_member_no_step_can_read_stays_and_is_named() {
+    let match_of = |policies: Value| {
+        record(json!({
+            "RecordType": 13, "Operation": "DlpRuleMatch", "PolicyDetails": policies,
+        }))
+    };
+    let block = json!({ "RuleId": "1", "Severity": "High", "Actions": ["BlockAccess"] });
+    let (outcome, severity) = ("event.outcome", "event.severity");
+    let error = |key: &str| json!([format!("can't read o365audit.{key}")]);
+    let texts = json!(["ForwardTo=a@example.com", "x"]);
+    let nameless = json!([{ "OldValue": "a", "NewValue": "b" }]);
+    let lone = r#"{"QueryTime":"5/14/2020 5:28:05 PM"}"#;
+
+    let mut cases = vec![
+        (
+            "a lone time",
+            record(json!({ "Actions": [lone] })),
+            "o365.audit.Actions",
+            json!([{ "QueryTime": "5/14/2020 5:28:05 PM" }]),
+        ),
+        (
+            "one policy, one rule",
+            match_of(json!({ "Rules": block })),
+            outcome,
+            json!("failure"),
+        ),
+        (
+            "their severity",
+            match_of(json!({ "Rules": block })),
+            severity,
+            json!(4),
+        ),
+    ];
+    for (key, path, held) in [
+        ("Parameters", "o365.audit.Parameters", &texts),
+        (
+            "ExtendedProperties",
+            "o365.audit.ExtendedProperties",
+            &json!([{ "Name": "Kept", "Value": "a" }, "abc"]),
+        ),
+        (
+            "ModifiedProperties",
+            "o365.audit.ModifiedProperties",
+            &nameless,
+        ),
+    ] {
+        cases.push((key, record(json!({ key: held })), path, held.clone()));
+        cases.push((
+            key,
+            record(json!({ key: held })),
+            "error.message",
+            error(key),
+        ));
+    }
+    for (case, policies) in [
+        ("policies as text", json!("BlockAccess")),
+        ("a policy as text", json!(["BlockAccess"])),
+        ("rules as text", json!([{ "Rules": "BlockAccess" }])),
+        ("policies by number", json!({ "0": { "Rules": [block] } })),
+        ("rules by number", json!([{ "Rules": { "0": block } }])),
+        (
+            "actions as an object",
+            json!([{ "Rules": [{ "Actions": { "Name": "BlockAccess" } }] }]),
+        ),
+    ] {
+        cases.push((case, match_of(policies.clone()), outcome, Value::Null));
+        cases.push((case, match_of(policies.clone()), severity, Value::Null));
+        cases.push((
+            case,
+            match_of(policies),
+            "error.message",
+            error("PolicyDetails"),
+        ));
+    }
     check(&Default, cases);
 }
 
@@ -320,6 +407,12 @@ fn an_alert_carries_its_data_and_entities() {
             "the recipients",
             alert(),
             "email.to.address",
+            json!(["a@example.com", "b@example.com"]),
+        ),
+        (
+            "the recipients as related users",
+            alert(),
+            "related.user",
             json!(["a@example.com", "b@example.com"]),
         ),
         (

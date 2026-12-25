@@ -126,11 +126,14 @@ mod postgresql;
 mod prisma_access;
 mod prisma_cloud;
 mod proofpoint_365totalprotection;
+mod proofpoint_essentials;
+mod proofpoint_tap;
 mod qualys_vmdr;
 mod rubrik;
 mod salesforce;
 mod sentinel_one_cloud_funnel;
 mod servicenow;
+mod slack;
 mod snyk;
 mod splunk;
 mod squid;
@@ -289,11 +292,14 @@ const ENTRIES: &[&[Entry]] = &[
     prisma_access::ENTRIES,
     prisma_cloud::ENTRIES,
     proofpoint_365totalprotection::ENTRIES,
+    proofpoint_essentials::ENTRIES,
+    proofpoint_tap::ENTRIES,
     qualys_vmdr::ENTRIES,
     rubrik::ENTRIES,
     salesforce::ENTRIES,
     sentinel_one_cloud_funnel::ENTRIES,
     servicenow::ENTRIES,
+    slack::ENTRIES,
     snyk::ENTRIES,
     splunk::ENTRIES,
     squid::ENTRIES,
