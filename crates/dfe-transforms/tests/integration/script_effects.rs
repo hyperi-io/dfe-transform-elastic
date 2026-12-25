@@ -815,3 +815,21 @@ fn a_vault_monitor_record_is_tagged_as_one() {
         ],
     );
 }
+
+#[test]
+fn a_dataminr_alert_keeps_where_it_happened() {
+    let event = |coordinates: Value| {
+        line(json!({ "alertId": "1", "estimatedEventLocation": {
+            "name": "San Francisco", "coordinates": coordinates,
+        } }))
+    };
+    let path = "source.geo.location";
+    let place = json!({ "lat": 37.7749, "lon": -122.4194 });
+    check(
+        &filebeat::dataminr_pulse_alerts::default::Default,
+        vec![
+            ("a pair", event(json!([37.7749, -122.4194])), path, place),
+            ("one number", event(json!([37.7749])), path, Value::Null),
+        ],
+    );
+}

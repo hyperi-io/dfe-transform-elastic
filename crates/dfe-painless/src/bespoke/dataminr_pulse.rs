@@ -9,7 +9,7 @@
 //! script downstream then reads what it wrote, so the two have to agree about
 //! what an alert turned up.
 
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 use dfe_core::Event;
 
@@ -300,6 +300,15 @@ fn push_unique(list: &mut Vec<Value>, value: Value) {
     }
 }
 
+/// The alert script that turns the event's pair of coordinates into `source.geo.location`.
+fn event_location(event: &mut Event, _params: &Value) {
+    let pair = event.get_array("json.estimatedEventLocation.coordinates");
+    if let Some([latitude, longitude]) = pair.map(Vec::as_slice) {
+        let location = json!({ "lat": latitude, "lon": longitude });
+        let _ = event.set("source.geo.location", location);
+    }
+}
+
 /// `dataminr_pulse/alerts`, `convert_intelAgents_summary`: the first intel
 /// agent's summary as one string, whether the vendor sent a string or a list
 /// of titled sections.
@@ -474,6 +483,12 @@ pub const ENTRIES: &[Entry] = &[
         source: "dataminr_pulse",
         name: "extract_entities",
         run: extract_entities,
+    },
+    Entry {
+        hash: "574475eb45bc05e859db658c19f487591ab5ac58be412fdc1d9a7ade4f4f60e2",
+        source: "dataminr_pulse",
+        name: "event_location",
+        run: event_location,
     },
     Entry {
         hash: "eda0a39ad823655387b24aecefcc613ea671c26d44659fb3c0e98d62d6b16420",
