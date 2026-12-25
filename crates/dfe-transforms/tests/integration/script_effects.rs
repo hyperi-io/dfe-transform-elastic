@@ -756,3 +756,21 @@ fn a_firewall_totals_one_direction_or_both() {
         ],
     );
 }
+
+#[test]
+fn a_tag_that_picks_cloud_metadata_goes_once_it_is_read() {
+    let event = || json!({ "message": "{}", "tags": ["forwarded", "both"] });
+    let kept = || json!(["forwarded", "provider_cloud_data"]);
+    check(
+        &filebeat::qualys_gav_asset::default::Default,
+        vec![("gav", event(), "tags", kept())],
+    );
+    check(
+        &filebeat::qualys_vmdr_asset_host_detection::default::Default,
+        vec![("vmdr", event(), "tags", kept())],
+    );
+    check(
+        &filebeat::teleport_audit::default::Default,
+        vec![("teleport", event(), "tags", kept())],
+    );
+}

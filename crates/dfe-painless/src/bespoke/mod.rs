@@ -142,6 +142,7 @@ mod symantec_endpoint_security;
 mod sysdig;
 mod system;
 mod tanium;
+mod teleport;
 mod tenable_io;
 mod tenable_ot_security;
 mod tenable_sc;
@@ -304,6 +305,7 @@ const ENTRIES: &[&[Entry]] = &[
     sysdig::ENTRIES,
     system::ENTRIES,
     tanium::ENTRIES,
+    teleport::ENTRIES,
     tenable_io::ENTRIES,
     tenable_ot_security::ENTRIES,
     tenable_sc::ENTRIES,
