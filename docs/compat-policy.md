@@ -26,7 +26,11 @@ Elasticsearch's output is the reference for what a pipeline means, not a specifi
 
 Elasticsearch 9.2.2 multiplies milliseconds into a 32-bit int, so azure's 2,826 ms duration becomes `event.duration: -1468967296` where the correct value is 2,826,000,000. symantec_endpoint_security has events with a non-JSON `event.original`, so both engines fail the same `json` processor and report it in different words: the failure agrees and the wording differs. Both rules name the bug in their `why:`, so the difference is left out of the score and stays visible to anyone reading the file.
 
-A pipeline that never does what it is written to do gets the same treatment. cisco_asa has a step that decodes FTD security events (ids 430001 to 430005), but its condition tests a field nothing writes, so Elasticsearch drops `message` with the pairs still in it. Ours decodes them into `source.ip`, `event.action` and `cisco.asa.security`.
+### A script's own bugs
+
+A pipeline that never does what it is written to do gets the same treatment. cisco_asa has a step that decodes FTD security events (ids 430001 to 430005), but its condition tests a field nothing writes, so Elasticsearch drops `message` with the pairs still in it. Ours decodes them into `source.ip`, `event.action` and `cisco.asa.security`. jamf_protect names the address type of a screen sharing session as it ends, but its script reads a path no event has. Ours reads the path the event uses.
+
+A Sysmon QWORD comes as two 32-bit halves. The pipeline shifts the high half by 8 bits, so `QWORD (0x00000001-0x00000002)` gives 258. Ours gives 4294967298.
 
 A setting that hides a value hides all of it. With github_secret_scanning's `hide_secret` set, Elasticsearch keeps the leaked secret's first and last two characters, all of a four-character one, and the whole alert in `event.original`. Ours stores `XXXXXXXX` and drops `event.original`. An alert that repeats the secret in another field keeps it there. Elasticsearch quotes an alert that isn't valid JSON in `error.message`. Ours doesn't.
 

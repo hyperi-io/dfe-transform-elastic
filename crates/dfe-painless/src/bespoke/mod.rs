@@ -103,6 +103,7 @@ mod imperva;
 mod island_browser;
 mod jamf_compliance_reporter;
 mod jamf_pro;
+mod jamf_protect;
 mod kolide;
 mod kubernetes;
 mod lastpass;
@@ -262,6 +263,7 @@ const ENTRIES: &[&[Entry]] = &[
     island_browser::ENTRIES,
     jamf_compliance_reporter::ENTRIES,
     jamf_pro::ENTRIES,
+    jamf_protect::ENTRIES,
     kolide::ENTRIES,
     kubernetes::ENTRIES,
     lastpass::ENTRIES,

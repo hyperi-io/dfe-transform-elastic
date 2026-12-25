@@ -595,3 +595,48 @@ fn a_defender_assessment_is_created_at_its_later_date() {
         ],
     );
 }
+
+#[test]
+fn a_sysmon_qword_keeps_its_high_half() {
+    let event = |channel: &str| {
+        json!({ "winlog": {
+            "channel": channel, "event_id": "13", "computer_name": "host-1",
+            "time_created": "2026-01-01T00:00:00.000Z",
+            "event_data": {
+                "UtcTime": "2026-01-01 00:00:00.000", "EventType": "SetValue",
+                "TargetObject": r"HKLM\System\Setup\Size",
+                "Details": "QWORD (0x00000001-0x00000002)",
+            },
+        } })
+    };
+    let (path, value) = ("registry.data.strings", json!(["4294967298"]));
+    let linux = event("Linux-Sysmon/Operational");
+    check(
+        &sysmon_linux_log::default::Default,
+        vec![("linux", linux, path, value.clone())],
+    );
+    let windows = event("Microsoft-Windows-Sysmon/Operational");
+    check(
+        &filebeat::windows_sysmon_operational::default::Default,
+        vec![("windows", windows, path, value)],
+    );
+}
+
+#[test]
+fn a_jamf_screen_sharing_session_ends_with_its_address_type() {
+    let event = |code: Value| {
+        line(
+            json!({ "event_type": 1, "event": { "screensharing_detach": {
+            "success": true, "source_address_type": code, "source_address": "192.0.2.1",
+        } } }),
+        )
+    };
+    let path = "jamf_protect.telemetry.source_address_type";
+    check(
+        &filebeat::jamf_protect_telemetry::default::Default,
+        vec![
+            ("a number", event(json!(2)), path, json!("IPv6")),
+            ("a code it lacks", event(json!(9)), path, json!("Unknown")),
+        ],
+    );
+}
