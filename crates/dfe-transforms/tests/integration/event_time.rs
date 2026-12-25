@@ -2,11 +2,13 @@
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
 //! The event time comes out of the source's own line, with no shipper stamp to
-//! hide its absence.
+//! hide its absence, and what `proofpoint_tap` reads beside it.
 
 use dfe_runtime::Transform;
 use dfe_transforms::filebeat::{
-    checkpoint, cisco_ios, falco_alerts, jamf_compliance_reporter_log, postgresql_log, squid_log,
+    checkpoint, cisco_ios, falco_alerts, jamf_compliance_reporter_log, postgresql_log,
+    proofpoint_essentials_threat, proofpoint_tap_clicks_blocked, proofpoint_tap_clicks_permitted,
+    proofpoint_tap_message_blocked, proofpoint_tap_message_delivered, slack_audit, squid_log,
 };
 use serde_json::{Value, json};
 
@@ -364,6 +366,117 @@ fn a_line_with_no_year_keeps_the_one_it_was_written_in() {
                 line("Jan  1 06:59:59 AEDT"),
                 TIME,
                 json!("2026-01-01T06:59:59.000+11:00"),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn proofpoint_stamps_the_later_of_a_click_and_its_threat() {
+    let click = |clicked: &str, found: &str| {
+        json!({ "message": json!({
+            "event_type": "clicks_permitted", "clickTime": clicked, "threatTime": found,
+        }).to_string() })
+    };
+    let (early, late) = ("2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z");
+    let cases = || {
+        vec![
+            ("the threat later", click(early, late), TIME, json!(late)),
+            ("the click later", click(late, early), TIME, json!(late)),
+            ("no threat time", click(early, ""), TIME, json!(early)),
+        ]
+    };
+    check(&proofpoint_essentials_threat::default::Default, cases());
+    check(&proofpoint_tap_clicks_blocked::default::Default, cases());
+    check(&proofpoint_tap_clicks_permitted::default::Default, cases());
+}
+
+#[test]
+fn proofpoint_stamps_the_latest_of_a_message_and_its_threats() {
+    let day = |day: u8| format!("2026-01-0{day}T00:00:00.000Z");
+    let message = |sent: u8, found: &[u8]| {
+        let threats: Vec<_> = found
+            .iter()
+            .map(|at| json!({ "threatTime": day(*at) }))
+            .collect();
+        json!({ "message": json!({
+            "event_type": "messages_blocked", "messageTime": day(sent), "threatsInfoMap": threats,
+        }).to_string() })
+    };
+    let cases = || {
+        vec![
+            ("one threat", message(1, &[2]), TIME, json!(day(2))),
+            ("the latest first", message(1, &[3, 2]), TIME, json!(day(3))),
+            ("the latest last", message(1, &[2, 3]), TIME, json!(day(3))),
+            ("the message last", message(4, &[2, 3]), TIME, json!(day(4))),
+            ("no threats", message(1, &[]), TIME, json!(day(1))),
+        ]
+    };
+    check(&proofpoint_essentials_threat::default::Default, cases());
+    check(&proofpoint_tap_message_blocked::default::Default, cases());
+    check(&proofpoint_tap_message_delivered::default::Default, cases());
+}
+
+#[test]
+fn proofpoint_tap_relates_the_threats_that_are_hashes() {
+    let hash = "AB".repeat(32);
+    let threats = |threats: &[&str]| {
+        let threats: Vec<_> = threats
+            .iter()
+            .map(|threat| json!({ "threat": threat }))
+            .collect();
+        json!({ "message": json!({
+            "messageTime": "2026-01-01T00:00:00.000Z", "threatsInfoMap": threats,
+        }).to_string() })
+    };
+    let related = "related.hash";
+    let cases = || {
+        vec![
+            (
+                "once, in lower case",
+                threats(&[&hash, "https://example.com", &hash]),
+                related,
+                json!([hash.to_lowercase()]),
+            ),
+            (
+                "64 characters that aren't hexadecimal",
+                threats(&[&"xy".repeat(32)]),
+                related,
+                Value::Null,
+            ),
+        ]
+    };
+    check(&proofpoint_tap_message_blocked::default::Default, cases());
+    check(&proofpoint_tap_message_delivered::default::Default, cases());
+}
+
+#[test]
+fn slack_stamps_the_time_of_the_action() {
+    let action = |at: i64| {
+        json!({ "message": json!({
+            "action": "anomaly", "date_create": 1_767_312_000, "details": { "action_timestamp": at },
+        }).to_string() })
+    };
+    check(
+        &slack_audit::default::Default,
+        vec![
+            (
+                "microseconds",
+                action(1_767_225_600_345_113),
+                TIME,
+                json!("2026-01-01T00:00:00.345113Z"),
+            ),
+            (
+                "microseconds, once",
+                action(1_767_225_600_345_113),
+                "slack.audit.details.action_timestamp",
+                Value::Null,
+            ),
+            (
+                "milliseconds",
+                action(1_767_225_600_345),
+                TIME,
+                json!("2026-01-01T00:00:00.345Z"),
             ),
         ],
     );
