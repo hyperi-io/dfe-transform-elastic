@@ -148,11 +148,6 @@ corrected:
     why: >-
       Elasticsearch 9.2.2 multiplies milliseconds into a 32-bit int, so azure's
       durationMs 2826 overflows to -1468967296 where the answer is 2826000000.
-  - prefix: event.kind
-    sources: [cisco_nexus]
-    why: >-
-      cisco_nexus ships 27 events whose timestamp its own date processor cannot
-      parse, so Elastic emits pipeline_error where we emit a parsed event.
   - path: event.start
     sources: [zoom]
     why: >-
