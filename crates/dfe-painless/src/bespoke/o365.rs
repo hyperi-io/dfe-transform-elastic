@@ -419,15 +419,24 @@ fn policy_rules(event: &mut Event, _params: &Value) {
         let _ = event.set("event.outcome", "failure");
     } else if let_through || !hit.unread {
         let _ = event.set("event.outcome", "success");
-    } else if event.get_str("event.outcome") == Some("success") {
+    } else if event.get_str("event.outcome") == Some("success") && !reports_success(event) {
         // An earlier step writes success for a record that gives no result.
         event.remove("event.outcome");
     }
-    if hit.unread {
-        unread(event, "PolicyDetails");
-    } else {
+    if !hit.unread || hit.severity > 0 {
         let _ = event.set("event.severity", hit.severity);
     }
+    if hit.unread {
+        unread(event, "PolicyDetails");
+    }
+}
+
+/// Whether the record itself says the operation succeeded.
+fn reports_success(event: &Event) -> bool {
+    const SUCCESS: [&str; 4] = ["succeeded", "success", "partiallysucceeded", "true"];
+    event
+        .get_str("o365audit.ResultStatus")
+        .is_some_and(|status| SUCCESS.iter().any(|word| status.eq_ignore_ascii_case(word)))
 }
 
 /// The number a policy rule's severity ranks at, 0 for a name it doesn't know.

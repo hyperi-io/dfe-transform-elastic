@@ -3,8 +3,6 @@
 version: 1
 
 nondeterministic:
-  - path: _ingest.timestamp
-    why: Written by the simulate API on every call.
   - path: event.ingested
     why: Write time, not event time.
   - path: event.created
@@ -99,10 +97,6 @@ known_different:
   - prefix: destination.as
     why: DB-IP Lite against MaxMind GeoLite2 ASN.
   - prefix: client.as
-    why: DB-IP Lite against MaxMind GeoLite2 ASN.
-  - prefix: server.as
-    why: DB-IP Lite against MaxMind GeoLite2 ASN.
-  - prefix: host.as
     why: DB-IP Lite against MaxMind GeoLite2 ASN.
   - prefix: user_agent
     why: Our uap-core rule table is a newer release than Elasticsearch's, so it names clients Elastic writes as Other.
@@ -199,6 +193,7 @@ corrected:
   - path: email.attachments
     sources: [o365]
     elastic_wrote: ""
+    ours_each: '^\{"file":\{"name":"[^".]+","size":\d+\}\}$'
     why: >-
       Elastic leaves out an attachment whose name has no extension. We keep it.
   - path: github.secret_scanning.secret
@@ -207,32 +202,12 @@ corrected:
       Elastic masks all but the first and last two characters of a leaked secret,
       and none of a four-character one. We never store any of it.
   - prefix: error.message
-    sources: [cisco_nexus]
-    why: >-
-      The other half of the cisco_nexus date failure -- Elastic's own error
-      text, which we have nothing to report.
-  - prefix: error.message
-    sources: [symantec_endpoint_security]
-    why: >-
-      51 events carry a non-JSON `event.original`, so both engines fail the
-      same json processor and report it in their own words: Jackson's
-      "Unrecognized token" with a source excerpt, against serde_json's. The
-      failure agrees; only the wording is the runtime's own.
-  - prefix: error.message
     sources: [cisco_umbrella]
     why: >-
       One event's kv processor fails in both engines with the same message,
       but Elasticsearch's on_failure text names the pipeline id the capture
       harness registered (compat-cisco_umbrella-log-...), which nothing in the
       transform can know.
-  - prefix: error.message
-    sources: [atlassian_cloud]
-    why: >-
-      10 events carry an OBJECT `event.original`, so both engines fail the same
-      json processor and report it in their own words: Jackson's parse error on
-      Java's `Map.toString` rendering, against ours declining a container. The
-      wording can never agree -- Elastic's quotes the map in HashMap iteration
-      order, which is not reproducible -- but the failure does.
   - prefix: dns.header_flags
     sources: [amazon_security_lake]
     why: >-
