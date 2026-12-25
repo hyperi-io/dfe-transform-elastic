@@ -74,10 +74,12 @@ mod cisco_meraki;
 mod cisco_secure_endpoint;
 mod citrix_adc;
 mod claroty_ctd;
+mod claude_code;
 mod cloudflare_logpush;
 mod couchbase;
 mod crowdstrike;
 mod cyberark_pta;
+mod cyberarkpas;
 mod cybereason;
 mod cyera;
 mod darktrace;
@@ -97,6 +99,7 @@ mod gcp_vertexai;
 mod github;
 mod gitlab;
 mod google_scc;
+mod google_secops;
 mod google_workspace;
 mod grafana;
 mod hackerone;
@@ -118,10 +121,12 @@ mod modsecurity;
 mod mongodb_atlas;
 mod netbox;
 mod nginx;
+mod nginx_ingress_controller;
 mod nozomi_networks;
 mod o365;
 mod okta;
 mod panw;
+mod panw_cortex_xdr;
 mod postgresql;
 mod prisma_access;
 mod prisma_cloud;
@@ -241,10 +246,12 @@ const ENTRIES: &[&[Entry]] = &[
     cisco_secure_endpoint::ENTRIES,
     citrix_adc::ENTRIES,
     claroty_ctd::ENTRIES,
+    claude_code::ENTRIES,
     cloudflare_logpush::ENTRIES,
     couchbase::ENTRIES,
     crowdstrike::ENTRIES,
     cyberark_pta::ENTRIES,
+    cyberarkpas::ENTRIES,
     cybereason::ENTRIES,
     cyera::ENTRIES,
     darktrace::ENTRIES,
@@ -264,6 +271,7 @@ const ENTRIES: &[&[Entry]] = &[
     github::ENTRIES,
     gitlab::ENTRIES,
     google_scc::ENTRIES,
+    google_secops::ENTRIES,
     google_workspace::ENTRIES,
     grafana::ENTRIES,
     hackerone::ENTRIES,
@@ -284,10 +292,12 @@ const ENTRIES: &[&[Entry]] = &[
     mongodb_atlas::ENTRIES,
     netbox::ENTRIES,
     nginx::ENTRIES,
+    nginx_ingress_controller::ENTRIES,
     nozomi_networks::ENTRIES,
     o365::ENTRIES,
     okta::ENTRIES,
     panw::ENTRIES,
+    panw_cortex_xdr::ENTRIES,
     postgresql::ENTRIES,
     prisma_access::ENTRIES,
     prisma_cloud::ENTRIES,

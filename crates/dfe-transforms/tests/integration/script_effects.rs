@@ -774,3 +774,228 @@ fn a_tag_that_picks_cloud_metadata_goes_once_it_is_read() {
         vec![("teleport", event(), "tags", kept())],
     );
 }
+
+#[test]
+fn claude_code_keeps_the_event_as_it_arrived() {
+    let raw = json!({ "attributes": { "elastic.preserve_original_event": "true" } });
+    let (original, tags) = ("event.original", "tags");
+    let cases = || {
+        vec![
+            ("marked", raw.clone(), original, json!(raw.to_string())),
+            (
+                "the tag",
+                raw.clone(),
+                tags,
+                json!(["preserve_original_event"]),
+            ),
+            ("not marked", json!({}), original, Value::Null),
+        ]
+    };
+    check(&filebeat::claude_code_events::default::Default, cases());
+    check(&filebeat::claude_cowork_events::default::Default, cases());
+}
+
+#[test]
+fn a_vault_monitor_record_is_tagged_as_one() {
+    let event = |tags: Value| {
+        let mut event = line(json!({ "format": "elastic", "version": "1.0", "syslog": {
+            "monitor_record": { "IsoTimestamp": "2026-10-15T00:00:00Z", "Hostname": "vault-1" },
+        } }));
+        event["tags"] = tags;
+        event
+    };
+    let audit = json!(["forwarded", "cyberarkpas-audit"]);
+    let monitor = json!(["forwarded", "cyberarkpas-monitor"]);
+    let other = json!(["forwarded"]);
+    check(
+        &filebeat::cyberarkpas_monitor::default::Default,
+        vec![
+            ("the default tag", event(audit), "tags", monitor),
+            ("no such tag", event(other.clone()), "tags", other),
+        ],
+    );
+}
+
+#[test]
+fn a_dataminr_alert_keeps_where_it_happened() {
+    let event = |coordinates: Value| {
+        line(json!({ "alertId": "1", "estimatedEventLocation": {
+            "name": "San Francisco", "coordinates": coordinates,
+        } }))
+    };
+    let path = "source.geo.location";
+    let place = json!({ "lat": 37.7749, "lon": -122.4194 });
+    check(
+        &filebeat::dataminr_pulse_alerts::default::Default,
+        vec![
+            ("a pair", event(json!([37.7749, -122.4194])), path, place),
+            ("one number", event(json!([37.7749])), path, Value::Null),
+        ],
+    );
+}
+
+#[test]
+fn an_okta_entity_keeps_the_event_as_it_arrived() {
+    let entity = |kind: &str| {
+        json!({
+            kind: { "id": "1" }, "okta": { "id": "1" }, "tags": ["preserve_original_event"],
+        })
+    };
+    let mut wrong = Vec::new();
+    for kind in ["user", "device"] {
+        let mut event = Event::new(entity(kind));
+        filebeat::entityanalytics_okta_entity::default::Default
+            .transform(&mut event)
+            .expect("the transform handles its own failures");
+        let original: Option<Value> = event
+            .get_str("event.original")
+            .and_then(|text| serde_json::from_str(text).ok());
+        if original.is_none_or(|held| held["okta"] != json!({ "id": "1" })) {
+            wrong.push(format!("{kind}: {event:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_secops_alert_places_each_address() {
+    let event = |locations: Value| {
+        line(json!({ "event": { "principal": { "ipGeoArtifact": locations } } }))
+    };
+    let at = |latitude: f64| {
+        json!({ "ip": "192.0.2.1", "location": {
+            "countryOrRegion": "United States",
+            "regionCoordinates": { "latitude": latitude, "longitude": -122.5 },
+        } })
+    };
+    let nowhere = json!({ "ip": "192.0.2.1", "location": { "countryOrRegion": "United States" } });
+    let place = |latitude: f64| json!({ "lat": latitude, "lon": -122.5 });
+    let path = "host.geo.location";
+    check(
+        &filebeat::google_secops_alert::default::Default,
+        vec![
+            (
+                "two places",
+                event(json!([at(37.5), nowhere, at(38.5)])),
+                path,
+                json!([place(37.5), place(38.5)]),
+            ),
+            ("no place", event(json!([nowhere])), path, Value::Null),
+        ],
+    );
+}
+
+#[test]
+fn a_jamf_alert_keeps_its_text_and_its_facts_tags() {
+    let alert = json!({ "input": { "match": { "facts": [{ "tags": ["Visibility", "T1547"] }] } } });
+    let event = |tags: Value| json!({ "jamf_protect": { "alerts": alert }, "tags": tags });
+    let kept = event(json!(["preserve_original_event", "T1547"]));
+    let untagged = event(Value::Null);
+    let original = json!(alert.to_string());
+    let both = json!(["preserve_original_event", "T1547", "Visibility"]);
+    check(
+        &filebeat::jamf_protect_alerts::default::Default,
+        vec![
+            ("the text", kept.clone(), "event.original", original),
+            ("both lists", kept, "tags", both),
+            (
+                "no tags of its own",
+                untagged,
+                "tags",
+                json!(["Visibility", "T1547"]),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn an_ingress_error_is_dated_from_its_line() {
+    let event = |line: &str, zone: Value, read: &str| {
+        json!({
+            "@timestamp": read, "event": { "timezone": zone },
+            "message": format!("E{line}.816036       8 config.go:489] no such file"),
+        })
+    };
+    let december = |zone: &str| event("1231 23:15:13", json!(zone), "2027-01-01T00:00:05.000Z");
+    let unzoned = event("1231 23:15:13", Value::Null, "2027-01-01T00:00:05.000Z");
+    let unread = event(
+        "1231 23:15:13",
+        json!("Nowhere"),
+        "2027-01-01T00:00:05.000Z",
+    );
+    let path = "@timestamp";
+    check(
+        &filebeat::nginx_ingress_controller_error::default::Default,
+        vec![
+            (
+                "last year's",
+                december("UTC"),
+                path,
+                json!("2026-12-31T23:15:13.816Z"),
+            ),
+            (
+                "an offset",
+                december("+11:00"),
+                path,
+                json!("2026-12-31T23:15:13.816+11:00"),
+            ),
+            ("no zone", unzoned, path, Value::Null),
+            ("no such zone", unread, path, Value::Null),
+        ],
+    );
+}
+
+#[test]
+fn a_cortex_event_names_the_host_in_full() {
+    let event = |host: &str, domain: &str| {
+        line(json!({ "host_metadata_hostname": host, "host_metadata_domain": domain }))
+    };
+    let (name, full) = ("host.name", json!("host-1.corp.example"));
+    let related = json!(["Corp.example", "HOST-1", "host-1.corp.example"]);
+    let short = || event("HOST-1", "Corp.example");
+    let long = event("HOST-1.corp.example", "Corp.example");
+    check(
+        &filebeat::panw_cortex_xdr_event::default::Default,
+        vec![
+            ("host and domain", short(), name, full.clone()),
+            ("related too", short(), "related.hosts", related),
+            ("already in full", long, name, full),
+        ],
+    );
+}
+
+#[test]
+fn an_anomali_indicator_says_when_it_is_deleted() {
+    let event = |lifetime: &str, expires: &str| {
+        json!({
+            "_ingest": { "timestamp": "2026-01-01T00:00:00.000Z" },
+            "_conf": { "ioc_duration_before_deletion": lifetime },
+            "json": { "itype": "apt_ip", "expiration_ts": expires },
+        })
+    };
+    let never = "9999-12-31T00:00:00.000Z";
+    let path = "anomali.threatstream.deletion_scheduled_at";
+    let day = |date: &str| json!(format!("2026-{date}T00:00:00.000Z"));
+    let complaint = json!(["invalid ioc_duration_before_deletion: using default 90 days"]);
+    let soon = event("10d", "2026-01-02T00:00:00.000Z");
+    check(
+        &filebeat::ti_anomali_intelligence::default::Default,
+        vec![
+            ("the setting", event("10d", never), path, day("01-11")),
+            ("its own expiry first", soon, path, day("01-02")),
+            ("no expiry", event("48h", ""), path, day("01-03")),
+            (
+                "a unit it can't read",
+                event("10w", never),
+                path,
+                day("04-01"),
+            ),
+            (
+                "and it says so",
+                event("10w", never),
+                "error.message",
+                complaint,
+            ),
+        ],
+    );
+}
