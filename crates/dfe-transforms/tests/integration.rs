@@ -57,6 +57,9 @@ mod event_time;
 #[path = "integration/github_secret_scanning.rs"]
 mod github_secret_scanning;
 
+#[path = "integration/o365.rs"]
+mod o365;
+
 #[path = "integration/okta.rs"]
 mod okta;
 

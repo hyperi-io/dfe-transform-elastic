@@ -115,6 +115,7 @@ mod mongodb_atlas;
 mod netbox;
 mod nginx;
 mod nozomi_networks;
+mod o365;
 mod okta;
 mod postgresql;
 mod prisma_access;
@@ -270,6 +271,7 @@ const ENTRIES: &[&[Entry]] = &[
     netbox::ENTRIES,
     nginx::ENTRIES,
     nozomi_networks::ENTRIES,
+    o365::ENTRIES,
     okta::ENTRIES,
     postgresql::ENTRIES,
     prisma_access::ENTRIES,
