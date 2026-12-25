@@ -219,6 +219,27 @@ fn a_member_no_step_can_read_stays_and_is_named() {
             json!("failure"),
         ),
         (
+            "the sender's own success",
+            record(json!({
+                "RecordType": 13, "Operation": "DlpRuleMatch",
+                "PolicyDetails": "BlockAccess", "ResultStatus": "Succeeded",
+            })),
+            outcome,
+            json!("success"),
+        ),
+        (
+            "a block beside a policy as text",
+            match_of(json!([{ "Rules": [block] }, "BlockAccess"])),
+            outcome,
+            json!("failure"),
+        ),
+        (
+            "that block's severity",
+            match_of(json!([{ "Rules": [block] }, "BlockAccess"])),
+            severity,
+            json!(4),
+        ),
+        (
             "their severity",
             match_of(json!({ "Rules": block })),
             severity,
