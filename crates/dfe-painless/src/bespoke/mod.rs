@@ -126,6 +126,7 @@ mod nozomi_networks;
 mod o365;
 mod okta;
 mod panw;
+mod panw_cortex_xdr;
 mod postgresql;
 mod prisma_access;
 mod prisma_cloud;
@@ -296,6 +297,7 @@ const ENTRIES: &[&[Entry]] = &[
     o365::ENTRIES,
     okta::ENTRIES,
     panw::ENTRIES,
+    panw_cortex_xdr::ENTRIES,
     postgresql::ENTRIES,
     prisma_access::ENTRIES,
     prisma_cloud::ENTRIES,

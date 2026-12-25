@@ -944,3 +944,22 @@ fn an_ingress_error_is_dated_from_its_line() {
         ],
     );
 }
+
+#[test]
+fn a_cortex_event_names_the_host_in_full() {
+    let event = |host: &str, domain: &str| {
+        line(json!({ "host_metadata_hostname": host, "host_metadata_domain": domain }))
+    };
+    let (name, full) = ("host.name", json!("host-1.corp.example"));
+    let related = json!(["Corp.example", "HOST-1", "host-1.corp.example"]);
+    let short = || event("HOST-1", "Corp.example");
+    let long = event("HOST-1.corp.example", "Corp.example");
+    check(
+        &filebeat::panw_cortex_xdr_event::default::Default,
+        vec![
+            ("host and domain", short(), name, full.clone()),
+            ("related too", short(), "related.hosts", related),
+            ("already in full", long, name, full),
+        ],
+    );
+}
