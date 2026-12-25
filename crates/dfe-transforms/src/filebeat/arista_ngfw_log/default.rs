@@ -1347,8 +1347,14 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    // The pipeline's script, emitted as the runtime's equivalent
-                    sum_directions(event, &["bytes"]);
+                    // The pipeline's script, run by the runtime's equivalent
+                    painless_exec_plan(
+                        event,
+                        compiled_painless!(
+                            "a5720e1ab5bc767655f8265a42db3fcb582e3a478a16ee4732e924ddfb19cf0b",
+                            r#"{"params":null,"known":[{"SumDirections":{"units":["bytes"],"creates_parent":true}}]}"#
+                        ),
+                    )?;
                     Ok(())
                 })();
             }
@@ -1360,8 +1366,14 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    // The pipeline's script, emitted as the runtime's equivalent
-                    sum_directions(event, &["packets"]);
+                    // The pipeline's script, run by the runtime's equivalent
+                    painless_exec_plan(
+                        event,
+                        compiled_painless!(
+                            "da82b43d438ba791b466a9074c6b7770e3b549ebee20482a5808d5e4872bfdae",
+                            r#"{"params":null,"known":[{"SumDirections":{"units":["packets"],"creates_parent":true}}]}"#
+                        ),
+                    )?;
                     Ok(())
                 })();
             }

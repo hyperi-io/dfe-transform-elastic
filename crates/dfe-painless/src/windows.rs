@@ -289,9 +289,7 @@ static DWORD: LazyLock<regex::Regex> = LazyLock::new(|| {
 /// Set `registry.*` from sysmon's `TargetObject` and `Details`, the hive
 /// abbreviated through the params table.
 ///
-/// The QWORD value is `(high << 8) + low`, exactly as the script computes it
-/// -- the pipeline's own arithmetic is the parity target, not what the shift
-/// arguably should have been.
+/// A QWORD's halves are 32 bits each, where the script shifts the high one by 8.
 pub(crate) fn run_registry(event: &mut Event, params: &Map<String, Value>) -> bool {
     let Some(path) = event
         .get_str("winlog.event_data.TargetObject")
@@ -323,11 +321,11 @@ pub(crate) fn run_registry(event: &mut Event, params: &Map<String, Value>) -> bo
         .filter(|d| !d.is_empty())
         .map(str::to_string)
     {
-        let parsed = |text: &str| i64::from_str_radix(&text[2..], 16).ok();
+        let parsed = |text: &str| u64::from_str_radix(&text[2..], 16).ok();
         let entry = if let Some(caps) = QWORD.captures(&data) {
             parsed(&caps[1])
                 .zip(parsed(&caps[2]))
-                .map(|(high, low)| ((high << 8) + low, "SZ_QWORD"))
+                .map(|(high, low)| ((high << 32) + low, "SZ_QWORD"))
                 .map(|(value, kind)| (value.to_string(), kind))
         } else if let Some(caps) = DWORD.captures(&data) {
             parsed(&caps[1]).map(|value| (value.to_string(), "SZ_DWORD"))

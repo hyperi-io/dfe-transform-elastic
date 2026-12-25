@@ -67,6 +67,7 @@ mod cato_networks;
 mod cef;
 mod ceph;
 mod checkpoint;
+mod cisco_asa;
 mod cisco_ios;
 mod cisco_ise;
 mod cisco_meraki;
@@ -75,6 +76,7 @@ mod citrix_adc;
 mod claroty_ctd;
 mod cloudflare_logpush;
 mod couchbase;
+mod crowdstrike;
 mod cyberark_pta;
 mod cybereason;
 mod cyera;
@@ -91,6 +93,7 @@ mod ess_billing;
 mod extrahop;
 mod f5_bigip;
 mod falco;
+mod gcp_vertexai;
 mod github;
 mod gitlab;
 mod google_scc;
@@ -102,6 +105,7 @@ mod imperva;
 mod island_browser;
 mod jamf_compliance_reporter;
 mod jamf_pro;
+mod jamf_protect;
 mod kolide;
 mod kubernetes;
 mod lastpass;
@@ -117,6 +121,7 @@ mod nginx;
 mod nozomi_networks;
 mod o365;
 mod okta;
+mod panw;
 mod postgresql;
 mod prisma_access;
 mod prisma_cloud;
@@ -140,6 +145,7 @@ mod symantec_endpoint_security;
 mod sysdig;
 mod system;
 mod tanium;
+mod teleport;
 mod tenable_io;
 mod tenable_ot_security;
 mod tenable_sc;
@@ -154,6 +160,7 @@ mod ti_rapid7_threat_command;
 mod ti_recordedfuture;
 mod ti_socradar_feeds;
 mod ti_socradar_taxii;
+mod ti_threatq;
 mod ti_ticura;
 mod traefik;
 mod trend_micro_vision_one;
@@ -227,6 +234,7 @@ const ENTRIES: &[&[Entry]] = &[
     cef::ENTRIES,
     ceph::ENTRIES,
     checkpoint::ENTRIES,
+    cisco_asa::ENTRIES,
     cisco_ios::ENTRIES,
     cisco_ise::ENTRIES,
     cisco_meraki::ENTRIES,
@@ -235,6 +243,7 @@ const ENTRIES: &[&[Entry]] = &[
     claroty_ctd::ENTRIES,
     cloudflare_logpush::ENTRIES,
     couchbase::ENTRIES,
+    crowdstrike::ENTRIES,
     cyberark_pta::ENTRIES,
     cybereason::ENTRIES,
     cyera::ENTRIES,
@@ -251,6 +260,7 @@ const ENTRIES: &[&[Entry]] = &[
     extrahop::ENTRIES,
     f5_bigip::ENTRIES,
     falco::ENTRIES,
+    gcp_vertexai::ENTRIES,
     github::ENTRIES,
     gitlab::ENTRIES,
     google_scc::ENTRIES,
@@ -262,6 +272,7 @@ const ENTRIES: &[&[Entry]] = &[
     island_browser::ENTRIES,
     jamf_compliance_reporter::ENTRIES,
     jamf_pro::ENTRIES,
+    jamf_protect::ENTRIES,
     kolide::ENTRIES,
     kubernetes::ENTRIES,
     lastpass::ENTRIES,
@@ -276,6 +287,7 @@ const ENTRIES: &[&[Entry]] = &[
     nozomi_networks::ENTRIES,
     o365::ENTRIES,
     okta::ENTRIES,
+    panw::ENTRIES,
     postgresql::ENTRIES,
     prisma_access::ENTRIES,
     prisma_cloud::ENTRIES,
@@ -299,6 +311,7 @@ const ENTRIES: &[&[Entry]] = &[
     sysdig::ENTRIES,
     system::ENTRIES,
     tanium::ENTRIES,
+    teleport::ENTRIES,
     tenable_io::ENTRIES,
     tenable_ot_security::ENTRIES,
     tenable_sc::ENTRIES,
@@ -313,6 +326,7 @@ const ENTRIES: &[&[Entry]] = &[
     ti_recordedfuture::ENTRIES,
     ti_socradar_feeds::ENTRIES,
     ti_socradar_taxii::ENTRIES,
+    ti_threatq::ENTRIES,
     ti_ticura::ENTRIES,
     traefik::ENTRIES,
     trend_micro_vision_one::ENTRIES,

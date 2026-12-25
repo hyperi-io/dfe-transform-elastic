@@ -2,7 +2,8 @@
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
 //! `qualys_vmdr`'s asset pass: the cloud provider's own instance metadata
-//! collated onto ECS `cloud.*`.
+//! collated onto ECS `cloud.*`, and the cloud metadata tags it shares with
+//! `qualys_gav`.
 
 use serde_json::Value;
 
@@ -136,10 +137,43 @@ fn attributes(event: &Event, path: &str) -> Vec<(String, Value)> {
         .collect()
 }
 
+/// Take one tag out of the event's list.
+pub(super) fn remove_tag(event: &mut Event, tag: &str) {
+    if let Some(Value::Array(tags)) = event.as_value_mut().get_mut("tags")
+        && let Some(at) = tags.iter().position(|held| held == tag)
+    {
+        tags.remove(at);
+    }
+}
+
+/// `script_50fcbb73`: the tag that asks for both kinds of cloud metadata.
+fn remove_both_tag(event: &mut Event, _params: &Value) {
+    remove_tag(event, "both");
+}
+
+/// `script_c700db75`: the tag for the agent's cloud metadata, where it sent none.
+fn remove_agent_cloud_tag(event: &mut Event, _params: &Value) {
+    remove_tag(event, "elastic_cloud_data");
+}
+
 /// The script equivalents this module registers.
-pub const ENTRIES: &[Entry] = &[Entry {
-    hash: "176633b9fd1ce5cf80d91d1b566fc4d511d77569ffd327628a47d37c408f99a4",
-    source: "qualys_vmdr",
-    name: "cloud_provider_attributes",
-    run: cloud_provider_attributes,
-}];
+pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "176633b9fd1ce5cf80d91d1b566fc4d511d77569ffd327628a47d37c408f99a4",
+        source: "qualys_vmdr",
+        name: "cloud_provider_attributes",
+        run: cloud_provider_attributes,
+    },
+    Entry {
+        hash: "b3b81b1eda742024d530de4e592482eeff45f71ec8042d38693ac58c9f1f129f",
+        source: "qualys_vmdr",
+        name: "remove_both_tag",
+        run: remove_both_tag,
+    },
+    Entry {
+        hash: "c833e95838679d892c3bfddca75a292147198a332fcb7f0164e077a5693b7a5f",
+        source: "qualys_vmdr",
+        name: "remove_agent_cloud_tag",
+        run: remove_agent_cloud_tag,
+    },
+];

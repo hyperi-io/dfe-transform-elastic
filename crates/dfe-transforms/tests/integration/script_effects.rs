@@ -8,8 +8,8 @@
 
 use dfe_runtime::{Event, Transform, TransformResult};
 use dfe_transforms::filebeat::{
-    cisco_asa, cisco_ftd, elasticsearch_server, microsoft_exchange_online_message_trace_log, okta,
-    sysmon_linux_log, ti_anomali_threatstream, ti_cif3_feed, ti_crowdstrike_intel,
+    self, cisco_asa, cisco_ftd, elasticsearch_server, microsoft_exchange_online_message_trace_log,
+    okta, sysmon_linux_log, ti_anomali_threatstream, ti_cif3_feed, ti_crowdstrike_intel,
     ti_otx_pulses_subscribed,
 };
 use serde_json::{Value, json};
@@ -475,5 +475,302 @@ fn a_cif3_indicator_needs_no_configured_lifetime() {
                 json!("2026-04-01T00:00:00.000Z"),
             ),
         ],
+    );
+}
+
+/// An event whose message is one JSON record.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "every case builds its own record"
+)]
+fn line(record: Value) -> Value {
+    json!({ "message": record.to_string() })
+}
+
+#[test]
+fn crowdstrike_names_the_user_the_file_and_the_hosts() {
+    let file = |name: &str| {
+        line(json!({
+            "metadata": { "eventType": "DataProtectionDetectionSummaryEvent" },
+            "event": { "Filename": name },
+        }))
+    };
+    let extension = "file.extension";
+    check(
+        &filebeat::crowdstrike::default::Default,
+        vec![
+            ("upper case", file("Q3.PDF"), extension, json!("pdf")),
+            ("two dots", file("a.tar.GZ"), extension, json!("gz")),
+            ("no dot", file("README"), extension, Value::Null),
+        ],
+    );
+    let user = |addresses: Value| line(json!({ "userEntity": { "emailAddresses": addresses } }));
+    let two = json!(["a@example.com", "b@example.com"]);
+    let email = "user.email";
+    check(
+        &filebeat::crowdstrike_identity_protection_timeline::default::Default,
+        vec![
+            ("the first", user(two), email, json!("a@example.com")),
+            ("none", user(json!([])), email, Value::Null),
+        ],
+    );
+    let alert = |name: &str| {
+        let mut event = line(json!({
+            "product": "ngsiem", "type": "correlation-detection", "user_names": ["alice", "bob"],
+        }));
+        event["user"] = json!({ "name": name });
+        event
+    };
+    check(
+        &filebeat::crowdstrike_alert::default::Default,
+        vec![
+            ("an empty name", alert(""), "user.name", json!("alice")),
+            ("a name", alert("carol"), "user.name", json!("carol")),
+        ],
+    );
+}
+
+#[test]
+fn a_threatq_indicator_says_when_it_expires_and_why() {
+    let event = |span: &str, member: &str, value: &str| {
+        let mut record = json!({ "id": 1, "updated_at": "2026-01-01 00:00:00" });
+        record[member] = json!(value);
+        let mut event = line(record);
+        event["@timestamp"] = json!("2026-03-01T00:00:00.000Z");
+        event["_conf"] = json!({ "ioc_expiration_duration": span });
+        event
+    };
+    let active = |span: &str| event(span, "status", "Active");
+    let expired = || event("10d", "status", "Expired");
+    let due = || event("10d", "expires_at", "2026-02-01 00:00:00");
+    let (expiry, reason) = ("threatq.ioc_expired_at", "threatq.ioc_expiration_reason");
+    let day = |date: &str| json!(format!("2026-{date}T00:00:00.000Z"));
+    let setting = "Expiration set by Elastic from the integration's parameter \
+                   `IOC Expiration Duration`";
+    let status = "Expiration set by Elastic when threatq.status is 'Expired'";
+    let theirs = "Expiration set by ThreatQ from expires_at field";
+    check(
+        &filebeat::ti_threatq_threat::default::Default,
+        vec![
+            ("the setting", active("10d"), expiry, day("01-11")),
+            (
+                "the setting's reason",
+                active("10d"),
+                reason,
+                json!(setting),
+            ),
+            ("a unit it can't read", active("10w"), expiry, day("04-01")),
+            ("already expired", expired(), expiry, day("01-01")),
+            ("the status as reason", expired(), reason, json!(status)),
+            ("ThreatQ's own", due(), expiry, day("02-01")),
+            ("ThreatQ's reason", due(), reason, json!(theirs)),
+        ],
+    );
+}
+
+#[test]
+fn a_defender_assessment_is_created_at_its_later_date() {
+    let event = |evaluated: &str, changed: &str| {
+        line(json!({ "id": "/a", "properties": { "status": {
+            "code": "Healthy", "firstEvaluationDate": evaluated, "statusChangeDate": changed,
+        } } }))
+    };
+    let (january, february) = ("2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z");
+    let created = "event.created";
+    check(
+        &filebeat::microsoft_defender_cloud_assessment::default::Default,
+        vec![
+            (
+                "changed later",
+                event(january, february),
+                created,
+                json!("2026-02-01T00:00:00.000Z"),
+            ),
+            (
+                "evaluated later",
+                event(february, january),
+                created,
+                json!("2026-02-01T00:00:00.000Z"),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn a_sysmon_qword_keeps_its_high_half() {
+    let event = |channel: &str| {
+        json!({ "winlog": {
+            "channel": channel, "event_id": "13", "computer_name": "host-1",
+            "time_created": "2026-01-01T00:00:00.000Z",
+            "event_data": {
+                "UtcTime": "2026-01-01 00:00:00.000", "EventType": "SetValue",
+                "TargetObject": r"HKLM\System\Setup\Size",
+                "Details": "QWORD (0x00000001-0x00000002)",
+            },
+        } })
+    };
+    let (path, value) = ("registry.data.strings", json!(["4294967298"]));
+    let linux = event("Linux-Sysmon/Operational");
+    check(
+        &sysmon_linux_log::default::Default,
+        vec![("linux", linux, path, value.clone())],
+    );
+    let windows = event("Microsoft-Windows-Sysmon/Operational");
+    check(
+        &filebeat::windows_sysmon_operational::default::Default,
+        vec![("windows", windows, path, value)],
+    );
+}
+
+#[test]
+fn a_panw_file_is_named_from_either_kind_of_path() {
+    let event = |path: &str| {
+        let columns = format!("192.0.2.1,198.51.100.2{},{path}", ",".repeat(22));
+        json!({ "message": columns, "panw": { "panos": { "sub_type": "file" } } })
+    };
+    let name = "file.name";
+    check(
+        &filebeat::panw::threat::Threat,
+        vec![
+            ("windows", event(r"C:\tmp\b.exe"), name, json!("b.exe")),
+            ("unix", event("/tmp/b.sh"), name, json!("b.sh")),
+        ],
+    );
+}
+
+#[test]
+fn a_sentinel_one_process_keeps_its_container_image() {
+    let image = "registry.example.com/app:1";
+    let event = line(json!({
+        "event.category": "process", "event.type": "Process Creation",
+        "k8sCluster.containerImage": image, "k8sCluster.containerImage.sha256": "ab",
+    }));
+    check(
+        &filebeat::sentinel_one_cloud_funnel_event::default::Default,
+        vec![("the image", event, "container.image.name", json!(image))],
+    );
+}
+
+#[test]
+fn cisco_asa_reads_the_message_inside_a_repeated_one() {
+    let event = || {
+        json!({ "message": "Jan 01 2026 00:00:00 fw1 %ASA-2-106017: message repeated 5 times: \
+             [ Deny IP due to Land Attack from 192.0.2.1 to 192.0.2.1]" })
+    };
+    let repeats = "cisco.asa.message_repeats";
+    check(
+        &cisco_asa::default::Default,
+        vec![
+            ("the source", event(), "source.ip", json!("192.0.2.1")),
+            ("the count", event(), repeats, json!(5)),
+        ],
+    );
+}
+
+#[test]
+fn okta_lists_risky_behaviours_without_the_flattened_copy() {
+    let mut event = line(json!({
+        "uuid": "1", "published": "2026-01-01T00:00:00.000Z",
+        "debugContext": { "debugData": {
+            "behaviors": "{New IP=POSITIVE, Velocity=NEGATIVE, New City=POSITIVE}",
+        } },
+    }));
+    event["_conf"] = json!({ "remove_flattened_debug": true });
+    check(
+        &okta::default::Default,
+        vec![(
+            "two of three",
+            event,
+            "okta.debug_context.debug_data.risk_behaviors",
+            json!(["New IP", "New City"]),
+        )],
+    );
+}
+
+#[test]
+fn a_jamf_screen_sharing_session_ends_with_its_address_type() {
+    let event = |code: Value| {
+        line(
+            json!({ "event_type": 1, "event": { "screensharing_detach": {
+            "success": true, "source_address_type": code, "source_address": "192.0.2.1",
+        } } }),
+        )
+    };
+    let path = "jamf_protect.telemetry.source_address_type";
+    check(
+        &filebeat::jamf_protect_telemetry::default::Default,
+        vec![
+            ("a number", event(json!(2)), path, json!("IPv6")),
+            ("a code it lacks", event(json!(9)), path, json!("Unknown")),
+        ],
+    );
+}
+
+#[test]
+fn vertexai_renames_the_keys_of_the_prompt_too() {
+    let event = json!({ "gcp": { "vertexai_logs": {
+        "full_request": { "generationConfig": { "maxOutputTokens": 256 } },
+        "full_response": { "modelVersion": "m" },
+    } } });
+    check(
+        &filebeat::gcp_vertexai_prompt_response_logs::default::Default,
+        vec![(
+            "the token limit",
+            event,
+            "gcp.vertexai.prompt_response_logs.full_request.generation_config.max_output_tokens",
+            json!(256),
+        )],
+    );
+}
+
+#[test]
+fn a_firewall_totals_one_direction_or_both() {
+    let event = |member: &str, sent: i64| {
+        let mut record = json!({ "class": "class com.untangle.uvm.app.SessionStatsEvent" });
+        record["c2pBytes"] = json!(95);
+        record[member] = json!(sent);
+        json!({ "message": format!("<174>Jul  8 08:58:34 INFO  uvm[0]:  {record}") })
+    };
+    let total = "network.bytes";
+    check(
+        &filebeat::arista_ngfw_log::default::Default,
+        vec![
+            ("both", event("s2pBytes", 5), total, json!(100)),
+            ("sent alone", event("c2pBytes", 95), total, json!(95)),
+        ],
+    );
+    let traffic = |counts: &str| {
+        json!({ "message": format!(
+            "<142>May 20 15:19:05 host-1 FVE000 (2026-01-10T09:49:17) firewall: \
+             msg_id=\"3000-0151\" Allow 1-Trusted 0-External tcp 192.0.2.1 198.51.100.2 \
+             53018 80 {counts} (HTTP-00)"
+        ) })
+    };
+    let both = r#"sent_bytes="652" rcvd_bytes="423""#;
+    let received = r#"rcvd_bytes="423""#;
+    check(
+        &filebeat::watchguard_firebox_log::default::Default,
+        vec![
+            ("watchguard, both", traffic(both), total, json!(1075)),
+            ("watchguard, received", traffic(received), total, json!(423)),
+        ],
+    );
+}
+
+#[test]
+fn a_tag_that_picks_cloud_metadata_goes_once_it_is_read() {
+    let event = || json!({ "message": "{}", "tags": ["forwarded", "both"] });
+    let kept = || json!(["forwarded", "provider_cloud_data"]);
+    check(
+        &filebeat::qualys_gav_asset::default::Default,
+        vec![("gav", event(), "tags", kept())],
+    );
+    check(
+        &filebeat::qualys_vmdr_asset_host_detection::default::Default,
+        vec![("vmdr", event(), "tags", kept())],
+    );
+    check(
+        &filebeat::teleport_audit::default::Default,
+        vec![("teleport", event(), "tags", kept())],
     );
 }

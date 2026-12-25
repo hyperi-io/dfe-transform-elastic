@@ -13030,7 +13030,8 @@ fn parse_first_element(script: &str) -> Option<FirstElement> {
 
 fn run_first_element(event: &mut Event, pattern: &FirstElement) -> bool {
     for take in &pattern.takes {
-        if take.only_if_unset && event.has_value(&take.target) {
+        let held = event.get(&take.target);
+        if take.only_if_unset && held.is_some_and(|held| !held.is_null() && held != "") {
             continue;
         }
         let first = match event.get(&take.array) {
@@ -27891,6 +27892,7 @@ fn try_risk_behaviors(event: &mut Event) -> bool {
     // No behaviors, or not an object -- the script returns early.
     let Some(Value::Object(behaviors)) = event
         .get("okta.debug_context.debug_data.flattened.behaviors")
+        .or_else(|| event.get("okta.debug_context.debug_data.behaviors"))
         .cloned()
     else {
         return true;
