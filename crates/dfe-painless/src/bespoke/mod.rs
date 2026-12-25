@@ -121,6 +121,7 @@ mod modsecurity;
 mod mongodb_atlas;
 mod netbox;
 mod nginx;
+mod nginx_ingress_controller;
 mod nozomi_networks;
 mod o365;
 mod okta;
@@ -290,6 +291,7 @@ const ENTRIES: &[&[Entry]] = &[
     mongodb_atlas::ENTRIES,
     netbox::ENTRIES,
     nginx::ENTRIES,
+    nginx_ingress_controller::ENTRIES,
     nozomi_networks::ENTRIES,
     o365::ENTRIES,
     okta::ENTRIES,

@@ -907,3 +907,40 @@ fn a_jamf_alert_keeps_its_text_and_its_facts_tags() {
         ],
     );
 }
+
+#[test]
+fn an_ingress_error_is_dated_from_its_line() {
+    let event = |line: &str, zone: Value, read: &str| {
+        json!({
+            "@timestamp": read, "event": { "timezone": zone },
+            "message": format!("E{line}.816036       8 config.go:489] no such file"),
+        })
+    };
+    let december = |zone: &str| event("1231 23:15:13", json!(zone), "2027-01-01T00:00:05.000Z");
+    let unzoned = event("1231 23:15:13", Value::Null, "2027-01-01T00:00:05.000Z");
+    let unread = event(
+        "1231 23:15:13",
+        json!("Nowhere"),
+        "2027-01-01T00:00:05.000Z",
+    );
+    let path = "@timestamp";
+    check(
+        &filebeat::nginx_ingress_controller_error::default::Default,
+        vec![
+            (
+                "last year's",
+                december("UTC"),
+                path,
+                json!("2026-12-31T23:15:13.816Z"),
+            ),
+            (
+                "an offset",
+                december("+11:00"),
+                path,
+                json!("2026-12-31T23:15:13.816+11:00"),
+            ),
+            ("no zone", unzoned, path, Value::Null),
+            ("no such zone", unread, path, Value::Null),
+        ],
+    );
+}
