@@ -12,13 +12,11 @@ use super::{Entry, line_time_zone};
 /// `postgresql/log`, `script_timezone`: the operator's name for the zone the
 /// line gives, else the line's own.
 fn time_zone(event: &mut Event, _params: &Value) {
-    let zone = if let Some(named) = event.get_string("event.timezone") {
-        line_time_zone::mapped(event, &named).unwrap_or(named)
-    } else {
+    let named = event.get_string("event.timezone").unwrap_or_else(|| {
         let _ = event.set("event.timezone", "UTC");
         "UTC".to_owned()
-    };
-    line_time_zone::read_in(event, "_temp_.timestamp", &zone);
+    });
+    line_time_zone::read_in_line_zone(event, "_temp_.timestamp", named);
 }
 
 /// The script equivalent this module registers.

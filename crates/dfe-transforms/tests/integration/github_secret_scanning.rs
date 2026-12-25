@@ -50,6 +50,18 @@ fn hide_secret_leaves_no_copy_of_the_secret() {
             LONG,
             true,
         ),
+        (
+            "an alert in an array",
+            format!("[{}]", alert(LONG, good)),
+            LONG,
+            true,
+        ),
+        (
+            "an alert in a string",
+            json!(alert(LONG, good)).to_string(),
+            LONG,
+            true,
+        ),
     ];
     for (case, message, secret, fails) in cases {
         let stored = written(&message, &["preserve_original_event", "hide_secret"]);

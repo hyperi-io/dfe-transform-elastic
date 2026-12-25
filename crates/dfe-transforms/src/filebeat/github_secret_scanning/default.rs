@@ -41,6 +41,23 @@ impl Transform for Default {
                         serde_json::Value::String(s) => s.contains("hide_secret"),
                         _ => false,
                     })
+                    && !(event
+                        .get("github.secret_scanning")
+                        .is_some_and(|v| v.is_object()))
+            };
+            if _cond {
+                event.remove("github.secret_scanning");
+            }
+
+            let _cond = {
+                event.has_value("tags")
+                    && event.get("tags").is_some_and(|v| match v {
+                        serde_json::Value::Array(a) => {
+                            a.iter().any(|x| x.as_str() == Some("hide_secret"))
+                        }
+                        serde_json::Value::String(s) => s.contains("hide_secret"),
+                        _ => false,
+                    })
                     && event.has_value("github.secret_scanning.secret")
             };
             if _cond {

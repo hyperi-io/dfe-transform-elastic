@@ -52,6 +52,13 @@ fn checkpoint_stamps_the_time_the_firewall_names() {
         ) })
     };
     let seconds = "time:\"1767225600\"";
+    let in_zone = |zone: &str, fields: &str| {
+        let mut event = line(fields);
+        let message = event["message"].as_str().expect("a line");
+        event["message"] = json!(message.replace("Z fw1", " fw1"));
+        event["_conf"] = json!({ "tz_offset": zone });
+        event
+    };
     check(
         &checkpoint::default::Default,
         vec![
@@ -72,6 +79,27 @@ fn checkpoint_stamps_the_time_the_firewall_names() {
                 line("time:\"2026-01-01T10:00:00+10:00\""),
                 TIME,
                 json!("2026-01-01T00:00:00.000Z"),
+            ),
+            (
+                "ISO 8601 with no offset",
+                in_zone("+10:00", "time:\"2026-01-01T10:00:00\""),
+                TIME,
+                json!("2026-01-01T00:00:00.000Z"),
+            ),
+            (
+                "with one, whatever the operator's zone",
+                in_zone("Nowhere", "time:\"2026-01-01T10:00:00+10:00\""),
+                TIME,
+                json!("2026-01-01T00:00:00.000Z"),
+            ),
+            (
+                "the earliest across zones",
+                in_zone(
+                    "+10:00",
+                    "time:\"2026-01-01T10:00:30\"; time:\"2026-01-01T00:00:10Z\"",
+                ),
+                TIME,
+                json!("2026-01-01T00:00:10.000Z"),
             ),
             (
                 "the earliest of several",
@@ -142,9 +170,16 @@ fn in_the_zone_the_line_names(
         event["_conf"] = json!({ "tz_map": [
             { "tz_short": "XYZ", "tz_long": "Asia/Kolkata" },
             { "tz_short": "CEST", "tz_long": "America/New_York" },
+            { "tz_short": "IST", "tz_long": "Asia/Jerusalem" },
+            { "tz_short": "ABC", "tz_long": "CET" },
+            { "tz_short": "BAD", "tz_long": "Invalid/Zone" },
+            { "tz_short": "PST", "tz_long": "" },
+            { "tz_short": "MST", "tz_long": "local" },
         ] });
         event
     };
+    let mut shipped = plain("XYZ");
+    shipped[TIME] = json!("2026-07-02T00:00:00.000Z");
     let at = |offset: &str| json!(format!("2026-07-01T10:00:00.500{offset}"));
     check(
         transform,
@@ -152,7 +187,28 @@ fn in_the_zone_the_line_names(
             ("UTC", plain("UTC"), TIME, at("Z")),
             ("an abbreviation", plain("CEST"), TIME, at("+02:00")),
             ("one with no summer time", plain("SAST"), TIME, at("+02:00")),
-            ("one that names a region", plain("CST"), TIME, at("-05:00")),
+            ("standard time in July", plain("CST"), TIME, at("-06:00")),
+            ("the Atlantic", plain("AST"), TIME, at("-04:00")),
+            ("Newfoundland", plain("NST"), TIME, at("-03:30")),
+            ("one of several zones", plain("IST"), TIME, Value::Null),
+            ("another", plain("SST"), TIME, Value::Null),
+            (
+                "the one the operator names",
+                mapped("IST"),
+                TIME,
+                at("+03:00"),
+            ),
+            ("in lower case", mapped("xyz"), TIME, at("+05:30")),
+            ("a short tzdb name", mapped("ABC"), TIME, at("+02:00")),
+            ("a name nobody has", mapped("BAD"), TIME, Value::Null),
+            (
+                "and the reason",
+                mapped("BAD"),
+                "error.message",
+                json!(["unknown time zone [Invalid/Zone]"]),
+            ),
+            ("an empty name", mapped("PST"), TIME, at("-08:00")),
+            ("a name of local", mapped("MST"), TIME, at("-07:00")),
             (
                 "the operator's name for it",
                 mapped("XYZ"),
@@ -172,6 +228,12 @@ fn in_the_zone_the_line_names(
                 at("-07:00"),
             ),
             ("a zone nobody knows", plain("XYZ"), TIME, Value::Null),
+            (
+                "the shipper's own time then",
+                shipped.clone(),
+                TIME,
+                json!("2026-07-02T00:00:00.000Z"),
+            ),
             (
                 "the reason",
                 plain("XYZ"),
@@ -213,13 +275,9 @@ fn cisco_ios_reads_its_time_in_the_zone_the_line_names() {
             "<189>2360957: Jul  1 2026 10:00:00.500{time}: %SYS-5-CONFIG_I: Configured by admin"
         )
     };
-    in_the_zone_the_line_names(
-        &cisco_ios::default::Default,
-        |zone| line(&format!(" {zone}")),
-        "Configured by admin",
-    );
-    let mut offset = json!({ "message": line("") });
-    offset["_conf"] = json!({ "tz_offset": "+10:00" });
+    let set = |zone: &str| json!({ "message": line(""), "_conf": { "tz_offset": zone } });
+    let offset = set("+10:00");
+    let at = |offset: &str| json!(format!("2026-07-01T10:00:00.500{offset}"));
     check(
         &cisco_ios::default::Default,
         vec![
@@ -235,6 +293,32 @@ fn cisco_ios_reads_its_time_in_the_zone_the_line_names() {
                 TIME,
                 json!("2026-07-01T10:00:00.500Z"),
             ),
+            ("the operator's CET", set("CET"), TIME, at("+02:00")),
+            ("the operator's NZ", set("NZ"), TIME, at("+12:00")),
+            ("the operator's PRC", set("PRC"), TIME, at("+08:00")),
+            ("the operator's ROK", set("ROK"), TIME, at("+09:00")),
+            ("the operator's Iran", set("Iran"), TIME, at("+03:30")),
+            ("an empty one", set(""), TIME, at("Z")),
+            ("a local one", set("local"), TIME, at("Z")),
+            ("one nobody has", set("Nowhere"), TIME, Value::Null),
+            (
+                "the line after it",
+                set("Nowhere"),
+                "event.code",
+                json!("CONFIG_I"),
+            ),
+            (
+                "a long zone nobody knows",
+                json!({ "message": line(" METDST") }),
+                "error.message",
+                json!(["unknown time zone [METDST]"]),
+            ),
+            (
+                "the line after that",
+                json!({ "message": line(" EST-5") }),
+                "event.code",
+                json!("CONFIG_I"),
+            ),
             (
                 "the operator's offset",
                 offset.clone(),
@@ -246,6 +330,40 @@ fn cisco_ios_reads_its_time_in_the_zone_the_line_names() {
                 offset,
                 "event.timezone",
                 json!("+10:00"),
+            ),
+        ],
+    );
+    in_the_zone_the_line_names(
+        &cisco_ios::default::Default,
+        |zone| line(&format!(" {zone}")),
+        "Configured by admin",
+    );
+}
+
+#[test]
+fn a_line_with_no_year_keeps_the_one_it_was_written_in() {
+    assert!(dfe_runtime::event::pin_ingest_instant(
+        "2025-12-31T20:00:00.000000000Z"
+    ));
+    let line = |time: &str| {
+        json!({ "message": format!(
+            "<189>2360957: {time}: %SYS-5-CONFIG_I: Configured by admin"
+        ) })
+    };
+    check(
+        &cisco_ios::default::Default,
+        vec![
+            (
+                "the last of the old year",
+                line("Dec 31 19:59:59"),
+                TIME,
+                json!("2025-12-31T19:59:59.000Z"),
+            ),
+            (
+                "the new year, where it has begun",
+                line("Jan  1 06:59:59 AEDT"),
+                TIME,
+                json!("2026-01-01T06:59:59.000+11:00"),
             ),
         ],
     );

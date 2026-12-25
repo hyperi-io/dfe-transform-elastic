@@ -6,7 +6,7 @@
 use serde_json::{Map, Value, json};
 
 use dfe_core::Event;
-use dfe_core::date_formats::parse_date;
+use dfe_core::date_formats::{parse_date, parse_date_out};
 
 use super::Entry;
 
@@ -121,38 +121,41 @@ fn transport_from_iana_number(event: &mut Event, _params: &Value) {
 ///
 /// A line that names several keeps them all, and the earliest is the event's.
 fn event_time(event: &mut Event, _params: &Value) {
-    let (held, several) = match event.get("checkpoint.time") {
-        Some(Value::Array(times)) => (times.as_slice(), true),
-        Some(one) => (std::slice::from_ref(one), false),
+    let zone = event.get_str("event.timezone");
+    let read = |time: &Value| read_time(time.as_str()?, zone);
+    let times = match event.get("checkpoint.time") {
+        Some(Value::Array(times)) => times
+            .iter()
+            .map(read)
+            .collect::<Option<Vec<_>>>()
+            .map(|times| (times.iter().min().cloned(), Some(times))),
+        Some(time) => read(time).map(|time| (Some(time), None)),
         None => return,
     };
-    let read: Option<Vec<String>> = held
-        .iter()
-        .map(|time| time.as_str().and_then(read_time))
-        .collect();
-    let Some(times) = read else {
+    let Some((earliest, several)) = times else {
         let _ = event.append(
             "error.message",
             json!("fail-checkpoint_time_conversion_script"),
         );
         return;
     };
-    if let Some(earliest) = times.iter().min() {
-        let _ = event.set("checkpoint._temp_unixms", earliest.as_str());
+    if let Some(earliest) = earliest {
+        let _ = event.set("checkpoint._temp_unixms", earliest);
     }
-    if several {
-        let _ = event.set("checkpoint.times", json!(times));
+    if let Some(times) = several {
+        let _ = event.set("checkpoint.times", times);
     }
 }
 
-/// Epoch seconds, epoch milliseconds past ten digits, or ISO 8601.
-fn read_time(time: &str) -> Option<String> {
-    let format = match time.parse::<i64>() {
-        Ok(count) if count.to_string().len() > 10 => "UNIX_MS",
-        Ok(_) => "UNIX",
-        Err(_) => "ISO8601",
-    };
-    parse_date(time, &[format], None)
+/// Epoch seconds, epoch milliseconds past ten digits, or ISO 8601 in `zone`
+/// where the text names no offset. All in UTC, so they sort as text.
+fn read_time(time: &str, zone: Option<&str>) -> Option<String> {
+    match time.parse::<i64>() {
+        Ok(count) if count > 9_999_999_999 => parse_date(time, &["UNIX_MS"], None),
+        Ok(_) => parse_date(time, &["UNIX"], None),
+        Err(_) => parse_date(time, &["ISO_INSTANT"], None)
+            .or_else(|| parse_date_out(time, &["ISO8601"], zone, Some("ISO8601"))),
+    }
 }
 
 /// Every checkpoint script this module runs.
