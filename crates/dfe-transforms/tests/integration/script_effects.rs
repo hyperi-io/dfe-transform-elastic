@@ -833,3 +833,26 @@ fn a_dataminr_alert_keeps_where_it_happened() {
         ],
     );
 }
+
+#[test]
+fn an_okta_entity_keeps_the_event_as_it_arrived() {
+    let entity = |kind: &str| {
+        json!({
+            kind: { "id": "1" }, "okta": { "id": "1" }, "tags": ["preserve_original_event"],
+        })
+    };
+    let mut wrong = Vec::new();
+    for kind in ["user", "device"] {
+        let mut event = Event::new(entity(kind));
+        filebeat::entityanalytics_okta_entity::default::Default
+            .transform(&mut event)
+            .expect("the transform handles its own failures");
+        let original: Option<Value> = event
+            .get_str("event.original")
+            .and_then(|text| serde_json::from_str(text).ok());
+        if original.is_none_or(|held| held["okta"] != json!({ "id": "1" })) {
+            wrong.push(format!("{kind}: {event:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

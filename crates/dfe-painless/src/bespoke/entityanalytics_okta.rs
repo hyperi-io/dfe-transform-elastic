@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 use dfe_core::Event;
 
 use super::Entry;
-use crate::helpers::java_set_order;
+use crate::helpers::{event_text, java_set_order};
 
 /// The flags the status script always writes, in the order it puts them.
 const STATUS_FLAGS: [&str; 5] = [
@@ -199,8 +199,21 @@ fn present(value: Option<&Value>) -> Option<Value> {
     }
 }
 
+/// The user and device script that keeps the whole event as text.
+fn event_original(event: &mut Event, _params: &Value) {
+    if let Some(text) = event_text(event) {
+        let _ = event.set("event.original", text);
+    }
+}
+
 /// Every `entityanalytics_okta` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "415bbaefc30d9e86558e65ebb5a4bb0b8d41b642e5e65d6a827b41345114aa77",
+        source: "entityanalytics_okta",
+        name: "event_original",
+        run: event_original,
+    },
     Entry {
         hash: "54265bdd0b03b7d3039a2a8dd1ea510e09a8c730379998cab11425f4cf212d68",
         source: "entityanalytics_okta",
