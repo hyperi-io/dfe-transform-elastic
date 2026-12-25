@@ -884,3 +884,26 @@ fn a_secops_alert_places_each_address() {
         ],
     );
 }
+
+#[test]
+fn a_jamf_alert_keeps_its_text_and_its_facts_tags() {
+    let alert = json!({ "input": { "match": { "facts": [{ "tags": ["Visibility", "T1547"] }] } } });
+    let event = |tags: Value| json!({ "jamf_protect": { "alerts": alert }, "tags": tags });
+    let kept = event(json!(["preserve_original_event", "T1547"]));
+    let untagged = event(Value::Null);
+    let original = json!(alert.to_string());
+    let both = json!(["preserve_original_event", "T1547", "Visibility"]);
+    check(
+        &filebeat::jamf_protect_alerts::default::Default,
+        vec![
+            ("the text", kept.clone(), "event.original", original),
+            ("both lists", kept, "tags", both),
+            (
+                "no tags of its own",
+                untagged,
+                "tags",
+                json!(["Visibility", "T1547"]),
+            ),
+        ],
+    );
+}
