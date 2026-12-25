@@ -138,14 +138,26 @@ fn named_values(event: &mut Event, path: &str) {
     };
     let mut named = Map::with_capacity(rows.len());
     for row in rows {
-        if let Value::Object(mut row) = row
-            && let Some(Value::String(name)) = row.remove("Name")
-            && let Some(value) = row.remove("Value").filter(|value| !value.is_null())
-        {
+        if let [Some(Value::String(name)), Some(value)] = members(row, ["Name", "Value"]) {
             named.insert(name, value);
         }
     }
     event.update(path, named);
+}
+
+/// A row's members under `keys`, none for a null.
+fn members<const N: usize>(row: Value, keys: [&str; N]) -> [Option<Value>; N] {
+    let mut found = [const { None }; N];
+    if let Value::Object(row) = row {
+        for (key, value) in row {
+            if let Some(at) = keys.iter().position(|wanted| *wanted == key)
+                && !value.is_null()
+            {
+                found[at] = Some(value);
+            }
+        }
+    }
+    found
 }
 
 /// `script_fc4d1742`: the `ModifiedProperties` list as an old and a new value for each name.
@@ -155,15 +167,12 @@ fn modified_properties(event: &mut Event, _params: &Value) {
     };
     let mut named = Map::with_capacity(rows.len());
     for row in rows {
-        let Value::Object(mut row) = row else {
-            continue;
-        };
-        let mut take = |key: &str| row.remove(key).filter(|value| !value.is_null());
-        if let (Some(Value::String(name)), Some(old), Some(new)) =
-            (take("Name"), take("OldValue"), take("NewValue"))
+        if let [Some(Value::String(name)), Some(old), Some(new)] =
+            members(row, ["Name", "OldValue", "NewValue"])
         {
-            let name = name.replace([' ', '.'], "_");
-            named.insert(name, json!({ "NewValue": new, "OldValue": old }));
+            let change =
+                Map::from_iter([("NewValue".to_owned(), new), ("OldValue".to_owned(), old)]);
+            named.insert(name.replace([' ', '.'], "_"), change.into());
         }
     }
     if named.is_empty() {
@@ -322,11 +331,11 @@ fn attachment(entry: &str) -> Option<Value> {
     if name.is_empty() {
         return None;
     }
-    let mut file = json!({ "name": name, "size": size });
+    let mut attached = json!({ "file": { "name": name, "size": size } });
     if let Some((_, extension)) = name.rsplit_once('.') {
-        file["extension"] = extension.into();
+        attached["file"]["extension"] = extension.into();
     }
-    Some(json!({ "file": file }))
+    Some(attached)
 }
 
 /// `script_known_Data`: the members of an alert's data that have a mapped field of their own.
