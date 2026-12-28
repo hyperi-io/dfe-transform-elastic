@@ -745,6 +745,25 @@ pub(crate) fn run_share_file_path(event: &mut Event, codes: &[String]) -> bool {
     true
 }
 
+/// The process a Security event is about, where the pipeline left its `ProcessId` in
+/// `winlog.event_data`.
+///
+/// It reads the field for some event ids alone. In 4688 it is the parent's.
+pub fn name_process(event: &mut Event) {
+    if event.get_str("winlog.provider_name") != Some("Microsoft-Windows-Security-Auditing")
+        || event.has_value("process.pid")
+        || event.get_str("event.code") == Some("4688")
+    {
+        return;
+    }
+    if let Some(pid) = event
+        .get("winlog.event_data.ProcessId")
+        .and_then(decoded_long)
+    {
+        let _ = event.set("process.pid", json!(pid));
+    }
+}
+
 /// A pid the vendor reads as either a number or a `Long.decode`able string.
 fn decoded_long(held: &Value) -> Option<i64> {
     match held {

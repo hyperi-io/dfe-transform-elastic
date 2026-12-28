@@ -701,6 +701,7 @@ dependencies = [
  "bytes",
  "chrono",
  "clap",
+ "dfe-painless",
  "dfe-runtime",
  "dfe-transforms",
  "memchr",

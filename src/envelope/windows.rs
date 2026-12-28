@@ -1356,6 +1356,42 @@ mod tests {
     }
 
     #[test]
+    fn a_security_event_names_its_process_by_number() {
+        let sent = |id: u32| {
+            json!({
+                "EventTime": "2026-01-02 14:04:05", "Hostname": "PC-1", "EventID": id,
+                "SourceName": "Microsoft-Windows-Security-Auditing", "Channel": "Security",
+                "SeverityValue": 2, "Severity": "INFO", "EventType": "AUDIT_SUCCESS",
+                "RecordNumber": 2747, "SourceModuleName": "in",
+                "SourceModuleType": "im_msvistalog",
+            })
+        };
+        for (id, data, want) in [
+            (4703, json!({"ProcessId": "0x1f4"}), Some(500)),
+            (4616, json!({"ProcessId": "0x4"}), Some(4)),
+            (
+                4696,
+                json!({"ProcessId": "0x3e8", "TargetProcessId": "0x1f4"}),
+                Some(1000),
+            ),
+            (
+                4688,
+                json!({"ProcessId": "0x3e8", "NewProcessId": "0x1f4"}),
+                Some(500),
+            ),
+            (4688, json!({"ProcessId": "0x3e8"}), None),
+            (4703, json!({"ProcessId": "-"}), None),
+        ] {
+            let mut event = sent(id);
+            let fields = event.as_object_mut().unwrap();
+            fields.extend(data.as_object().unwrap().clone());
+            let (out, _) = run("filebeat.system_security.default", event);
+            let want = want.map(|pid| json!(pid));
+            assert_eq!(out.get("process.pid"), want.as_ref(), "{id} {data}");
+        }
+    }
+
+    #[test]
     fn a_field_nxlog_was_told_to_add_is_not_the_events_where_it_names_those() {
         let case = windows_cases()
             .find(|case| case.record["event"]["system"]["event_id"] == 4688)

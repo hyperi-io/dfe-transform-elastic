@@ -816,6 +816,7 @@ dependencies = [
  "chrono",
  "clap",
  "criterion",
+ "dfe-painless",
  "dfe-runtime",
  "dfe-transforms",
  "jiff",
