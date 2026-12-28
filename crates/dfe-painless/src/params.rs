@@ -18,8 +18,10 @@ use std::borrow::Cow;
 use serde_json::{Map, Value, json};
 
 use crate::helpers::{
-    filetime_to_unix_ms, java_bucket, java_bucket_order, java_table_size, remove_sentinel_values,
+    filetime_to_unix_ms, java_bucket, java_bucket_order, java_table_size, members_for,
+    not_a_number, remove_sentinel_values,
 };
+use dfe_core::bounds::Unique;
 use dfe_core::event::Event;
 
 /// A processor's `params` block, parsed once per CALL SITE.
@@ -1924,8 +1926,8 @@ fn run_deferred_split_table(event: &mut Event, base: &str, params: &Map<String, 
         let Some(text) = event.get_string(&format!("{base}.{key}")) else {
             continue;
         };
-        let parts: Vec<&str> = text.split(':').collect();
-        for index in (0..parts.len().min(targets.len())).rev() {
+        let parts: Vec<&str> = text.split(':').take(targets.len()).collect();
+        for index in (0..parts.len()).rev() {
             if let Some(target) = targets[index].as_str() {
                 defer_set(event, target, Value::String(parts[index].to_owned()));
             }
@@ -5096,13 +5098,8 @@ fn try_mimecast_log_type(event: &mut Event, params: &Map<String, Value>) -> bool
             .map(|(position, key)| (java_bucket(key, map_table), position, key.to_lowercase()))
             .collect();
         walked.sort_by_key(|(bucket, position, _)| (*bucket, *position));
-        let mut seen = Vec::new();
-        for (_, _, key) in walked {
-            if !seen.contains(&key) {
-                seen.push(key);
-            }
-        }
-        seen
+        let distinct: Unique<String> = walked.into_iter().map(|(_, _, key)| key).collect();
+        distinct.into_vec()
     };
     let set_table = java_table_size(keys.len());
     let keys = java_bucket_order(keys, |key| java_bucket(key, set_table));
@@ -5557,24 +5554,116 @@ fn is_hex_ascii(value: &str) -> bool {
         && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
+/// The bytes a string of hex pairs spells.
+fn hex_bytes(hex: &str) -> Option<Vec<u8>> {
+    let (pairs, _) = hex.as_bytes().as_chunks::<2>();
+    pairs
+        .iter()
+        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).ok()?, 16).ok())
+        .collect()
+}
+
+/// `bytes` as text, each byte its own character where they are not UTF-8.
+fn bytes_text(bytes: Vec<u8>) -> String {
+    String::from_utf8(bytes)
+        .unwrap_or_else(|error| error.as_bytes().iter().copied().map(char::from).collect())
+}
+
 /// Decode the pairs, and keep the result ONLY if it needed the encoding.
+///
+/// The kernel encodes a byte over 0x7e too. The script misses those, so a name outside ASCII
+/// stays hex, or comes out a character a byte.
 fn decode_hex_ascii(hex: &str) -> Option<String> {
-    let bytes = hex.as_bytes();
-    let mut decoded = String::with_capacity(bytes.len() / 2);
-    let mut needed = false;
-    for pair in bytes.as_chunks::<2>().0 {
-        let pair = std::str::from_utf8(pair).ok()?;
-        let mut code = u32::from_str_radix(pair, 16).ok()?;
-        if code < 33 || code == 34 || code == 127 {
-            needed = true;
-        }
-        if code < 32 || code == 127 {
-            decoded.push('^');
-            code ^= 64;
-        }
-        decoded.push(char::from_u32(code)?);
+    let bytes = hex_bytes(hex)?;
+    let mut needed = bytes.iter().any(|byte| matches!(byte, 0..=32 | 34 | 127));
+    needed |= !bytes.is_ascii() && std::str::from_utf8(&bytes).is_ok();
+    if !needed {
+        return None;
     }
-    needed.then_some(decoded)
+    let mut decoded = String::with_capacity(bytes.len());
+    for character in bytes_text(bytes).chars() {
+        match character {
+            '\0'..='\x1f' | '\x7f' => {
+                decoded.push('^');
+                decoded.push(char::from(character as u8 ^ 64));
+            }
+            _ => decoded.push(character),
+        }
+    }
+    Some(decoded)
+}
+
+/// The name of the EXECVE argument in `key`, which is `a1` for `a1` and for its part `a1[2]`.
+fn argument_name(key: &str) -> Option<&str> {
+    let tail = key.strip_prefix('a')?;
+    let part = tail.trim_start_matches(|c: char| c.is_ascii_digit());
+    let is_part = part.starts_with('[') && part.ends_with(']');
+    let name = &key[..key.len() - part.len()];
+    (name.len() > 1 && (part.is_empty() || is_part)).then_some(name)
+}
+
+/// An EXECVE argument as the program was given it.
+///
+/// The kernel quotes one it can write as it is, and writes any other as hex. The script reads the
+/// hex of no argument, so `sh -c 'id; whoami'` ends in `69643B2077686F616D69`.
+fn argument_text(text: String, encoded: bool) -> String {
+    let says_something = |text: &String| text.chars().any(|c| !c.is_control() || c.is_whitespace());
+    encoded
+        .then(|| hex_bytes(&text).map(bytes_text).filter(says_something))
+        .flatten()
+        .unwrap_or(text)
+}
+
+/// A process title off its record, with the space the kernel's NUL between two arguments means.
+fn title_text(value: &Value) -> Option<Value> {
+    let hex = value.as_str().filter(|text| is_hex_ascii(text))?;
+    let title = bytes_text(hex_bytes(hex)?).replace('\0', " ");
+    Some(Value::from(title.trim_end()))
+}
+
+/// The map an audit record's fields are in.
+const AUDIT_RECORD: &str = "auditd.log";
+
+/// The field naming the audit rules a record matched.
+const AUDIT_KEY: &str = "key";
+
+/// The fields the audit pipeline converts to a number, failing the record where one is not.
+const AUDIT_NUMBERS: [&str; 11] = [
+    "argc",
+    "dst_prefixlen",
+    "entries",
+    "exit",
+    "ksize",
+    "lport",
+    "pid",
+    "ppid",
+    "rport",
+    "size",
+    "src_prefixlen",
+];
+
+/// What hyperi-agent writes over a value it takes for a credential.
+const MASKED: &str = "[CREDENTIAL_FIELD_REDACTED]";
+
+/// Every rule key in an audit record's `key`, each once, or `None` where it has one as written.
+///
+/// The kernel joins the keys of a rule that has several with byte 0x01, and writes a value that
+/// holds such a byte as bare hex. A key it had no need to encode is in quotes. The script never
+/// decodes this field, which leaves the hex in the document.
+fn audit_keys(value: &Value) -> Option<Value> {
+    let hex = value.as_str().filter(|text| is_hex_ascii(text))?;
+    let decoded = String::from_utf8(hex_bytes(hex)?).ok()?;
+    let mut keys: Vec<&str> = Vec::new();
+    for key in decoded.split('\u{1}') {
+        if !key.is_empty() && !keys.contains(&key) {
+            keys.push(key);
+        }
+    }
+    match keys.as_slice() {
+        [] => None,
+        [key] => Some(Value::from(*key)),
+        keys => Some(Value::from(keys)),
+    }
 }
 
 /// The script's `processFieldValue`: `None` removes the key.
@@ -5650,7 +5739,48 @@ fn run_normalise_map_values(
     // REBUILT in order rather than edited in place: a removal must not move
     // another key, and the surviving keys keep the positions they had.
     let mut rebuilt = Map::with_capacity(container.len());
+    let audit = pattern.container == AUDIT_RECORD;
+    // Off the line itself, where an agent that has split the record has decoded it as well.
+    let from_line = audit && container.contains_key("kv");
+    let execve = from_line
+        && container
+            .get("record_type")
+            .is_some_and(|kind| kind == "EXECVE");
+    let mut arguments: Vec<(&str, String, bool)> = Vec::new();
     for (key, value) in container {
+        if execve && let (Some(name), Some(text)) = (argument_name(key), value.as_str()) {
+            if pattern.placeholders.iter().any(|spelling| spelling == text) {
+                continue;
+            }
+            let bare = text.trim_matches('"');
+            let encoded = bare.len() == text.len() && is_hex_ascii(text);
+            // A long argument comes in parts, in order.
+            match arguments.last_mut() {
+                Some((argument, whole, all)) if *argument == name => {
+                    whole.push_str(bare);
+                    *all &= encoded;
+                }
+                _ => arguments.push((name, bare.to_owned(), encoded)),
+            }
+            continue;
+        }
+        if from_line
+            && key == "proctitle"
+            && let Some(title) = title_text(value)
+        {
+            rebuilt.insert(key.clone(), title);
+            continue;
+        }
+        if audit
+            && key == AUDIT_KEY
+            && let Some(keys) = audit_keys(value)
+        {
+            rebuilt.insert(key.clone(), keys);
+            continue;
+        }
+        if audit && value == MASKED && AUDIT_NUMBERS.contains(&key.as_str()) {
+            continue;
+        }
         let kept = match value {
             Value::Array(values) => {
                 let kept: Vec<Value> = values
@@ -5667,6 +5797,9 @@ fn run_normalise_map_values(
         if let Some(kept) = kept {
             rebuilt.insert(key.clone(), kept);
         }
+    }
+    for (name, text, encoded) in arguments {
+        rebuilt.insert(name.to_owned(), Value::String(argument_text(text, encoded)));
     }
 
     let _ = event.set(&pattern.container, Value::Object(rebuilt));
@@ -5840,16 +5973,13 @@ fn run_event_block_table(
     pattern: &EventBlockTable,
     params: &Map<String, Value>,
 ) -> bool {
-    let Some(key) = event.get_as_string(&pattern.subject) else {
-        return true;
-    };
-    let entry = params
-        .get(&pattern.table)
-        .and_then(Value::as_object)
-        .and_then(|table| table.get(&key));
+    let found = event.get_as_string(&pattern.subject).and_then(|key| {
+        let entry = params.get(&pattern.table)?.as_object()?.get(&key)?;
+        Some((key, entry))
+    });
 
-    let Some(entry) = entry else {
-        // No entry is not a failure: the script writes the bare kind.
+    let Some((key, entry)) = found else {
+        // No subject or no entry is not a failure: the script writes the bare kind.
         let _ = event.set(
             &format!("{}.kind", pattern.target),
             json!(pattern.default_kind),
@@ -5953,24 +6083,26 @@ fn parse_protocol_prefix(script: &str) -> Option<ParamsPattern> {
 /// The `::ffff:` unwrapping and the `convert` to an ip are separate processors
 /// downstream, so this leaves the addresses exactly as the vendor wrote them.
 fn try_sysmon_query_results(event: &mut Event, params: &Map<String, Value>) -> bool {
-    let Some(results) = event.get_str("winlog.event_data.QueryResults") else {
+    let Some(results) = event.get_string("winlog.event_data.QueryResults") else {
         return false;
+    };
+    let entries = results.split(';').filter(|entry| !entry.is_empty());
+    let Some(entries) = members_for(event, "dns.answers", entries) else {
+        return true;
     };
 
     let mut answers: Vec<Value> = Vec::new();
     let mut ips: Vec<Value> = Vec::new();
     let mut hosts: Vec<Value> = Vec::new();
 
-    for answer in results.split(';') {
-        if answer.is_empty() {
-            continue;
-        }
+    for answer in entries {
         if !answer.starts_with("type:") {
             ips.push(Value::String(answer.to_string()));
             continue;
         }
 
-        let parts: Vec<&str> = answer.split_whitespace().collect();
+        // Past three tokens only the count matters.
+        let parts: Vec<&str> = answer.split_whitespace().take(4).collect();
         if parts.len() < 2 {
             // The script throws here, and a throw runs the processor's
             // on_failure rather than writing a half-parsed answer.
@@ -6212,17 +6344,13 @@ fn run_add_unique_row(
         let Some(Value::Array(additions)) = row.get(column) else {
             continue;
         };
-        let mut merged = match event.get(target) {
-            Some(Value::Array(existing)) => existing.clone(),
-            Some(other) => vec![other.clone()],
-            None => Vec::new(),
+        let held = match event.get(target) {
+            Some(Value::Array(existing)) => existing.as_slice(),
+            Some(other) => std::slice::from_ref(other),
+            None => &[],
         };
-        for addition in additions {
-            if !merged.contains(addition) {
-                merged.push(addition.clone());
-            }
-        }
-        let _ = event.set(target, Value::Array(merged));
+        let merged: Unique<Value> = held.iter().chain(additions).cloned().collect();
+        let _ = event.set(target, merged);
     }
     true
 }
@@ -7533,6 +7661,9 @@ pub(crate) struct FirstContainedMember {
     target: String,
     /// The tail's literals and what each group of them writes.
     tail: Vec<(Vec<String>, String)>,
+    /// `if (<member> == 'mac') { ...put('type', 'macos') }`: the members written
+    /// under another name.
+    renamed: Vec<(String, String)>,
 }
 
 /// Read the subjects, the list, the target and the tail of literal tests.
@@ -7551,7 +7682,17 @@ fn parse_first_contained_member(script: &str) -> Option<FirstContainedMember> {
             (!literals.is_empty()).then_some((literals, quoted_after(body, ", ")?))
         })
         .collect();
+    let renamed = script
+        .split(" == ")
+        .skip(1)
+        .filter_map(|block| {
+            let (member, body) = block.split_once(") {")?;
+            let (call, _) = body.split_once(';')?;
+            Some((quoted_whole(member)?, quoted_after(call, ", ")?))
+        })
+        .collect();
     Some(FirstContainedMember {
+        renamed,
         subjects: subjects_of_bindings(script),
         list: params_name(script, "params.")?.to_owned(),
         target: put_target(script)?,
@@ -7593,6 +7734,8 @@ fn run_first_contained_member(
                 .map(|(_, written)| written.as_str())
         });
     if let Some(written) = written {
+        let renamed = pattern.renamed.iter().find(|(member, _)| member == written);
+        let written = renamed.map_or(written, |(_, name)| name.as_str());
         let _ = event.set(&pattern.target, written);
     }
     true
@@ -7610,29 +7753,26 @@ fn run_first_contained_member(
 /// A `for (String x: ...)` loop header declares a loop variable, not a binding,
 /// and is rejected because its left side is no identifier.
 fn subjects_of_bindings(script: &str) -> Vec<(String, bool)> {
-    let mut subjects = Vec::new();
-    let mut at = 0;
-    while let Some(declaration) = next_declaration(script, at) {
-        at = declaration;
-        let Some((name, bound)) = script[declaration..]
-            .split(';')
-            .next()
-            .and_then(|statement| statement.split_once('='))
-        else {
-            continue;
-        };
-        if identifier(name).is_none() {
-            continue;
-        }
-        let bound = bound.trim();
+    let field = |bound: &str| {
         let folded = bound.contains(".toLowerCase()");
         let path = bound
             .replace(".toLowerCase()", "")
             .replace(".toUpperCase()", "");
-        let Some(path) = path.trim().strip_prefix("ctx.") else {
-            continue;
-        };
-        subjects.push((clean_path(path), folded));
+        Some((clean_path(path.trim().strip_prefix("ctx.")?), folded))
+    };
+    let mut subjects = Vec::new();
+    let mut at = 0;
+    while let Some(declaration) = next_declaration(script, at) {
+        at = declaration;
+        let statement = script[at..].split(';').next().unwrap_or_default();
+        if let Some((name, bound)) = statement.split_once('=') {
+            subjects.extend(identifier(name).and_then(|_| field(bound)));
+        } else if let Some(name) = identifier(statement) {
+            // Declared bare, and bound in the arms of the chain after it.
+            let binding = format!("{name} = ");
+            let bound = script[at..].split(binding.as_str()).skip(1);
+            subjects.extend(bound.filter_map(|rest| field(rest.split(';').next()?)));
+        }
     }
     subjects
 }
@@ -8642,7 +8782,7 @@ fn run_row_columns(event: &mut Event, pattern: &RowColumns, params: &Map<String,
 }
 
 /// Everything after the last table read, which is the refinement tail
-/// [`try_row_columns`] walks. Empty where the script has no such tail.
+/// [`run_row_columns`] walks. Empty where the script has no such tail.
 fn row_columns_tail(script: &str) -> &str {
     script
         .rfind("params.get(")
@@ -10468,6 +10608,16 @@ fn parse_rhs(text: &str) -> Option<Rhs> {
     {
         return Some(Rhs::Text(clean_path(inner.trim().strip_prefix("ctx.")?)));
     }
+    if let Some(inner) = text
+        .strip_prefix("Processors.lowercase(")
+        .and_then(|rest| rest.strip_suffix(')'))
+    {
+        let field = ConcatPiece::Field(clean_path(inner.trim().strip_prefix("ctx.")?));
+        return Some(Rhs::Concat {
+            pieces: vec![field],
+            fold: Fold::Lower,
+        });
+    }
     // `ctx.a.size()`, before the bare-path read below takes the call for part
     // of the name.
     if let Some(path) = text.strip_suffix(".size()").and_then(|head| {
@@ -11004,6 +11154,11 @@ fn run_literal(event: &mut Event, literal: &Literal) -> bool {
         }
         Literal::Set { path, value } => {
             let Some(value) = resolve_rhs(event, value) else {
+                if let Rhs::LongOf(source) = value
+                    && event.has_value(source)
+                {
+                    not_a_number(event, source);
+                }
                 return false;
             };
             let _ = event.set(path, value);
@@ -11964,9 +12119,8 @@ pub(crate) struct IndexedLookup {
     /// The `ctx.` path holding the index.
     index: String,
     /// What the script subtracts from the index. `params['t'][value - 1]` is
-    /// 1-based, and reading it as 0-based returns the NEXT row, which is a
-    /// plausible value rather than a miss: `checkpoint_email`'s severity 2 wrote
-    /// `Medium` where the vendor writes `Low`, in every event.
+    /// 1-based, and read as 0-based it gives the next row's value, such as the
+    /// next severity's name, rather than a miss.
     offset: usize,
     target: String,
 }
@@ -11996,13 +12150,14 @@ fn run_indexed_lookup(
         return false;
     };
     // The index is the only ctx field the script reads, and the processor's own
-    // `if` guards it being absent -- so a value we cannot read means the path
-    // came out wrong, and saying "handled" would hide that.
-    let Some(index) = event
-        .get_as_string(&pattern.index)
-        .and_then(|s| s.trim().parse::<usize>().ok())
-    else {
+    // `if` guards it being absent -- so saying "handled" would hide a path that
+    // came out wrong.
+    let Some(held) = event.get_as_string(&pattern.index) else {
         return false;
+    };
+    let Ok(index) = held.trim().parse::<usize>() else {
+        not_a_number(event, &pattern.index);
+        return true;
     };
     let Some(index) = index.checked_sub(pattern.offset) else {
         return true;
@@ -12048,16 +12203,12 @@ fn scale_marker(script: &str) -> Option<&'static str> {
 /// `ctx.<target> = ctx.<source> * params.<name>`, or `ctx.<f> *= params.<name>`
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct ScaleByParam {
-    /// Usually the target too, but not always: cloudfront scales
-    /// `_tmp.time_taken` INTO `event.duration`, and reading the last path before
-    /// the multiply as both wrote the result back over the source and left
-    /// `event.duration` unset on 13 events.
+    /// Usually the target too, but cloudfront scales `_tmp.time_taken` into
+    /// `event.duration`.
     source: String,
     target: String,
     /// The params entry holding the factor.
     factor: String,
-    /// `Math.round(<field> * params.<name>)`.
-    rounded: bool,
     end: Option<ScaledEnd>,
 }
 
@@ -12084,44 +12235,39 @@ fn parse_scale(script: &str) -> Option<ScaleByParam> {
             .unwrap_or_else(|| source.clone()),
         source,
         factor: params_name(script, marker)?.to_owned(),
-        rounded: script.contains("Math.round("),
         end: parse_scaled_end(script),
     })
 }
 
 /// Scale the field by the named factor.
+///
+/// Text that isn't a number can't stay in the numeric field it was to become.
 fn run_scale(event: &mut Event, pattern: &ScaleByParam, params: &Map<String, Value>) -> bool {
     let Some(factor) = params.get(&pattern.factor).and_then(Value::as_f64) else {
         return false;
     };
     // The vendor wraps the read in `Float.parseFloat` where the field is text,
     // so a numeric string counts as a number here too.
-    let Some(current) = event.get(&pattern.source).and_then(|held| {
+    let number = event.get(&pattern.source).and_then(|held| {
         held.as_f64()
             .or_else(|| held.as_str().and_then(|text| text.trim().parse().ok()))
-    }) else {
+    });
+    let Some(current) = number.filter(|number: &f64| number.is_finite()) else {
+        if pattern.source == pattern.target && event.has_value(&pattern.source) {
+            not_a_number(event, &pattern.source);
+            event.remove(&pattern.source);
+        }
         return true;
     };
 
-    let scaled = current * factor;
-    // Ten sources round `event.duration` -- zeek's connection stream scales
-    // 0.10412883758544922 seconds to the 104128838 Elasticsearch writes, on 8 of
-    // its 18 events. Java rounds a half TOWARDS positive infinity, which
-    // `f64::round` does not do for a negative operand.
-    if pattern.rounded {
-        #[allow(clippy::cast_possible_truncation)]
-        let _ = event.set(&pattern.target, (scaled + 0.5).floor() as i64);
-    } else if scaled.fract() == 0.0 && scaled.abs() < 9.007_199_254_740_992e15 {
-        // Whole results stay integers: a duration in nanoseconds is not a float.
-        #[allow(clippy::cast_possible_truncation)]
-        let _ = event.set(&pattern.target, scaled as i64);
-    } else {
-        let _ = event.set(&pattern.target, scaled);
-    }
-
+    // Every target is a whole number in ECS, and 1.001 seconds comes out of the
+    // multiply as 1000999999.9999999. Java rounds a half TOWARDS positive
+    // infinity, which `f64::round` does not do for a negative operand.
     #[allow(clippy::cast_possible_truncation)]
+    let scaled = (current * factor + 0.5).floor() as i64;
+    let _ = event.set(&pattern.target, scaled);
     if let Some(end) = &pattern.end {
-        add_nanos(event, end, scaled as i64);
+        add_nanos(event, end, scaled);
     }
     true
 }

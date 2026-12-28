@@ -133,11 +133,7 @@ impl Transform for Default {
                     })
             };
             if _cond {
-                if event.remove("tenable_ot_security.system_log").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "tenable_ot_security.system_log".into(),
-                    });
-                }
+                event.remove("tenable_ot_security.system_log");
             }
 
             let _cond = {
@@ -150,11 +146,7 @@ impl Transform for Default {
                 })
             };
             if _cond {
-                if event.remove("tenable_ot_security").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "tenable_ot_security".into(),
-                    });
-                }
+                event.remove("tenable_ot_security");
             }
 
             Ok(TransformResult::Continue)

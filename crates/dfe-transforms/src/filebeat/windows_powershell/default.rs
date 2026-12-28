@@ -20,7 +20,7 @@ impl Transform for Default {
             if _cond {
                 if let Some(kv_str) = event.get_string("winlog.event_data.param2") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split("\n\t") {
+                    for pair in bounded_list(kv_str.split("\n\t"))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -109,11 +109,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event.remove("winlog.time_created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.time_created".into(),
-                            });
-                        }
+                        event.remove("winlog.time_created");
                         Ok(())
                     })();
                     event.append(
@@ -243,19 +239,13 @@ impl Transform for Default {
 
             let _cond = { event.has_value("winlog.event_data.UserId") };
             if _cond {
-                if let Some(s) = event.get_string("winlog.event_data.UserId") {
-                    let mut parts: Vec<Value> = cached_regex!("\\\\")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_temp.user_parts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.UserId",
+                    "_temp.user_parts",
+                    false,
+                    |s| cached_regex!("\\\\").split(s),
+                )?;
             }
 
             let _cond = {
@@ -555,15 +545,13 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if event.has_value("winlog.event_data.param3") {
-                        if let Some(s) = event.get_string("winlog.event_data.param3") {
-                            let mut parts: Vec<Value> = s.split("\n").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("winlog.event_data.param3", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "winlog.event_data.param3",
+                            "winlog.event_data.param3",
+                            false,
+                            |s| bounded_list(s.split("\n").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })();

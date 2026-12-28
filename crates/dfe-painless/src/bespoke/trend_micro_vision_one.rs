@@ -2,17 +2,39 @@
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
 //! `trend_micro_vision_one`'s alert payload, severity and indicator fields,
-//! as the runtime runs them.
+//! and its telemetry's time zone.
 
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 use crate::helpers::painless_to_string;
 
 /// The indicator list the alert carries.
 const INDICATORS: &str = "trend_micro_vision_one.alert.indicators";
+
+/// `script_extract_offset_from_timezone_value_or_fall_back_to_utc`: the
+/// `+hh:mm` a telemetry record's zone ends with, else UTC.
+fn telemetry_offset(event: &mut Event, _params: &Value) {
+    let offset = event
+        .get_str("trend_micro_vision_one.telemetry.timezone")
+        .and_then(|zone| zone.get(zone.len().checked_sub(6)?..))
+        .filter(|offset| is_offset(offset))
+        .unwrap_or("UTC")
+        .to_owned();
+    let _ = event.set("_tmp_timezone", offset);
+}
+
+/// Whether the text is a `+hh:mm` the date processor reads, `18:00` at most.
+fn is_offset(text: &str) -> bool {
+    let &[b'+' | b'-', h1, h2, b':', m1, m2] = text.as_bytes() else {
+        return false;
+    };
+    let digits = [h1, h2, m1, m2];
+    digits.iter().all(u8::is_ascii_digit) && digits <= *b"1800" && m1 < b'6'
+}
 
 /// `set_event_severity` in `trend_micro_vision_one/alert`: `event.severity` as
 /// the ECS score the vendor's label maps to.
@@ -121,18 +143,8 @@ fn sorted(groups: &[Value], first: &[Value]) -> Vec<Value> {
     let mut names: Vec<Value> = if groups.len() == 1 {
         first.to_vec()
     } else {
-        let mut gathered: Vec<Value> = Vec::new();
-        for group in groups {
-            let Some(items) = group.as_array() else {
-                continue;
-            };
-            for item in items {
-                if !gathered.contains(item) {
-                    gathered.push(item.clone());
-                }
-            }
-        }
-        gathered
+        let items = groups.iter().filter_map(Value::as_array).flatten();
+        items.cloned().collect::<Unique<Value>>().into_vec()
     };
     names.sort_by_cached_key(painless_to_string);
     names
@@ -157,5 +169,11 @@ pub const ENTRIES: &[Entry] = &[
         source: "trend_micro_vision_one",
         name: "flatten_indicator_fields",
         run: flatten_indicator_fields,
+    },
+    Entry {
+        hash: "8ee7dc2e520fead698b2eda0bc889bb971ca46caccff27f437649fb273257893",
+        source: "trend_micro_vision_one",
+        name: "telemetry_offset",
+        run: telemetry_offset,
     },
 ];

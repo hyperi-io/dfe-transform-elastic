@@ -1,6 +1,6 @@
 # Performance counts
 
-The `instr` bench counts the instructions an operation of the transform's batch path costs, on fixed fixtures and one quiet host. The sections after the workloads describe the hot path and the Criterion benches. Every count table shares this provenance:
+The `instr` bench counts the instructions an operation of the transform's batch path costs, on fixed fixtures and one quiet host. The sections after the workloads describe the hot path and the Criterion benches. Every count table but the shipper cost table, which says its own, shares this provenance:
 
 - CPU: x86_64, a 12th-generation Intel Core mobile CPU with performance and efficiency cores, the run pinned to one logical CPU on each of two performance cores, their SMT siblings idle. DFE's default nodes are arm64 and there is no arm64 bench host, so there are no arm64 counts.
 - Host for the current rows: none. No quiet-host `table` run has counted these arms yet, so the tables carry no counts.
@@ -49,22 +49,22 @@ None yet.
 
 ## Workloads
 
-W1 is one Kafka record holding B = 100 Beats events, cycled from 3 Cisco IOS syslog lines (`benches/instr/fixtures/w1/events.ndjson`), taken one stage further by each arm in the order the service runs them. The source is `filebeat.cisco_ios.default` with the envelope on `auto`.
+W1 is B = 100 Kafka records of one Beats event each, cycled from 3 Cisco IOS syslog lines (`benches/instr/fixtures/w1/events.ndjson`), taken one stage further by each arm in the order the service runs them. The source is `filebeat.cisco_ios.default` with the envelope on `auto`.
 
 <!-- doclint-disable-start DOC-TABLE-1 -->
 
 | Arm | Adds | Path | N | B | Unit | Instructions a batch | CPU time | Revision | Fixture fingerprint | Standing | Cold | Runs |
 |---|---|---|---:|---:|---|---|---|---|---|---|---|---|
-| `control_copy_batch_b100` | A copy of each event line, the drift check no transform change touches | control | 1,000 | 100 | batch | - | - | - | - | - | no | - |
-| `parse_batch_b100` | The NDJSON body parsed into events | ndjson | 1,000 | 100 | batch | - | - | - | - | - | no | - |
-| `transform_batch_b100` | Each event's envelope detected and unwrapped, then the Cisco IOS pipeline run on it | ndjson, beats, cisco_ios | 1,000 | 100 | batch | - | - | - | - | - | no | - |
-| `serialise_batch_b100` | Each transformed event written as one payload | ndjson, beats, cisco_ios, serialised | 1,000 | 100 | batch | - | - | - | - | - | no | - |
+| `control_copy_batch_b100` | A copy of each record, the drift check no transform change touches | control | 1,000 | 100 | batch | - | - | - | - | - | no | - |
+| `parse_batch_b100` | Each record parsed into its event | json | 1,000 | 100 | batch | - | - | - | - | - | no | - |
+| `transform_batch_b100` | Each event's envelope detected and unwrapped, then the Cisco IOS pipeline run on it | json, beats, cisco_ios | 1,000 | 100 | batch | - | - | - | - | - | no | - |
+| `serialise_batch_b100` | Each transformed event written as one payload | json, beats, cisco_ios, serialised | 1,000 | 100 | batch | - | - | - | - | - | no | - |
 
 <!-- doclint-disable-end -->
 
 The arms run on one thread with no runtime. Outside every arm: the Kafka consume, the block cap's flush, the metrics the service records for a batch and the produce.
 
-W1 path files: `src/pipeline.rs`, `src/envelope.rs`, `src/registry.rs` (the Cisco IOS transform and its intake) and `crates/dfe-runtime` and `crates/dfe-transforms` under it.
+W1 path files: `src/pipeline.rs`, `src/envelope.rs`, `src/registry.rs` (the Cisco IOS transform and its framing) and `crates/dfe-runtime` and `crates/dfe-transforms` under it.
 
 W2 is B = 100 User-Agent strings through `enrichment::user_agent::parse`, cycled from 4 lines (`benches/instr/fixtures/w2/user_agents.txt`). The arms don't nest.
 
@@ -80,11 +80,22 @@ W2 is B = 100 User-Agent strings through `enrichment::user_agent::parse`, cycled
 
 W2 path files: `crates/dfe-runtime/src/enrichment/user_agent.rs` and its rule table.
 
+## The cost of taking a line from any shipper
+
+Instructions an event, before and after one rule for reading and keeping a line from every shipper. Counted with `perf stat -e instructions:u` on one core, 200 batches of 100 records, a release build with jemalloc and without LTO. The harness is not in the repo.
+
+| Path | Before | After | Change |
+|---|---:|---:|---:|
+| `cisco_ios` through dfe-receiver | 477,848 | 491,925 | +2.9% |
+| `cisco_ios` from Beats | 389,401 | 392,993 | +0.9% |
+| `panw` through dfe-receiver | 1,076,245 | 1,094,711 | +1.7% |
+| `panw` from Beats | 1,004,290 | 1,008,610 | +0.4% |
+
 ## Hot path
 
 What the hot path is built from: SIMD byte search, borrowed values, reused buffers, the release profile and the libraries underneath, plus where the benchmarks live. The parts are in [architecture.md](architecture.md), and how grok runs is [parsers.md](parsers.md).
 
-`memchr` counts a batch's lines in `src/pipeline.rs`, and grippo's `SignatureSet` finds every agentless marker in one pass over the line. Both dispatch on the CPU features the build targets in `.cargo/config.toml`:
+grippo's `SignatureSet` finds every agentless marker in one pass over the line. It dispatches on the CPU features the build targets in `.cargo/config.toml`:
 
 - `x86_64-unknown-linux-gnu`: `-C target-cpu=x86-64-v3` (AVX2, BMI1 and BMI2, FMA, Haswell and later) with `+pclmulqdq`
 - `aarch64-unknown-linux-gnu`: `-C target-cpu=generic` (the NEON baseline), linked with mold
@@ -92,9 +103,9 @@ What the hot path is built from: SIMD byte search, borrowed values, reused buffe
 
 JSON parsing is not SIMD. simd-json lost to `serde_json` on this workload ([transform.md](transform.md#interfaces)).
 
-Values are borrowed where the types allow it. `event.get_str()` returns an `Option<&str>` into the event. A helper that may or may not change a string, such as `url_decode`, returns an `Option<Cow<'_, str>>`, borrowing unchanged input. Events hold their tree: `Event::from_json` parses each NDJSON line into an owned `serde_json::Value`.
+Values are borrowed where the types allow it. `event.get_str()` returns an `Option<&str>` into the event. A helper that may or may not change a string, such as `url_decode`, returns an `Option<Cow<'_, str>>`, borrowing unchanged input. Events hold their tree: `Event::from_json` parses each record into an owned `serde_json::Value`.
 
-`pipeline.rs` sizes its vectors from the batch with `Vec::with_capacity`, and `serialise_events` writes every event through one reused scratch buffer.
+The service holds one event at a time, and writes every one through one reused scratch buffer.
 
 The release profile in `Cargo.toml` is thin LTO, one codegen unit, `panic = "abort"`, stripped, at `opt-level = 3`. The generated transform crates override it with `opt-level = 1` and 16 codegen units, which leaves the transform benches unchanged, because thin LTO re-optimises that code at the binary's level, and keeps each rustc's memory down. Splitting the modules across crates by package is what keeps each rustc inside a 16 GiB runner.
 
@@ -104,7 +115,7 @@ The benchmarks are Criterion, except `instr`, which counts instructions under Gu
 |---|---|
 | root | `detect.rs`, `envelope.rs`, `original.rs`, `instr` (above) |
 | `dfe-core` | `codec.rs`, `date_formats.rs`, `event.rs`, `hashing.rs` |
-| `dfe-runtime` | `convert.rs`, `geoip.rs`, `grok.rs`, `json_parse.rs`, `user_agent.rs` |
+| `dfe-runtime` | `convert.rs`, `geoip.rs`, `grok.rs`, `json_parse.rs` |
 | `dfe-transforms` | `transforms.rs`, `allocations.rs` |
 
 ## Key dependencies
@@ -119,13 +130,15 @@ The libraries the hot path is built on. `Cargo.toml` has the version ranges and 
 | `simd-json` | Dev-only in `dfe-runtime`, for the bench that demoted it |
 | `scalo` | The service's runtime, listed below |
 | `memchr` | SIMD byte search (`src/pipeline.rs`, `src/detect/verify.rs`) |
-| `regex` | Painless matchers, and patterns grippo's Java dialect rejects |
+| `regex` | Painless matchers and patterns grippo's Java dialect rejects |
 | `scalo::grippo` | Grok and the parsing functions, listed below |
-| `parking_lot` | The GeoIP cache lock, listed below |
+| `parking_lot` | The batch loop's state lock, listed below |
+| `quick_cache` | The GeoIP and User-Agent caches |
 | `chrono` | Timestamp handling |
 | `maxminddb` | GeoIP lookups, each database read into memory |
 | `base64` | Fingerprint and Community ID encoding |
 | `sha1`, `sha2` | Fingerprint, Community ID and Painless digests |
+| `murmur3` | The fingerprint processor's MurmurHash3 |
 | `clap` | The service's command line |
 | `tokio` | Async runtime |
 | `thiserror` | Error types in `dfe-core` and the service's `src/error.rs` |
@@ -135,8 +148,8 @@ The libraries the hot path is built on. `Cargo.toml` has the version ranges and 
 </details>
 
 - `scalo` supplies config, logging, metrics, Kafka and gRPC transport, deployment, memory guard, scaling and DLQ. Its `yaml` support parses the config on serde-saphyr.
-- `regex` also serves the `cached_regex!` patterns grippo's Java dialect rejects.
-- `scalo::grippo` is the backtracking fallback for the patterns `regex` rejects by design, lookaround and backreferences, reached only when `regex` fails to compile. It also has `gsub`'s Java regex reading, `cached_regex!`'s Java dialect, `convert`, `urldecode`, the CSV parser, `registered_domain` on the compiled-in Public Suffix List, grok with its stock pattern library, the agentless marker scan (`src/detect/`) and the syslog tables.
-- The `parking_lot` lock sits in front of the GeoIP cache and is taken per event across one transform thread per partition.
+- `cached_regex!` compiles a pipeline's pattern on grippo's Java dialect, then on `regex` where that dialect rejects it. A pattern written here for Rust starts at `regex`, and grippo's backtracking engine takes what `regex` rejects by design, lookaround and backreferences.
+- `scalo::grippo` also has `gsub`'s Java regex reading, `cached_regex!`'s Java dialect, `convert`, `urldecode`, the CSV parser, `registered_domain` on the compiled-in Public Suffix List, grok with its stock pattern library, the agentless marker scan (`src/detect/`) and the syslog tables.
+- The service transforms one block at a time on one thread, so nothing contends for the locks `quick_cache` takes per event. The batch loop takes its own lock once a block.
 - Painless's `sha1()` and `sha256()` return lower-case hex.
 - The bench for `simd-json` is `crates/dfe-runtime/benches/json_parse.rs`.

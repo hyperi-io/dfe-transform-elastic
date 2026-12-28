@@ -11,8 +11,7 @@
 use std::borrow::Cow;
 
 use chrono::{
-    DateTime, Datelike, FixedOffset, NaiveDate, NaiveDateTime, NaiveTime, Offset, TimeDelta,
-    TimeZone, Utc,
+    DateTime, Datelike, FixedOffset, NaiveDate, NaiveDateTime, Offset, TimeDelta, TimeZone, Utc,
 };
 use chrono_tz::Tz;
 use scalo::grippo::time::{self, IsoProfile, TimeDefaults, TimeFormat};
@@ -362,13 +361,13 @@ fn reading(java: &str, sections: &[(usize, usize)], mask: u32) -> String {
     out
 }
 
-/// The DATE alone, from a pattern whose time Java refuses to resolve.
+/// A pattern whose time leaves out a minute or a second it has a smaller field
+/// below, which reads as zero.
 ///
-/// chrono cannot hold a fraction without a second either, so `NaiveDateTime`
-/// is no use here: the fields go into a `Parsed` and only the date comes back
-/// out of it. The trailing zone is split off by hand for the same reason
+/// `NaiveDateTime` can't hold a fraction without a second, so the fields go
+/// into a `Parsed`. The trailing zone is split off by hand for the same reason
 /// [`parse_naive`] does it -- chrono's `%Z` consumes far more than a name.
-fn parse_date_only(
+fn parse_gapped_time(
     input: &str,
     chrono: &str,
     timezone: Option<&str>,
@@ -399,7 +398,16 @@ fn parse_date_only(
 
     let mut parsed = Parsed::new();
     parse(&mut parsed, text, StrftimeItems::new(pattern)).ok()?;
-    let naive = parsed.to_naive_date().ok()?.and_time(NaiveTime::MIN);
+    if parsed.minute().is_none() {
+        parsed.set_minute(0).ok()?;
+    }
+    if parsed.second().is_none() {
+        parsed.set_second(0).ok()?;
+    }
+    let naive = parsed
+        .to_naive_date()
+        .ok()?
+        .and_time(parsed.to_naive_time().ok()?);
 
     parsed
         .to_fixed_offset()
@@ -618,21 +626,14 @@ fn parse_java_exact_any(
     {
         return Some(parsed);
     }
-    // `h` with no `a` names no half of the day, so Java resolves no hour and
-    // drops the whole time group, keeping the date and the offset. The hour is
-    // read as 24-hour so the text is still consumed, and the time discarded.
-    let chrono = java_to_chrono(java);
-    if chrono.contains("%I") && !chrono.contains("%p") {
-        let readable = Cow::Owned(chrono.replace("%I", "%H"));
-        return parse_java_exact_chrono(input, readable, timezone)?
-            .with_time(NaiveTime::MIN)
-            .single();
+    // `h` with no `a` is a pipeline that meant `H`: Java resolves no hour from
+    // it and keeps the date alone.
+    let mut chrono = java_to_chrono(java);
+    if !chrono.contains("%p") && (chrono.contains("%I") || chrono.contains("%-I")) {
+        chrono = Cow::Owned(chrono.replace("%I", "%H").replace("%-I", "%-H"));
     }
-    // Java's `resolveTimeLenient` will not invent a SECOND between a minute it
-    // was given and a fraction it was given, nor a minute between an hour and a
-    // second, so it resolves no time at all and the date processor stores the
-    // date at midnight. f5_bigip's `yyyy-MM-dd:HH:mm.SSSz` is exactly that:
-    // Elasticsearch reads `2019-01-01:01:01.000Z` as `2019-01-01T00:00:00.000Z`.
+    // f5_bigip's `yyyy-MM-dd:HH:mm.SSSz` has a minute and a fraction and no
+    // second, from which Java resolves no time and keeps the date alone.
     //
     // Only a pattern MISSING one of the two can have such a gap, and a
     // two-byte search answers that far more cheaply than the walk does -- which
@@ -642,14 +643,13 @@ fn parse_java_exact_any(
         let no_minute_below_one = !minute && (second || fraction);
         let no_second_below_a_fraction = minute && !second && fraction;
         if hour && (no_minute_below_one || no_second_below_a_fraction) {
-            return parse_date_only(input, &chrono, timezone);
+            return parse_gapped_time(input, &chrono, timezone);
         }
     }
     parse_java_exact_chrono(input, chrono, timezone)
 }
 
-/// [`parse_java_exact`] once its pattern is settled, so the clock-hour case can
-/// rewrite the pattern and still reach the whole parse ladder.
+/// [`parse_java_exact`] once its pattern is settled.
 fn parse_java_exact_chrono(
     input: &str,
     mut chrono: Cow<'_, str>,
@@ -703,11 +703,9 @@ fn parse_without_year(
     let latest = now + TimeDelta::days(1);
     let chrono = format!("%Y {chrono}");
     let in_year = |year: i32| parse_with_year(&format!("{year} {input}"), &chrono, timezone);
-    let parsed = in_year(latest.year())?;
-    if parsed > latest {
-        return in_year(latest.year() - 1);
-    }
-    Some(parsed)
+    in_year(latest.year())
+        .filter(|parsed| *parsed <= latest)
+        .or_else(|| in_year(latest.year() - 1))
 }
 
 /// `input` read against a pattern that names a full date.
@@ -742,11 +740,18 @@ fn parse_with_year(
         .read_local(&naive)
 }
 
-/// The zone a `z` in the TEXT names, by either reading.
+/// The zone a `z` in the TEXT names, by any of the three readings.
 fn text_zone(zone: &str) -> Option<ProcessorZone> {
     zone_offset(zone)
         .map(ProcessorZone::Fixed)
         .or_else(|| java_short_zone(zone))
+        .or_else(|| region_zone(zone))
+}
+
+/// The zone an IANA region id names, such as `Australia/Brisbane`.
+fn region_zone(zone: &str) -> Option<ProcessorZone> {
+    let region = zone.contains('/').then(|| zone.parse::<Tz>())?;
+    region.ok().map(ProcessorZone::Named)
 }
 
 /// The offset a log line's own zone names, spelt as a processor's `timezone`
@@ -826,6 +831,15 @@ fn prefixed_zone_start(text: &str) -> Option<usize> {
     })
 }
 
+/// Where a trailing zone that holds more than letters begins: a prefixed offset
+/// or an IANA region id.
+fn named_zone_start(text: &str) -> Option<usize> {
+    prefixed_zone_start(text).or_else(|| {
+        let (_, last) = text.rsplit_once(' ')?;
+        region_zone(last).map(|_| text.len() - last.len())
+    })
+}
+
 /// A naive datetime plus the zone name the pattern asked for, if any.
 ///
 /// chrono's `%Z` parse consumes far more than a zone name -- digits and
@@ -845,7 +859,7 @@ fn parse_naive(input: &str, chrono: &str) -> Option<(NaiveDateTime, Option<Strin
         // before the abbreviation may be multi-byte -- an accented letter, a
         // no-break space -- and one past its FIRST byte is not a character
         // boundary, which is a panic on the per-event path.
-        let zone_start = prefixed_zone_start(trimmed).unwrap_or_else(|| {
+        let zone_start = named_zone_start(trimmed).unwrap_or_else(|| {
             trimmed.len()
                 - trimmed
                     .chars()
@@ -923,12 +937,14 @@ const ZONE_ABBREVIATIONS: &[(&str, i32)] = &[
     ("AWST", 480),
     ("BRT", -180),
     ("BST", 60),
+    ("CAT", 120),
     ("CDT", -300),
     ("CEST", 120),
     ("CET", 60),
     ("CLT", -240),
     ("COT", -300),
     ("CST", -360),
+    ("EAT", 180),
     ("EDT", -240),
     ("EEST", 180),
     ("EET", 120),
@@ -1050,11 +1066,17 @@ impl ProcessorZone {
     fn read_local(self, naive: &NaiveDateTime) -> Option<DateTime<FixedOffset>> {
         match self {
             Self::Fixed(offset) => offset.from_local_datetime(naive).earliest(),
-            Self::Named(tz) => tz.from_local_datetime(naive).earliest().map(|dt| {
-                // A local time inside a spring-forward gap does not exist and
-                // `earliest` is None there, which is Java's own behaviour too.
-                dt.fixed_offset()
-            }),
+            Self::Named(tz) => {
+                let read = |naive: NaiveDateTime| tz.from_local_datetime(&naive).earliest();
+                let at = read(*naive).or_else(|| {
+                    // Java's `ZonedDateTime` moves a time in a spring-forward gap on
+                    // by the gap, which is the time read in the offset before it.
+                    let before = read(naive.checked_sub_signed(TimeDelta::days(2))?)?;
+                    let at = before.offset().fix().from_local_datetime(naive).single()?;
+                    Some(at.with_timezone(&tz))
+                });
+                at.map(|at| at.fixed_offset())
+            }
         }
     }
 }
@@ -1164,7 +1186,8 @@ pub fn iso8601_plus_nanos(input: &str, nanos: i64) -> Option<String> {
     })
 }
 
-/// Render epoch SECONDS the way the `date` processor renders a timestamp.
+/// Render epoch SECONDS the way the `date` processor renders a timestamp, or
+/// `None` past the year 9999, which its four digits can't hold.
 ///
 /// `ti_misp` holds `misp.attribute.timestamp` in seconds and its decay script
 /// multiplies by 1000 to hand `Instant.ofEpochMilli` what it wants, so the
@@ -1172,13 +1195,15 @@ pub fn iso8601_plus_nanos(input: &str, nanos: i64) -> Option<String> {
 /// already a string.
 #[must_use]
 pub fn epoch_seconds_to_iso8601(seconds: i64) -> Option<String> {
-    DateTime::from_timestamp(seconds, 0).map(|at| at.format(ISO_OUT).to_string())
+    epoch_millis_to_iso8601(seconds.checked_mul(1000)?)
 }
 
-/// Render epoch MILLISECONDS the way the `date` processor renders a timestamp.
+/// Render epoch MILLISECONDS as [`epoch_seconds_to_iso8601`] does seconds.
 #[must_use]
 pub fn epoch_millis_to_iso8601(millis: i64) -> Option<String> {
-    DateTime::from_timestamp_millis(millis).map(|at| at.format(ISO_OUT).to_string())
+    DateTime::from_timestamp_millis(millis)
+        .filter(|at| at.year() <= 9999)
+        .map(|at| at.format(ISO_OUT).to_string())
 }
 
 /// Whether one ISO 8601 timestamp is strictly before another.
@@ -1407,35 +1432,40 @@ mod tests {
         }
     }
 
-    /// Verbatim from `box_events`, whose three file dates all spell `hh` with
-    /// no `a`. Java resolves no hour-of-day from a clock-hour that names no half
-    /// of the day, so it keeps the date and the offset and drops the time:
-    /// Elasticsearch stored `2022-05-30T04:12:12-07:00` as
-    /// `2022-05-30T07:00:00.000Z`, which is midnight at -07:00.
+    /// `box_events` spells its file dates `hh` with no `a`, and `f5_bigip` leaves
+    /// out the second. Elasticsearch stores both at midnight.
     #[test]
-    fn a_clock_hour_with_no_meridiem_loses_its_time() {
-        const FORMAT: [&str; 1] = ["yyyy-MM-dd'T'hh:mm:ssXXX"];
-
-        assert_eq!(
-            parse_date_out("2022-05-30T04:12:12-07:00", &FORMAT, None, None).as_deref(),
-            Some("2022-05-30T07:00:00.000Z")
-        );
-        assert_eq!(
-            parse_date_out("2022-07-19T07:18:04-07:00", &FORMAT, None, None).as_deref(),
-            Some("2022-07-19T07:00:00.000Z")
-        );
-
-        // An `a` in the pattern resolves the half of the day, so the time stays.
-        assert_eq!(
-            parse_date_out(
+    fn a_time_java_cannot_resolve_is_read_as_written() {
+        for (text, format, want) in [
+            (
+                "2022-05-30T04:12:12-07:00",
+                "yyyy-MM-dd'T'hh:mm:ssXXX",
+                "2022-05-30T11:12:12.000Z",
+            ),
+            (
+                "2022-07-19T19:18:04-07:00",
+                "yyyy-MM-dd'T'hh:mm:ssXXX",
+                "2022-07-20T02:18:04.000Z",
+            ),
+            (
                 "2022-05-30T04:12:12 PM-07:00",
-                &["yyyy-MM-dd'T'hh:mm:ss aXXX"],
-                None,
-                None
-            )
-            .as_deref(),
-            Some("2022-05-30T23:12:12.000Z")
-        );
+                "yyyy-MM-dd'T'hh:mm:ss aXXX",
+                "2022-05-30T23:12:12.000Z",
+            ),
+            (
+                "2019-01-01:01:01.500Z",
+                "yyyy-MM-dd:HH:mm.SSSz",
+                "2019-01-01T01:01:00.500Z",
+            ),
+            (
+                "2019-01-01:01:01:02.000Z",
+                "yyyy-MM-dd:HH:mm:ss.SSSz",
+                "2019-01-01T01:01:02.000Z",
+            ),
+        ] {
+            let read = parse_date_out(text, &[format], None, None);
+            assert_eq!(read.as_deref(), Some(want), "{text}");
+        }
     }
 
     /// A BSD syslog date carries a month and day but no year, which is filled
@@ -1496,6 +1526,13 @@ mod tests {
                 "Feb 29 10:00:00",
                 None,
                 "2028-03-01T00:00:00Z",
+                "2028-02-29T10:00:00+00:00",
+            ),
+            // Only the year before has the day.
+            (
+                "Feb 29 10:00:00",
+                None,
+                "2028-12-31T12:00:00Z",
                 "2028-02-29T10:00:00+00:00",
             ),
         ];
@@ -1728,36 +1765,6 @@ mod tests {
                 None
             ),
             None
-        );
-    }
-
-    /// Java will not invent a SECOND between a minute it was given and a
-    /// fraction it was given, so it resolves no time and the date processor
-    /// stores the date at midnight. Verbatim from
-    /// `pipelines/f5_bigip/log/pipeline_bigipltm.yml`, and the value is the
-    /// one Elasticsearch captured.
-    #[test]
-    fn a_fraction_with_no_seconds_drops_the_whole_time() {
-        assert_eq!(
-            parse_date_out(
-                "2019-01-01:01:01.000Z",
-                &["yyyy-MM-dd:HH:mm.SSSz"],
-                None,
-                None
-            )
-            .as_deref(),
-            Some("2019-01-01T00:00:00.000Z")
-        );
-        // The same pattern WITH seconds resolves the time as written.
-        assert_eq!(
-            parse_date_out(
-                "2019-01-01:01:01:02.000Z",
-                &["yyyy-MM-dd:HH:mm:ss.SSSz"],
-                None,
-                None
-            )
-            .as_deref(),
-            Some("2019-01-01T01:01:02.000Z")
         );
     }
 
@@ -2415,6 +2422,12 @@ mod tests {
                 Some("America/Denver"),
                 Some("2026-07-30T10:00:00.000-06:00"),
             ),
+            // A time the clocks skipped moves on by the hour they skipped.
+            (
+                "2026-03-08T02:30:00",
+                Some("America/New_York"),
+                Some("2026-03-08T03:30:00.000-04:00"),
+            ),
         ] {
             for format in ["ISO8601", "strict_date_optional_time"] {
                 assert_eq!(
@@ -2490,6 +2503,25 @@ mod tests {
                 Some(expected),
                 "{text}"
             );
+        }
+    }
+
+    /// A `z` takes a region id too, which fortinet's `tz_map` puts in the text.
+    #[test]
+    fn a_region_id_at_the_end_resolves() {
+        for (text, expected) in [
+            (
+                "2026-01-01 10:00:00 Australia/Brisbane",
+                Some("2026-01-01T00:00:00.000Z"),
+            ),
+            (
+                "2026-07-01 10:00:00 America/New_York",
+                Some("2026-07-01T14:00:00.000Z"),
+            ),
+            ("2026-01-01 10:00:00 Nowhere/Else", None),
+        ] {
+            let parsed = parse_date(text, &["yyyy-MM-dd HH:mm:ss z"], None);
+            assert_eq!(parsed.as_deref(), expected, "{text}");
         }
     }
 

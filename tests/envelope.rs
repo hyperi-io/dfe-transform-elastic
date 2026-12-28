@@ -18,7 +18,9 @@
 mod receiver;
 
 use dfe_transform_elastic::detect::{Detector, detectable};
-use dfe_transform_elastic::envelope::{self, Delivery, Envelope};
+use dfe_transform_elastic::envelope::{
+    self, Delivery, Envelope, FETCHER_DROPPED_KEYS, FETCHER_KEPT_KEYS,
+};
 use dfe_transform_elastic::pipeline::transform_batch_with;
 use dfe_transform_elastic::registry;
 use serde_json::{Value, json};
@@ -29,7 +31,7 @@ fn delivery(source: &str, envelope: Envelope, event: &dfe_runtime::Event) -> Del
     Delivery {
         envelope,
         variant: envelope::detect(event).variant,
-        framing: registry::intake(source).and_then(|i| i.framing),
+        framing: registry::framing(source).expect("source is registered"),
         dataset: registry::dataset(source).expect("source is registered"),
     }
 }
@@ -149,12 +151,16 @@ fn the_syslog_path_keeps_the_parsed_header() {
 /// envelope -- both must produce the same shape.
 #[test]
 fn receiver_field_names_never_reach_the_output() {
-    let out = run(
-        "filebeat.panw.traffic",
-        Envelope::Receiver,
-        receiver_syslog(PANW_BODY),
-    )
-    .expect("emitted");
+    let mut sent = receiver_with_raw(&format!(
+        "<134>1 2026-03-03T10:30:00+11:00 fw01 panos 42 TRAFFIC [a@32473 b=\"c\"] {PANW_BODY}"
+    ));
+    for tag in ["_signal", "_vector_type"] {
+        sent[tag] = json!("logs");
+    }
+    for key in dfe_transform_elastic::envelope::RECEIVER_KEYS {
+        assert!(sent.get(*key).is_some(), "`{key}` was never sent");
+    }
+    let out = run("filebeat.panw.traffic", Envelope::Receiver, sent).expect("emitted");
 
     for leaked in dfe_transform_elastic::envelope::RECEIVER_KEYS {
         assert!(
@@ -343,7 +349,7 @@ fn a_line_the_split_took_apart_parses_as_it_does_off_beats() {
         ),
         (
             "citrix_adc_log",
-            "/citrix",
+            "/citrix/extended",
             "<173>1 2026-03-03T10:30:00Z NS-01 newsyslog 79382 - - logfile turned over due to size>100K",
         ),
         (
@@ -441,9 +447,10 @@ fn a_line_the_split_took_apart_parses_as_it_does_off_beats() {
             "{source} {field}: {via_beats}"
         );
         assert_eq!(received.pointer("/error/message"), None, "{source}: {line}");
-        assert!(
-            received.pointer(field).is_some(),
-            "{source} {field}: {received}"
+        assert_eq!(
+            received.pointer(field),
+            via_beats.pointer(field),
+            "{source} {field}: {line}"
         );
     }
 }
@@ -597,8 +604,8 @@ fn a_line_framed_source_is_handed_a_pri_prefixed_line() {
     let body = "date=2026-03-03 time=10:30:00 devname=\"fg01\" type=\"traffic\"";
     let mut event = dfe_runtime::Event::new(receiver_syslog(body));
 
-    let framing = registry::intake("filebeat.fortinet.default").and_then(|i| i.framing);
-    assert_eq!(framing, Some(registry::Framing::Line));
+    let framing = registry::framing("filebeat.fortinet.default").expect("registered");
+    assert_eq!(framing, registry::Framing::Line);
     Envelope::Receiver
         .unwrap_into_beats(&mut event, framing, "syslog")
         .expect("unwraps");
@@ -617,7 +624,7 @@ fn raw_reaches_a_line_framed_source_untouched() {
     let raw = "<189>29: foo: Mar  3 10:30:00: %SYS-5-CONFIG_I: Configured from console by vty0";
     let mut event = dfe_runtime::Event::new(receiver_with_raw(raw));
 
-    let framing = registry::intake("filebeat.cisco_ios.default").and_then(|i| i.framing);
+    let framing = registry::framing("filebeat.cisco_ios.default").expect("registered");
     Envelope::Receiver
         .unwrap_into_beats(&mut event, framing, "syslog")
         .expect("unwraps");
@@ -641,7 +648,7 @@ fn cisco_ios_emits_under_either_envelope() {
     }
 }
 
-/// Every syslog-origin source must survive the syslog envelope without
+/// Every source must survive the syslog envelope without
 /// panicking, whatever the body. A transform may legitimately drop or error;
 /// only a panic is a failure.
 #[test]
@@ -655,12 +662,7 @@ fn no_syslog_source_panics_on_the_syslog_envelope() {
         "%ASA-6-302013: Built connection",
     ];
 
-    for source in registry::sources_accepting(Envelope::Receiver) {
-        assert!(
-            registry::intake(source).is_some_and(|i| i.accepts(Envelope::Receiver)),
-            "{source} is listed as syslog but classified otherwise"
-        );
-
+    for source in registry::sources() {
         for body in bodies {
             let _ = run(source, Envelope::Receiver, receiver_syslog(body));
             // With _raw as well, which takes the other branch.
@@ -668,17 +670,6 @@ fn no_syslog_source_panics_on_the_syslog_envelope() {
             let _ = run(source, Envelope::Receiver, receiver_with_raw(&line));
         }
     }
-}
-
-/// An API source under the syslog envelope is rejected by config validation,
-/// but the envelope itself must still not panic if it is ever reached.
-#[test]
-fn the_envelope_is_safe_even_on_a_source_config_would_reject() {
-    let _ = run(
-        "filebeat.okta.default",
-        Envelope::Receiver,
-        receiver_syslog("{\"eventType\":\"user.session.start\"}"),
-    );
 }
 
 /// Every receiver transport that can carry a device line must deliver the same
@@ -837,7 +828,7 @@ fn a_fetcher_delivery_keeps_the_receive_time_it_was_given() {
     let delivery = Delivery {
         envelope: Envelope::Fetcher,
         variant: std::borrow::Cow::Borrowed("okta.system_log"),
-        framing: None,
+        framing: registry::Framing::Body,
         dataset: registry::dataset("filebeat.okta.default").expect("registered"),
     };
     let event = dfe_runtime::Event::new(json!({
@@ -872,9 +863,8 @@ fn a_fetcher_delivery_keeps_the_receive_time_it_was_given() {
 /// The okta record from `tests/envelopes/fetcher/okta_system_log.json`, which
 /// was read off dfe-fetcher's own `enrich_record`.
 ///
-/// Beats hands the same provider payload over as a STRING in `message`; the
-/// fetcher leaves it at the top level and appends its three delivery keys. The
-/// bytes either way are these.
+/// Beats hands the same provider payload over as a STRING in `message`, and the
+/// fetcher leaves it at the top level with its stamps beside it.
 const OKTA_RECORD: &str = r#"{"uuid":"9d5c5a1b-0d3e-4a2f-8a11-2f0c1e6b7d90",
 "published":"2026-02-19T00:00:00.000Z","eventType":"user.session.start",
 "outcome":{"result":"SUCCESS"},
@@ -929,8 +919,8 @@ fn okta_produces_the_same_output_from_beats_or_the_fetcher() {
     )
     .expect("beats path emitted");
 
-    // What the fetcher delivers: the provider's own JSON at the top level, plus
-    // the three keys `enrich_record` appends.
+    // What the fetcher delivers: the provider's own JSON at the top level, and
+    // its stamps.
     let mut delivered = record.as_object().expect("an object").clone();
     delivered.insert("_source_fetcher".into(), json!("okta.system_log"));
     delivered.insert("_timestamp_fetcher".into(), json!(1_771_459_200_000_u64));
@@ -1113,7 +1103,7 @@ const GRAPH_PROVISIONING: &str = r#"{
 }"#;
 
 /// What dfe-fetcher delivers for an Entra Graph audit unit: the Graph record at
-/// the top level, with the three keys `enrich_record` appends.
+/// the top level, with the fetcher's stamps.
 fn fetched_graph_record(record: &str, unit: &str) -> Value {
     let mut delivered = serde_json::from_str::<Value>(record)
         .expect("the record parses")
@@ -1250,7 +1240,7 @@ fn the_graph_envelope_tolerates_sparse_and_already_wrapped_records() {
 }
 
 /// The row dfe-fetcher's `cloudtrail_event` builder emits for a `LookupEvents`
-/// record: the bare `CloudTrail` event with the three delivery keys appended,
+/// record: the bare `CloudTrail` event with the fetcher's stamps appended,
 /// recorded in `tests/envelopes/fetcher/aws_cloudtrail.json`.
 ///
 /// The `aws.cloudtrail` pipeline reads the event from `message`, so the same
@@ -1263,12 +1253,8 @@ fn cloudtrail_fills_its_columns_from_the_fetcher_row() {
     let delivered = fixture["event"].clone();
 
     let mut bare = delivered.as_object().expect("an object").clone();
-    for key in [
-        "_timestamp_fetcher",
-        "_timestamp_received",
-        "_source_fetcher",
-    ] {
-        bare.remove(key);
+    for key in FETCHER_KEPT_KEYS.iter().chain(&FETCHER_DROPPED_KEYS) {
+        bare.remove(*key);
     }
     let via_beats = run(
         "filebeat.aws_cloudtrail.default",
@@ -1385,28 +1371,23 @@ fn cisco_ios_produces_the_same_output_from_beats_or_the_agent() {
 /// The delivery keys are the fetcher's own bookkeeping and must not reach the
 /// payload the transform parses, under any spelling.
 ///
-/// `_source_fetcher` is the exception on the EVENT: dfe-engine compiles a
-/// fetched source's routing rule against that field, so it has to come out the
-/// far side the way `_source` does on the receiver path.
-///
-/// The keys are inserted with the types the fetcher writes rather than looped
-/// out of `FETCHER_KEYS`, because `_timestamp_received` is read before it is
-/// stripped. The completeness check below is what stops the list drifting: a
-/// fourth key this test never delivers would otherwise "pass" by never being
-/// there in the first place.
+/// The stamps the loader and the engine route on come out on the EVENT, and the
+/// two times don't.
 #[test]
-fn the_fetchers_own_keys_never_reach_the_output() {
+fn the_fetchers_own_keys_never_reach_the_payload() {
     let record: Value = serde_json::from_str(OKTA_RECORD).expect("the record parses");
     let mut delivered = record.as_object().expect("an object").clone();
-    delivered.insert("_source_fetcher".into(), json!("okta.system_log"));
-    delivered.insert("_timestamp_fetcher".into(), json!(1_771_459_200_000_u64));
-    delivered.insert("_timestamp_received".into(), json!(1_771_459_200_000_u64));
-
-    for key in dfe_transform_elastic::envelope::FETCHER_KEYS {
-        assert!(
-            delivered.contains_key(*key),
-            "`{key}` is a fetcher key this test never delivers, so it proves nothing about it"
-        );
+    let kept = [
+        ("_source", "okta"),
+        ("_source_fetcher", "okta.system_log"),
+        ("_org_id", "acme"),
+    ];
+    assert_eq!(kept.map(|(key, _)| key), FETCHER_KEPT_KEYS);
+    for (key, value) in kept {
+        delivered.insert(key.into(), json!(value));
+    }
+    for key in FETCHER_DROPPED_KEYS {
+        delivered.insert(key.into(), json!(1_771_459_200_000_u64));
     }
 
     let delivered_copy = delivered.clone();
@@ -1421,26 +1402,16 @@ fn the_fetchers_own_keys_never_reach_the_output() {
     // unwrapped, and none of the delivery keys may be in it.
     let mut unwrapped = dfe_runtime::Event::new(Value::Object(delivered_copy));
     Envelope::Fetcher
-        .unwrap_into_beats(&mut unwrapped, None, "okta.system_log")
+        .unwrap_into_beats(&mut unwrapped, registry::Framing::Body, "okta.system_log")
         .expect("unwraps");
     let payload = unwrapped.get_str("message").expect("message is set");
-    for key in dfe_transform_elastic::envelope::FETCHER_KEYS {
-        assert!(
-            !payload.contains(&format!("\"{key}\"")),
-            "`{key}` reached the payload"
-        );
-    }
-
     let rendered = serde_json::to_string(&out).expect("serialises");
-    for key in ["_timestamp_fetcher", "_timestamp_received"] {
-        assert!(
-            !rendered.contains(&format!("\"{key}\"")),
-            "`{key}` reached the output"
-        );
+    for key in FETCHER_DROPPED_KEYS {
+        assert!(!rendered.contains(key), "`{key}` reached the output");
+        assert!(!payload.contains(key), "`{key}` reached the payload");
     }
-    assert_eq!(
-        out.get("_source_fetcher").and_then(Value::as_str),
-        Some("okta.system_log"),
-        "the routing field the loader matches on was stripped"
-    );
+    for (key, value) in kept {
+        assert!(!payload.contains(key), "`{key}` reached the payload");
+        assert_eq!(out.get(key).and_then(Value::as_str), Some(value), "{key}");
+    }
 }

@@ -148,11 +148,7 @@ fn lift_digests(event: &mut Event, params: &Value, source: &str, member: &str, t
         };
         let value = digest.get("value").cloned().unwrap_or(Value::Null);
         match collected.iter_mut().find(|(held, _)| held == name) {
-            Some((_, values)) => {
-                if !values.contains(&value) {
-                    values.push(value);
-                }
-            }
+            Some((_, values)) => values.push(value),
             None => collected.push((name.to_owned(), vec![value])),
         }
     }

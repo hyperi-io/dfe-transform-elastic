@@ -45,29 +45,11 @@ impl ApplyFlatEnv for Config {
     }
 }
 
-/// Parse a transport name, keeping `current` on anything unrecognised so a typo
-/// cannot silently move a deployment off its transport.
-///
-/// Both spellings are accepted because issue #19 names them `kafka`/`grpc`
-/// while this config and dfe-infra name them `bus`/`direct`.
-fn parse_transport(value: &str, current: super::Transport) -> super::Transport {
-    match value.trim().to_ascii_lowercase().as_str() {
-        "bus" | "kafka" => super::Transport::Bus,
-        "direct" | "grpc" => super::Transport::Direct,
-        other => {
-            tracing::warn!(
-                value = other,
-                "ignoring an unknown transport, keeping the configured one"
-            );
-            current
-        }
-    }
-}
-
-/// Parse an enum setting by its config-file name, keeping `current` on anything
-/// unrecognised so a typo cannot silently change what the service does.
+/// Parse an enum setting by its config-file name in any case, keeping `current` on
+/// anything unrecognised so a typo cannot silently change what the service does.
 fn parse_setting<T: serde::de::DeserializeOwned>(raw: &str, what: &str, current: T) -> T {
-    scalo::yaml::from_str(raw, what, scalo::yaml::Profile::Config).unwrap_or_else(|e| {
+    let name = raw.trim().to_ascii_lowercase();
+    scalo::yaml::from_str(&name, what, scalo::yaml::Profile::Config).unwrap_or_else(|e| {
         tracing::warn!(value = %raw, error = %e, "ignoring an unknown {what}, keeping the configured one");
         current
     })
@@ -97,7 +79,7 @@ impl ApplyFlatEnv for SourceConfig {
         }
         self.detect.apply_flat_env(&format!("{prefix}_DETECT"));
         if let Some(raw) = flat_env_string(prefix, "TRANSPORT") {
-            self.transport = parse_transport(&raw, self.transport);
+            self.transport = parse_setting(&raw, "transport", self.transport);
         }
         if let Some(listen) = flat_env_string(prefix, "LISTEN") {
             self.listen = listen;
@@ -106,17 +88,8 @@ impl ApplyFlatEnv for SourceConfig {
         if let Some(allow) = flat_env_bool(prefix, "ALLOW_INSECURE_TRANSPORT") {
             self.allow_insecure_transport = allow;
         }
-        // An unknown name keeps the configured envelope rather than failing the
-        // load, because detection is the default and still works.
         if let Some(raw) = flat_env_string(prefix, "ENVELOPE") {
-            match scalo::yaml::from_str(&raw, "envelope", scalo::yaml::Profile::Config) {
-                Ok(envelope) => self.envelope = envelope,
-                Err(e) => tracing::warn!(
-                    value = %raw,
-                    error = %e,
-                    "ignoring an envelope name this service does not know"
-                ),
-            }
+            self.envelope = parse_setting(&raw, "envelope", self.envelope);
         }
         if let Some(topics) = flat_env_list(prefix, "TOPICS") {
             self.topics = topics;
@@ -145,7 +118,7 @@ impl ApplyFlatEnv for SinkConfig {
             self.topic = topic;
         }
         if let Some(raw) = flat_env_string(prefix, "TRANSPORT") {
-            self.transport = parse_transport(&raw, self.transport);
+            self.transport = parse_setting(&raw, "transport", self.transport);
         }
         if let Some(endpoint) = flat_env_string(prefix, "ENDPOINT") {
             self.endpoint = endpoint;
@@ -194,9 +167,11 @@ mod tests {
     #[test]
     fn the_dlq_keeps_the_shared_topic_unless_told_otherwise() {
         let topic_of = |body: &str| {
-            let dlq = load_file(&format!("{FILE_BASE}{body}"))
-                .expect("the file loads")
-                .dlq;
+            let dlq = temp_env::with_var_unset("DFE_TRANSFORM_ELASTIC_DLQ_TOPIC", || {
+                load_file(&format!("{FILE_BASE}{body}"))
+                    .expect("the file loads")
+                    .dlq
+            });
             (dlq.kafka.common_topic, dlq.kafka.routing)
         };
         let shared = (
@@ -337,6 +312,23 @@ mod tests {
         );
     }
 
+    /// An env value takes the config file's names and aliases in any case, and a
+    /// name it does not know changes nothing.
+    #[test]
+    fn an_enum_setting_reads_any_case_and_keeps_the_current_on_a_typo() {
+        use crate::config::Transport::{Bus, Direct};
+        for (raw, current, wanted) in [
+            ("bus", Direct, Bus),
+            ("Kafka", Direct, Bus),
+            ("direct", Bus, Direct),
+            (" GRPC ", Bus, Direct),
+            ("tcp", Direct, Direct),
+            ("bus: x", Direct, Direct),
+        ] {
+            assert_eq!(parse_setting(raw, "transport", current), wanted, "{raw:?}");
+        }
+    }
+
     /// A scalo section in a `--config` file loads and leaves what the file
     /// configures alone.
     #[test]
@@ -351,12 +343,23 @@ mod tests {
     }
 
     /// `geoip` is a [`Config`] field, so a file sets it and the service hands it
-    /// to scalo itself.
+    /// to scalo itself. An empty section is all defaults, and a misspelt key in it
+    /// is reported.
     #[test]
     fn geoip_still_loads_from_a_config_file() {
-        let loaded = load_file(&format!("{FILE_BASE}geoip:\n  enabled: false\n"))
-            .expect("geoip is declared on Config, so a file may set it");
-        assert!(!loaded.geoip.enabled);
+        let geoip = |section: &str| {
+            load_file(&format!("{FILE_BASE}geoip:{section}\n"))
+                .expect("geoip is declared on Config, so a file may set it")
+                .geoip
+        };
+        assert!(!geoip("\n  enabled: false").enabled);
+        assert_eq!(geoip(""), crate::config::default_geoip());
+
+        let misspelt = "geoip:\n  auto_download:\n    data_dri: /x\n";
+        assert_eq!(
+            unread_in(&format!("{FILE_BASE}{misspelt}")),
+            ["geoip.auto_download.data_dri"]
+        );
     }
 
     /// dfe-engine renders a side's transport by its mechanism, so a config file

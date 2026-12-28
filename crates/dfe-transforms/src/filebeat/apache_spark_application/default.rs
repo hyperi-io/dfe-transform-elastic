@@ -54,11 +54,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("jolokia").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "jolokia".into(),
-                    });
-                }
+                event.remove("jolokia");
                 Ok(())
             })();
 

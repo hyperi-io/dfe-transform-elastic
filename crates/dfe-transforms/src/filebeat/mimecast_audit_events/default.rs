@@ -223,7 +223,7 @@ impl Transform for Default {
                 if event.has_value("mimecast.rest_of_event_info") {
                     if let Some(kv_str) = event.get_string("mimecast.rest_of_event_info") {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(", ") {
+                        for pair in bounded_list(kv_str.split(", "))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -461,15 +461,9 @@ impl Transform for Default {
 
             let _cond = { event.has_value("user.email") };
             if _cond {
-                if let Some(s) = event.get_string("user.email") {
-                    let mut parts: Vec<Value> = s.split("@").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("user.parts", Value::Array(parts))?;
-                }
+                split_field(event, "user.email", "user.parts", false, |s| {
+                    bounded_list(s.split("@").map(String::from))
+                })?;
             }
 
             let _cond = {
@@ -505,19 +499,9 @@ impl Transform for Default {
                     && event.get_str("event.action") == Some("threat-intel-feed-download")
             };
             if _cond {
-                if let Some(s) = event.get_string("file.name") {
-                    let mut parts: Vec<Value> = cached_regex!("\\.")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("file.parts", Value::Array(parts))?;
-                }
+                split_field(event, "file.name", "file.parts", false, |s| {
+                    cached_regex!("\\.").split(s)
+                })?;
             }
 
             let _cond = {

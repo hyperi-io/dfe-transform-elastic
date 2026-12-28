@@ -14,12 +14,12 @@
 //! 1. Nothing panics, whatever the bytes.
 //! 2. Valid non-ASCII text survives a round trip byte-for-byte.
 //! 3. Invalid UTF-8 costs a replacement character, never a record.
-//! 4. One bad line costs that line, never the rest of the payload.
 
 // A test asserts by panicking; the workspace lints ban that in library code.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use dfe_transform_elastic::pipeline::{parse_batch, serialise_batch, transform_batch};
+use dfe_runtime::Event;
+use dfe_transform_elastic::pipeline::{Read, read_record, serialise_events, transform_batch};
 use dfe_transform_elastic::registry;
 
 /// Scripts, combining marks, emoji, RTL, and the codepoints that break naive
@@ -47,31 +47,41 @@ const SAMPLES: &[(&str, &str)] = &[
     ("nbsp", "a\u{00A0}b"),
 ];
 
-fn ndjson(field: &str, value: &str) -> Vec<u8> {
-    let line = serde_json::json!({ field: value });
-    let mut out = serde_json::to_vec(&line).expect("sample serialises");
-    out.push(b'\n');
-    out
+/// The event a record holds, and whether bytes in it were replaced.
+fn read(payload: &[u8]) -> (Event, bool) {
+    let Read { event, lossy } = read_record(payload).expect("a record");
+    (event.expect("valid JSON must parse"), lossy)
+}
+
+/// `{field: value}` out of a record, and back through the serialiser.
+fn round_trip(label: &str, field: &str, value: &str) -> Event {
+    let payload = serde_json::json!({ field: value }).to_string();
+    let (event, lossy) = read(payload.as_bytes());
+    assert!(!lossy, "{label}: valid UTF-8 must not decode lossily");
+    let (payloads, _) = serialise_events(&[event], usize::MAX);
+    assert_eq!(payloads.len(), 1, "{label}: serialise dropped it");
+    read(&payloads[0]).0
+}
+
+/// Transform `document` and say the one event was counted and what came of it
+/// serialises.
+fn sweep(source: &str, label: &str, document: &serde_json::Value) {
+    let transform = registry::lookup(source).expect("registered source resolves");
+    let (event, _) = read(document.to_string().as_bytes());
+    let (out, outcome) = transform_batch(transform, vec![event]);
+    assert_eq!(outcome.total(), 1, "{source} / {label}: event vanished");
+    let (_, serialised) = serialise_events(&out, usize::MAX);
+    assert_eq!(
+        serialised.failed, 0,
+        "{source} / {label}: output does not serialise"
+    );
 }
 
 #[test]
 fn every_sample_survives_a_round_trip_unchanged() {
     for (label, sample) in SAMPLES {
-        let payload = ndjson("message", sample);
-
-        let (events, outcome) = parse_batch(&payload);
-        assert_eq!(events.len(), 1, "{label}: expected one event");
-        assert!(
-            !outcome.lossy,
-            "{label}: valid UTF-8 must not decode lossily"
-        );
-        assert_eq!(outcome.bad_lines, 0, "{label}: valid JSON must parse");
-
-        let (round_tripped, serialised) = serialise_batch(&events);
-        assert_eq!(serialised.serialised, 1, "{label}: serialise dropped it");
-        let (reparsed, _) = parse_batch(&round_tripped);
-
-        let value = reparsed[0]
+        let back = round_trip(label, "message", sample);
+        let value = back
             .get_str("message")
             .unwrap_or_else(|| panic!("{label}: message field missing after round trip"));
         assert_eq!(value, *sample, "{label}: text changed in transit");
@@ -87,12 +97,8 @@ fn non_ascii_field_names_survive_a_round_trip() {
         // one would legitimately nest. None of these do.
         assert!(!sample.contains('.'), "{label}: sample would nest");
 
-        let payload = ndjson(sample, "value");
-        let (events, _) = parse_batch(&payload);
-        let (reparsed, _) = parse_batch(&serialise_batch(&events).0);
-
         assert_eq!(
-            reparsed[0].get_str(sample),
+            round_trip(label, sample, "value").get_str(sample),
             Some("value"),
             "{label}: field name changed in transit"
         );
@@ -106,16 +112,12 @@ fn invalid_utf8_costs_a_replacement_not_the_record() {
     // {"message":"caf<0xE9>"} -- latin-1 e-acute, invalid as UTF-8.
     let mut payload = b"{\"message\":\"caf".to_vec();
     payload.push(0xE9);
-    payload.extend_from_slice(b"\"}\n");
+    payload.extend_from_slice(b"\"}");
 
-    let (events, outcome) = parse_batch(&payload);
-    assert_eq!(events.len(), 1, "the record must survive one bad byte");
-    assert!(
-        outcome.lossy,
-        "the substitution must be visible in the count"
-    );
+    let (event, lossy) = read(&payload);
+    assert!(lossy, "the substitution must be visible in the count");
 
-    let message = events[0].get_str("message").expect("message survives");
+    let message = event.get_str("message").expect("message survives");
     assert!(
         message.starts_with("caf"),
         "the decodable prefix must survive: {message:?}"
@@ -131,56 +133,9 @@ fn invalid_utf8_costs_a_replacement_not_the_record() {
 #[test]
 fn truncated_multibyte_sequence_does_not_fail_the_payload() {
     let mut payload = b"{\"message\":\"\xe6\x97\xa5\xe6\x9c".to_vec();
-    payload.extend_from_slice(b"\"}\n");
+    payload.extend_from_slice(b"\"}");
 
-    let (events, outcome) = parse_batch(&payload);
-    assert_eq!(
-        events.len(),
-        1,
-        "a truncated codepoint must not cost the record"
-    );
-    assert!(outcome.lossy);
-}
-
-/// One malformed line must cost that line only. Failing the payload discards
-/// every event already parsed from it -- up to a full batch.
-#[test]
-fn one_bad_line_does_not_discard_the_rest_of_the_payload() {
-    let payload = concat!(
-        "{\"message\":\"日本語\"}\n",
-        "{not json at all}\n",
-        "{\"message\":\"Ärger\"}\n",
-    )
-    .as_bytes();
-
-    let (events, outcome) = parse_batch(payload);
-    assert_eq!(events.len(), 2, "both good lines must survive");
-    assert_eq!(outcome.parsed, 2);
-    assert_eq!(outcome.bad_lines, 1);
-    assert_eq!(events[0].get_str("message"), Some("日本語"));
-    assert_eq!(events[1].get_str("message"), Some("Ärger"));
-}
-
-/// An all-bad payload is still not an error -- it yields nothing, and the
-/// caller counts it.
-#[test]
-fn a_payload_of_only_bad_lines_yields_no_events() {
-    let (events, outcome) = parse_batch(b"{bad}\n{also bad}\n");
-    assert!(events.is_empty());
-    assert_eq!(outcome.bad_lines, 2);
-    assert_eq!(outcome.parsed, 0);
-}
-
-/// A line-splitter that assumed one byte per character would cut inside a
-/// codepoint here: every sample is padded past any plausible fixed width.
-#[test]
-fn long_multibyte_lines_split_on_newlines_only() {
-    let long: String = "日本語".repeat(500);
-    let payload = ndjson("message", &long);
-
-    let (events, _) = parse_batch(&payload);
-    assert_eq!(events.len(), 1);
-    assert_eq!(events[0].get_str("message"), Some(long.as_str()));
+    assert!(read(&payload).1, "read, with the codepoint replaced");
 }
 
 /// Every registered transform, fed non-ASCII text in the fields it is most
@@ -197,8 +152,6 @@ fn no_transform_panics_on_non_ascii_input() {
 
 fn non_ascii_input_sweep() {
     for source in registry::sources() {
-        let transform = registry::lookup(source).expect("registered source resolves");
-
         for (label, sample) in SAMPLES {
             // Fields chosen because the transforms split, slice or case-fold
             // them: message text, a domain-prefixed user, an email-shaped
@@ -215,25 +168,7 @@ fn non_ascii_input_sweep() {
                 "tags": [sample, sample],
             });
 
-            let payload = format!("{event}\n");
-            let (events, _) = parse_batch(payload.as_bytes());
-            assert_eq!(events.len(), 1, "{source} / {label}: fixture did not parse");
-
-            // The assertion is that this returns at all.
-            let (out, outcome) = transform_batch(transform, events);
-            assert_eq!(
-                outcome.total(),
-                1,
-                "{source} / {label}: event vanished without being counted"
-            );
-
-            // Whatever came out must still serialise -- a transform that
-            // produced a broken string would be counted as failed here.
-            let (_, serialised) = serialise_batch(&out);
-            assert_eq!(
-                serialised.failed, 0,
-                "{source} / {label}: output does not serialise"
-            );
+            sweep(source, label, &event);
         }
     }
 }
@@ -261,18 +196,8 @@ fn degenerate_document_sweep() {
     ];
 
     for source in registry::sources() {
-        let transform = registry::lookup(source).expect("registered source resolves");
-
         for (label, document) in &documents {
-            let payload = format!("{document}\n");
-            let (events, _) = parse_batch(payload.as_bytes());
-            let (out, outcome) = transform_batch(transform, events);
-            assert_eq!(outcome.total(), 1, "{source} / {label}: event vanished");
-            let (_, serialised) = serialise_batch(&out);
-            assert_eq!(
-                serialised.failed, 0,
-                "{source} / {label}: output does not serialise"
-            );
+            sweep(source, label, document);
         }
     }
 }
@@ -301,8 +226,6 @@ fn degenerate_input_sweep() {
     ];
 
     for source in registry::sources() {
-        let transform = registry::lookup(source).expect("registered source resolves");
-
         for (label, sample) in degenerate {
             let event = serde_json::json!({
                 "message": sample,
@@ -313,30 +236,7 @@ fn degenerate_input_sweep() {
                 "process": { "command_line": sample },
             });
 
-            let payload = format!("{event}\n");
-            let (events, _) = parse_batch(payload.as_bytes());
-            let (out, outcome) = transform_batch(transform, events);
-            assert_eq!(outcome.total(), 1, "{source} / {label}: event vanished");
-            let (_, serialised) = serialise_batch(&out);
-            assert_eq!(
-                serialised.failed, 0,
-                "{source} / {label}: output does not serialise"
-            );
+            sweep(source, label, &event);
         }
     }
-}
-
-/// Escaped control characters and quotes inside a non-ASCII string must not
-/// confuse the NDJSON line split -- a literal newline never appears inside a
-/// JSON string, only its `\n` escape.
-#[test]
-fn escaped_newlines_inside_a_string_do_not_split_the_line() {
-    let payload = "{\"message\":\"日本語\\nsecond half \\\"quoted\\\"\"}\n".as_bytes();
-
-    let (events, _) = parse_batch(payload);
-    assert_eq!(events.len(), 1, "the escape must not end the line");
-    assert_eq!(
-        events[0].get_str("message"),
-        Some("日本語\nsecond half \"quoted\"")
-    );
 }

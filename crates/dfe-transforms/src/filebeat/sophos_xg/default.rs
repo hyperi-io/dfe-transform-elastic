@@ -124,10 +124,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if event.has_value("message") {
         if let Some(kv_str) = event.get_string("message") {
             let mut kv_gap = false;
-            for pair in cached_regex!(" (?=[a-zA-Z0-9_]+=)")
-                .split(&kv_str)
-                .into_iter()
-            {
+            for pair in cached_regex!(" (?=[a-zA-Z0-9_]+=)").split(&kv_str)? {
                 if pair.is_empty() {
                     kv_gap = true;
                     continue;
@@ -1571,15 +1568,15 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Ok(ua) = parse_user_agent(&ua_str) {
                     event.remove("user_agent");
                     event.set("user_agent.original", json!(ua_str))?;
-                    if let Some(name) = ua.name {
+                    if let Some(name) = &ua.name {
                         event.set("user_agent.name", json!(name))?;
                     }
-                    if let Some(version) = ua.version {
+                    if let Some(version) = &ua.version {
                         event.set("user_agent.version", json!(version))?;
                     }
-                    if let Some(os_name) = ua.os_name {
+                    if let Some(os_name) = &ua.os_name {
                         event.set("user_agent.os.name", json!(os_name))?;
-                        if let Some(os_version) = ua.os_version {
+                        if let Some(os_version) = &ua.os_version {
                             event.set("user_agent.os.version", json!(os_version))?;
                             event.set(
                                 "user_agent.os.full",
@@ -1587,7 +1584,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             )?;
                         }
                     }
-                    if let Some(device) = ua.device {
+                    if let Some(device) = &ua.device {
                         event.set("user_agent.device.name", json!(device))?;
                     }
                 }
@@ -2436,11 +2433,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_idle_cpu_db95818d",
             )?;
-            if event.remove("sophos.xg.idle_cpu").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.idle_cpu".into(),
-                });
-            }
+            event.remove("sophos.xg.idle_cpu");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2485,11 +2478,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_system_cpu_ec01adad",
             )?;
-            if event.remove("sophos.xg.system_cpu").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.system_cpu".into(),
-                });
-            }
+            event.remove("sophos.xg.system_cpu");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2534,11 +2523,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_user_cpu_c2564909",
             )?;
-            if event.remove("sophos.xg.user_cpu").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.user_cpu".into(),
-                });
-            }
+            event.remove("sophos.xg.user_cpu");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2567,11 +2552,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_used_8dbe6b69",
             )?;
-            if event.remove("sophos.xg.used").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.used".into(),
-                });
-            }
+            event.remove("sophos.xg.used");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2600,11 +2581,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_total_memory_e8eb0879",
             )?;
-            if event.remove("sophos.xg.total_memory").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.total_memory".into(),
-                });
-            }
+            event.remove("sophos.xg.total_memory");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2633,11 +2610,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_free_6cba3b75",
             )?;
-            if event.remove("sophos.xg.free").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.free".into(),
-                });
-            }
+            event.remove("sophos.xg.free");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2679,11 +2652,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_configuration_e9a7a27f",
             )?;
-            if event.remove("sophos.xg.configuration").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.configuration".into(),
-                });
-            }
+            event.remove("sophos.xg.configuration");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2725,11 +2694,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_reports_1dfbe06d",
             )?;
-            if event.remove("sophos.xg.reports").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.reports".into(),
-                });
-            }
+            event.remove("sophos.xg.reports");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2771,11 +2736,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_temp_9bb56e85",
             )?;
-            if event.remove("sophos.xg.temp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.temp".into(),
-                });
-            }
+            event.remove("sophos.xg.temp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2817,11 +2778,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_signature_f1ca0097",
             )?;
-            if event.remove("sophos.xg.signature").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.signature".into(),
-                });
-            }
+            event.remove("sophos.xg.signature");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2850,11 +2807,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_users_389670cf",
             )?;
-            if event.remove("sophos.xg.users").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.users".into(),
-                });
-            }
+            event.remove("sophos.xg.users");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2883,11 +2836,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_transmittedkbits_01bd9d3d",
             )?;
-            if event.remove("sophos.xg.transmittedkbits").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.transmittedkbits".into(),
-                });
-            }
+            event.remove("sophos.xg.transmittedkbits");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2916,11 +2865,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_receivedkbits_0f95c677",
             )?;
-            if event.remove("sophos.xg.receivedkbits").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.receivedkbits".into(),
-                });
-            }
+            event.remove("sophos.xg.receivedkbits");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2949,11 +2894,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_collisions_68b4412d",
             )?;
-            if event.remove("sophos.xg.collisions").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.collisions".into(),
-                });
-            }
+            event.remove("sophos.xg.collisions");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2982,11 +2923,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_receiveddrops_50710095",
             )?;
-            if event.remove("sophos.xg.receiveddrops").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.receiveddrops".into(),
-                });
-            }
+            event.remove("sophos.xg.receiveddrops");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3015,11 +2952,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_transmitteddrops_c502223d",
             )?;
-            if event.remove("sophos.xg.transmitteddrops").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.transmitteddrops".into(),
-                });
-            }
+            event.remove("sophos.xg.transmitteddrops");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3034,19 +2967,16 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // Begin nested pipeline: "waf"
         event.set("event.kind", json!("event"))?;
-        let _cond = { event.get_str("sophos.xg.reason") == Some("-") };
+        let _cond = { !event.has_value("sophos.xg.reason") };
         if _cond {
             event.set("event.action", json!("allowed"))?;
         }
-        let _cond = { event.get_str("sophos.xg.reason") != Some("-") };
+        let _cond = { event.has_value("sophos.xg.reason") };
         if _cond {
             event.set("event.action", json!("denied"))?;
         }
+        event.set("event.outcome", json!("success"))?;
         let _cond = { event.has_value("sophos.xg.reason") };
-        if _cond {
-            event.set("event.outcome", json!("success"))?;
-        }
-        let _cond = { event.get_str("sophos.xg.reason") != Some("-") };
         if _cond {
             event.set("event.kind", json!("alert"))?;
         }
@@ -3056,19 +2986,19 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.append("event.category", json!("network"))?;
         }
         let _cond = {
-            event.get_str("sophos.xg.reason") != Some("Antivirus")
-                && event.get_str("sophos.xg.reason") != Some("-")
+            event.has_value("sophos.xg.reason")
+                && event.get_str("sophos.xg.reason") != Some("Antivirus")
         };
         if _cond {
             event.append("event.category", json!("intrusion_detection"))?;
             event.append("event.category", json!("network"))?;
         }
-        let _cond = { event.get_str("sophos.xg.reason") == Some("-") };
+        let _cond = { !event.has_value("sophos.xg.reason") };
         if _cond {
             event.append("event.type", json!("allowed"))?;
             event.append("event.type", json!("connection"))?;
         }
-        let _cond = { event.get_str("sophos.xg.reason") != Some("-") };
+        let _cond = { event.has_value("sophos.xg.reason") };
         if _cond {
             event.append("event.type", json!("denied"))?;
             event.append("event.type", json!("connection"))?;
@@ -3094,11 +3024,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_responsetime_04a3f9c7",
             )?;
-            if event.remove("sophos.xg.responsetime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.responsetime".into(),
-                });
-            }
+            event.remove("sophos.xg.responsetime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3204,7 +3130,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 message,
                             }
                         })?;
-                        event.set("destination.bytes", converted)?;
+                        event.set("http.response.status_code", converted)?;
                     }
                 }
                 Ok(())
@@ -3267,11 +3193,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sophos_xg_clients_conn_ssid_772f218b",
             )?;
-            if event.remove("sophos.xg.clients_conn_ssid").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.clients_conn_ssid".into(),
-                });
-            }
+            event.remove("sophos.xg.clients_conn_ssid");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3326,11 +3248,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sophos_xg_eventtime_to_sophos_xg_eventtime_7e1f1a67",
             )?;
-            if event.remove("sophos.xg.eventtime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.eventtime".into(),
-                });
-            }
+            event.remove("sophos.xg.eventtime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3373,11 +3291,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sophos_xg_eventtime_to_sophos_xg_eventtime_fd4e5f38",
             )?;
-            if event.remove("sophos.xg.eventtime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sophos.xg.eventtime".into(),
-                });
-            }
+            event.remove("sophos.xg.eventtime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3532,11 +3446,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { !event.has_value("destination.geo") && event.get_str("destination.nat.ip") != Some("") };
     if _cond {
@@ -3592,6 +3501,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { !event.has_value("destination.as") && event.get_str("destination.nat.ip") != Some("") };
     if _cond {

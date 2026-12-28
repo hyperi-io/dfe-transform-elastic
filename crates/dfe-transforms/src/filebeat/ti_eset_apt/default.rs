@@ -229,15 +229,9 @@ impl Transform for Default {
 
             let _cond = { event.has_value("eti.pattern") };
             if _cond {
-                if let Some(s) = event.get_string("eti.pattern") {
-                    let mut parts: Vec<Value> = s.split(" AND ").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("eti._patterns", Value::Array(parts))?;
-                }
+                split_field(event, "eti.pattern", "eti._patterns", false, |s| {
+                    bounded_list(s.split(" AND ").map(String::from))
+                })?;
             }
 
             let _cond = { event.get_str("threat.indicator.type") == Some("file") };
@@ -832,7 +826,7 @@ impl Transform for Default {
                             event.get_string("threat.indicator.x509.issuer.distinguished_name")
                         {
                             let mut kv_gap = false;
-                            for pair in cached_regex!("(?<!\\\\),").split(&kv_str).into_iter() {
+                            for pair in cached_regex!("(?<!\\\\),").split(&kv_str)? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;
@@ -956,7 +950,7 @@ impl Transform for Default {
                             event.get_string("threat.indicator.x509.subject.distinguished_name")
                         {
                             let mut kv_gap = false;
-                            for pair in cached_regex!("(?<!\\\\),").split(&kv_str).into_iter() {
+                            for pair in cached_regex!("(?<!\\\\),").split(&kv_str)? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;

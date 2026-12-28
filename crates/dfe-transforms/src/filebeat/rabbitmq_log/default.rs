@@ -87,11 +87,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp".into(),
-                });
-            }
+            event.remove("timestamp");
 
             Ok(TransformResult::Continue)
         })(event);

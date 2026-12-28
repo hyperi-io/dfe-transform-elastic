@@ -267,19 +267,13 @@ impl Transform for Default {
 
             let _cond = { event.has_value("email.attachments.file.name") };
             if _cond {
-                if let Some(s) = event.get_string("email.attachments.file.name") {
-                    let mut parts: Vec<Value> = cached_regex!("\\.")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("file.parts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "email.attachments.file.name",
+                    "file.parts",
+                    false,
+                    |s| cached_regex!("\\.").split(s),
+                )?;
             }
 
             let _cond = {

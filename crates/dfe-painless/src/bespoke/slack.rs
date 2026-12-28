@@ -3,7 +3,7 @@
 
 //! `slack`'s audit action time, where it is in microseconds.
 
-use chrono::{DateTime, SecondsFormat};
+use chrono::{DateTime, Datelike, SecondsFormat};
 use serde_json::Value;
 
 use dfe_core::Event;
@@ -13,10 +13,13 @@ use super::Entry;
 const ACTION_TIME: &str = "slack.audit.details.action_timestamp";
 
 /// `action-timestamp-microseconds`: the action's time as the event's.
+///
+/// One past the year 9999 isn't in microseconds, so the date step rejects it.
 fn action_time(event: &mut Event, _params: &Value) {
     if let Some(at) = event
         .get_i64(ACTION_TIME)
         .and_then(DateTime::from_timestamp_micros)
+        .filter(|at| at.year() <= 9999)
     {
         let _ = event.set(
             "@timestamp",

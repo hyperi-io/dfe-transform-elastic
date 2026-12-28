@@ -205,10 +205,9 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if event.has_value("email.to.address") {
-                    if let Some(s) = event.get_string("email.to.address") {
-                        let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                        event.set("email.to.address", Value::Array(parts))?;
-                    }
+                    split_field(event, "email.to.address", "email.to.address", true, |s| {
+                        bounded_list(s.split(";").map(String::from))
+                    })?;
                 }
                 Ok(())
             })();

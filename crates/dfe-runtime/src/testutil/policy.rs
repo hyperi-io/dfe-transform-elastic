@@ -50,14 +50,16 @@ struct Rule {
     /// show up as a difference at all.
     #[serde(default)]
     sources: Vec<String>,
-    /// How Elastic's value starts where the rule holds, or how one member of its
-    /// list does. Empty where Elastic wrote none. A document without the field is
-    /// still wrong.
+    /// How Elastic's value starts where the rule holds, as JSON where it isn't text.
+    /// Empty where Elastic wrote none.
+    ///
+    /// A start of `{0=` names one member of a list, written as a list in text.
     #[serde(default)]
     elastic_wrote: Option<String>,
-    /// What each member of our list has to match as JSON where Elastic wrote none.
+    /// A pattern our value has to match as JSON. Empty where we write none, which is
+    /// wrong for any rule that doesn't say so.
     #[serde(default)]
-    ours_each: Option<String>,
+    ours: Option<String>,
     /// Whether a comparison has met the rule.
     #[serde(skip)]
     used: AtomicBool,
@@ -76,33 +78,41 @@ impl Rule {
         in_scope && prefixes(&self.path, path)
     }
 
-    /// Whether Elastic's value is the one this rule names. In a list every other
-    /// member has to agree with ours.
+    /// Whether the rule holds for some values of its field and not for the rest.
+    fn is_on_values(&self) -> bool {
+        self.elastic_wrote.is_some() || self.ours.is_some()
+    }
+
+    /// Whether the two values are the ones this rule is on.
     fn names(&self, elastic: Option<&Value>, ours: Option<&Value>) -> bool {
+        self.is_on_values() && self.names_elastic(elastic, ours) && self.names_ours(ours)
+    }
+
+    /// In a list every member the rule doesn't name has to agree with ours.
+    fn names_elastic(&self, elastic: Option<&Value>, ours: Option<&Value>) -> bool {
         match (self.elastic_wrote.as_deref(), elastic) {
-            (Some(""), held) => held.is_none() && self.takes_ours(ours),
+            (None, _) => true,
+            (Some(""), held) => held.is_none(),
             (Some(start), Some(Value::String(held))) => {
                 !start.starts_with('{') && held.starts_with(start)
             }
-            (Some(start), Some(Value::Array(elastic))) => spells_out(start, elastic, ours),
-            _ => false,
+            (Some(start), Some(Value::Array(held))) if start.starts_with('{') => {
+                spells_out(start, held, ours)
+            }
+            (Some(start), Some(held)) => held.to_string().starts_with(start),
+            (Some(_), None) => false,
         }
     }
 
-    /// Whether each member of our list is one `ours_each` describes.
-    fn takes_ours(&self, ours: Option<&Value>) -> bool {
-        let Some(pattern) = &self.ours_each else {
-            return true;
-        };
-        let Ok(pattern) = Regex::new(pattern) else {
-            return false;
-        };
-        ours.and_then(Value::as_array).is_some_and(|members| {
-            !members.is_empty()
-                && members
-                    .iter()
-                    .all(|member| pattern.is_match(&member.to_string()))
-        })
+    fn names_ours(&self, ours: Option<&Value>) -> bool {
+        match (self.ours.as_deref(), ours) {
+            (None, held) => held.is_some(),
+            (Some(""), held) => held.is_none(),
+            (Some(pattern), Some(held)) => {
+                Regex::new(pattern).is_ok_and(|pattern| pattern.is_match(&held.to_string()))
+            }
+            (Some(_), None) => false,
+        }
     }
 }
 
@@ -169,7 +179,7 @@ impl Policy {
     pub fn skips(&self, source: Option<&str>, path: &str) -> bool {
         let mut skipped = false;
         for rule in &self.skip {
-            if rule.elastic_wrote.is_none() && rule.covers(source, path) {
+            if !rule.is_on_values() && rule.covers(source, path) {
                 rule.used.store(true, Ordering::Relaxed);
                 skipped = true;
             }
@@ -177,8 +187,8 @@ impl Policy {
         skipped
     }
 
-    /// Whether our value may differ from the one Elastic wrote, or `None` for a
-    /// field Elastic left out.
+    /// Whether our value may differ from the one Elastic wrote. `None` is a field left
+    /// out.
     #[must_use]
     pub fn excuses(
         &self,
@@ -198,14 +208,23 @@ impl Policy {
 
     /// The rules no comparison has met so far.
     ///
-    /// One on a path alone is met by the path. One on what Elastic wrote is met by a
-    /// difference it excuses.
+    /// One on a path alone is met by the path. One on values is met by a difference it
+    /// excuses.
     #[must_use]
     pub fn unused(&self) -> Vec<String> {
         self.skip
             .iter()
             .filter(|rule| !rule.used.load(Ordering::Relaxed))
-            .map(|rule| format!("{} {:?} {:?}", rule.path, rule.sources, rule.elastic_wrote))
+            .map(|rule| {
+                let Rule {
+                    path,
+                    sources,
+                    elastic_wrote,
+                    ours,
+                    ..
+                } = rule;
+                format!("{path} {sources:?} {elastic_wrote:?} {ours:?}")
+            })
             .collect()
     }
 
@@ -303,7 +322,7 @@ mod tests {
             path: "event.kind".to_string(),
             sources: vec!["cisco_nexus".to_string()],
             elastic_wrote: None,
-            ours_each: None,
+            ours: None,
             used: AtomicBool::new(false),
         };
         assert!(scoped.covers(Some("cisco_nexus"), "event.kind"));
@@ -318,7 +337,7 @@ mod tests {
             path: "event.ingested".to_string(),
             sources: Vec::new(),
             elastic_wrote: None,
-            ours_each: None,
+            ours: None,
             used: AtomicBool::new(false),
         };
         assert!(global.covers(Some("anything"), "event.ingested"));
@@ -368,6 +387,35 @@ mod tests {
             !excuses("email.attachments.file", &json!([readme])),
             "a path inside the field"
         );
+    }
+
+    #[test]
+    fn a_rule_on_values_holds_for_the_pair_it_names() {
+        let rule = |elastic: Option<&str>, ours: Option<&str>| Rule {
+            path: "a.b".to_owned(),
+            sources: Vec::new(),
+            elastic_wrote: elastic.map(str::to_owned),
+            ours: ours.map(str::to_owned),
+            used: AtomicBool::new(false),
+        };
+        let (denied, allowed) = (json!(["denied"]), json!(["allowed"]));
+        let cases = [
+            (Some(r#"["denied""#), Some("allowed"), true, false),
+            (Some(r#"["denied""#), Some(""), false, true),
+            (Some(r#"["denied""#), None, true, false),
+            (Some(r#"["alert""#), None, false, false),
+            (Some(""), None, false, false),
+            (None, Some("^.\"allowed"), true, false),
+            (None, Some(""), false, true),
+            (None, Some("denied"), false, false),
+            (None, None, false, false),
+        ];
+        for (elastic, ours, for_a_value, for_none) in cases {
+            let rule = rule(elastic, ours);
+            let named = [Some(&allowed), None].map(|held| rule.names(Some(&denied), held));
+            assert_eq!(named, [for_a_value, for_none], "{elastic:?} {ours:?}");
+        }
+        assert!(rule(Some("40"), None).names(Some(&json!(401)), Some(&json!(5669))));
     }
 
     #[test]

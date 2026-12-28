@@ -478,105 +478,57 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.cvss_score") {
-                            if let Some(val) = event.get("_ingest._value.cvss_score") {
-                                let converted = convert_value(val, "float").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.cvss_score".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.cvss_score", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_cvss_score_to_float")?;
-                        if event.remove("_ingest._value.cvss_score").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.cvss_score".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
+        foreach_array(
+            event,
+            "microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list",
+            |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.cvss_score") {
+                        if let Some(val) = event.get("_ingest._value.cvss_score") {
+                            let converted = convert_value(val, "float").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cvss_score".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cvss_score", converted)?;
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_cvss_score_to_float")?;
+                    event.remove("_ingest._value.cvss_score");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     // on_failure: 2 handler(s)
@@ -712,106 +664,57 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.has_public_exploit") {
-                            if let Some(val) = event.get("_ingest._value.has_public_exploit") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.has_public_exploit".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.has_public_exploit", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_has_public_exploit_to_boolean")?;
-                        if event.remove("_ingest._value.has_public_exploit").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.has_public_exploit".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
+        foreach_array(
+            event,
+            "microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list",
+            |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.has_public_exploit") {
+                        if let Some(val) = event.get("_ingest._value.has_public_exploit") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.has_public_exploit".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.has_public_exploit", converted)?;
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_has_public_exploit_to_boolean")?;
+                    event.remove("_ingest._value.has_public_exploit");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     // on_failure: 2 handler(s)
@@ -862,106 +765,57 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.is_exploit_in_kit") {
-                            if let Some(val) = event.get("_ingest._value.is_exploit_in_kit") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.is_exploit_in_kit".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.is_exploit_in_kit", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_is_exploit_in_kit_to_boolean")?;
-                        if event.remove("_ingest._value.is_exploit_in_kit").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.is_exploit_in_kit".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
+        foreach_array(
+            event,
+            "microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list",
+            |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_exploit_in_kit") {
+                        if let Some(val) = event.get("_ingest._value.is_exploit_in_kit") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_exploit_in_kit".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_exploit_in_kit", converted)?;
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_is_exploit_in_kit_to_boolean")?;
+                    event.remove("_ingest._value.is_exploit_in_kit");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     // on_failure: 2 handler(s)
@@ -1012,106 +866,57 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.is_exploit_verified") {
-                            if let Some(val) = event.get("_ingest._value.is_exploit_verified") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.is_exploit_verified".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.is_exploit_verified", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_is_exploit_verified_to_boolean")?;
-                        if event.remove("_ingest._value.is_exploit_verified").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.is_exploit_verified".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
+        foreach_array(
+            event,
+            "microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list",
+            |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_exploit_verified") {
+                        if let Some(val) = event.get("_ingest._value.is_exploit_verified") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_exploit_verified".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_exploit_verified", converted)?;
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_is_exploit_verified_to_boolean")?;
+                    event.remove("_ingest._value.is_exploit_verified");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     // on_failure: 2 handler(s)
@@ -1162,106 +967,57 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.is_zero_day") {
-                            if let Some(val) = event.get("_ingest._value.is_zero_day") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.is_zero_day".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.is_zero_day", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_is_zero_day_to_boolean")?;
-                        if event.remove("_ingest._value.is_zero_day").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.is_zero_day".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
+        foreach_array(
+            event,
+            "microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list",
+            |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_zero_day") {
+                        if let Some(val) = event.get("_ingest._value.is_zero_day") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_zero_day".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_zero_day", converted)?;
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set("_ingest.on_failure_processor_tag", "convert_additional_data_sub_assessment_additional_data_cve_is_zero_day_to_boolean")?;
+                    event.remove("_ingest._value.is_zero_day");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.cve_list", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     // on_failure: 2 handler(s)
@@ -2459,11 +2215,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.append("event.category", json!("vulnerability"))?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.get_str("microsoft_defender_cloud.assessment.class") == Some("misconfiguration") };
     if _cond {
@@ -2832,6 +2583,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("container.image.name", v)?;
             }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("container.image.name") };
     if _cond {
         if let Some(v) = event
@@ -2966,7 +2722,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e93ccff5c9be7eeb5a48b4faff90f65398e6f47abe9ef25ee8c9ce2141325aa2",
-                r#"{"params":{"FirstContainedMember":{"subjects":[],"list":"os_type","target":"host.os.type","tail":[]}},"known":[{"JoinOptional":null}]}"#
+                r#"{"params":{"FirstContainedMember":{"subjects":[["microsoft_defender_cloud.assessment.additional_data.sub_assessment.additional_data.software_details.os_details.os_platform",true],["microsoft_defender_cloud.assessment.additional_data.os_type",true]],"list":"os_type","target":"host.os.type","tail":[],"renamed":[["mac","macos"]]}},"known":[{"JoinOptional":null}]}"#
             ),
             cached_params!(
                 "{\"os_type\":[\"linux\",\"mac\",\"unix\",\"windows\",\"ios\",\"android\"]}"

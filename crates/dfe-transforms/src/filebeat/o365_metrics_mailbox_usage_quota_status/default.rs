@@ -151,14 +151,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.quota.status.indeterminate",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.quota.status.indeterminate")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.quota.status.indeterminate".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.quota.status.indeterminate");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -224,14 +217,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.quota.status.send_prohibited",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.quota.status.send_prohibited")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.quota.status.send_prohibited".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.quota.status.send_prohibited");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -296,15 +282,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.quota.status.send_receive_prohibited",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.quota.status.send_receive_prohibited")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.quota.status.send_receive_prohibited"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.quota.status.send_receive_prohibited");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -369,14 +347,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.quota.status.under_limit",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.quota.status.under_limit")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.quota.status.under_limit".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.quota.status.under_limit");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -442,14 +413,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.quota.status.warning_issued",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.quota.status.warning_issued")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.quota.status.warning_issued".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.quota.status.warning_issued");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -514,14 +478,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics.mailbox.usage.quota.status.report_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.quota.status.report_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.quota.status.report_date".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.quota.status.report_date");
                     event.append(
                         "error.message",
                         json!(format!(

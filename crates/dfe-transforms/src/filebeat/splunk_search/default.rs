@@ -210,11 +210,7 @@ impl Transform for Default {
                                 .map_or_else(String::new, template_to_string)
                         )),
                     )?;
-                    if event.remove("splunk.search._time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "splunk.search._time".into(),
-                        });
-                    }
+                    event.remove("splunk.search._time");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");

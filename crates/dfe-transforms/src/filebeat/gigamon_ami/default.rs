@@ -899,11 +899,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_gigamon_ami_ts")?;
-            if event.remove("gigamon.ami.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "gigamon.ami.ts".into(),
-                });
-            }
+            event.remove("gigamon.ami.ts");
             event.append(
                 "error.message",
                 json!(format!(
@@ -965,11 +961,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_gigamon_ami_start_time",
             )?;
-            if event.remove("gigamon.ami.start_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "gigamon.ami.start_time".into(),
-                });
-            }
+            event.remove("gigamon.ami.start_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1031,11 +1023,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_gigamon_ami_end_time",
             )?;
-            if event.remove("gigamon.ami.end_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "gigamon.ami.end_time".into(),
-                });
-            }
+            event.remove("gigamon.ami.end_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1086,11 +1074,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_gigamon_ami_flow_start_sec",
             )?;
-            if event.remove("gigamon.ami.flow_start_sec").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "gigamon.ami.flow_start_sec".into(),
-                });
-            }
+            event.remove("gigamon.ami.flow_start_sec");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1141,11 +1125,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_gigamon_ami_flow_end_sec",
             )?;
-            if event.remove("gigamon.ami.flow_end_sec").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "gigamon.ami.flow_end_sec".into(),
-                });
-            }
+            event.remove("gigamon.ami.flow_end_sec");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1196,14 +1176,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_gigamon_ami_ssl_validity_not_before",
             )?;
-            if event
-                .remove("gigamon.ami.ssl_validity_not_before")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "gigamon.ami.ssl_validity_not_before".into(),
-                });
-            }
+            event.remove("gigamon.ami.ssl_validity_not_before");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1254,11 +1227,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_gigamon_ami_ssl_validity_not_after",
             )?;
-            if event.remove("gigamon.ami.ssl_validity_not_after").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "gigamon.ami.ssl_validity_not_after".into(),
-                });
-            }
+            event.remove("gigamon.ami.ssl_validity_not_after");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2593,11 +2562,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("gigamon.ami.tcp_rtt_max") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -2643,6 +2607,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("gigamon.ami.tcp_rtt_mean") };
     if _cond {
         // on_failure: 2 handler(s)

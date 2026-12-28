@@ -294,19 +294,9 @@ impl Transform for Default {
                     && event.get_str("gitlab.api.remote_ip") != Some("")
             };
             if _cond {
-                if let Some(s) = event.get_string("gitlab.api.remote_ip") {
-                    let mut parts: Vec<Value> = cached_regex!(", ?")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("source.ip", Value::Array(parts))?;
-                }
+                split_field(event, "gitlab.api.remote_ip", "source.ip", false, |s| {
+                    cached_regex!(", ?").split(s)
+                })?;
             }
 
             let _cond = { event.get("source.ip").is_some_and(|v| v.is_array()) };

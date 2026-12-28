@@ -60,11 +60,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.pe.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.pe.ts".into(),
-                });
-            }
+            event.remove("zeek.pe.ts");
 
             let _cond = { event.has_value("zeek.pe.compile_time") };
             if _cond {

@@ -19,9 +19,11 @@
 //! is a `copy_from` of `package.*` and the nested list is written here too.
 
 use dfe_core::Event;
+use dfe_core::bounds::MAX_LIST_ITEMS;
 use serde_json::{Map, Value, json};
 
 use crate::common::{block_statements, if_block, painless_path};
+use crate::helpers::members_for;
 use crate::params::{add_to_list, balanced, clean_path};
 
 /// A delimited table, and where each of its columns lands.
@@ -396,17 +398,15 @@ pub fn delimited_table(event: &mut Event, pattern: &DelimitedTable) -> bool {
         return true;
     }
 
-    let rows: Vec<Vec<String>> = text
-        .split(&pattern.row_separator)
-        .skip(pattern.skip_rows)
-        .map(|row| {
-            row.split(&pattern.column_separator)
-                .map(str::to_owned)
-                .collect()
-        })
-        .collect();
-
-    for cells in rows {
+    let text = text.to_owned();
+    let rows = text.split(&pattern.row_separator).skip(pattern.skip_rows);
+    let Some(rows) = members_for(event, &pattern.source, rows) else {
+        return true;
+    };
+    for row in rows {
+        // No step reads a column past this many.
+        let cells = row.split(&pattern.column_separator).take(MAX_LIST_ITEMS);
+        let cells: Vec<&str> = cells.collect();
         let mut record = Map::new();
         let mut short = false;
         for step in &pattern.steps {

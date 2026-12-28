@@ -212,15 +212,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.dependencies") {
-                if let Some(s) = event.get_string("json.dependencies") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("tenable_sc.plugin.dependencies", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.dependencies",
+                    "tenable_sc.plugin.dependencies",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             if event.has_value("json.requiredPorts") {
@@ -235,19 +233,9 @@ impl Transform for Default {
             }
 
             if event.has_value("json.cpe") {
-                if let Some(s) = event.get_string("json.cpe") {
-                    let mut parts: Vec<Value> = cached_regex!("\\n")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("tenable_sc.plugin.cpe", Value::Array(parts))?;
-                }
+                split_field(event, "json.cpe", "tenable_sc.plugin.cpe", false, |s| {
+                    cached_regex!("\\n").split(s)
+                })?;
             }
 
             if event.has_value("json.srcPort") {
@@ -288,19 +276,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.seeAlso") {
-                if let Some(s) = event.get_string("json.seeAlso") {
-                    let mut parts: Vec<Value> = cached_regex!("\\n")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("tenable_sc.plugin.see_also", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.seeAlso",
+                    "tenable_sc.plugin.see_also",
+                    false,
+                    |s| cached_regex!("\\n").split(s),
+                )?;
             }
 
             if event.has_value("json.synopsis") {
@@ -881,15 +863,9 @@ impl Transform for Default {
             }
 
             if event.has_value("json.xrefs") {
-                if let Some(s) = event.get_string("json.xrefs") {
-                    let mut parts: Vec<Value> = s.split(", ").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("tenable_sc.plugin.xrefs", Value::Array(parts))?;
-                }
+                split_field(event, "json.xrefs", "tenable_sc.plugin.xrefs", false, |s| {
+                    bounded_list(s.split(", ").map(String::from))
+                })?;
             }
 
             if event.has_value("json.source") {

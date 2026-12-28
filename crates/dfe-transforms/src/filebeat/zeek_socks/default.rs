@@ -152,11 +152,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.socks.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.socks.ts".into(),
-                });
-            }
+            event.remove("zeek.socks.ts");
 
             dot_expand(event, "zeek.socks", "bound.host")?;
 

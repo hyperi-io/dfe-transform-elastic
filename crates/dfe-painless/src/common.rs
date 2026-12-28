@@ -18,11 +18,12 @@ use scalo::grippo::time::{
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::helpers::{SnakeRule, camel_break, to_snake_case};
+use crate::helpers::{SnakeRule, camel_break, members_for, to_snake_case};
 use crate::params::{
     Guard, Program, balanced, clean_path, ctx_path_before, ctx_path_between, ctx_path_plain,
     is_ctx_path, literal_writes, skip_trivia, subject_path,
 };
+use dfe_core::bounds::{MAX_LIST_ITEMS, Unique};
 use dfe_core::error::Result;
 use dfe_core::event::Event;
 
@@ -299,19 +300,18 @@ fn parse_stream_split_filter(script: &str) -> Option<KnownPattern> {
     })))
 }
 
-/// Split each named field's string on `|` in place, empties kept, exactly as
-/// the `splitStr` helper does -- a string with no pipe becomes a one-element
-/// list.
+/// Split each named field's string on `|` in place, empty pieces kept -- a
+/// string with no pipe becomes a one-element list.
+///
+/// Anything that is not a NON-EMPTY string is left alone, so a field already
+/// split stays split and an empty one stays empty.
 fn run_split_pipe_fields(event: &mut Event, fields: &[String]) -> bool {
     for field in fields {
-        if let Some(text) = event.get_str(field).map(str::to_string)
+        if let Some(text) = event.get_string(field)
             && !text.is_empty()
+            && let Some(pieces) = members_for(event, field, text.split('|').map(Value::from))
         {
-            let pieces: Vec<Value> = text
-                .split('|')
-                .map(|p| Value::String(p.to_string()))
-                .collect();
-            let _ = event.set(field, Value::Array(pieces));
+            let _ = event.set(field, pieces);
         }
     }
     true
@@ -349,17 +349,18 @@ fn run_split_token_field(event: &mut Event, pattern: &SplitToken) -> bool {
         remove_if_empty,
     } = pattern;
 
-    if let Some(text) = event.get_str(source).map(str::to_string) {
-        let mut pieces: Vec<&str> = text.split(separator).collect();
-        if drop_empty {
-            // The stream spelling filters on `!s.isEmpty()`, so a LEADING
-            // empty goes too -- which Java's split keeps.
-            pieces.retain(|piece| !piece.is_empty());
-        } else {
-            // Java's split drops trailing empty pieces.
-            while pieces.last() == Some(&"") {
-                pieces.pop();
-            }
+    if let Some(text) = event.get_string(source) {
+        // The stream spelling filters on `!s.isEmpty()`, so a LEADING empty
+        // goes too -- which Java's split keeps.
+        let pieces = text
+            .split(separator)
+            .filter(|piece| !(drop_empty && piece.is_empty()));
+        let Some(mut pieces) = members_for(event, target, pieces) else {
+            return true;
+        };
+        // Java's split drops trailing empty pieces.
+        while pieces.last() == Some(&"") {
+            pieces.pop();
         }
         // A second split whose FIRST piece is what the script keeps --
         // zscaler's `<name>: <description>` dictionary entries.
@@ -497,11 +498,11 @@ fn run_trim_then_split(event: &mut Event, pattern: &TrimThenSplit) -> bool {
     if text.is_empty() {
         return false;
     }
-    let pieces: Vec<Value> = text
+    let pieces = text
         .split(pattern.separator)
         .filter(|piece| !piece.is_empty())
-        .map(|piece| Value::String(piece.to_owned()))
-        .collect();
+        .map(Value::from);
+    let pieces = members_for(event, &pattern.list, pieces).unwrap_or_default();
     let _ = event.set(&pattern.text, Value::String(text));
     if !pieces.is_empty() {
         let _ = event.set(&pattern.list, Value::Array(pieces));
@@ -524,13 +525,15 @@ fn run_decode_base64(event: &mut Event, source: &str, target: &str) -> bool {
 
 /// Store a split's token count, Java's trailing-empty drop included.
 fn run_token_count(event: &mut Event, source: &str, separator: &str, target: &str) -> bool {
-    if let Some(text) = event.get_str(source).map(str::to_string) {
-        let mut pieces: Vec<&str> = text.split(separator).collect();
-        while pieces.last() == Some(&"") {
-            pieces.pop();
-        }
-        let count = i64::try_from(pieces.len()).unwrap_or(i64::MAX);
-        let _ = event.set(target, json!(count));
+    let count = event.get_str(source).map(|text| {
+        text.split(separator)
+            .enumerate()
+            .filter(|(_, piece)| !piece.is_empty())
+            .last()
+            .map_or(0, |(at, _)| at + 1)
+    });
+    if let Some(count) = count {
+        let _ = event.set(target, count);
     }
     true
 }
@@ -616,7 +619,7 @@ fn run_tls_version_split(event: &mut Event, source: &str) -> bool {
     let Some(raw) = event.get_str(source).map(str::to_string) else {
         return true;
     };
-    let parts: Vec<&str> = raw.split('v').collect();
+    let parts: Vec<&str> = raw.split('v').take(3).collect();
     if parts.len() != 2 {
         return true;
     }
@@ -694,8 +697,12 @@ fn run_checkpoint_packets(event: &mut Event) -> bool {
         text = stripped.to_string();
     }
 
+    let entries = text.split('>');
+    let Some(entries) = members_for(event, "checkpoint.packets_dropped", entries) else {
+        return true;
+    };
     let mut parsed: Vec<Value> = Vec::new();
-    for entry in text.split('>') {
+    for entry in entries {
         let entry = entry.trim();
         if entry.is_empty() {
             continue;
@@ -707,7 +714,7 @@ fn run_checkpoint_packets(event: &mut Event) -> bool {
         if let Some(interface) = parts.next() {
             packet.insert("interface".into(), json!({ "name": interface }));
         }
-        let fields: Vec<&str> = tuple.split(',').collect();
+        let fields: Vec<&str> = tuple.split(',').take(5).collect();
         if fields.len() >= 5 {
             let (Ok(src_port), Ok(dst_port)) = (fields[1].parse::<i64>(), fields[3].parse::<i64>())
             else {
@@ -777,7 +784,6 @@ fn run_securityhub_multi(event: &mut Event, resources: &[Value]) -> bool {
         let Some(id) = res.get("Id").and_then(Value::as_str).map(str::to_string) else {
             return true;
         };
-        let tokens: Vec<&str> = id.split(':').collect();
 
         let details = res.get("Details");
         let detail = |member: &str| -> Option<&Value> {
@@ -785,10 +791,11 @@ fn run_securityhub_multi(event: &mut Event, resources: &[Value]) -> bool {
                 .and_then(|d| d.get(&kind))
                 .and_then(|t| t.get(member))
         };
-        let res_name = detail("Name").and_then(Value::as_str).map_or_else(
-            || (*tokens.last().unwrap_or(&"")).to_string(),
-            str::to_string,
-        );
+        let res_name = detail("Name")
+            .and_then(Value::as_str)
+            .or_else(|| id.rsplit(':').next())
+            .unwrap_or_default()
+            .to_string();
         let _ = event.append("resource.name", json!(res_name.clone()));
 
         if details.is_some() {
@@ -893,8 +900,8 @@ fn run_securityhub_multi(event: &mut Event, resources: &[Value]) -> bool {
             };
             let _ = event.append("orchestrator.type", json!(orchestrator));
         }
-        if tokens.len() > 2 {
-            let _ = event.append("cloud.service.name", json!(tokens[2]));
+        if let Some(service) = id.split(':').nth(2) {
+            let _ = event.append("cloud.service.name", json!(service));
         }
     }
     true
@@ -911,22 +918,16 @@ fn run_m365_process_evidence(event: &mut Event, source: &str) -> bool {
         return true;
     };
 
-    let mut executables: Vec<String> = Vec::new();
-    let mut parent_executables: Vec<String> = Vec::new();
-    let mut file_sizes: Vec<Value> = Vec::new();
-    let mut pids: Vec<Value> = Vec::new();
-    let mut parent_pids: Vec<Value> = Vec::new();
-    let mut entity_ids: Vec<Value> = Vec::new();
-    let mut parent_entity_ids: Vec<Value> = Vec::new();
+    let mut executables: Unique<String> = Unique::default();
+    let mut parent_executables: Unique<String> = Unique::default();
+    let mut file_sizes: Unique<Value> = Unique::default();
+    let mut pids: Unique<Value> = Unique::default();
+    let mut parent_pids: Unique<Value> = Unique::default();
+    let mut entity_ids: Unique<Value> = Unique::default();
+    let mut parent_entity_ids: Unique<Value> = Unique::default();
 
-    let add = |set: &mut Vec<Value>, value: Option<&Value>| {
-        if let Some(value) = value
-            && !set.contains(value)
-        {
-            set.push(value.clone());
-        }
-    };
-    let add_executable = |set: &mut Vec<String>, image: Option<&Value>| {
+    let add = |set: &mut Unique<Value>, value: Option<&Value>| set.extend(value.cloned());
+    let add_executable = |set: &mut Unique<String>, image: Option<&Value>| {
         let Some(image) = image else { return };
         let name = image.get("name").and_then(Value::as_str);
         let Some(name) = name else { return };
@@ -942,9 +943,7 @@ fn run_m365_process_evidence(event: &mut Event, source: &str) -> bool {
             }
             None => name.to_string(),
         };
-        if !set.contains(&joined) {
-            set.push(joined);
-        }
+        set.push(joined);
     };
     // `<pid>|<creation time>|<device id>`, the three-part key the pipeline
     // then fingerprints.
@@ -986,13 +985,14 @@ fn run_m365_process_evidence(event: &mut Event, source: &str) -> bool {
         }
     }
 
-    for (path, mut values) in [
+    for (path, values) in [
         ("file.size", file_sizes),
         ("process.pid", pids),
         ("process.parent.pid", parent_pids),
         ("process.entity_id", entity_ids),
         ("process.parent.entity_id", parent_entity_ids),
     ] {
+        let mut values = values.into_vec();
         if values.is_empty() {
             continue;
         }
@@ -1001,10 +1001,11 @@ fn run_m365_process_evidence(event: &mut Event, source: &str) -> bool {
         });
         let _ = event.set(path, Value::Array(values));
     }
-    for (path, mut values) in [
+    for (path, values) in [
         ("process.executable", executables),
         ("process.parent.executable", parent_executables),
     ] {
+        let mut values = values.into_vec();
         if values.is_empty() {
             continue;
         }
@@ -1132,25 +1133,6 @@ fn parse_split_on_pipe(script: &str) -> Vec<String> {
         fields.push(format!("{root}{tail}.{key}"));
     }
     fields
-}
-
-/// Split each named field on `|`, in place.
-///
-/// The helper leaves anything that is not a NON-EMPTY string alone, so a field
-/// already split stays split and an empty one stays empty rather than becoming
-/// a one-element list.
-fn run_split_on_pipe(event: &mut Event, fields: &[String]) -> bool {
-    for field in fields {
-        let Some(text) = event.get_str(field) else {
-            continue;
-        };
-        if text.is_empty() {
-            continue;
-        }
-        let parts: Vec<Value> = text.split('|').map(|part| json!(part)).collect();
-        let _ = event.set(field, Value::Array(parts));
-    }
-    true
 }
 
 /// zscaler's parallel attachment columns and where each lands.
@@ -1583,23 +1565,20 @@ fn run_reverse_lookup_address(event: &mut Event) -> bool {
         return true;
     };
 
-    let address = if name.contains(".in-addr.arpa") {
-        let labels = name.replace(".in-addr.arpa", "");
-        labels.split('.').rev().collect::<Vec<_>>().join(".")
+    let (labels, group, between) = if name.contains(".in-addr.arpa") {
+        (name.replace(".in-addr.arpa", ""), 1, '.')
     } else if name.contains(".ip6.arpa") {
-        let labels = name.replace(".ip6.arpa", "");
-        let nibbles: Vec<&str> = labels.split('.').rev().collect();
-        let mut out = String::with_capacity(nibbles.len() + nibbles.len() / 4);
-        for (index, nibble) in nibbles.iter().enumerate() {
-            out.push_str(nibble);
-            if index % 4 == 3 && index + 1 != nibbles.len() {
-                out.push(':');
-            }
-        }
-        out
+        (name.replace(".ip6.arpa", ""), 4, ':')
     } else {
         return true;
     };
+    let mut address = String::with_capacity(labels.len());
+    for (index, label) in labels.split('.').rev().enumerate() {
+        if index > 0 && index % group == 0 {
+            address.push(between);
+        }
+        address.push_str(label);
+    }
 
     let _ = event.append_unique("related.ip", json!(address));
     true
@@ -1616,22 +1595,19 @@ fn run_m365_identity_evidence(event: &mut Event, source: &str) -> bool {
         let _ = event.set("process.user", json!({}));
     }
 
-    let mut sets: Vec<(&str, Vec<String>)> = vec![
-        ("cloud.provider", Vec::new()),
-        ("group.name", Vec::new()),
-        ("host.id", Vec::new()),
-        ("user.domain", Vec::new()),
-        ("user.name", Vec::new()),
-        ("user.id", Vec::new()),
-        ("process.user.id", Vec::new()),
-        ("process.user.name", Vec::new()),
-    ];
+    let mut sets = [
+        "cloud.provider",
+        "group.name",
+        "host.id",
+        "user.domain",
+        "user.name",
+        "user.id",
+        "process.user.id",
+        "process.user.name",
+    ]
+    .map(|path| (path, Unique::<String>::default()));
     let mut add = |index: usize, value: Option<&str>| {
-        if let Some(value) = value
-            && !sets[index].1.iter().any(|held| held == value)
-        {
-            sets[index].1.push(value.to_string());
-        }
+        sets[index].1.extend(value.map(str::to_owned));
     };
 
     for item in &evidence {
@@ -1673,10 +1649,11 @@ fn run_m365_identity_evidence(event: &mut Event, source: &str) -> bool {
         }
     }
 
-    for (path, mut values) in sets {
+    for (path, values) in sets {
         if values.is_empty() {
             continue;
         }
+        let mut values = values.into_vec();
         values.sort();
         let _ = event.set(path, json!(values));
     }
@@ -1839,13 +1816,7 @@ fn run_dedupe_unwrap(event: &mut Event, field: &str) -> bool {
         return true;
     };
 
-    let mut kept: Vec<Value> = Vec::with_capacity(items.len());
-    for item in items {
-        if !kept.contains(&item) {
-            kept.push(item);
-        }
-    }
-
+    let kept = items.into_iter().collect::<Unique<Value>>().into_vec();
     let value = match kept.len() {
         1 => kept.into_iter().next().unwrap_or(Value::Null),
         _ => Value::Array(kept),
@@ -2820,15 +2791,13 @@ fn run_gcp_related_entity(event: &mut Event) -> bool {
         Some("k8s_cluster" | "gke_cluster" | "kubernetes")
     );
 
-    let mut entities: Vec<String> = Vec::new();
-    let add = |entities: &mut Vec<String>, value: Option<&Value>| {
-        if let Some(text) = value.and_then(Value::as_str).filter(|t| !t.is_empty())
-            && !entities.iter().any(|held| held == text)
-        {
-            entities.push(text.to_string());
-        }
+    let mut entities: Unique<String> = Unique::default();
+    let add = |entities: &mut Unique<String>, value: Option<&Value>| {
+        let text = value.and_then(Value::as_str).filter(|t| !t.is_empty());
+        entities.extend(text.map(str::to_owned));
     };
-    let add_path = |entities: &mut Vec<String>, path: &str| add(entities, event_get(event, path));
+    let add_path =
+        |entities: &mut Unique<String>, path: &str| add(entities, event_get(event, path));
     let members = |path: &str| -> Vec<Value> {
         match event.get(path) {
             Some(Value::Array(items)) => items.clone(),
@@ -2900,6 +2869,7 @@ fn run_gcp_related_entity(event: &mut Event) -> bool {
 
     if !entities.is_empty() {
         // A TreeSet, so the result is sorted -- the script says as much.
+        let mut entities = entities.into_vec();
         entities.sort();
         let _ = event.set("related.entity", json!(entities));
     }
@@ -2997,27 +2967,20 @@ fn run_mail_related(event: &mut Event, script: &MailRelatedScript) -> bool {
         }
     }
 
-    let mut users: Vec<String> = Vec::new();
-    let mut hosts: Vec<String> = Vec::new();
-    let add = |set: &mut Vec<String>, value: String| {
-        if !set.contains(&value) {
-            set.push(value);
-        }
-    };
+    let mut users: Unique<String> = Unique::default();
+    let mut hosts: Unique<String> = Unique::default();
 
     for path in &script.names {
-        if let Some(name) = event.get_str(path).map(str::to_string) {
-            add(&mut users, name);
-        }
+        users.extend(event.get_string(path));
     }
-    let split = |users: &mut Vec<String>, hosts: &mut Vec<String>, address: &str| {
+    let split = |users: &mut Unique<String>, hosts: &mut Unique<String>, address: &str| {
         if let Some((local, domain)) = address.split_once('@')
             && !domain.contains('@')
         {
-            add(users, local.to_string());
-            add(hosts, domain.to_string());
+            users.push(local.to_string());
+            hosts.push(domain.to_string());
         }
-        add(users, address.to_string());
+        users.push(address.to_string());
     };
     for path in &script.addresses {
         if let Some(address) = event.get_str(path).map(str::to_string) {
@@ -3032,7 +2995,7 @@ fn run_mail_related(event: &mut Event, script: &MailRelatedScript) -> bool {
         };
         for member in members {
             if let Some(name) = member.get("displayableName").and_then(Value::as_str) {
-                add(&mut users, name.to_string());
+                users.push(name.to_string());
             }
             if let Some(address) = member.get("emailAddress").and_then(Value::as_str) {
                 split(&mut users, &mut hosts, address);
@@ -3040,6 +3003,7 @@ fn run_mail_related(event: &mut Event, script: &MailRelatedScript) -> bool {
         }
     }
 
+    let (mut users, mut hosts) = (users.into_vec(), hosts.into_vec());
     if !users.is_empty() && !event.has_value("related.user") {
         users.sort();
         let _ = event.set("related.user", json!(users));
@@ -3183,7 +3147,6 @@ fn run_securityhub_resource(event: &mut Event, source: &str) -> bool {
     let Some(id) = res.get("Id").and_then(Value::as_str).map(str::to_string) else {
         return true;
     };
-    let tokens: Vec<&str> = id.split(':').collect();
 
     let details = res.get("Details");
     let detail = |member: &str| -> Option<&Value> {
@@ -3191,10 +3154,11 @@ fn run_securityhub_resource(event: &mut Event, source: &str) -> bool {
             .and_then(|d| d.get(&kind))
             .and_then(|t| t.get(member))
     };
-    let res_name = detail("Name").and_then(Value::as_str).map_or_else(
-        || (*tokens.last().unwrap_or(&"")).to_string(),
-        str::to_string,
-    );
+    let res_name = detail("Name")
+        .and_then(Value::as_str)
+        .or_else(|| id.rsplit(':').next())
+        .unwrap_or_default()
+        .to_string();
     let _ = event.set("resource.name", json!(res_name));
 
     if details.is_some() {
@@ -3312,8 +3276,8 @@ fn run_securityhub_resource(event: &mut Event, source: &str) -> bool {
         };
         let _ = event.set("orchestrator.type", json!(orchestrator));
     }
-    if tokens.len() > 2 {
-        let _ = event.set("cloud.service.name", json!(tokens[2]));
+    if let Some(service) = id.split(':').nth(2) {
+        let _ = event.set("cloud.service.name", json!(service));
     }
     true
 }
@@ -4164,12 +4128,11 @@ fn run_resources_rename_dedup(event: &mut Event, source: &str) -> bool {
         return true;
     };
 
-    let mut unique: Vec<(String, Value)> = Vec::new();
+    let mut unique: serde_json::Map<String, Value> = serde_json::Map::new();
     for item in items {
-        let Value::Object(original) = item else {
+        let Value::Object(mut resource) = item else {
             continue;
         };
-        let mut resource = original;
         if let Some(value) = resource.shift_remove("ARN") {
             resource.insert("arn".into(), value);
         }
@@ -4178,12 +4141,7 @@ fn run_resources_rename_dedup(event: &mut Event, source: &str) -> bool {
         }
         let part = |k: &str| resource.get(k).map_or_default(painless_to_string);
         let key = format!("{}_{}_{}", part("arn"), part("account_id"), part("type"));
-        let value = Value::Object(resource);
-        if let Some(existing) = unique.iter_mut().find(|(k, _)| *k == key) {
-            existing.1 = value;
-        } else {
-            unique.push((key, value));
-        }
+        unique.insert(key, Value::Object(resource));
     }
 
     let table = java_table_size(unique.len());
@@ -7545,15 +7503,16 @@ pub fn mailto_uri_fields(event: &mut Event, pattern: &MailtoUriFields) -> bool {
     .fast() else {
         return false;
     };
-    let addresses: Vec<Value> = parameter("from")
-        .into_iter()
-        .flat_map(|value| {
-            bracketed
-                .captures_iter(&value)
-                .filter_map(|caps| Some(json!(caps.get(1)?.as_str())))
-                .collect::<Vec<_>>()
-        })
-        .collect();
+    let from = parameter("from").unwrap_or_default();
+    let addresses = bracketed
+        .captures_iter(&from)
+        .filter_map(|caps| Some(json!(caps.get(1)?.as_str())));
+    let addresses = members_for(
+        event,
+        &format!("{}.from.address", pattern.target),
+        addresses,
+    )
+    .unwrap_or_default();
     let subject = parameter("subject");
     let attachment = parameter("attachment");
 
@@ -9188,19 +9147,12 @@ fn drop_shallow(event: &mut Event, policy: &DropPolicy, root: &str) {
     let Some(Value::Object(map)) = crate::params::pointer_mut(event, root) else {
         return;
     };
-    let doomed: Vec<String> = map
-        .iter()
-        .filter(|(_, value)| match value {
-            Value::Null => policy.nulls,
-            Value::String(text) if text.is_empty() => policy.empty_strings,
-            Value::String(text) => policy.is_sentinel(text),
-            _ => false,
-        })
-        .map(|(key, _)| key.clone())
-        .collect();
-    for key in doomed {
-        map.shift_remove(&key);
-    }
+    map.retain(|_, value| match value {
+        Value::Null => !policy.nulls,
+        Value::String(text) if text.is_empty() => !policy.empty_strings,
+        Value::String(text) => !policy.is_sentinel(text),
+        _ => true,
+    });
 }
 
 pub(crate) fn drop_subtree(event: &mut Event, policy: &DropPolicy, root: &str) {
@@ -9266,26 +9218,19 @@ fn drop_value(
         Value::Object(map) => {
             let built = map.len();
             let mark = marks.path.len();
-            let keys_to_remove: Vec<String> = map
-                .iter_mut()
-                .filter_map(|(k, v)| {
-                    // The KEY test comes first and is the whole entry's: a key
-                    // that trims to empty takes its value however full it is.
-                    if policy.trim_keys && k.trim().is_empty() {
-                        return Some(k.clone());
-                    }
-                    marks.descend(mark, k);
-                    drop_value(v, policy, marks, shrunk).then(|| k.clone())
-                })
-                .collect();
+            map.retain(|k, v| {
+                // The KEY test comes first and is the whole entry's: a key
+                // that trims to empty takes its value however full it is.
+                if policy.trim_keys && k.trim().is_empty() {
+                    return false;
+                }
+                marks.descend(mark, k);
+                !drop_value(v, policy, marks, shrunk)
+            });
             marks.path.truncate(mark);
-            for key in &keys_to_remove {
-                map.shift_remove(key);
-            }
             // Java's HashMap keeps its table across a remove, so a prune that
             // crosses a table boundary changes the order `toString` walks.
-            if !keys_to_remove.is_empty()
-                && !marks.through_list
+            if !marks.through_list
                 && crate::helpers::java_table_size(built)
                     != crate::helpers::java_table_size(map.len())
             {
@@ -9325,19 +9270,13 @@ fn drop_value(
 pub fn keys_to_snake_case(value: &mut Value, rule: SnakeRule) {
     match value {
         Value::Object(map) => {
-            let entries: Vec<(String, Value)> = map
-                .iter()
-                .map(|(k, v)| {
-                    let snake = to_snake_case(k, rule);
-                    let mut v = v.clone();
-                    keys_to_snake_case(&mut v, rule);
-                    (snake, v)
+            *map = std::mem::take(map)
+                .into_iter()
+                .map(|(key, mut held)| {
+                    keys_to_snake_case(&mut held, rule);
+                    (to_snake_case(&key, rule), held)
                 })
                 .collect();
-            map.clear();
-            for (k, v) in entries {
-                map.insert(k, v);
-            }
         }
         Value::Array(arr) => {
             for v in arr {
@@ -9574,27 +9513,19 @@ fn run_flatten_map_into(event: &mut Event, pattern: &FlattenMapInto) -> bool {
 
     // The script appends to whatever is already there, and `preserve_order`
     // means `values()` walks the document's own order.
-    let mut collected: Vec<Value> = match event.get(&pattern.target) {
-        Some(Value::Array(items)) => items.clone(),
-        _ => Vec::new(),
+    let mut collected: Unique<Value> = match event.get(&pattern.target) {
+        Some(Value::Array(items)) => items.clone().into(),
+        _ => Unique::default(),
     };
-    let push = |value: &Value, into: &mut Vec<Value>| {
-        if !value.is_null() && !into.contains(value) {
-            into.push(value.clone());
-        }
-    };
-    for value in map.values() {
-        match value {
-            Value::Array(items) => {
-                for item in items {
-                    push(item, &mut collected);
-                }
-            }
-            other => push(other, &mut collected),
-        }
+    for (_, value) in map {
+        let items = match value {
+            Value::Array(items) => items,
+            other => vec![other],
+        };
+        collected.extend(items.into_iter().filter(|item| !item.is_null()));
     }
 
-    let _ = event.set(&pattern.target, Value::Array(collected));
+    let _ = event.set(&pattern.target, Value::from(collected));
     true
 }
 
@@ -10962,16 +10893,20 @@ fn parse_dns_rdata_source(script: &str) -> Option<String> {
 /// A line with fewer than five columns is where Painless throws on the index,
 /// so the whole answer set is abandoned rather than half-built.
 fn run_dns_rdata_answers(event: &mut Event, source: &str) -> bool {
-    let Some(rdata) = event.get_str(source) else {
+    let Some(rdata) = event.get_string(source) else {
         return false;
     };
 
-    let lines: Vec<&str> = rdata.split('\n').collect();
+    // Java's `split` drops the empty lines at the end.
+    let rdata = rdata.trim_end_matches('\n');
+    let Some(lines) = members_for(event, "dns.answers", rdata.split('\n')) else {
+        return true;
+    };
     let kept = lines.len() - usize::from(rdata.ends_with("..."));
     let mut answers = Vec::with_capacity(kept);
     for line in lines.iter().take(kept) {
-        let columns: Vec<&str> = line.split('\t').collect();
-        let [name, ttl, class, kind, data] = columns[..] else {
+        let columns: Vec<&str> = line.split('\t').take(5).collect();
+        let [name, ttl, class, kind, data, ..] = columns[..] else {
             return true;
         };
         let Ok(ttl) = ttl.parse::<i64>() else {
@@ -11220,14 +11155,13 @@ pub fn extract_process_fields(
     };
 
     let trimmed = cmd.trim();
-    let args: Vec<&str> = trimmed
-        .split_whitespace()
-        .filter(|s| !s.is_empty())
-        .collect();
+    let target = format!("{target_prefix}.args");
 
     event.set(&format!("{target_prefix}.command_line"), json!(trimmed))?;
-    event.set(&format!("{target_prefix}.args"), json!(args))?;
-    if let Some(exe) = args.first() {
+    if let Some(args) = members_for(event, &target, trimmed.split_whitespace()) {
+        event.set(&target, json!(args))?;
+    }
+    if let Some(exe) = trimmed.split_whitespace().next() {
         event.set(&format!("{target_prefix}.executable"), json!(exe))?;
     }
 
@@ -11591,12 +11525,8 @@ pub fn dedupe_map_values(event: &mut Event, pattern: &DedupeMapValues) -> bool {
     };
 
     // First occurrence wins, which is what adding to a Set does.
-    let mut unique: Vec<Value> = Vec::with_capacity(map.len());
-    for value in map.values() {
-        if !unique.contains(value) {
-            unique.push(value.clone());
-        }
-    }
+    let unique: Unique<Value> = map.values().cloned().collect();
+    let mut unique = unique.into_vec();
 
     // `new ArrayList(new HashSet(..))` reads the table in BUCKET order, not
     // insertion order, and a stable sort keeps insertion order within a
@@ -12124,14 +12054,10 @@ fn run_parallel_dispatch(event: &mut Event, pattern: &ParallelDispatch) -> bool 
                 continue;
             }
             if rule.appends {
-                let mut items = match event.get(&rule.target) {
-                    Some(Value::Array(existing)) => existing.clone(),
-                    _ => Vec::new(),
-                };
-                if !items.contains(value) {
-                    items.push(value.clone());
+                if event.get(&rule.target).is_some_and(|held| !held.is_array()) {
+                    let _ = event.set(&rule.target, Value::Array(Vec::new()));
                 }
-                let _ = event.set(&rule.target, Value::Array(items));
+                let _ = event.append_unique(&rule.target, value.clone());
             } else if !event.has_value(&rule.target) {
                 let _ = event.set(&rule.target, value.clone());
             }
@@ -12324,7 +12250,7 @@ fn run_flow_duration(event: &mut Event, pattern: &FlowDuration) -> bool {
     let Some(text) = event.get_as_string(&pattern.source) else {
         return false;
     };
-    let nanos = colon_seconds(&text).saturating_mul(1_000_000_000);
+    let nanos = colon_nanos(&text);
     let anchor = event.get_str("@timestamp").map(str::to_string);
     // Elasticsearch renders a computed instant to milliseconds, so an end
     // derived from a whole-second duration always carries `.000`.
@@ -12350,8 +12276,9 @@ fn run_flow_duration(event: &mut Event, pattern: &FlowDuration) -> bool {
     true
 }
 
-/// Seconds from a positional `[[hh:]mm:]ss` duration.
-fn colon_seconds(text: &str) -> i64 {
+/// Nanoseconds from a positional `[[hh:]mm:]ss[.fraction]` duration.
+fn colon_nanos(text: &str) -> i64 {
+    let (text, fraction) = text.split_once('.').unwrap_or((text, ""));
     let mut total: i64 = 0;
     let mut current: i64 = 0;
     for c in text.chars() {
@@ -12362,7 +12289,13 @@ fn colon_seconds(text: &str) -> i64 {
             current = 0;
         }
     }
-    total.saturating_add(current)
+    let mut nanos = total.saturating_add(current).saturating_mul(1_000_000_000);
+    let mut place = 100_000_000;
+    for digit in fraction.chars().map_while(|c| c.to_digit(10)) {
+        nanos = nanos.saturating_add(i64::from(digit) * place);
+        place /= 10;
+    }
+    nanos
 }
 
 /// Is `local` a `def`/`String` bound to the event's own timestamp?
@@ -13569,35 +13502,30 @@ fn parse_split_trim_collect(script: &str) -> Option<SplitTrimCollect> {
 fn run_split_trim_collect(event: &mut Event, pattern: &SplitTrimCollect) -> bool {
     // The set is seeded from whatever the target already holds, so the script
     // adds to a list an earlier processor built rather than replacing it.
-    let mut collected: Vec<String> = match event.get(&pattern.seed) {
+    let mut collected: Unique<String> = match event.get(&pattern.seed) {
         Some(Value::Array(items)) => items
             .iter()
             .filter_map(Value::as_str)
             .map(str::to_owned)
             .collect(),
-        Some(Value::String(one)) => vec![one.clone()],
-        _ => Vec::new(),
+        Some(Value::String(one)) => vec![one.clone()].into(),
+        _ => Unique::default(),
     };
 
     for field in &pattern.fields {
         // `if (str != null && str != '')` guards the WHOLE string, never the
         // parts, so `a;;b` really does collect an empty one.
-        let Some(text) = event.get_str(field).filter(|text| !text.is_empty()) else {
+        let Some(text) = event.get_string(field).filter(|text| !text.is_empty()) else {
             continue;
         };
-        for part in text.split(&pattern.separator) {
-            let part = part.trim();
-            if !collected.iter().any(|held| held == part) {
-                collected.push(part.to_string());
-            }
+        let parts = text.split(&pattern.separator).map(|part| part.trim());
+        if let Some(parts) = members_for(event, &pattern.target, parts) {
+            collected.extend(parts.into_iter().map(str::to_owned));
         }
     }
 
     if !collected.is_empty() {
-        let _ = event.set(
-            &pattern.target,
-            Value::Array(collected.into_iter().map(Value::String).collect()),
-        );
+        let _ = event.set(&pattern.target, collected.into_vec());
     }
     true
 }
@@ -14540,17 +14468,20 @@ fn parse_substring_before_last(script: &str) -> Option<KnownPattern> {
     )
 }
 
-/// Cut the source at the last case-insensitive occurrence of the marker.
+/// Cut the source at the last occurrence of the marker in any ASCII case.
 fn run_substring_before_last(event: &mut Event, source: &str, target: &str, needle: &str) -> bool {
-    let Some(text) = event.get_str(source).map(str::to_string) else {
-        return true;
-    };
     // `substring(0, -1)` throws in Java, so a marker that is not there writes
     // nothing and the rename behind this finds no field.
-    let Some(at) = text.to_lowercase().rfind(&needle.to_lowercase()) else {
-        return true;
-    };
-    let _ = event.set(target, json!(&text[..at]));
+    let head = event.get_str(source).and_then(|text| {
+        let at = text
+            .as_bytes()
+            .windows(needle.len())
+            .rposition(|window| window.eq_ignore_ascii_case(needle.as_bytes()))?;
+        text.get(..at).map(Value::from)
+    });
+    if let Some(head) = head {
+        let _ = event.set(target, head);
+    }
     true
 }
 
@@ -14911,8 +14842,12 @@ fn run_split_unquoted_kv(event: &mut Event, split: &SplitKv) -> bool {
         return true;
     };
 
+    let tokens = split_unquoted(&payload, split.field_sep);
+    let Some(tokens) = members_for(event, &split.target, tokens) else {
+        return true;
+    };
     let mut map = Map::new();
-    for token in split_unquoted(&payload, split.field_sep) {
+    for token in tokens {
         let Some((key, value)) = token.split_once(split.pair_sep.as_str()) else {
             continue;
         };
@@ -14929,7 +14864,8 @@ fn run_split_unquoted_kv(event: &mut Event, split: &SplitKv) -> bool {
 ///
 /// Borrows from `input`. Returning owned tokens cost one `String` per field,
 /// and a fortigate line carries thirty of them -- the caller keeps only the
-/// halves either side of the pair separator, so nothing needed copying.
+/// halves either side of the pair separator, so nothing needed copying. It
+/// stops past [`MAX_LIST_ITEMS`] tokens, which [`members_for`] refuses.
 fn split_unquoted(input: &str, separator: char) -> Vec<&str> {
     let mut buffer = [0u8; 4];
     let separator_str: &str = separator.encode_utf8(&mut buffer);
@@ -14944,6 +14880,9 @@ fn split_unquoted(input: &str, separator: char) -> Vec<&str> {
             let token = input[start..i].trim();
             if !token.is_empty() {
                 out.push(token);
+            }
+            if out.len() > MAX_LIST_ITEMS {
+                return out;
             }
             start = i + c.len_utf8();
         }
@@ -15171,9 +15110,15 @@ fn run_split_into_columns(event: &mut Event, pattern: &SplitIntoColumns) -> bool
     };
 
     let records = split_unquoted(&payload, pattern.record_sep);
+    let Some(records) = members_for(event, &pattern.target, records) else {
+        return true;
+    };
     let mut columns: Vec<Vec<Value>> = vec![Vec::new(); pattern.columns.len()];
     for record in &records {
         let fields = split_unquoted(record, pattern.field_sep);
+        let Some(fields) = members_for(event, &pattern.target, fields) else {
+            return true;
+        };
         if fields.len() < pattern.min_fields {
             continue;
         }
@@ -15965,12 +15910,18 @@ fn try_append_each(event: &mut Event, pattern: &AppendEach) -> bool {
 
     // A missing source is not a failure -- the processor's `if` guards it.
     let entries: Vec<Value> = match event.get(source) {
-        Some(Value::String(s)) => s
-            .split(separator.as_str())
-            .map(str::trim)
-            .filter(|p| !p.is_empty())
-            .map(|p| json!(p))
-            .collect(),
+        Some(Value::String(s)) => {
+            let text = s.clone();
+            let parts = text
+                .split(separator.as_str())
+                .map(str::trim)
+                .filter(|p| !p.is_empty())
+                .map(Value::from);
+            let Some(parts) = members_for(event, target, parts) else {
+                return true;
+            };
+            parts
+        }
         Some(Value::Array(items)) => {
             if map_keys.len() < 2 {
                 return false;
@@ -15989,17 +15940,15 @@ fn try_append_each(event: &mut Event, pattern: &AppendEach) -> bool {
     };
 
     let path = clean_path(target);
-    let mut existing = match event.get(&path) {
-        Some(Value::Array(arr)) => arr.clone(),
-        _ => Vec::new(),
-    };
-    for entry in entries {
-        if *deduped && existing.contains(&entry) {
-            continue;
-        }
-        existing.push(entry);
+    let mut existing = event.get_array(&path).cloned().unwrap_or_default();
+    if *deduped {
+        let mut unique = Unique::from(existing);
+        unique.extend(entries);
+        existing = unique.into_vec();
+    } else {
+        existing.extend(entries);
     }
-    let _ = event.set(&path, Value::Array(existing));
+    let _ = event.set(&path, existing);
     true
 }
 
@@ -16506,11 +16455,8 @@ enum FallbackValue {
 
 /// The unguarded `ctx.<target> = '<literal>';` a lookup chain ends on.
 ///
-/// It sits outside every `if`, so the guarded arms never reach it, and
-/// `cisco_ios`'s `event.timezone` was left unset on 45 corpus events. It applies
-/// only when no `!= null` guard in the script holds, which is what the early
-/// returns above it mean: a timezone parsed off the line takes the first
-/// branch and returns before the default is ever reached.
+/// It applies only when no `!= null` guard in the script holds, because a guard
+/// that holds returns before the default is reached.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 struct TailDefault {
     target: String,
@@ -19745,16 +19691,9 @@ fn try_append_unique(event: &mut Event, from: &str, into: &str) -> bool {
         return true;
     };
 
-    let mut target = match event.get(into).cloned() {
-        Some(Value::Array(existing)) => existing,
-        _ => Vec::new(),
-    };
-    for item in source {
-        if !target.contains(&item) {
-            target.push(item);
-        }
-    }
-    let _ = event.set(into, Value::Array(target));
+    let mut target = Unique::from(event.get_array(into).cloned().unwrap_or_default());
+    target.extend(source);
+    let _ = event.set(into, target);
     true
 }
 
@@ -21509,10 +21448,8 @@ fn run_collect_from_list(event: &mut Event, pattern: &CollectFromList) -> bool {
     };
 
     for column in &pattern.columns {
-        let mut collected = match event.get(&column.target) {
-            Some(Value::Array(existing)) => existing.clone(),
-            _ => Vec::new(),
-        };
+        let held = event.get_array(&column.target).cloned();
+        let mut collected = Unique::from(held.unwrap_or_default());
         for entry in &entries {
             let Some(raw) = walk_member(entry, &column.member).and_then(Value::as_str) else {
                 continue;
@@ -21530,14 +21467,11 @@ fn run_collect_from_list(event: &mut Event, pattern: &CollectFromList) -> bool {
             // cisco's `related.mac` arm tests the RAW value for membership and
             // adds the folded one. The fold is injective on a MAC, so deduping
             // on the value that lands is the same answer and reads honestly.
-            let value = Value::String(value);
-            if !collected.contains(&value) {
-                collected.push(value);
-            }
+            collected.push(Value::String(value));
         }
         // The script builds the array before the loop, so a list that
         // contributes nothing still leaves an empty one behind.
-        let _ = event.set(&column.target, Value::Array(collected));
+        let _ = event.set(&column.target, collected);
     }
 
     // The script's own `size() > 0` guard: an empty collection names nothing.
@@ -21757,13 +21691,11 @@ fn run_split_first_label(event: &mut Event, pattern: &SplitFirstLabel) -> bool {
     let Some(name) = event.get_str(&pattern.source).map(str::to_owned) else {
         return true;
     };
-    let mut labels = name.split(pattern.separator.as_str());
-    let Some(first) = labels.next() else {
-        return true;
-    };
-    let rest = labels.collect::<Vec<_>>().join(&pattern.separator);
+    let (first, rest) = name
+        .split_once(pattern.separator.as_str())
+        .unwrap_or((&name, ""));
     let _ = event.set(&pattern.head, Value::String(first.to_string()));
-    let _ = event.set(&pattern.tail, Value::String(rest));
+    let _ = event.set(&pattern.tail, Value::String(rest.to_string()));
     true
 }
 
@@ -22238,18 +22170,19 @@ fn run_split_into_records(event: &mut Event, pattern: &SplitIntoRecords) -> bool
         }
         return true;
     };
-    let records: Vec<Value> = text
-        .split(pattern.outer.as_str())
+    let items = text.split(pattern.outer.as_str());
+    let Some(items) = members_for(event, &pattern.target, items) else {
+        return true;
+    };
+    let records: Vec<Value> = items
+        .into_iter()
         .map(|item| {
-            let parts: Vec<&str> = item.split(pattern.inner.as_str()).collect();
             let record: Map<String, Value> = pattern
                 .members
                 .iter()
                 .map(|(name, at)| {
-                    (
-                        name.clone(),
-                        parts.get(*at).map_or(Value::Null, |part| json!(part)),
-                    )
+                    let part = item.split(pattern.inner.as_str()).nth(*at);
+                    (name.clone(), part.map_or(Value::Null, |part| json!(part)))
                 })
                 .collect();
             Value::Object(record)
@@ -22754,13 +22687,11 @@ fn run_prepend_split(event: &mut Event, pattern: &PrependSplit) -> bool {
     ) else {
         return true;
     };
-    let mut parts = Vec::with_capacity(text.matches(pattern.separator.as_str()).count() + 2);
-    parts.push(first);
-    parts.extend(
-        text.split(pattern.separator.as_str())
-            .map(|part| json!(part)),
-    );
-    let _ = event.set(&pattern.target, Value::Array(parts));
+    let rest = text.split(pattern.separator.as_str()).map(Value::from);
+    let parts = std::iter::once(first).chain(rest);
+    if let Some(parts) = members_for(event, &pattern.target, parts) {
+        let _ = event.set(&pattern.target, parts);
+    }
     true
 }
 
@@ -23039,16 +22970,16 @@ fn run_duration_from_unit_tokens(event: &mut Event, pattern: &DurationFromUnitTo
     // Each unit holds ONE value, so a repeated unit OVERWRITES rather than
     // accumulating -- that is what assigning to the script's own local does.
     let mut held: Vec<Option<i64>> = vec![None; pattern.units.len()];
-    let parts: Vec<&str> = text.split(pattern.separator.as_str()).collect();
+    let tokens = text.split(pattern.separator.as_str());
     // Pairs, so the last token has no number in front of it and is not read --
     // the script's `length - 1` bound.
-    for pair in parts.windows(2) {
-        let Ok(number) = pair[0].parse::<i64>() else {
+    for (number, unit) in tokens.clone().zip(tokens.skip(1)) {
+        let Ok(number) = number.parse::<i64>() else {
             // The script's `catch` around `Long.parseLong`: a non-numeric token
             // is skipped rather than failing the whole script.
             continue;
         };
-        let unit = pair[1].to_lowercase();
+        let unit = unit.to_lowercase();
         if let Some(at) = pattern
             .units
             .iter()
@@ -27351,7 +27282,9 @@ pub(crate) fn run_known_pattern(event: &mut Event, pattern: &KnownPattern) -> bo
         KnownPattern::ScriptBlockEntropy(source) => {
             crate::windows::run_script_block_entropy(event, source)
         }
-        KnownPattern::SplitOnPipe(fields) => run_split_on_pipe(event, fields),
+        KnownPattern::SplitOnPipe(fields) | KnownPattern::SplitPipeFields(fields) => {
+            run_split_pipe_fields(event, fields)
+        }
         KnownPattern::ZipAttachments(zip) => run_zip_attachments(event, zip),
         KnownPattern::ZipColumns(zip) => run_zip_columns(event, zip),
         KnownPattern::MaxByContains(pattern) => run_max_by_contains(event, pattern),
@@ -27436,7 +27369,6 @@ pub(crate) fn run_known_pattern(event: &mut Event, pattern: &KnownPattern) -> bo
             base,
             sid_field,
         } => crate::windows::run_copy_user_to_base(event, codes, base, sid_field),
-        KnownPattern::SplitPipeFields(fields) => run_split_pipe_fields(event, fields),
         KnownPattern::SplitTokenField(pattern) => run_split_token_field(event, pattern),
         KnownPattern::TrimThenSplit(pattern) => run_trim_then_split(event, pattern),
         KnownPattern::DecodeBase64 { source, target } => run_decode_base64(event, source, target),
@@ -27855,7 +27787,7 @@ fn run_email_split(event: &mut Event, split: &EmailSplit) -> bool {
         // The script's own guard: no address, nothing to split.
         return true;
     };
-    let parts: Vec<&str> = address.split('@').collect();
+    let parts: Vec<&str> = address.split('@').take(3).collect();
     if parts.len() != 2 {
         // `if (splitmail.length != 2) { return; }`
         return true;
@@ -28059,16 +27991,17 @@ fn parse_azure_event_category(script: &str) -> Option<AzureEventCategory> {
 
 /// Write the category the event names, or the fallback its branch assigns.
 fn run_azure_event_category(event: &mut Event, pattern: &AzureEventCategory) -> bool {
-    let category = event
-        .get_str(&pattern.source)
-        .or_else(|| {
-            let (path, literal) = pattern.policies.as_ref()?;
-            event.has(path).then_some(literal.as_str())
-        })
-        .unwrap_or(&pattern.default)
-        .to_owned();
+    let named = event.get(&pattern.source).filter(|held| !held.is_null());
+    let category = named.cloned().unwrap_or_else(|| {
+        let policies = pattern.policies.as_ref();
+        policies
+            .filter(|(path, _)| event.has_value(path))
+            .map_or(&pattern.default, |(_, literal)| literal)
+            .as_str()
+            .into()
+    });
 
-    let _ = event.set(&pattern.target, Value::String(category));
+    let _ = event.set(&pattern.target, category);
     true
 }
 

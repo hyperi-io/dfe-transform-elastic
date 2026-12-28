@@ -76,7 +76,7 @@ impl Transform for Default {
                     if event.has_value("_temp_.database_connection_str") {
                         if let Some(kv_str) = event.get_string("_temp_.database_connection_str") {
                             let mut kv_gap = false;
-                            for pair in kv_str.split(",") {
+                            for pair in bounded_list(kv_str.split(","))? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;
@@ -496,7 +496,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e9e1cc9e79879d185f2ce47534ba9090a59c791e6bc8ab07ecf931979801ce56",
-                        r#"{"params":{"Scale":{"source":"temp.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"temp.duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"scale\":1000000}"),
                 )?;
@@ -540,16 +540,8 @@ impl Transform for Default {
                 )?;
             }
 
-            if event.remove("separator").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "separator".into(),
-                });
-            }
-            if event.remove("raw_message").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "raw_message".into(),
-                });
-            }
+            event.remove("separator");
+            event.remove("raw_message");
 
             event.remove("temp");
 

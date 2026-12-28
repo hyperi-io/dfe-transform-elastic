@@ -99,11 +99,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ironscales_incident_created_into_ironscales_incident_created_e6476b05")?;
-                    if event.remove("ironscales.incident.created").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ironscales.incident.created".into(),
-                        });
-                    }
+                    event.remove("ironscales.incident.created");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -166,14 +162,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ironscales_incident_first_challenged_date_into_ironscales_incident_first_challenged_date_65692e2b")?;
-                    if event
-                        .remove("ironscales.incident.first_challenged_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ironscales.incident.first_challenged_date".into(),
-                        });
-                    }
+                    event.remove("ironscales.incident.first_challenged_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -236,14 +225,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ironscales_incident_latest_email_date_into_ironscales_incident_latest_email_date_45686623")?;
-                    if event
-                        .remove("ironscales.incident.latest_email_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ironscales.incident.latest_email_date".into(),
-                        });
-                    }
+                    event.remove("ironscales.incident.latest_email_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -306,14 +288,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ironscales_incident_first_reported_date_into_ironscales_incident_first_reported_date_eb393323")?;
-                    if event
-                        .remove("ironscales.incident.first_reported_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ironscales.incident.first_reported_date".into(),
-                        });
-                    }
+                    event.remove("ironscales.incident.first_reported_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -362,11 +337,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_links_count_to_long_b7d34611",
                 )?;
-                if event.remove("ironscales.incident.links_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.links_count".into(),
-                    });
-                }
+                event.remove("ironscales.incident.links_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -414,14 +385,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_attachments_count_to_long_d9b6a438",
                 )?;
-                if event
-                    .remove("ironscales.incident.attachments_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.attachments_count".into(),
-                    });
-                }
+                event.remove("ironscales.incident.attachments_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -469,14 +433,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_affected_mailboxes_count_to_long_e2479f5d",
                 )?;
-                if event
-                    .remove("ironscales.incident.affected_mailboxes_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.affected_mailboxes_count".into(),
-                    });
-                }
+                event.remove("ironscales.incident.affected_mailboxes_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -524,11 +481,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_comments_count_to_long_b88dc286",
                 )?;
-                if event.remove("ironscales.incident.comments_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.comments_count".into(),
-                    });
-                }
+                event.remove("ironscales.incident.comments_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -576,14 +529,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_release_request_count_to_long_38052ea7",
                 )?;
-                if event
-                    .remove("ironscales.incident.release_request_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.release_request_count".into(),
-                    });
-                }
+                event.remove("ironscales.incident.release_request_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -636,14 +582,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_federation_companies_affected_to_long_beba1771",
                 )?;
-                if event
-                    .remove("ironscales.incident.federation.companies_affected")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.federation.companies_affected".into(),
-                    });
-                }
+                event.remove("ironscales.incident.federation.companies_affected");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -694,14 +633,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set("_ingest.on_failure_processor_tag", "convert_ironscales_incident_federation_companies_marked_phishing_to_long_6c2a444e")?;
-                if event
-                    .remove("ironscales.incident.federation.companies_marked_phishing")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.federation.companies_marked_phishing".into(),
-                    });
-                }
+                event.remove("ironscales.incident.federation.companies_marked_phishing");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -754,14 +686,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_federation_companies_marked_spam_to_long_052de98d",
                 )?;
-                if event
-                    .remove("ironscales.incident.federation.companies_marked_spam")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.federation.companies_marked_spam".into(),
-                    });
-                }
+                event.remove("ironscales.incident.federation.companies_marked_spam");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -814,14 +739,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_federation_companies_marked_fp_to_long_bb8b0a28",
                 )?;
-                if event
-                    .remove("ironscales.incident.federation.companies_marked_fp")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.federation.companies_marked_fp".into(),
-                    });
-                }
+                event.remove("ironscales.incident.federation.companies_marked_fp");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -872,14 +790,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set("_ingest.on_failure_processor_tag", "convert_ironscales_incident_federation_companies_unclassified_to_long_01254d01")?;
-                if event
-                    .remove("ironscales.incident.federation.companies_unclassified")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.federation.companies_unclassified".into(),
-                    });
-                }
+                event.remove("ironscales.incident.federation.companies_unclassified");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -912,99 +823,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ironscales.incident.attachments").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.file_size") {
-                                    if let Some(val) = event.get("_ingest._value.file_size") {
-                                        let converted =
-                                            convert_value(val, "long").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.file_size".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.file_size", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert__ingest__value_file_size_to_long_01e49221",
-                                )?;
-                                if event.remove("_ingest._value.file_size").is_none() {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "ironscales.incident.attachments", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.file_size") {
+                            if let Some(val) = event.get("_ingest._value.file_size") {
+                                let converted = convert_value(val, "long").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.file_size".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.file_size", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "ironscales.incident.attachments",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert__ingest__value_file_size_to_long_01e49221",
                         )?;
+                        event.remove("_ingest._value.file_size");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -1013,99 +881,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ironscales.incident.related_incidents").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value") {
-                                    if let Some(val) = event.get("_ingest._value") {
-                                        let converted =
-                                            convert_value(val, "long").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert__ingest__value_to_long_a54d4db3",
-                                )?;
-                                if event.remove("_ingest._value").is_none() {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "ironscales.incident.related_incidents", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value") {
+                            if let Some(val) = event.get("_ingest._value") {
+                                let converted = convert_value(val, "long").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "ironscales.incident.related_incidents",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert__ingest__value_to_long_a54d4db3",
                         )?;
+                        event.remove("_ingest._value");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             // on_failure: 2 handler(s)
@@ -1129,11 +954,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_themis_proba_to_double_fbb76e50",
                 )?;
-                if event.remove("ironscales.incident.themis_proba").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.themis_proba".into(),
-                    });
-                }
+                event.remove("ironscales.incident.themis_proba");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1181,14 +1002,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_federation_phishing_ratio_to_double_aee0c0d8",
                 )?;
-                if event
-                    .remove("ironscales.incident.federation.phishing_ratio")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.federation.phishing_ratio".into(),
-                    });
-                }
+                event.remove("ironscales.incident.federation.phishing_ratio");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1236,14 +1050,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_sender_is_internal_to_boolean_67ecc208",
                 )?;
-                if event
-                    .remove("ironscales.incident.sender_is_internal")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.sender_is_internal".into(),
-                    });
-                }
+                event.remove("ironscales.incident.sender_is_internal");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1291,14 +1098,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ironscales_incident_reported_by_end_user_to_boolean_3c785e39",
                 )?;
-                if event
-                    .remove("ironscales.incident.reported_by_end_user")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ironscales.incident.reported_by_end_user".into(),
-                    });
-                }
+                event.remove("ironscales.incident.reported_by_end_user");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1372,11 +1172,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_ironscales_incident_mail_server_ip_to_ip_e9ff4c79",
                     )?;
-                    if event.remove("ironscales.incident.mail_server.ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ironscales.incident.mail_server.ip".into(),
-                        });
-                    }
+                    event.remove("ironscales.incident.mail_server.ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1410,99 +1206,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ironscales.incident.reports").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.mail_server.ip") {
-                                    if let Some(val) = event.get("_ingest._value.mail_server.ip") {
-                                        let converted =
-                                            convert_value(val, "ip").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.mail_server.ip".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.mail_server.ip", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert__ingest__value_mail_server_ip_to_ip_4a044e6a",
-                                )?;
-                                if event.remove("_ingest._value.mail_server.ip").is_none() {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "ironscales.incident.reports", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.mail_server.ip") {
+                            if let Some(val) = event.get("_ingest._value.mail_server.ip") {
+                                let converted = convert_value(val, "ip").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.mail_server.ip".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.mail_server.ip", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "ironscales.incident.reports",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert__ingest__value_mail_server_ip_to_ip_4a044e6a",
                         )?;
+                        event.remove("_ingest._value.mail_server.ip");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             if let Some(v) = event

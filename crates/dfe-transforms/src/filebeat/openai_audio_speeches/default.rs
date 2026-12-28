@@ -109,16 +109,8 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("openai.audio_speeches.start_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.audio_speeches.start_time".into(),
-                    });
-                }
-                if event.remove("openai.audio_speeches.end_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.audio_speeches.end_time".into(),
-                    });
-                }
+                event.remove("openai.audio_speeches.start_time");
+                event.remove("openai.audio_speeches.end_time");
                 Ok(())
             })();
 

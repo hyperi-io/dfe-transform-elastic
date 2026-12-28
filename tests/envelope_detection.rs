@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use dfe_transform_elastic::envelope::{self, Envelope, EnvelopeSetting};
-use dfe_transform_elastic::registry;
+use dfe_transform_elastic::registry::{self, Framing};
 use serde_json::Value;
 
 struct Fixture {
@@ -37,6 +37,9 @@ impl Fixture {
             "beats" => Envelope::Beats,
             "receiver" => Envelope::Receiver,
             "fetcher" => Envelope::Fetcher,
+            "hyperi_agent" => Envelope::HyperiAgent,
+            "edge_integration_macos" => Envelope::EdgeIntegrationMacos,
+            "windows_event" => Envelope::WindowsEvent,
             other => panic!("{}: unknown family `{other}`", self.name()),
         }
     }
@@ -119,7 +122,7 @@ fn unwrapped(name: &str) -> Value {
     let mut event = fixture.event();
     detected
         .family
-        .unwrap_into_beats(&mut event, None, &detected.variant)
+        .unwrap_into_beats(&mut event, Framing::Body, &detected.variant)
         .expect("unwraps");
     event.as_value().clone()
 }
@@ -231,13 +234,13 @@ fn an_undetectable_shape_falls_back_to_bare() {
     );
 }
 
-/// Unwrapping a detected shape must not panic on any source that accepts it.
+/// Unwrapping a detected shape must not panic on any source.
 #[test]
 fn every_recorded_shape_unwraps_without_panicking() {
     for fixture in fixtures() {
         let detected = envelope::detect(&fixture.event());
-        for source in registry::sources_accepting(detected.family) {
-            let framing = registry::intake(source).and_then(|i| i.framing);
+        for source in registry::sources() {
+            let framing = registry::framing(source).expect("registered");
             let mut event = fixture.event();
             let _ = detected
                 .family
@@ -384,7 +387,7 @@ fn no_producer_key_survives_unwrapping() {
         let mut event = fixture.event();
         detected
             .family
-            .unwrap_into_beats(&mut event, None, &detected.variant)
+            .unwrap_into_beats(&mut event, Framing::Body, &detected.variant)
             .expect("unwraps");
 
         for key in envelope::RECEIVER_KEYS {
@@ -401,17 +404,22 @@ fn no_producer_key_survives_unwrapping() {
 /// the way through for a shape detection cannot see.
 #[test]
 fn a_pinned_envelope_beats_detection_and_is_counted() {
-    let intake = registry::intake("filebeat.cisco_ios.default").expect("registered");
+    let framing = registry::framing("filebeat.cisco_ios.default").expect("registered");
     let event = dfe_runtime::Event::new(serde_json::json!({
         "message": "a line",
         "_source": "syslog",
     }));
 
-    let auto = envelope::resolve(EnvelopeSetting::Auto, Some(&event), intake, "test.dataset");
+    let auto = envelope::resolve(EnvelopeSetting::Auto, Some(&event), framing, "test.dataset");
     assert_eq!(auto.delivery.envelope, Envelope::Receiver);
     assert!(!auto.contradicted);
 
-    let pinned = envelope::resolve(EnvelopeSetting::Beats, Some(&event), intake, "test.dataset");
+    let pinned = envelope::resolve(
+        EnvelopeSetting::Beats,
+        Some(&event),
+        framing,
+        "test.dataset",
+    );
     assert_eq!(pinned.delivery.envelope, Envelope::Beats);
     assert!(pinned.contradicted, "the mismatch must be reported");
 }
@@ -426,10 +434,10 @@ fn a_batch_carrying_two_producers_unwraps_each_event_as_itself() {
     use dfe_transform_elastic::registry;
 
     let source = "filebeat.cisco_ios.default";
-    let intake = registry::intake(source).expect("registered");
+    let framing = registry::framing(source).expect("registered");
     let dataset = registry::dataset(source).expect("registered");
     let transform = registry::lookup(source).expect("registered");
-    let resolver = envelope::Resolver::new(EnvelopeSetting::Auto, intake, dataset);
+    let resolver = envelope::Resolver::new(EnvelopeSetting::Auto, framing, dataset);
 
     // A bare Beats event first, then a receiver one. Reading the family off the
     // first event alone left the second wrapped, `_source` and all.
@@ -469,31 +477,13 @@ fn a_batch_carrying_two_producers_unwraps_each_event_as_itself() {
     assert_eq!(second.get_str("_source"), Some("syslog"));
 }
 
-/// Detecting a family the source cannot arrive in must not unwrap a shape that
-/// is not there: fall back to beats, which every source accepts.
-#[test]
-fn an_envelope_the_source_cannot_take_falls_back_to_beats() {
-    let intake = registry::intake("filebeat.okta.default").expect("registered");
-    assert!(!intake.accepts(Envelope::Receiver), "okta is API-pulled");
-
-    let event = dfe_runtime::Event::new(serde_json::json!({
-        "message": "a line",
-        "_source": "syslog",
-    }));
-    let resolved = envelope::resolve(EnvelopeSetting::Auto, Some(&event), intake, "test.dataset");
-
-    assert_eq!(resolved.delivery.envelope, Envelope::Beats);
-    assert!(resolved.unaccepted);
-}
-
 /// An empty batch has nothing to detect from, and must not be an error.
 #[test]
 fn an_empty_batch_resolves_to_beats() {
-    let intake = registry::intake("filebeat.okta.default").expect("registered");
-    let resolved = envelope::resolve(EnvelopeSetting::Auto, None, intake, "test.dataset");
+    let framing = registry::framing("filebeat.okta.default").expect("registered");
+    let resolved = envelope::resolve(EnvelopeSetting::Auto, None, framing, "test.dataset");
 
     assert_eq!(resolved.delivery.envelope, Envelope::Beats);
     assert_eq!(resolved.detected, None);
     assert!(!resolved.contradicted);
-    assert!(!resolved.unaccepted);
 }

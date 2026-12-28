@@ -356,40 +356,25 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if let Some(s) = event.get_string("haproxy.http.request.captured_headers") {
-                    let mut parts: Vec<Value> = cached_regex!("\\|")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("haproxy.http.request.captured_headers", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "haproxy.http.request.captured_headers",
+                    "haproxy.http.request.captured_headers",
+                    false,
+                    |s| cached_regex!("\\|").split(s),
+                )?;
                 Ok(())
             })();
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if let Some(s) = event.get_string("haproxy.http.response.captured_headers") {
-                    let mut parts: Vec<Value> = cached_regex!("\\|")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "haproxy.http.response.captured_headers",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "haproxy.http.response.captured_headers",
+                    "haproxy.http.response.captured_headers",
+                    false,
+                    |s| cached_regex!("\\|").split(s),
+                )?;
                 Ok(())
             })();
 
@@ -400,7 +385,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e9e1cc9e79879d185f2ce47534ba9090a59c791e6bc8ab07ecf931979801ce56",
-                        r#"{"params":{"Scale":{"source":"temp.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"temp.duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"scale\":1000000}"),
                 )?;

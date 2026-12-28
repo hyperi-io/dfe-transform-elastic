@@ -60,7 +60,7 @@ impl Transform for Airmarshal {
 
             if let Some(kv_str) = event.get_string("_temp.kvline") {
                 let mut kv_gap = false;
-                for pair in kv_str.split(" ") {
+                for pair in bounded_list(kv_str.split(" "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;

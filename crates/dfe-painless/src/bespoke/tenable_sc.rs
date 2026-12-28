@@ -15,9 +15,10 @@ use chrono::DateTime;
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::charge;
 
 use super::Entry;
-use crate::helpers::{java_string_set_order, painless_to_string};
+use crate::helpers::{java_string_set_order, members_for, painless_to_string};
 
 /// `tenable_sc/vulnerability`: the record key the vendor's `uniqueness` names,
 /// written to `tenable_sc.vulnerability.id`.
@@ -50,21 +51,21 @@ fn asset_custom_hash(event: &mut Event, _params: &Value) {
 /// which is part of the key rather than a reason to skip it.
 fn unique_key(event: &Event) -> Option<String> {
     let uniqueness = event.get("json.uniqueness").map(painless_to_string)?;
-    let keys: Vec<&str> = uniqueness.split(',').collect();
     let mut key = String::new();
-    for (index, name) in keys.iter().enumerate() {
-        let path = if *name == "repositoryID" {
+    for (index, name) in uniqueness.split(',').enumerate() {
+        if index > 0 {
+            key.push('_');
+        }
+        let path = if name == "repositoryID" {
             "json.repository.id".to_owned()
         } else {
             format!("json.{name}")
         };
-        match event.get(&path) {
-            Some(value) => key.push_str(&painless_to_string(value)),
-            None => key.push_str("null"),
-        }
-        if index != keys.len() - 1 {
-            key.push('_');
-        }
+        let part = event
+            .get(&path)
+            .map_or_else(|| "null".to_owned(), painless_to_string);
+        charge(part.len()).ok()?;
+        key.push_str(&part);
     }
     Some(key)
 }
@@ -142,7 +143,8 @@ fn vulnerability_reference(event: &mut Event, _params: &Value) {
     if let Some(cve) = event.get("json.cve").map(painless_to_string)
         && !cve.is_empty()
     {
-        for id in cve.split(',') {
+        let ids = members_for(event, "vulnerability.reference", cve.split(','));
+        for id in ids.unwrap_or_default() {
             let link = format!("https://cve.mitre.org/cgi-bin/cvename.cgi?name={id}");
             if seen.insert(link.clone()) {
                 links.push(link);

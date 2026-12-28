@@ -34,7 +34,7 @@ def _source(
 class Render(unittest.TestCase):
     """The export's order, format and coverage of the declaration."""
 
-    def test_variants_and_intakes_are_sorted(self) -> None:
+    def test_every_variant_sorted_takes_every_intake(self) -> None:
         declared = {
             "zeta": _source(
                 intakes=("fetcher", "beats"), name="zeta", transforms=("default",)
@@ -45,27 +45,30 @@ class Render(unittest.TestCase):
                 transforms=("json", "default"),
             ),
         }
-        body = emit_variants.render(declared=declared).removeprefix(
-            emit_variants.HEADER
-        )
+        laid_out = {"filebeat.mac.default": ("hyperi_agent", "edge_integration_macos")}
+        body = emit_variants.render(declared=declared, laid_out=laid_out)
         self.assertEqual(
-            body,
-            "filebeat.acme.default: [beats, receiver]\n"
-            "filebeat.acme.json: [beats, receiver]\n"
-            "filebeat.zeta.default: [beats, fetcher]\n",
+            body.removeprefix(emit_variants.HEADER),
+            "filebeat.acme.default: [beats, fetcher, receiver]\n"
+            "filebeat.acme.json: [beats, fetcher, receiver]\n"
+            "filebeat.mac.default: [beats, edge_integration_macos, fetcher, hyperi_agent, receiver]\n"
+            "filebeat.zeta.default: [beats, fetcher, receiver]\n",
         )
 
     def test_the_declaration_exports_every_registry_name_with_its_intakes(self) -> None:
-        expected = {}
+        wrappers = {"beats", "fetcher", "receiver"}
+        expected = {name: sorted(wrappers.union(intakes)) for name, intakes in sources.LAID_OUT.items()}
+        self.assertIn("filebeat.macos_audit.default", expected)
         for source in sources.SOURCES.values():
             for name in source.registry_names:
-                expected[name] = sorted(source.intakes)
-        exported = yaml.safe_load(emit_variants.render(declared=sources.SOURCES))
-        self.assertEqual(exported, expected)
+                expected[name] = sorted(wrappers.union(source.intakes))
+        self.assertEqual(yaml.safe_load(self._rendered()), expected)
 
     def test_the_declaration_renders_the_same_twice(self) -> None:
-        first = emit_variants.render(declared=sources.SOURCES)
-        self.assertEqual(first, emit_variants.render(declared=sources.SOURCES))
+        self.assertEqual(self._rendered(), self._rendered())
+
+    def _rendered(self) -> str:
+        return emit_variants.render(declared=sources.SOURCES, laid_out=sources.LAID_OUT)
 
 
 if __name__ == "__main__":

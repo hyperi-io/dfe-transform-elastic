@@ -224,11 +224,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.x509.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.x509.ts".into(),
-                });
-            }
+            event.remove("zeek.x509.ts");
 
             let _cond = { event.has_value("zeek.session_id") };
             if _cond {
@@ -464,7 +460,7 @@ impl Transform for Default {
             if event.has_value("zeek.x509.certificate.iss") {
                 if let Some(kv_str) = event.get_string("zeek.x509.certificate.iss") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -641,7 +637,7 @@ impl Transform for Default {
             if event.has_value("zeek.x509.certificate.sub") {
                 if let Some(kv_str) = event.get_string("zeek.x509.certificate.sub") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

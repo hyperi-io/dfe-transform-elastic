@@ -127,11 +127,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.smb_mapping.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.smb_mapping.ts".into(),
-                });
-            }
+            event.remove("zeek.smb_mapping.ts");
 
             if event.has_value("destination.ip") {
                 if let Some(ip_str) = event.get_string("destination.ip") {

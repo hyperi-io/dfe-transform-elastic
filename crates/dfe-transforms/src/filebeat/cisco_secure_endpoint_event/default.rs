@@ -308,14 +308,7 @@ impl Transform for Default {
                     && event.get_str("cisco.secure_endpoint.computer.user") == Some("Not Available")
             };
             if _cond {
-                if event
-                    .remove("cisco.secure_endpoint.computer.user")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "cisco.secure_endpoint.computer.user".into(),
-                    });
-                }
+                event.remove("cisco.secure_endpoint.computer.user");
             }
 
             // ignore_failure: true

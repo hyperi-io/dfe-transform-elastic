@@ -182,10 +182,10 @@ fn event_paths(c: &mut Criterion) {
 
 /// Looking a pattern UP, with every worker doing it at once.
 ///
-/// The service runs one transform thread per partition, and each of them hits
-/// the same cache on every grok site of every event. A single-threaded figure
-/// misses the actual cost of `RwLock`: readers share one reader-count atomic,
-/// so the line bounces between cores under exactly the load the service runs.
+/// The service transforms a block on one thread, so this is the cost to a caller
+/// that runs the transforms side by side. A single-threaded figure misses it:
+/// `RwLock` readers share one reader-count atomic, whose line bounces between
+/// cores.
 ///
 /// `map` is the shared cache. `site_local` is what a per-call-site `OnceLock`
 /// costs -- one relaxed atomic load, no shared line, no hash of the pattern.

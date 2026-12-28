@@ -177,8 +177,109 @@ fn split_log_details_raw(event: &mut Event, _params: &Value) {
     let _ = event.set(LOG_DETAILS, Value::Object(details));
 }
 
+/// Each ECS value and the message codes that take it.
+type Codes = [(&'static str, &'static [&'static str])];
+
+/// The threat-centric NAC events' categories.
+const NAC_CATEGORIES: &Codes = &[
+    ("authentication", &["91110"]),
+    ("configuration", &["91004", "91018"]),
+];
+
+/// The administrative and operational audit's categories.
+const AUDIT_CATEGORIES: &Codes = &[
+    (
+        "iam",
+        &[
+            "51001", "51002", "51020", "51021", "52000", "52001", "52002", "58005", "60077",
+            "60078", "60080", "60081", "60084", "60093", "60094", "60115", "60116", "60134",
+            "60188", "60461", "61077",
+        ],
+    ),
+    (
+        "authentication",
+        &[
+            "51001", "51002", "51020", "51021", "60077", "60078", "60080", "60081", "60115",
+            "60116", "60188", "61077",
+        ],
+    ),
+    ("network", &["60134", "61025", "61026"]),
+    ("process", &["58005", "60067", "60070", "60456"]),
+    ("configuration", &["52000", "52001", "52002", "60084"]),
+];
+
+/// The administrative and operational audit's types.
+const AUDIT_TYPES: &Codes = &[
+    ("admin", &["51001", "51002", "51020", "51021"]),
+    ("change", &["52001", "60084"]),
+    ("connection", &["61025", "61026"]),
+    ("creation", &["52000"]),
+    ("deletion", &["52002"]),
+    ("end", &["61026"]),
+    ("user", &["60080", "60081", "60115", "60116"]),
+    (
+        "info",
+        &[
+            "51001", "51002", "51020", "51021", "52000", "52001", "52002", "58005", "60067",
+            "60070", "60077", "60078", "60080", "60081", "60084", "60093", "60094", "60115",
+            "60116", "60134", "60188", "60456", "60461", "61025", "61026", "61077",
+        ],
+    ),
+    ("start", &["60067", "60456", "61025"]),
+];
+
+/// A threat-centric NAC message's action and category.
+fn categorise_nac(event: &mut Event, _params: &Value) {
+    categorise(event, &[("event.category", NAC_CATEGORIES)]);
+}
+
+/// An audit message's action, category and type.
+fn categorise_audit(event: &mut Event, _params: &Value) {
+    let tables = [
+        ("event.category", AUDIT_CATEGORIES),
+        ("event.type", AUDIT_TYPES),
+    ];
+    categorise(event, &tables);
+}
+
+/// `event.action` off the message's title, and each field off its table.
+fn categorise(event: &mut Event, tables: &[(&str, &Codes)]) {
+    let title = event
+        .get_str("cisco_ise.log.message.description")
+        .and_then(|text| text.split(':').next())
+        .map(str::to_lowercase);
+    if let Some(title) = title {
+        let _ = event.set("event.action", title);
+    }
+    let Some(code) = event.get_as_string("cisco_ise.log.message.code") else {
+        return;
+    };
+    for (path, table) in tables {
+        let values: Vec<&str> = table
+            .iter()
+            .filter(|(_, codes)| codes.contains(&code.as_str()))
+            .map(|(value, _)| *value)
+            .collect();
+        if !values.is_empty() {
+            let _ = event.set(path, values);
+        }
+    }
+}
+
 /// Every `cisco_ise` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "afe608fb21e8f675433aecc727a1c6e1463f2634c095fb537fbae3198c73b1a5",
+        source: "cisco_ise",
+        name: "categorise_nac",
+        run: categorise_nac,
+    },
+    Entry {
+        hash: "8021e364fa7a5c195d43a27c65a40d3de2d235deba4d34581c87982c4b601510",
+        source: "cisco_ise",
+        name: "categorise_audit",
+        run: categorise_audit,
+    },
     Entry {
         hash: "81b2bec4b395b036dc5ca7bc29262827fd278de1b6cf7e29f3bb8ad979f1aa5d",
         source: "cisco_ise",

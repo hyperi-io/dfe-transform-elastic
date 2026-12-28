@@ -205,11 +205,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("stan.log.timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "stan.log.timestamp".into(),
-                });
-            }
+            event.remove("stan.log.timestamp");
 
             event.set("event.kind", json!("event"))?;
 

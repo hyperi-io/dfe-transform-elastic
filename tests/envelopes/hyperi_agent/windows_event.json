@@ -1,0 +1,32 @@
+{
+  "provenance": {
+    "file": "hyperi-agent crates/agent-core/src/record.rs and crates/agent-windows/src/event.rs",
+    "producer": "hyperi-agent, Windows event log source, through dfe-receiver",
+    "note": "Written for this repository from the record type the agent serialises. dfe-receiver adds the underscore keys, and its _source is a routing label here, so host and source beside it would read as Splunk HEC's."
+  },
+  "shape": {
+    "family": "hyperi_agent",
+    "variant": "windows_event_log"
+  },
+  "detect": {
+    "family": "hyperi_agent",
+    "variant": "windows_event_log"
+  },
+  "event": {
+    "id": "000102030405060708090a0b0c0d0e0f",
+    "time": "2026-01-02T03:04:05.5079249Z",
+    "collected": "2026-01-02T03:04:06.1140806Z",
+    "host": { "id": "h1", "name": "WS01", "os": "windows" },
+    "agent": { "version": "0.4.0", "id": "a1" },
+    "source": { "type": "windows_event_log", "name": "default" },
+    "stream": "windows_event_log:default:System",
+    "seq": 1,
+    "event": {
+      "system": { "provider": "Service Control Manager", "event_id": 7036, "channel": "System", "computer": "WS01" },
+      "event_data": { "param1": "Windows Update", "param2": "running" }
+    },
+    "_timestamp_received": 1767323046000,
+    "_source": "windows-endpoints",
+    "_org_id": "acme"
+  }
+}

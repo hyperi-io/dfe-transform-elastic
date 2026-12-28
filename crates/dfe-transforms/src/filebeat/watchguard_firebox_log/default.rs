@@ -482,14 +482,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "convert_current_connection_to_long",
                         )?;
-                        if event
-                            .remove("watchguard_firebox.log.current_connection")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "watchguard_firebox.log.current_connection".into(),
-                            });
-                        }
+                        event.remove("watchguard_firebox.log.current_connection");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -533,11 +526,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_value2_to_long")?;
-                        if event.remove("watchguard_firebox.log.limit").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "watchguard_firebox.log.limit".into(),
-                            });
-                        }
+                        event.remove("watchguard_firebox.log.limit");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -584,11 +573,7 @@ impl Transform for Default {
                             event.set("_ingest.on_failure_message", err.to_string())?;
                             event.set("_ingest.on_failure_processor_type", "convert")?;
                             event.set("_ingest.on_failure_processor_tag", "convert_src_to_ip")?;
-                            if event.remove("watchguard_firebox.log.source_ip").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "watchguard_firebox.log.source_ip".into(),
-                                });
-                            }
+                            event.remove("watchguard_firebox.log.source_ip");
                             event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
                             event.remove("_ingest.on_failure_message");
                             event.remove("_ingest.on_failure_processor_type");
@@ -616,14 +601,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_gap_to_long")?;
-                        if event
-                            .remove("watchguard_firebox.log.packets_count")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "watchguard_firebox.log.packets_count".into(),
-                            });
-                        }
+                        event.remove("watchguard_firebox.log.packets_count");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -675,14 +653,7 @@ impl Transform for Default {
                             event.set("_ingest.on_failure_message", err.to_string())?;
                             event.set("_ingest.on_failure_processor_type", "convert")?;
                             event.set("_ingest.on_failure_processor_tag", "convert_dst_to_ip")?;
-                            if event
-                                .remove("watchguard_firebox.log.destination_ip")
-                                .is_none()
-                            {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "watchguard_firebox.log.destination_ip".into(),
-                                });
-                            }
+                            event.remove("watchguard_firebox.log.destination_ip");
                             event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
                             event.remove("_ingest.on_failure_message");
                             event.remove("_ingest.on_failure_processor_type");
@@ -713,11 +684,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "convert_source_port_to_long",
                         )?;
-                        if event.remove("watchguard_firebox.log.source_port").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "watchguard_firebox.log.source_port".into(),
-                            });
-                        }
+                        event.remove("watchguard_firebox.log.source_port");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -765,14 +732,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "convert_destination_port_to_long",
                         )?;
-                        if event
-                            .remove("watchguard_firebox.log.destination_port")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "watchguard_firebox.log.destination_port".into(),
-                            });
-                        }
+                        event.remove("watchguard_firebox.log.destination_port");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -819,14 +779,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "convert_current_session_to_long",
                         )?;
-                        if event
-                            .remove("watchguard_firebox.log.current_session")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "watchguard_firebox.log.current_session".into(),
-                            });
-                        }
+                        event.remove("watchguard_firebox.log.current_session");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -870,11 +823,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_port_to_long")?;
-                        if event.remove("watchguard_firebox.log.port").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "watchguard_firebox.log.port".into(),
-                            });
-                        }
+                        event.remove("watchguard_firebox.log.port");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -2597,14 +2546,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_limit_to_long")?;
-        if event
-            .remove("watchguard_firebox.log.blocked_site_limit")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.blocked_site_limit".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.blocked_site_limit");
         event.append(
             "error.message",
             json!(format!(
@@ -2649,14 +2591,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_dst_ip_to_ip")?;
-            if event
-                .remove("watchguard_firebox.log.destination_ip")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.destination_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.destination_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2703,14 +2638,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_port_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.destination_port")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.destination_port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.destination_port");
         event.append(
             "error.message",
             json!(format!(
@@ -2756,14 +2684,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_failure_count_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.failure_count")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.failure_count".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.failure_count");
         event.append(
             "error.message",
             json!(format!(
@@ -2808,11 +2729,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_ipaddr_to_ip")?;
-            if event.remove("watchguard_firebox.log.ip_address").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.ip_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.ip_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2858,14 +2775,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_nego_ip_to_ip")?;
-            if event
-                .remove("watchguard_firebox.log.negotiation_ip")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.negotiation_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.negotiation_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2911,11 +2821,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_new_ip_to_ip")?;
-            if event.remove("watchguard_firebox.log.new_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.new_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.new_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2962,11 +2868,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_new_mask_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.new_mask").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.new_mask".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.new_mask");
         event.append(
             "error.message",
             json!(format!(
@@ -3012,14 +2914,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_old_policy_position_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.old_policy_position")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.old_policy_position".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.old_policy_position");
         event.append(
             "error.message",
             json!(format!(
@@ -3065,14 +2960,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_new_policy_position_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.new_policy_position")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.new_policy_position".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.new_policy_position");
         event.append(
             "error.message",
             json!(format!(
@@ -3120,14 +3008,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_peer_addr_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.peer_address")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.peer_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.peer_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3171,11 +3052,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_port_to_long")?;
-        if event.remove("watchguard_firebox.log.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.port");
         event.append(
             "error.message",
             json!(format!(
@@ -3220,11 +3097,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_pre_ip_to_ip")?;
-            if event.remove("watchguard_firebox.log.previous_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.previous_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.previous_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3271,14 +3144,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_pre_mask_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.previous_mask")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.previous_mask".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.previous_mask");
         event.append(
             "error.message",
             json!(format!(
@@ -3321,11 +3187,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_hour_to_long")?;
-        if event.remove("watchguard_firebox.log.reboot_hour").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.reboot_hour".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.reboot_hour");
         event.append(
             "error.message",
             json!(format!(
@@ -3368,14 +3230,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_second_to_long")?;
-        if event
-            .remove("watchguard_firebox.log.reboot_second")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.reboot_second".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.reboot_second");
         event.append(
             "error.message",
             json!(format!(
@@ -3420,11 +3275,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_src_ip_to_ip")?;
-            if event.remove("watchguard_firebox.log.source_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.source_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.source_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3471,11 +3322,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_src_port_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.source_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.source_port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.source_port");
         event.append(
             "error.message",
             json!(format!(
@@ -3523,11 +3370,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_static_ip_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.static_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.static_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.static_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3576,14 +3419,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_virtual_ip_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.virtual_ip_address")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.virtual_ip_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.virtual_ip_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3610,11 +3446,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("watchguard_firebox.log.body")
         .filter(|v| !painless_is_empty_value(v))
@@ -3706,6 +3537,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("user.domain", v)?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("watchguard_firebox.log.current_ca_certificate_version")
         .filter(|v| !painless_is_empty_value(v))
@@ -4051,14 +3887,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_set_package_release_time",
             )?;
-            if event
-                .remove("watchguard_firebox.log.package_release_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.package_release_time".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.package_release_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4120,14 +3949,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_set_feature_expiration_date",
             )?;
-            if event
-                .remove("watchguard_firebox.log.feature_expiration_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.feature_expiration_date".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.feature_expiration_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4188,14 +4010,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_set_user_response_time",
             )?;
-            if event
-                .remove("watchguard_firebox.log.user_response_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.user_response_time".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.user_response_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4250,11 +4065,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_set_bootup_time")?;
-            if event.remove("watchguard_firebox.log.bootup_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.bootup_time".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.bootup_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6085,11 +5896,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_bytes_to_long")?;
-        if event.remove("watchguard_firebox.log.bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.bytes".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -6135,14 +5942,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_expected_value_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.expected_value")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.expected_value".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.expected_value");
         event.append(
             "error.message",
             json!(format!(
@@ -6188,14 +5988,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_received_value_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.received_value")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.received_value".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.received_value");
         event.append(
             "error.message",
             json!(format!(
@@ -6243,14 +6036,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_destination_ip_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.destination_ip")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.destination_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.destination_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6297,14 +6083,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_port_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.destination_port")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.destination_port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.destination_port");
         event.append(
             "error.message",
             json!(format!(
@@ -6352,11 +6131,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_expected_ip_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.expected_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.expected_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.expected_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6403,11 +6178,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_http_status_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.http_status").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.http_status".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.http_status");
         event.append(
             "error.message",
             json!(format!(
@@ -6455,11 +6226,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_ip_address_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.ip_address").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.ip_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.ip_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6508,14 +6275,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_dns_ip_address_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.dns_ip_address")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.dns_ip_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.dns_ip_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6564,14 +6324,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_local_addr_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.local_address")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.local_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.local_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6598,11 +6351,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("watchguard_firebox.log.local_address_port") {
@@ -6623,14 +6371,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_local_addr_port_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.local_address_port")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.local_address_port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.local_address_port");
         event.append(
             "error.message",
             json!(format!(
@@ -6656,6 +6397,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.remove("_ingest");
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("watchguard_firebox.log.max_user_connection") {
@@ -6676,14 +6422,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_max_user_connection_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.max_user_connection")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.max_user_connection".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.max_user_connection");
         event.append(
             "error.message",
             json!(format!(
@@ -6732,14 +6471,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_notification_gap_duration_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.notification_gap_duration")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.notification_gap_duration".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.notification_gap_duration");
         event.append(
             "error.message",
             json!(format!(
@@ -6782,11 +6514,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_num_to_long")?;
-        if event.remove("watchguard_firebox.log.num").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.num".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.num");
         event.append(
             "error.message",
             json!(format!(
@@ -6834,14 +6562,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_peer_address_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.peer_address")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.peer_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.peer_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6888,14 +6609,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_peer_address_port_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.peer_address_port")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.peer_address_port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.peer_address_port");
         event.append(
             "error.message",
             json!(format!(
@@ -6938,11 +6652,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_port_to_long")?;
-        if event.remove("watchguard_firebox.log.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.port");
         event.append(
             "error.message",
             json!(format!(
@@ -6990,14 +6700,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_real_ip_address_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.real_ip_address")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.real_ip_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.real_ip_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7044,14 +6747,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_recvd_dh_group_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.received_dh_group")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.received_dh_group".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.received_dh_group");
         event.append(
             "error.message",
             json!(format!(
@@ -7099,11 +6795,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_received_ip_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.received_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.received_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.received_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7150,11 +6842,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_retry_count_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.retry_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.retry_count".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.retry_count");
         event.append(
             "error.message",
             json!(format!(
@@ -7200,11 +6888,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_return_code_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.return_code").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.return_code".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.return_code");
         event.append(
             "error.message",
             json!(format!(
@@ -7250,14 +6934,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_selected_dh_group_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.selected_dh_group")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.selected_dh_group".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.selected_dh_group");
         event.append(
             "error.message",
             json!(format!(
@@ -7305,11 +6982,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_server_ip_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.server_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.server_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.server_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7358,11 +7031,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_source_ip_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.source_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.source_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.source_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7409,11 +7078,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_source_port_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.source_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.source_port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.source_port");
         event.append(
             "error.message",
             json!(format!(
@@ -7461,14 +7126,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_virtual_ip_address_to_ip",
             )?;
-            if event
-                .remove("watchguard_firebox.log.virtual_ip_address")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.virtual_ip_address".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.virtual_ip_address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7517,11 +7175,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_log_reply_ip_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.reply_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.reply_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.reply_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7567,11 +7221,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_log_mask_to_ip")?;
-            if event.remove("watchguard_firebox.log.mask").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.mask".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.mask");
             event.append(
                 "error.message",
                 json!(format!(
@@ -8081,14 +7731,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_set_next_update_time",
             )?;
-            if event
-                .remove("watchguard_firebox.log.next_update_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.next_update_time".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.next_update_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -8138,11 +7781,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_set_reply_time")?;
-            if event.remove("watchguard_firebox.log.reply_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.reply_time".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.reply_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -8523,11 +8162,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_bounce_ip_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.bounce_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.bounce_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.bounce_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -8585,11 +8220,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_rcvd_bytes_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.rcvd_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.rcvd_bytes".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.rcvd_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -8642,11 +8273,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_sent_bytes_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.sent_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.sent_bytes".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.sent_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -8716,11 +8343,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_call_from_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.call_from").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.call_from".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.call_from");
             event.append(
                 "error.message",
                 json!(format!(
@@ -8780,11 +8403,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_call_to_to_ip")?;
-            if event.remove("watchguard_firebox.log.call_to").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.call_to".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.call_to");
             event.append(
                 "error.message",
                 json!(format!(
@@ -9186,11 +8805,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_duration_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.duration").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.duration".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.duration");
         event.append(
             "error.message",
             json!(format!(
@@ -9248,11 +8863,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_email_len_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.email_len").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.email_len".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.email_len");
         event.append(
             "error.message",
             json!(format!(
@@ -9340,14 +8951,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_headers_size_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.headers_size")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.headers_size".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.headers_size");
         event.append(
             "error.message",
             json!(format!(
@@ -9500,11 +9104,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_ipaddress_to_ip",
             )?;
-            if event.remove("watchguard_firebox.log.ipaddress").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.ipaddress".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.ipaddress");
             event.append(
                 "error.message",
                 json!(format!(
@@ -9570,11 +9170,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_length_to_long")?;
-        if event.remove("watchguard_firebox.log.length").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.length".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.length");
         event.append(
             "error.message",
             json!(format!(
@@ -9620,11 +9216,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_line_length_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.line_length").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.line_length".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.line_length");
         event.append(
             "error.message",
             json!(format!(
@@ -9695,14 +9287,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_num_recipients_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.num_recipients")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.num_recipients".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.num_recipients");
         event.append(
             "error.message",
             json!(format!(
@@ -9755,11 +9340,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_rcvd_pkts_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.rcvd_pkts").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.rcvd_pkts".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.rcvd_pkts");
         event.append(
             "error.message",
             json!(format!(
@@ -9809,11 +9390,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_watchguard_firebox_log_sent_pkts_to_watchguard_firebox_log_packets_out_50ffcf36")?;
-        if event.remove("watchguard_firebox.log.sent_pkts").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.sent_pkts".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.sent_pkts");
         event.append(
             "error.message",
             json!(format!(
@@ -9881,11 +9458,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_port_to_long")?;
-        if event.remove("watchguard_firebox.log.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.port");
         event.append(
             "error.message",
             json!(format!(
@@ -9999,11 +9572,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_reputation_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.reputation").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.reputation".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.reputation");
         event.append(
             "error.message",
             json!(format!(
@@ -10049,11 +9618,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_response_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.response").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.response".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.response");
         event.append(
             "error.message",
             json!(format!(
@@ -10106,14 +9671,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_response_size_to_long",
         )?;
-        if event
-            .remove("watchguard_firebox.log.response_size")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.response_size".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.response_size");
         event.append(
             "error.message",
             json!(format!(
@@ -10213,11 +9771,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_severity_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.severity").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.severity".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.severity");
         event.append(
             "error.message",
             json!(format!(
@@ -10286,11 +9840,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_size_to_long")?;
-        if event.remove("watchguard_firebox.log.size").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.size".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.size");
         event.append(
             "error.message",
             json!(format!(
@@ -10434,11 +9984,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_srv_ip_to_ip")?;
-            if event.remove("watchguard_firebox.log.srv_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "watchguard_firebox.log.srv_ip".into(),
-                });
-            }
+            event.remove("watchguard_firebox.log.srv_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10502,11 +10048,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_srv_port_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.srv_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.srv_port".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.srv_port");
         event.append(
             "error.message",
             json!(format!(
@@ -10564,11 +10106,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_timeout_to_long",
         )?;
-        if event.remove("watchguard_firebox.log.timeout").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "watchguard_firebox.log.timeout".into(),
-            });
-        }
+        event.remove("watchguard_firebox.log.timeout");
         event.append(
             "error.message",
             json!(format!(

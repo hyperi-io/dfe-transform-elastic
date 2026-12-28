@@ -276,7 +276,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "4aecbc0f134cefa3dc8eb91d1c84dea53cf33032587cf0ba977fadab8b616dd8",
-                        r#"{"params":{"FirstContainedMember":{"subjects":[["vulnerability.id",false]],"list":"vulnerability_enumeration","target":"vulnerability.enumeration","tail":[]}},"known":[]}"#
+                        r#"{"params":{"FirstContainedMember":{"subjects":[["vulnerability.id",false]],"list":"vulnerability_enumeration","target":"vulnerability.enumeration","tail":[],"renamed":[]}},"known":[]}"#
                     ),
                     cached_params!("{\"vulnerability_enumeration\":[\"CVE\",\"TVM\"]}"),
                 )?;

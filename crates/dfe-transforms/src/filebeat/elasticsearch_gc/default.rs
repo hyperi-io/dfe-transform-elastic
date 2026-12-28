@@ -88,11 +88,7 @@ impl Transform for Default {
                 event.set("event.created", v)?;
             }
 
-            if event.remove("timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp".into(),
-                });
-            }
+            event.remove("timestamp");
 
             event.set("event.kind", json!("metric"))?;
 
@@ -101,15 +97,13 @@ impl Transform for Default {
             event.set("event.type", Value::Array(vec![json!("info")]))?;
 
             if event.has_value("elasticsearch.gc.tags") {
-                if let Some(s) = event.get_string("elasticsearch.gc.tags") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("elasticsearch.gc.tags", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "elasticsearch.gc.tags",
+                    "elasticsearch.gc.tags",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             event.set("service.type", json!("elasticsearch"))?;

@@ -150,14 +150,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_created")?;
-                    if event
-                        .remove("recordedfuture.identity_detection.created")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.identity_detection.created".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.identity_detection.created");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -219,14 +212,9 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_dump_compromise_exfiltration_date",
                     )?;
-                    if event
-                        .remove(
-                            "recordedfuture.identity_detection.dump.compromise.exfiltration_date",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound { path: "recordedfuture.identity_detection.dump.compromise.exfiltration_date".into() });
-                    }
+                    event.remove(
+                        "recordedfuture.identity_detection.dump.compromise.exfiltration_date",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -386,14 +374,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_dump_downloaded")?;
-                    if event
-                        .remove("recordedfuture.identity_detection.dump.downloaded")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.identity_detection.dump.downloaded".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.identity_detection.dump.downloaded");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -835,14 +816,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_novel_to_boolean",
                 )?;
-                if event
-                    .remove("recordedfuture.identity_detection.novel")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "recordedfuture.identity_detection.novel".into(),
-                    });
-                }
+                event.remove("recordedfuture.identity_detection.novel");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -902,14 +876,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_dump_infrastructure_ip_to_ip",
                     )?;
-                    if event
-                        .remove("recordedfuture.identity_detection.dump.infrastructure.ip")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.identity_detection.dump.infrastructure.ip".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.identity_detection.dump.infrastructure.ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1008,7 +975,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "fcb5c18d528a270868fd00f1e806fa707e37fa4c81e205f3ff74a598b7cb5d0f",
-                            r#"{"params":{"FirstContainedMember":{"subjects":[["recordedfuture.identity_detection.dump.compromise.os",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
+                            r#"{"params":{"FirstContainedMember":{"subjects":[["recordedfuture.identity_detection.dump.compromise.os",true]],"list":"os_type","target":"host.os.type","tail":[],"renamed":[]}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

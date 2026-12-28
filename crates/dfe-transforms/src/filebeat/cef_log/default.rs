@@ -334,11 +334,7 @@ impl Transform for Default {
                     )?;
                     Ok(())
                 })?;
-                if event.remove("_tmp_copy").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp_copy".into(),
-                    });
-                }
+                event.remove("_tmp_copy");
                 let _cond = { event.has_value("destination.user.email") };
                 if _cond {
                     event.set(
@@ -391,11 +387,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert risk score")?;
-                    if event.remove("event.risk_score").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "event.risk_score".into(),
-                        });
-                    }
+                    event.remove("event.risk_score");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -421,11 +413,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert event.severity")?;
-                    if event.remove("event.severity").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "event.severity".into(),
-                        });
-                    }
+                    event.remove("event.severity");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -440,7 +428,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "96edef86e2e9f865eef538d03740b1c7fd5d72e2c461a781854fb365640a5dd8",
-                            r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"second_to_nanos","rounded":false,"end":null}},"known":[]}"#
+                            r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"second_to_nanos","end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"second_to_nanos\":1000000000}"),
                     )?;

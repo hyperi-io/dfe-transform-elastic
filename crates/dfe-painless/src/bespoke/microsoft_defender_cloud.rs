@@ -48,18 +48,22 @@ fn lower_value(value: &mut Value) {
     }
 }
 
-/// One map's own keys, lower-cased in place.
+/// One map's own keys, lower-cased. The keys that change go last, over any
+/// they collide with, which is where the script's remove and put leave them.
 fn lower_keys(map: &mut Map<String, Value>) {
-    let keys: Vec<String> = map.keys().cloned().collect();
-    for key in keys {
-        let lower = key.to_lowercase();
-        if lower == key {
-            continue;
-        }
-        if let Some(value) = map.shift_remove(&key) {
-            map.insert(lower, value);
-        }
+    let has_capitals = |key: &String| key.chars().any(|c| !c.to_lowercase().eq([c]));
+    if !map.keys().any(has_capitals) {
+        return;
     }
+    let (renamed, kept): (Vec<_>, Vec<_>) = std::mem::take(map)
+        .into_iter()
+        .partition(|(key, _)| has_capitals(key));
+    map.extend(kept);
+    map.extend(
+        renamed
+            .into_iter()
+            .map(|(key, held)| (key.to_lowercase(), held)),
+    );
 }
 
 /// `microsoft_defender_cloud/event`, the untagged entities script: the alert's

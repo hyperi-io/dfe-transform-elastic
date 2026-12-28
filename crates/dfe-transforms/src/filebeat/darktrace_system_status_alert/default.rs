@@ -172,11 +172,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.priority").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.priority".into(),
-                    });
-                }
+                event.remove("json.priority");
                 event.append(
                     "error.message",
                     json!(
@@ -232,11 +228,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "uri_parts")?;
-                    if event.remove("json.url").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.url".into(),
-                        });
-                    }
+                    event.remove("json.url");
                     event.append(
                         "error.message",
                         json!(

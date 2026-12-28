@@ -69,11 +69,7 @@ fn attachments_to_ecs(event: &mut Event, _params: &Value) {
         wrapper.insert("file".to_owned(), Value::Object(file));
         email_attachments.push(Value::Object(wrapper));
 
-        for digest in java_map_values(&digests, java_table_size(digests.len())) {
-            if !hashes.contains(&digest) {
-                hashes.push(digest);
-            }
-        }
+        hashes.extend(java_map_values(&digests, java_table_size(digests.len())));
     }
 
     let _ = event.set("file", Value::Array(files));
@@ -99,17 +95,9 @@ fn collect_related_hosts(event: &mut Event, _params: &Value) {
         return;
     }
 
-    let mut domains: Vec<Value> = Vec::new();
-    if let Some(hosts) = event.get_array(RELATED_HOSTS) {
-        for host in hosts {
-            if !domains.contains(host) {
-                domains.push(host.clone());
-            }
-        }
-    }
+    let mut domains = event.get_array(RELATED_HOSTS).cloned().unwrap_or_default();
     if let Some(domain) = event.get("server.domain")
         && !domain.is_null()
-        && !domains.contains(domain)
     {
         domains.push(domain.clone());
     }
@@ -123,14 +111,11 @@ fn collect_related_hosts(event: &mut Event, _params: &Value) {
             if address.encode_utf16().count() < 3 {
                 continue;
             }
-            let parts: Vec<&str> = address.split('@').collect();
+            let parts: Vec<&str> = address.split('@').take(3).collect();
             if parts.len() != 2 {
                 continue;
             }
-            let domain = Value::from(parts[1]);
-            if !domains.contains(&domain) {
-                domains.push(domain);
-            }
+            domains.push(Value::from(parts[1]));
         }
     }
 

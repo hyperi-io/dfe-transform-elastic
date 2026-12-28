@@ -200,16 +200,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("beyondtrust_isi.incident.entityName") {
-                        if let Some(s) = event.get_string("beyondtrust_isi.incident.entityName") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event
-                                .set("beyondtrust_isi.incident.entityName", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "beyondtrust_isi.incident.entityName",
+                            "beyondtrust_isi.incident.entityName",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -252,16 +249,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("beyondtrust_isi.incident.entityType") {
-                        if let Some(s) = event.get_string("beyondtrust_isi.incident.entityType") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event
-                                .set("beyondtrust_isi.incident.entityType", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "beyondtrust_isi.incident.entityType",
+                            "beyondtrust_isi.incident.entityType",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -304,15 +298,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("beyondtrust_isi.incident.source") {
-                        if let Some(s) = event.get_string("beyondtrust_isi.incident.source") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("beyondtrust_isi.incident.source", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "beyondtrust_isi.incident.source",
+                            "beyondtrust_isi.incident.source",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -355,15 +347,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("beyondtrust_isi.incident.location") {
-                        if let Some(s) = event.get_string("beyondtrust_isi.incident.location") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("beyondtrust_isi.incident.location", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "beyondtrust_isi.incident.location",
+                            "beyondtrust_isi.incident.location",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {

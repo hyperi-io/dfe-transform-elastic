@@ -12,6 +12,10 @@ use std::sync::OnceLock;
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Map, Value};
 
+use crate::bounds::{
+    ITEM_BYTES, Index, MAX_ERROR_MESSAGES, MORE_ERRORS, OBJECT_BYTES, SCAN_MAX, charge, charge_new,
+    charge_write, give_back, give_back_member, member_bytes,
+};
 use crate::error::{Result, TransformError};
 
 /// Elasticsearch's name for the instant a document entered a pipeline.
@@ -19,6 +23,9 @@ use crate::error::{Result, TransformError};
 /// Read by 84 generated modules and written by none of them, which is what
 /// makes it safe to answer from outside the document.
 const INGEST_TIMESTAMP: &str = "_ingest.timestamp";
+
+/// The most long lists one event keeps an index of. A pipeline adds to a few.
+const INDEXED_LISTS: usize = 16;
 
 /// The instant every minted stamp takes, where a harness has pinned one.
 static PINNED_INGEST: OnceLock<String> = OnceLock::new();
@@ -33,6 +40,9 @@ pub struct Event {
     inner: Value,
     capacities: Vec<(String, usize)>,
     aliases: Vec<(String, String)>,
+    /// The long lists [`Self::append_unique`] has searched, by path. Empty for
+    /// an event whose lists are short, which is nearly every one.
+    members: Vec<(String, Index)>,
     /// The ingest instant this event answers `_ingest.timestamp` with, minted
     /// on the first read and never on an event that does not ask.
     ingested: OnceLock<Value>,
@@ -45,14 +55,14 @@ impl Event {
             inner: value,
             capacities: Vec::new(),
             aliases: Vec::new(),
+            members: Vec::new(),
             ingested: OnceLock::new(),
         }
     }
 
-    /// Parse from a JSON string using `serde_json`.
+    /// Parse one record, within the limits of [`crate::json::parse`].
     pub fn from_json(json: &str) -> Result<Self> {
-        let value: Value = serde_json::from_str(json)?;
-        Ok(Self::new(value))
+        Ok(Self::new(crate::json::parse(json)?))
     }
 
     /// Append the event to `out` as one JSON document, keys in insertion order.
@@ -61,7 +71,7 @@ impl Event {
     /// # Errors
     ///
     /// Returns [`TransformError::Json`] if the document cannot be serialised.
-    pub fn write_json(&self, out: &mut Vec<u8>) -> Result<()> {
+    pub fn write_json(&self, out: impl std::io::Write) -> Result<()> {
         serde_json::to_writer(out, &self.inner)?;
         Ok(())
     }
@@ -134,7 +144,23 @@ impl Event {
 
     /// Mutably borrow the inner value.
     pub fn as_value_mut(&mut self) -> &mut Value {
+        self.members.clear();
         &mut self.inner
+    }
+
+    /// Drop the index of every list at, above or below `path`, which is about
+    /// to change by some other route than an append.
+    fn forget(&mut self, path: &str) {
+        if self.members.is_empty() {
+            return;
+        }
+        let within = |inner: &str, outer: &str| {
+            inner
+                .strip_prefix(outer)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        };
+        self.members
+            .retain(|(held, _)| !within(held, path) && !within(path, held));
     }
 
     /// Consume the event and return the inner value.
@@ -174,6 +200,12 @@ impl Event {
     #[inline(never)]
     fn minted_ingest_timestamp(&self) -> &Value {
         self.ingested.get_or_init(ingest_instant)
+    }
+
+    /// Get a mutable reference to what [`Self::get`] finds in the document.
+    pub fn get_mut(&mut self, path: &str) -> Option<&mut Value> {
+        self.forget(path);
+        resolve_path_mut(&mut self.inner, path)
     }
 
     /// Get a string value at a dotted path (borrowed).
@@ -287,10 +319,13 @@ impl Event {
     /// # Errors
     ///
     /// [`TransformError::PathTooDeep`] for a path of more than
-    /// [`MAX_PATH_DEPTH`] segments, and [`TransformError::TypeMismatch`] where
-    /// a segment holds something other than an object.
+    /// [`MAX_PATH_DEPTH`] segments, [`TransformError::TypeMismatch`] where a
+    /// segment holds something other than an object, and
+    /// [`TransformError::TooLarge`] where the objects it needs go over the
+    /// record's budget.
     pub fn set(&mut self, path: &str, value: impl Into<Value>) -> Result<()> {
         check_path_depth(path)?;
+        self.forget(path);
         let value = value.into();
         let mut segments = path.split('.').peekable();
         let mut depth = 0;
@@ -313,14 +348,15 @@ impl Event {
                 // Final segment. Overwrite in place where the key exists, so
                 // the common case does not allocate a duplicate key.
                 if let Some(slot) = map.get_mut(segment) {
-                    *slot = value;
-                } else {
-                    map.insert(segment.to_string(), value);
+                    return replace(slot, value);
                 }
+                charge_new(&value, member_bytes(segment))?;
+                map.insert(segment.to_string(), value);
                 return Ok(());
             }
 
             if map.get(segment).is_none() {
+                charge(OBJECT_BYTES)?;
                 map.insert(segment.to_string(), Value::Object(Map::new()));
             }
             let Some(next) = map.get_mut(segment) else {
@@ -353,9 +389,9 @@ impl Event {
     /// Propagates whatever [`Event::set`] returns when nothing is there yet.
     pub fn set_resolved(&mut self, path: &str, value: impl Into<Value>) -> Result<()> {
         let value = value.into();
+        self.forget(path);
         if let Some(slot) = resolve_path_mut(&mut self.inner, path) {
-            *slot = value;
-            return Ok(());
+            return replace(slot, value);
         }
         self.set(path, value)
     }
@@ -383,13 +419,9 @@ impl Event {
     /// vendor's own value untouched under a duplicate. This resolves what
     /// [`Event::get`] resolves and writes there or nowhere.
     pub fn update(&mut self, path: &str, value: impl Into<Value>) -> bool {
-        match resolve_path_mut(&mut self.inner, path) {
-            Some(slot) => {
-                *slot = value.into();
-                true
-            }
-            None => false,
-        }
+        self.forget(path);
+        resolve_path_mut(&mut self.inner, path)
+            .is_some_and(|slot| replace(slot, value.into()).is_ok())
     }
 
     /// Remove a value at a dotted path, returning it if it existed.
@@ -422,6 +454,12 @@ impl Event {
     /// The removal itself, with no alias mirroring. The half [`Self::remove`]
     /// calls for the aliased path, so one mirror cannot trigger another.
     fn remove_at(&mut self, path: &str) -> Option<Value> {
+        self.taken_from(path)
+            .inspect(|taken| give_back_member(path, taken))
+    }
+
+    fn taken_from(&mut self, path: &str) -> Option<Value> {
+        self.forget(path.trim_end_matches('.'));
         // The same walk as [`resolve_path_mut`], flat keys included: a field
         // `has_value` answers for must be removable, or a generated
         // `if has_value(x) { rename(x, y) }` raises `field not found` on the
@@ -490,11 +528,13 @@ impl Event {
     ///
     /// Resolves the path the way [`Self::get`] does, flat keys included.
     pub fn take_array(&mut self, path: &str) -> Option<Vec<Value>> {
+        self.forget(path);
         let slot = resolve_path_mut(&mut self.inner, path)?;
-        let Value::Array(items) = slot else {
+        if !slot.is_array() {
             return None;
-        };
-        Some(std::mem::take(items))
+        }
+        give_back(slot);
+        slot.as_array_mut().map(std::mem::take)
     }
 
     /// Rename a field from one path to another, the way Elasticsearch does.
@@ -539,15 +579,21 @@ impl Event {
     /// Append a value to an array at the given path.
     ///
     /// If the field doesn't exist, creates a new array. If it exists but isn't
-    /// an array, returns an error.
+    /// an array, wraps what it holds in one first. `error.message` takes
+    /// [`MAX_ERROR_MESSAGES`] members and then says that it stopped.
     pub fn append(&mut self, path: &str, value: impl Into<Value>) -> Result<()> {
         let value = value.into();
 
         // One mutable walk: it answers whether the field is already an array and
         // yields the reference to push through, so the path is walked once.
         if let Some(existing) = resolve_path_mut(&mut self.inner, path) {
+            charge_new(&value, ITEM_BYTES)?;
             if let Value::Array(array) = existing {
-                array.push(value);
+                if array.len() < MAX_ERROR_MESSAGES || path != "error.message" {
+                    array.push(value);
+                } else if array.len() == MAX_ERROR_MESSAGES {
+                    array.push(MORE_ERRORS.into());
+                }
             } else {
                 let first = std::mem::take(existing);
                 *existing = Value::Array(vec![first, value]);
@@ -569,11 +615,36 @@ impl Event {
     /// Returns [`TransformError`] if the value cannot be set.
     pub fn append_unique(&mut self, path: &str, value: impl Into<Value>) -> Result<()> {
         let value = value.into();
-        match self.get(path) {
-            Some(Value::Array(existing)) if existing.contains(&value) => Ok(()),
-            Some(existing) if *existing == value => Ok(()),
-            _ => self.append(path, value),
+        let held = match self.get(path) {
+            Some(Value::Array(items)) if items.len() > SCAN_MAX => {
+                self.long_list_holds(path, &value)
+            }
+            Some(Value::Array(items)) => items.contains(&value),
+            Some(existing) => *existing == value,
+            None => false,
+        };
+        if held {
+            return Ok(());
         }
+        self.append(path, value)
+    }
+
+    /// Whether the list at `path` holds `value`, through the index kept for it.
+    #[cold]
+    #[inline(never)]
+    fn long_list_holds(&mut self, path: &str, value: &Value) -> bool {
+        let Some(Value::Array(items)) = resolve_path(&self.inner, path) else {
+            return false;
+        };
+        let known = self.members.iter().position(|(held, _)| held == path);
+        let at = known.unwrap_or_else(|| {
+            if self.members.len() == INDEXED_LISTS {
+                self.members.remove(0);
+            }
+            self.members.push((path.to_owned(), Index::default()));
+            self.members.len() - 1
+        });
+        self.members[at].1.contains(items, value)
     }
 }
 
@@ -713,6 +784,13 @@ fn resolve_path<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
         rest = tail;
         descended = true;
     }
+}
+
+/// Put `value` in `slot`, charged for against what it replaces.
+fn replace(slot: &mut Value, value: Value) -> Result<()> {
+    charge_write(slot, &value)?;
+    *slot = value;
+    Ok(())
 }
 
 /// Walk a dotted path to find a mutable reference to the target value.
@@ -1410,6 +1488,49 @@ mod tests {
         assert_eq!(arr.len(), 2);
         assert_eq!(arr[0].as_str().unwrap(), "existing");
         assert_eq!(arr[1].as_str().unwrap(), "new_value");
+    }
+
+    /// A long list answers as a short one does, whatever else changes it
+    /// between two appends.
+    #[test]
+    fn append_unique_holds_to_a_list_that_changes_underneath() {
+        let mut event = Event::new(json!({ "related": { "ip": "first" } }));
+        let fill = |event: &mut Event| {
+            for n in (0..100).chain(0..100) {
+                event.append_unique("related.ip", n.to_string()).unwrap();
+                event.set("_ingest._value", n).unwrap();
+            }
+        };
+        fill(&mut event);
+        assert_eq!(event.get_array("related.ip").unwrap().len(), 101);
+
+        let changes: [fn(&mut Event); 5] = [
+            |event| event.set("related.ip", json!([])).unwrap(),
+            |event| drop(event.remove("related")),
+            |event| assert!(event.update("related.ip", json!([]))),
+            |event| drop(event.take_array("related.ip")),
+            |event| *event.as_value_mut() = json!({}),
+        ];
+        for (at, change) in changes.iter().enumerate() {
+            change(&mut event);
+            fill(&mut event);
+            let list = event.get_array("related.ip").unwrap();
+            assert_eq!(list.len(), 100, "change {at}");
+            assert_eq!(list[99], json!("99"), "change {at}");
+        }
+    }
+
+    #[test]
+    fn error_message_stops_growing_and_says_so() {
+        let mut event = Event::new(json!({}));
+        for n in 0..500 {
+            event.append("error.message", n.to_string()).unwrap();
+            event.append("tags", n).unwrap();
+        }
+        let kept = event.get_array("error.message").unwrap();
+        assert_eq!(kept.len(), MAX_ERROR_MESSAGES + 1);
+        assert_eq!(kept[MAX_ERROR_MESSAGES], json!(MORE_ERRORS));
+        assert_eq!(event.get_array("tags").unwrap().len(), 500);
     }
 
     // --- Failure paths and boundary values ---

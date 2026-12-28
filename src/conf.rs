@@ -400,8 +400,14 @@ mod tests {
 
     #[test]
     fn readers_accept_a_key_the_variant_reads() {
-        let tz = settings(json!({"tz_map": [], "tz_offset": "+10:00"}));
-        check_readers(&tz, &["filebeat.cisco_nexus.default"], "cisco_nexus").unwrap();
+        let tz = json!({"tz_map": [], "tz_offset": "+10:00"});
+        let in_a_runner = json!({"ioc_duration_before_deletion": "90d"});
+        for (variant, conf) in [
+            ("filebeat.cisco_nexus.default", tz),
+            ("filebeat.ti_anomali_intelligence.default", in_a_runner),
+        ] {
+            check_readers(&settings(conf), &[variant], variant).unwrap();
+        }
     }
 
     #[test]

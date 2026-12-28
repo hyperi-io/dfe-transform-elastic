@@ -7,6 +7,7 @@
 use serde_json::{Map, Value};
 
 use super::Entry;
+use dfe_core::bounds::{charge, object_bytes};
 use dfe_core::event::Event;
 
 /// The field the vendor delivers as one CRLF-separated block of text.
@@ -34,6 +35,9 @@ fn parse_additional_detail(event: &mut Event, _params: &Value) {
         let (Some(head), Some(tail)) = (halves.next(), halves.next()) else {
             continue;
         };
+        if charge(object_bytes(1)).is_err() {
+            return;
+        }
         let key = head.replace("Key = ", "");
         parsed.insert(key.trim().to_owned(), Value::from(tail.trim()));
     }

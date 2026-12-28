@@ -162,15 +162,13 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if event.has_value("pfsense.tcp.options") {
-                        if let Some(s) = event.get_string("pfsense.tcp.options") {
-                            let mut parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("pfsense.tcp.options", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "pfsense.tcp.options",
+                            "pfsense.tcp.options",
+                            false,
+                            |s| bounded_list(s.split(";").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })();
@@ -528,7 +526,7 @@ impl Transform for Default {
                     cached_regex!("dnsmasq-dhcp"),
                     "dhcpd",
                 )?;
-                let _cond = { event.has_value("pfsense.log.dhcp.hostname") };
+                let _cond = { event.has_value("pfsense.dhcp.hostname") };
                 if _cond {
                     event.append_unique(
                         "related.hosts",
@@ -748,45 +746,26 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if event.has_value("haproxy.http.request.captured_headers") {
-                        if let Some(s) = event.get_string("haproxy.http.request.captured_headers") {
-                            let mut parts: Vec<Value> = cached_regex!("\\|")
-                                .split(&s)
-                                .into_iter()
-                                .map(|p| json!(p))
-                                .collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set(
-                                "haproxy.http.request.captured_headers",
-                                Value::Array(parts),
-                            )?;
-                        }
+                        split_field(
+                            event,
+                            "haproxy.http.request.captured_headers",
+                            "haproxy.http.request.captured_headers",
+                            false,
+                            |s| cached_regex!("\\|").split(s),
+                        )?;
                     }
                     Ok(())
                 })();
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if event.has_value("haproxy.http.response.captured_headers") {
-                        if let Some(s) = event.get_string("haproxy.http.response.captured_headers")
-                        {
-                            let mut parts: Vec<Value> = cached_regex!("\\|")
-                                .split(&s)
-                                .into_iter()
-                                .map(|p| json!(p))
-                                .collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set(
-                                "haproxy.http.response.captured_headers",
-                                Value::Array(parts),
-                            )?;
-                        }
+                        split_field(
+                            event,
+                            "haproxy.http.response.captured_headers",
+                            "haproxy.http.response.captured_headers",
+                            false,
+                            |s| cached_regex!("\\|").split(s),
+                        )?;
                     }
                     Ok(())
                 })();
@@ -797,7 +776,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "2b4c9d2aa2b57a9c17e7f88d560b8353cbc911e4415194391b738c8703a1464e",
-                            r#"{"params":{"Scale":{"source":"_temp.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                            r#"{"params":{"Scale":{"source":"_temp.duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"scale\":1000000}"),
                     )?;
@@ -1316,11 +1295,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("_tmp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp".into(),
-                    });
-                }
+                event.remove("_tmp");
                 Ok(())
             })();
 
@@ -1350,11 +1325,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("_tmp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_tmp".into(),
-                        });
-                    }
+                    event.remove("_tmp");
                     Ok(())
                 })();
                 event.set("event.kind", json!("pipeline_error"))?;

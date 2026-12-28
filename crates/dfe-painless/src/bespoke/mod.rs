@@ -44,13 +44,17 @@ mod airlock_digital;
 mod akamai;
 mod amazon_security_lake;
 mod anthropic_metrics;
+mod apache_spark;
 mod arista_ngfw;
 mod atlassian_jira;
 mod auditd;
 mod auditd_manager;
+mod auth0;
 mod aws;
 mod aws_bedrock;
+mod aws_bedrock_agentcore;
 mod aws_billing;
+mod aws_securityhub;
 mod axonius;
 mod azure_ai_foundry;
 mod azure_frontdoor;
@@ -63,11 +67,13 @@ mod beyondtrust_epm;
 mod bitwarden;
 mod box_events;
 mod canva;
+mod carbon_black_cloud;
 mod cato_networks;
 mod cef;
 mod ceph;
 mod checkpoint;
 mod cisco_asa;
+mod cisco_ftd;
 mod cisco_ios;
 mod cisco_ise;
 mod cisco_meraki;
@@ -76,25 +82,31 @@ mod citrix_adc;
 mod claroty_ctd;
 mod claude_code;
 mod cloudflare_logpush;
+mod cockroachdb;
+mod coredns;
 mod couchbase;
 mod crowdstrike;
+mod cyberark_epm;
 mod cyberark_pta;
 mod cyberarkpas;
 mod cybereason;
 mod cyera;
 mod darktrace;
 mod dataminr_pulse;
+mod doppel;
 mod doppler;
 mod elastic_agent;
 mod elastic_package_registry;
 mod elasticsearch;
 mod entityanalytics_ad;
+mod entityanalytics_entra_id;
 mod entityanalytics_okta;
 mod eset_protect;
 mod ess_billing;
 mod extrahop;
 mod f5_bigip;
 mod falco;
+mod fortinet;
 mod gcp_vertexai;
 mod github;
 mod gitlab;
@@ -103,28 +115,37 @@ mod google_secops;
 mod google_workspace;
 mod grafana;
 mod hackerone;
+mod hid_bravura_monitor;
 mod iis;
 mod imperva;
 mod island_browser;
 mod jamf_compliance_reporter;
 mod jamf_pro;
 mod jamf_protect;
+mod kafka;
 mod kolide;
 mod kubernetes;
 mod lastpass;
 mod line_time_zone;
+mod logstash;
+mod lyve_cloud;
 mod microsoft_defender_cloud;
 mod microsoft_exchange_online;
 mod microsoft_intune;
 mod microsoft_sqlserver;
 mod modsecurity;
 mod mongodb_atlas;
+mod mysql;
 mod netbox;
+mod network_traffic;
 mod nginx;
 mod nginx_ingress_controller;
 mod nozomi_networks;
 mod o365;
 mod okta;
+mod openai;
+mod oracle_weblogic;
+mod osquery_manager;
 mod panw;
 mod panw_cortex_xdr;
 mod postgresql;
@@ -142,21 +163,25 @@ mod slack;
 mod snyk;
 mod splunk;
 mod squid;
+mod statsd;
 mod stormshield;
 mod sublime_security;
 mod suricata;
 mod swimlane;
 mod symantec_endpoint_security;
 mod sysdig;
+mod sysmon_linux;
 mod system;
 mod tanium;
 mod teleport;
 mod tenable_io;
 mod tenable_ot_security;
 mod tenable_sc;
+mod thycotic_ss;
 mod ti_anomali;
 mod ti_crowdstrike;
 mod ti_custom;
+mod ti_eset;
 mod ti_mandiant_advantage;
 mod ti_misp;
 mod ti_opencti;
@@ -165,6 +190,7 @@ mod ti_rapid7_threat_command;
 mod ti_recordedfuture;
 mod ti_socradar_feeds;
 mod ti_socradar_taxii;
+mod ti_threatconnect;
 mod ti_threatq;
 mod ti_ticura;
 mod traefik;
@@ -175,6 +201,7 @@ mod vsphere;
 mod wiz;
 mod xm_cyber;
 mod zoom;
+mod zscaler_zia;
 mod zscaler_zpa;
 
 /// A script equivalent's effect on one event.
@@ -216,13 +243,17 @@ const ENTRIES: &[&[Entry]] = &[
     akamai::ENTRIES,
     amazon_security_lake::ENTRIES,
     anthropic_metrics::ENTRIES,
+    apache_spark::ENTRIES,
     arista_ngfw::ENTRIES,
     atlassian_jira::ENTRIES,
     auditd::ENTRIES,
     auditd_manager::ENTRIES,
+    auth0::ENTRIES,
     aws::ENTRIES,
     aws_bedrock::ENTRIES,
+    aws_bedrock_agentcore::ENTRIES,
     aws_billing::ENTRIES,
+    aws_securityhub::ENTRIES,
     axonius::ENTRIES,
     azure_ai_foundry::ENTRIES,
     azure_frontdoor::ENTRIES,
@@ -235,11 +266,13 @@ const ENTRIES: &[&[Entry]] = &[
     bitwarden::ENTRIES,
     box_events::ENTRIES,
     canva::ENTRIES,
+    carbon_black_cloud::ENTRIES,
     cato_networks::ENTRIES,
     cef::ENTRIES,
     ceph::ENTRIES,
     checkpoint::ENTRIES,
     cisco_asa::ENTRIES,
+    cisco_ftd::ENTRIES,
     cisco_ios::ENTRIES,
     cisco_ise::ENTRIES,
     cisco_meraki::ENTRIES,
@@ -248,25 +281,31 @@ const ENTRIES: &[&[Entry]] = &[
     claroty_ctd::ENTRIES,
     claude_code::ENTRIES,
     cloudflare_logpush::ENTRIES,
+    cockroachdb::ENTRIES,
+    coredns::ENTRIES,
     couchbase::ENTRIES,
     crowdstrike::ENTRIES,
+    cyberark_epm::ENTRIES,
     cyberark_pta::ENTRIES,
     cyberarkpas::ENTRIES,
     cybereason::ENTRIES,
     cyera::ENTRIES,
     darktrace::ENTRIES,
     dataminr_pulse::ENTRIES,
+    doppel::ENTRIES,
     doppler::ENTRIES,
     elastic_agent::ENTRIES,
     elastic_package_registry::ENTRIES,
     elasticsearch::ENTRIES,
     entityanalytics_ad::ENTRIES,
+    entityanalytics_entra_id::ENTRIES,
     entityanalytics_okta::ENTRIES,
     eset_protect::ENTRIES,
     ess_billing::ENTRIES,
     extrahop::ENTRIES,
     f5_bigip::ENTRIES,
     falco::ENTRIES,
+    fortinet::ENTRIES,
     gcp_vertexai::ENTRIES,
     github::ENTRIES,
     gitlab::ENTRIES,
@@ -275,27 +314,37 @@ const ENTRIES: &[&[Entry]] = &[
     google_workspace::ENTRIES,
     grafana::ENTRIES,
     hackerone::ENTRIES,
+    hid_bravura_monitor::ENTRIES,
     iis::ENTRIES,
     imperva::ENTRIES,
     island_browser::ENTRIES,
     jamf_compliance_reporter::ENTRIES,
     jamf_pro::ENTRIES,
     jamf_protect::ENTRIES,
+    kafka::ENTRIES,
     kolide::ENTRIES,
     kubernetes::ENTRIES,
     lastpass::ENTRIES,
+    line_time_zone::ENTRIES,
+    logstash::ENTRIES,
+    lyve_cloud::ENTRIES,
     microsoft_defender_cloud::ENTRIES,
     microsoft_exchange_online::ENTRIES,
     microsoft_intune::ENTRIES,
     microsoft_sqlserver::ENTRIES,
     modsecurity::ENTRIES,
     mongodb_atlas::ENTRIES,
+    mysql::ENTRIES,
     netbox::ENTRIES,
+    network_traffic::ENTRIES,
     nginx::ENTRIES,
     nginx_ingress_controller::ENTRIES,
     nozomi_networks::ENTRIES,
     o365::ENTRIES,
     okta::ENTRIES,
+    openai::ENTRIES,
+    oracle_weblogic::ENTRIES,
+    osquery_manager::ENTRIES,
     panw::ENTRIES,
     panw_cortex_xdr::ENTRIES,
     postgresql::ENTRIES,
@@ -313,21 +362,25 @@ const ENTRIES: &[&[Entry]] = &[
     snyk::ENTRIES,
     splunk::ENTRIES,
     squid::ENTRIES,
+    statsd::ENTRIES,
     stormshield::ENTRIES,
     sublime_security::ENTRIES,
     suricata::ENTRIES,
     swimlane::ENTRIES,
     symantec_endpoint_security::ENTRIES,
     sysdig::ENTRIES,
+    sysmon_linux::ENTRIES,
     system::ENTRIES,
     tanium::ENTRIES,
     teleport::ENTRIES,
     tenable_io::ENTRIES,
     tenable_ot_security::ENTRIES,
     tenable_sc::ENTRIES,
+    thycotic_ss::ENTRIES,
     ti_anomali::ENTRIES,
     ti_crowdstrike::ENTRIES,
     ti_custom::ENTRIES,
+    ti_eset::ENTRIES,
     ti_mandiant_advantage::ENTRIES,
     ti_misp::ENTRIES,
     ti_opencti::ENTRIES,
@@ -336,6 +389,7 @@ const ENTRIES: &[&[Entry]] = &[
     ti_recordedfuture::ENTRIES,
     ti_socradar_feeds::ENTRIES,
     ti_socradar_taxii::ENTRIES,
+    ti_threatconnect::ENTRIES,
     ti_threatq::ENTRIES,
     ti_ticura::ENTRIES,
     traefik::ENTRIES,
@@ -346,6 +400,7 @@ const ENTRIES: &[&[Entry]] = &[
     wiz::ENTRIES,
     xm_cyber::ENTRIES,
     zoom::ENTRIES,
+    zscaler_zia::ENTRIES,
     zscaler_zpa::ENTRIES,
 ];
 

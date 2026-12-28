@@ -116,11 +116,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_alert_created_at_into_ti_flashpoint_alert_created_at_cce6fce9")?;
-                    if event.remove("ti_flashpoint.alert.created_at").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.alert.created_at".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.alert.created_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -186,11 +182,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_alert_generated_at_into_ti_flashpoint_alert_generated_at_6be92a6f")?;
-                    if event.remove("ti_flashpoint.alert.generated_at").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.alert.generated_at".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.alert.generated_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -257,14 +249,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_alert_resource_sort_date_into_ti_flashpoint_alert_resource_sort_date_33d3d4c8")?;
-                    if event
-                        .remove("ti_flashpoint.alert.resource.sort_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.alert.resource.sort_date".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.alert.resource.sort_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -333,14 +318,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_alert_resource_created_at_date_time_into_ti_flashpoint_alert_resource_created_at_384a797f")?;
-                    if event
-                        .remove("ti_flashpoint.alert.resource.created_at.date_time")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.alert.resource.created_at.date_time".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.alert.resource.created_at.date_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -374,92 +352,52 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ti_flashpoint.alert.resource.media_v2").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult") {
-                            if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult") {
-                            let converted = convert_value(val, "long")
-                            .map_err(|message| TransformError::ParseError {
-                            path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult".into(),
-                            message,
-                            })?;
-                            event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult", converted)?;
-                            }
-                            }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_adult_to_long_edf0408c")?;
-                                if event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult".into() });
-                            }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.alert.resource.media_v2",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                foreach_array(event, "ti_flashpoint.alert.resource.media_v2", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult") {
+                    if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult") {
+                    let converted = convert_value(val, "long")
+                    .map_err(|message| TransformError::ParseError {
+                    path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult".into(),
+                    message,
+                    })?;
+                    event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult", converted)?;
                     }
-                }
+                    }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_adult_to_long_edf0408c")?;
+                        event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.adult");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -468,92 +406,52 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ti_flashpoint.alert.resource.media_v2").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical") {
-                            if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical") {
-                            let converted = convert_value(val, "long")
-                            .map_err(|message| TransformError::ParseError {
-                            path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical".into(),
-                            message,
-                            })?;
-                            event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical", converted)?;
-                            }
-                            }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_medical_to_long_400543e1")?;
-                                if event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical".into() });
-                            }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.alert.resource.media_v2",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                foreach_array(event, "ti_flashpoint.alert.resource.media_v2", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical") {
+                    if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical") {
+                    let converted = convert_value(val, "long")
+                    .map_err(|message| TransformError::ParseError {
+                    path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical".into(),
+                    message,
+                    })?;
+                    event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical", converted)?;
                     }
-                }
+                    }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_medical_to_long_400543e1")?;
+                        event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.medical");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -562,92 +460,52 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ti_flashpoint.alert.resource.media_v2").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy") {
-                            if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy") {
-                            let converted = convert_value(val, "long")
-                            .map_err(|message| TransformError::ParseError {
-                            path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy".into(),
-                            message,
-                            })?;
-                            event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy", converted)?;
-                            }
-                            }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_racy_to_long_f34e64b1")?;
-                                if event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy".into() });
-                            }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.alert.resource.media_v2",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                foreach_array(event, "ti_flashpoint.alert.resource.media_v2", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy") {
+                    if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy") {
+                    let converted = convert_value(val, "long")
+                    .map_err(|message| TransformError::ParseError {
+                    path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy".into(),
+                    message,
+                    })?;
+                    event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy", converted)?;
                     }
-                }
+                    }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_racy_to_long_f34e64b1")?;
+                        event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.racy");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -656,92 +514,52 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ti_flashpoint.alert.resource.media_v2").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof") {
-                            if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof") {
-                            let converted = convert_value(val, "long")
-                            .map_err(|message| TransformError::ParseError {
-                            path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof".into(),
-                            message,
-                            })?;
-                            event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof", converted)?;
-                            }
-                            }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_spoof_to_long_a6af8703")?;
-                                if event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof".into() });
-                            }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.alert.resource.media_v2",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                foreach_array(event, "ti_flashpoint.alert.resource.media_v2", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof") {
+                    if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof") {
+                    let converted = convert_value(val, "long")
+                    .map_err(|message| TransformError::ParseError {
+                    path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof".into(),
+                    message,
+                    })?;
+                    event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof", converted)?;
                     }
-                }
+                    }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_spoof_to_long_a6af8703")?;
+                        event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.spoof");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -750,92 +568,52 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ti_flashpoint.alert.resource.media_v2").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence") {
-                            if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence") {
-                            let converted = convert_value(val, "long")
-                            .map_err(|message| TransformError::ParseError {
-                            path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence".into(),
-                            message,
-                            })?;
-                            event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence", converted)?;
-                            }
-                            }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_violence_to_long_4517615d")?;
-                                if event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence".into() });
-                            }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.alert.resource.media_v2",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                foreach_array(event, "ti_flashpoint.alert.resource.media_v2", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence") {
+                    if let Some(val) = event.get("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence") {
+                    let converted = convert_value(val, "long")
+                    .map_err(|message| TransformError::ParseError {
+                    path: "_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence".into(),
+                    message,
+                    })?;
+                    event.set("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence", converted)?;
                     }
-                }
+                    }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_image_enrichment_enrichments_v1_image_analysis_safe_search_violence_to_long_4517615d")?;
+                        event.remove("_ingest._value.image_enrichment.enrichments.v1.image_analysis.safe_search.violence");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
             }
 
             // on_failure: 2 handler(s)
@@ -859,11 +637,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ti_flashpoint_alert_is_read_to_boolean_7b4e36be",
                 )?;
-                if event.remove("ti_flashpoint.alert.is_read").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ti_flashpoint.alert.is_read".into(),
-                    });
-                }
+                event.remove("ti_flashpoint.alert.is_read");
                 event.append(
                     "error.message",
                     json!(format!(

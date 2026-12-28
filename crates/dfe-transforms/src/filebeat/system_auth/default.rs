@@ -587,7 +587,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("syslog5424_sd") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("(?<=\"); ").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("(?<=\"); ").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -706,7 +706,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("syslog5424_sd") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("(?<=\") ").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("(?<=\") ").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -1177,11 +1177,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_dropped-ip")?;
-            if event.remove("system.auth.ssh.dropped_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "system.auth.ssh.dropped_ip".into(),
-                });
-            }
+            event.remove("system.auth.ssh.dropped_ip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -1995,7 +1991,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("syslog5424_sd") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("(?<=\"); ").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("(?<=\"); ").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -2114,7 +2110,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("syslog5424_sd") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("(?<=\") ").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("(?<=\") ").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -2585,11 +2581,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_dropped-ip")?;
-            if event.remove("system.auth.ssh.dropped_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "system.auth.ssh.dropped_ip".into(),
-                });
-            }
+            event.remove("system.auth.ssh.dropped_ip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");

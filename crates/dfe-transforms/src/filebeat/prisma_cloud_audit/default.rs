@@ -338,19 +338,9 @@ impl Transform for Default {
             if _cond {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
-                    if let Some(s) = event.get_string("event.action") {
-                        let mut parts: Vec<Value> = cached_regex!("\\s+")
-                            .split(&s)
-                            .into_iter()
-                            .map(|p| json!(p))
-                            .collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("event.action", Value::Array(parts))?;
-                    }
+                    split_field(event, "event.action", "event.action", false, |s| {
+                        cached_regex!("\\s+").split(s)
+                    })?;
                     Ok(())
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;

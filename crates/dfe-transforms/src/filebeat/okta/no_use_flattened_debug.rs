@@ -51,7 +51,7 @@ impl Transform for NoUseFlattenedDebug {
             if _cond {
                 if let Some(kv_str) = event.get_string("okta.debug_context.debug_data.behaviors") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(", ") {
+                    for pair in bounded_list(kv_str.split(", "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -73,14 +73,7 @@ impl Transform for NoUseFlattenedDebug {
 
             let _cond = { event.has_value("_behaviors_object") };
             if _cond {
-                if event
-                    .remove("okta.debug_context.debug_data.behaviors")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "okta.debug_context.debug_data.behaviors".into(),
-                    });
-                }
+                event.remove("okta.debug_context.debug_data.behaviors");
             }
 
             // ignore_failure: true
@@ -118,7 +111,7 @@ impl Transform for NoUseFlattenedDebug {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(kv_str) = event.get_string("okta.debug_context.debug_data.risk") {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(", ") {
+                        for pair in bounded_list(kv_str.split(", "))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -142,11 +135,7 @@ impl Transform for NoUseFlattenedDebug {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "kv")?;
                     event.set("_ingest.on_failure_processor_tag", "kv_risk")?;
-                    if event.remove("_risk_object").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_risk_object".into(),
-                        });
-                    }
+                    event.remove("_risk_object");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -158,14 +147,7 @@ impl Transform for NoUseFlattenedDebug {
 
             let _cond = { event.has_value("_risk_object") };
             if _cond {
-                if event
-                    .remove("okta.debug_context.debug_data.risk_object")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "okta.debug_context.debug_data.risk_object".into(),
-                    });
-                }
+                event.remove("okta.debug_context.debug_data.risk_object");
             }
 
             let _cond = {
@@ -216,11 +198,7 @@ impl Transform for NoUseFlattenedDebug {
 
             let _cond = { event.has_value("_risk_object") };
             if _cond {
-                if event.remove("okta.debug_context.debug_data.risk").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "okta.debug_context.debug_data.risk".into(),
-                    });
-                }
+                event.remove("okta.debug_context.debug_data.risk");
             }
 
             // ignore_failure: true
@@ -254,24 +232,13 @@ impl Transform for NoUseFlattenedDebug {
                         != Some("")
             };
             if _cond {
-                if let Some(s) = event
-                    .get_string("okta.debug_context.debug_data.logOnlySecurityData.risk.reasons")
-                {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "okta.debug_context.debug_data.risk_reasons",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "okta.debug_context.debug_data.logOnlySecurityData.risk.reasons",
+                    "okta.debug_context.debug_data.risk_reasons",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
 
             let _cond = {
@@ -312,22 +279,13 @@ impl Transform for NoUseFlattenedDebug {
                     && event.get_str("okta.debug_context.debug_data.risk.reasons") != Some("")
             };
             if _cond {
-                if let Some(s) = event.get_string("okta.debug_context.debug_data.risk.reasons") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "okta.debug_context.debug_data.risk_reasons",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "okta.debug_context.debug_data.risk.reasons",
+                    "okta.debug_context.debug_data.risk_reasons",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
 
             let _cond = { event.has_value("okta.debug_context.debug_data.tunnels") };
@@ -367,14 +325,7 @@ impl Transform for NoUseFlattenedDebug {
                     )?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event
-                            .remove("okta.debug_context.debug_data.tunnels")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.debug_context.debug_data.tunnels".into(),
-                            });
-                        }
+                        event.remove("okta.debug_context.debug_data.tunnels");
                         Ok(())
                     })();
                     event.remove("_ingest.on_failure_message");
@@ -452,9 +403,9 @@ impl Transform for NoUseFlattenedDebug {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.has_value("json.debugContext.debugData.clientSecret") {
+                if event.has_value("okta.debug_context.debug_data.clientSecret") {
                     event.rename(
-                        "json.debugContext.debugData.clientSecret",
+                        "okta.debug_context.debug_data.clientSecret",
                         "okta.debug_context.debug_data.client_secret",
                     )?;
                 }
@@ -463,9 +414,9 @@ impl Transform for NoUseFlattenedDebug {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.has_value("json.debugContext.debugData.requestedScopes") {
+                if event.has_value("okta.debug_context.debug_data.requestedScopes") {
                     event.rename(
-                        "json.debugContext.debugData.requestedScopes",
+                        "okta.debug_context.debug_data.requestedScopes",
                         "okta.debug_context.debug_data.requested_scopes",
                     )?;
                 }
@@ -474,9 +425,9 @@ impl Transform for NoUseFlattenedDebug {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.has_value("json.debugContext.debugData.grantedScopes") {
+                if event.has_value("okta.debug_context.debug_data.grantedScopes") {
                     event.rename(
-                        "json.debugContext.debugData.grantedScopes",
+                        "okta.debug_context.debug_data.grantedScopes",
                         "okta.debug_context.debug_data.granted_scopes",
                     )?;
                 }
@@ -485,9 +436,9 @@ impl Transform for NoUseFlattenedDebug {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.has_value("json.debugContext.debugData.grantType") {
+                if event.has_value("okta.debug_context.debug_data.grantType") {
                     event.rename(
-                        "json.debugContext.debugData.grantType",
+                        "okta.debug_context.debug_data.grantType",
                         "okta.debug_context.debug_data.grant_type",
                     )?;
                 }

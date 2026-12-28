@@ -134,15 +134,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.storage.storage_used.byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.storage.storage_used.byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.sharepoint.site.usage.storage.storage_used.byte"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.sharepoint.site.usage.storage.storage_used.byte");
                     event.append(
                         "error.message",
                         json!(format!(

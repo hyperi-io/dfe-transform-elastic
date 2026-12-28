@@ -59,11 +59,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.create_time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.create_time".into(),
-                        });
-                    }
+                    event.remove("json.create_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -105,11 +101,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.severity").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.severity".into(),
-                    });
-                }
+                event.remove("json.severity");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -166,11 +158,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.schema").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.schema".into(),
-                    });
-                }
+                event.remove("json.schema");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -274,11 +262,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.process_pid").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.process_pid".into(),
-                    });
-                }
+                event.remove("json.process_pid");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -331,11 +315,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.parent_pid").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.parent_pid".into(),
-                    });
-                }
+                event.remove("json.parent_pid");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -555,11 +535,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.device_internal_ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.device_internal_ip".into(),
-                    });
-                }
+                event.remove("json.device_internal_ip");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -603,11 +579,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.device_external_ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.device_external_ip".into(),
-                    });
-                }
+                event.remove("json.device_external_ip");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -715,19 +687,13 @@ impl Transform for Default {
                 if event.has_value("json.parent_publisher") {
                     foreach_array(event, "json.parent_publisher", |event| {
                         if event.has_value("_ingest._value.state") {
-                            if let Some(s) = event.get_string("_ingest._value.state") {
-                                let mut parts: Vec<Value> = cached_regex!(" \\| ")
-                                    .split(&s)
-                                    .into_iter()
-                                    .map(|p| json!(p))
-                                    .collect();
-                                if parts.len() > 1 {
-                                    while parts.last().and_then(Value::as_str) == Some("") {
-                                        parts.pop();
-                                    }
-                                }
-                                event.set("_ingest._value.state", Value::Array(parts))?;
-                            }
+                            split_field(
+                                event,
+                                "_ingest._value.state",
+                                "_ingest._value.state",
+                                false,
+                                |s| cached_regex!(" \\| ").split(s),
+                            )?;
                         }
                         Ok(())
                     })?;
@@ -761,19 +727,13 @@ impl Transform for Default {
                 if event.has_value("json.process_publisher") {
                     foreach_array(event, "json.process_publisher", |event| {
                         if event.has_value("_ingest._value.state") {
-                            if let Some(s) = event.get_string("_ingest._value.state") {
-                                let mut parts: Vec<Value> = cached_regex!(" \\| ")
-                                    .split(&s)
-                                    .into_iter()
-                                    .map(|p| json!(p))
-                                    .collect();
-                                if parts.len() > 1 {
-                                    while parts.last().and_then(Value::as_str) == Some("") {
-                                        parts.pop();
-                                    }
-                                }
-                                event.set("_ingest._value.state", Value::Array(parts))?;
-                            }
+                            split_field(
+                                event,
+                                "_ingest._value.state",
+                                "_ingest._value.state",
+                                false,
+                                |s| cached_regex!(" \\| ").split(s),
+                            )?;
                         }
                         Ok(())
                     })?;

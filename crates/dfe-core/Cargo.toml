@@ -21,6 +21,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
 chrono-tz = { workspace = true }
@@ -31,7 +32,7 @@ scalo = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }
-# `benches/hashing.rs` only.
+# `benches/hashing.rs` and the budget's test, for the map `serde_json` builds on.
 indexmap = { version = "2.15.0", default-features = false, features = ["std"] }
 
 # The dotted-path accessors, the hottest path.

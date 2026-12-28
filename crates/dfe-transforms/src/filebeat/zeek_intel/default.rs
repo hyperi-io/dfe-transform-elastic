@@ -175,11 +175,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.intel.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.intel.ts".into(),
-                });
-            }
+            event.remove("zeek.intel.ts");
 
             let _cond = { !event.has_value("source.geo") };
             if _cond {

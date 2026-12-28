@@ -80,10 +80,7 @@ impl Transform for Default {
                 if event.has_value("citrix.extended.message") {
                     if let Some(kv_str) = event.get_string("citrix.extended.message") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!(" (?=[a-zA-Z][a-zA-Z0-9]*=)")
-                            .split(&kv_str)
-                            .into_iter()
-                        {
+                        for pair in cached_regex!(" (?=[a-zA-Z][a-zA-Z0-9]*=)").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -105,11 +102,7 @@ impl Transform for Default {
                 }
                 let _cond = { event.has_value("citrix.extended_kv") };
                 if _cond {
-                    if event.remove("citrix.extended").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "citrix.extended".into(),
-                        });
-                    }
+                    event.remove("citrix.extended");
                 }
                 if event.has_value("citrix.extended_kv.src") {
                     if let Some(val) = event.get("citrix.extended_kv.src") {
@@ -255,6 +248,23 @@ impl Transform for Default {
                 }
             }
 
+            let _cond = {
+                event.has_value("event.timezone") && event.get_str("event.timezone") != Some("")
+            };
+            if _cond {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "a7b55ce8a818068d4185ac0d7e9fb0b8cd57d139bf299b3c329fdccc24287e47",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"zone\":\"event.timezone\",\"into\":\"_tmp.date_tz\",\"times\":[\"_tmp.timestamp8601\",\"_tmp.timestamp\",\"_tmp.timestamp_native\"]}"
+                    ),
+                )?;
+            }
+
             if !event.has("_conf.tz_offset") {
                 event.set("_conf.tz_offset", json!("UTC"))?;
             }
@@ -268,13 +278,23 @@ impl Transform for Default {
                 }
             }
 
+            if let Some(v) = event
+                .get("event.timezone")
+                .filter(|v| !painless_is_empty_value(v))
+                .cloned()
+            {
+                if !event.has("_tmp.date_tz") {
+                    event.set("_tmp.date_tz", v)?;
+                }
+            }
+
             let _cond = { event.has_value("_tmp.timestamp8601") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp8601") {
                     match parse_date_out(
                         &date_str,
                         &["ISO8601"],
-                        event.get_str("event.timezone"),
+                        event.get_str("_tmp.date_tz"),
                         None,
                     ) {
                         Some(parsed) => event.set("@timestamp", parsed)?,
@@ -324,7 +344,7 @@ impl Transform for Default {
                             "yyyy MMMM  d HH:mm:ss",
                             "yyyy MMMM dd HH:mm:ss",
                         ],
-                        event.get_str("event.timezone"),
+                        event.get_str("_tmp.date_tz"),
                         None,
                     ) {
                         Some(parsed) => event.set("@timestamp", parsed)?,
@@ -344,7 +364,7 @@ impl Transform for Default {
                     match parse_date_out(
                         &date_str,
                         &["MM/dd/yyyy:HH:mm:ss", "yyyy/MM/dd:HH:mm:ss"],
-                        event.get_str("event.timezone"),
+                        event.get_str("_tmp.date_tz"),
                         None,
                     ) {
                         Some(parsed) => event.set("@timestamp", parsed)?,
@@ -360,11 +380,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("citrix.event_year").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "citrix.event_year".into(),
-                    });
-                }
+                event.remove("citrix.event_year");
                 Ok(())
             })();
 

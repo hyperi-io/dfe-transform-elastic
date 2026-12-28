@@ -37,7 +37,7 @@ impl Transform for Default {
                 if event.has_value("_tmp.message") {
                     if let Some(kv_str) = event.get_string("_tmp.message") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\|").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\|").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -315,15 +315,9 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if let Some(s) = event.get_string("santa.args") {
-                    let mut parts: Vec<Value> = s.split(" ").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("santa.args", Value::Array(parts))?;
-                }
+                split_field(event, "santa.args", "santa.args", false, |s| {
+                    bounded_list(s.split(" ").map(String::from))
+                })?;
                 Ok(())
             })();
 

@@ -150,11 +150,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.smb_files.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.smb_files.ts".into(),
-                });
-            }
+            event.remove("zeek.smb_files.ts");
 
             dot_expand(event, "zeek.smb_files", "times.accessed")?;
 

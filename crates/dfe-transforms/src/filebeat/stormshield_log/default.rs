@@ -666,20 +666,12 @@ impl Transform for Default {
 
             let _cond = { event.get_str("source.geo.country_name") == Some("Reserved") };
             if _cond {
-                if event.remove("source.geo").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "source.geo".into(),
-                    });
-                }
+                event.remove("source.geo");
             }
 
             let _cond = { event.get_str("destination.geo.country_name") == Some("Reserved") };
             if _cond {
-                if event.remove("destination.geo").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "destination.geo".into(),
-                    });
-                }
+                event.remove("destination.geo");
             }
 
             if event.has_value("stormshield.user") {
@@ -834,11 +826,7 @@ impl Transform for Default {
             let _cond =
                 { event.has_value("event.action") && event.get_str("event.action") == Some("") };
             if _cond {
-                if event.remove("event.action").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "event.action".into(),
-                    });
-                }
+                event.remove("event.action");
             }
 
             let _cond = { event.has_value("source.ip") && event.has_value("destination.ip") };

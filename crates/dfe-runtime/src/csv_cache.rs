@@ -9,8 +9,9 @@
 //! a quote left open runs to the end. Elasticsearch's own whitespace rules are
 //! the caller's, through `csv_close_quote_gap` and `trim`.
 
+use dfe_core::bounds::MAX_LIST_ITEMS;
 use scalo::grippo::format::csv::{Csv, CsvConfig, Quoting};
-use scalo::grippo::parse::Fields;
+use scalo::grippo::parse::{FieldSink, FieldValue, SinkMark};
 
 /// The CSV reader for a delimiter and quote, built the first time its call
 /// site runs.
@@ -67,16 +68,36 @@ impl CompiledCsv {
         let Some(csv) = &self.csv else {
             return CsvRecord(Vec::new());
         };
-        let mut fields = Fields::new();
-        if csv.first_record(line.as_bytes(), &mut fields).is_err() {
+        let mut columns = Columns(Vec::new());
+        if csv.first_record(line.as_bytes(), &mut columns).is_err() {
             return CsvRecord(Vec::new());
         }
-        CsvRecord(
-            fields
-                .iter()
-                .map(|(_, value)| String::from_utf8_lossy(&value.bytes).into_owned())
-                .collect(),
-        )
+        CsvRecord(columns.0)
+    }
+}
+
+/// The columns grippo reads, the first [`MAX_LIST_ITEMS`] of them kept.
+struct Columns(Vec<String>);
+
+impl<'a> FieldSink<'a> for Columns {
+    fn field(&mut self, _name: &str, value: FieldValue<'a>) {
+        if self.0.len() < MAX_LIST_ITEMS {
+            let text = String::from_utf8_lossy(&value.bytes).into_owned();
+            self.0.push(text);
+        }
+    }
+
+    // A CSV reader names a column by its number, under no prefix.
+    fn push_prefix(&mut self, _prefix: &str) {}
+
+    fn pop_prefix(&mut self) {}
+
+    fn mark(&self) -> SinkMark {
+        SinkMark(self.0.len())
+    }
+
+    fn rollback(&mut self, mark: SinkMark) {
+        self.0.truncate(mark.0);
     }
 }
 

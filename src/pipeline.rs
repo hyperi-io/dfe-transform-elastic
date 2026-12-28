@@ -1,20 +1,26 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! Batch transform pipeline.
+//! The transform pipeline, one record at a time.
 //!
-//! One resolved transform is applied to every event in a batch. A transform
-//! that drops an event removes it from the output; a transform that errors
-//! leaves the event out and increments the error count rather than failing
-//! the batch, so one malformed record cannot stall a partition.
+//! One record is one event, and what the stage in front stamped on it is what
+//! it goes out with. A transform that drops an event removes it from the
+//! output. One that errors hands back why, for the record to be dead-lettered,
+//! so one malformed record can't stall a partition.
 
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 
-use dfe_runtime::transform::{Original, settle_original};
-use dfe_runtime::{Event, Transform, TransformError, TransformResult};
+use dfe_runtime::transform::{
+    Original, PRESERVE_ORIGINAL_EVENT, Sent, keeps_content, settle_original,
+};
+use dfe_runtime::{Budget, Event, Transform, TransformError, TransformResult};
+use serde::de::IgnoredAny;
+use serde_json::Value;
 
 use crate::conf::SourceConf;
-use crate::envelope::{Delivery, Resolution, Resolver};
+use crate::envelope::hyperi_agent::UnreadCounts;
+use crate::envelope::{Delivery, Resolution, Resolver, endpoint, keep_read_time};
 
 /// What a batch produced.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -25,9 +31,9 @@ pub struct BatchOutcome {
     pub dropped: usize,
     /// Events whose transform returned an error.
     pub errored: usize,
-    /// Emitted events whose input did not parse, so `event.original` went back
-    /// into `message`: the transform wrote only envelope fields. Counted within
-    /// `emitted`, not beside it.
+    /// Emitted events whose line was written back into `message`, because the
+    /// input did not parse or the pipeline failed. Counted within `emitted`,
+    /// not beside it.
     pub restored: usize,
 }
 
@@ -36,39 +42,156 @@ impl BatchOutcome {
     pub const fn total(&self) -> usize {
         self.emitted + self.dropped + self.errored
     }
-
-    /// Add `other`'s counts to these.
-    pub const fn absorb(&mut self, other: Self) {
-        self.emitted += other.emitted;
-        self.dropped += other.dropped;
-        self.errored += other.errored;
-        self.restored += other.restored;
-    }
 }
 
 /// What a batch's envelopes turned out to be.
 ///
-/// Both flags are batch-wide rather than per event, which is the reading the
-/// `envelope_contradicted` and `envelope_unaccepted` counters have always had:
-/// one increment per batch that saw the condition at all.
+/// The flag is batch-wide rather than per event, which is how the
+/// `envelope_contradicted` counter reads it: one increment per batch that saw
+/// the condition at all.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct EnvelopeOutcome {
-    /// The first event's resolution, which is what the log line reports.
+    /// What the log line reports: the first contradicting resolution, else the first.
     pub first: Option<Resolution>,
     /// At least one event contradicted the pinned family.
     pub contradicted: bool,
-    /// At least one event's detected family is not one this source accepts.
-    pub unaccepted: bool,
+    /// The endpoint records passed through untransformed, by reason.
+    pub unread: UnreadCounts,
+    /// The endpoint records that went out with no `host.name`, by catalogue source.
+    pub unnamed: BTreeMap<&'static str, u64>,
 }
 
 impl EnvelopeOutcome {
-    /// Fold a later batch's envelopes into these, keeping the earlier first.
-    pub fn absorb(&mut self, other: Self) {
-        if self.first.is_none() {
-            self.first = other.first;
+    /// Keep the resolution the log line reports, the first that contradicted the pin if any did.
+    fn note(&mut self, resolution: Resolution) {
+        if resolution.contradicted && !self.contradicted {
+            self.contradicted = true;
+            self.first = Some(resolution);
+        } else {
+            self.first.get_or_insert(resolution);
         }
-        self.contradicted |= other.contradicted;
-        self.unaccepted |= other.unaccepted;
+    }
+}
+
+/// The fields dfe-receiver and dfe-fetcher stamp on a record, which dfe-loader
+/// routes on.
+const STAMPS: [&str; 8] = [
+    "_org_id",
+    "_source",
+    "_source_fetcher",
+    "_timestamp_received",
+    "_timestamp_fetcher",
+    "_org_id_original",
+    "_source_original",
+    "_timestamp_received_original",
+];
+
+/// The datasets whose pipeline masks part of a record, sorted.
+pub const MASKING_DATASETS: [&str; 11] = [
+    "beelzebub.logs",
+    "canva.audit",
+    "cisco_meraki.events",
+    "doppel.alerts",
+    "github.secret_scanning",
+    "google_workspace.meet",
+    "opencanary.events",
+    "qualys_gav.asset",
+    "servicenow.event",
+    "spycloud.breach_record",
+    "spycloud.compass",
+];
+
+/// The datasets whose pipelines read a sender's `event.original` ahead of `message`, sorted.
+const READS_ORIGINAL: [&str; 7] = [
+    "apache.error",
+    "aws.lambda_logs",
+    "grafana.logs",
+    "hashicorp_vault.log",
+    "infoblox_nios.log",
+    "microsoft_sqlserver.log",
+    "pps.log",
+];
+
+/// Whether a pipeline's mask is anywhere in `value`.
+fn holds_mask(value: &Value) -> bool {
+    match value {
+        Value::String(text) => {
+            matches!(text.as_str(), "REDACTED" | "[REDACTED]" | "XXXXXXXX")
+                || text.contains("<REDACTED>")
+        }
+        Value::Array(items) => items.iter().any(holds_mask),
+        Value::Object(fields) => fields.values().any(holds_mask),
+        _ => false,
+    }
+}
+
+/// Whether the event is tagged to keep `event.original`.
+fn keeps_original(event: &Event) -> bool {
+    match event.get("tags") {
+        Some(Value::Array(tags)) => tags.iter().any(|tag| tag == PRESERVE_ORIGINAL_EVENT),
+        Some(tag) => tag == PRESERVE_ORIGINAL_EVENT,
+        None => false,
+    }
+}
+
+/// The [`STAMPS`] a record arrived with, which it goes out with.
+struct Stamps([Option<(String, Value)>; STAMPS.len()]);
+
+impl Stamps {
+    /// Where `key` sits in [`STAMPS`], found without hashing it.
+    fn at(key: &str) -> Option<usize> {
+        if !key.starts_with('_') {
+            return None;
+        }
+        STAMPS.iter().position(|stamp| *stamp == key)
+    }
+
+    /// The stamps as the record arrived, before anything opens or unwraps it.
+    fn sent(event: &Event) -> [Option<Value>; STAMPS.len()] {
+        let mut sent = std::array::from_fn(|_| None);
+        let fields = event.as_value().as_object();
+        for (key, value) in fields.into_iter().flatten() {
+            if let Some(slot) = Self::at(key).and_then(|at| sent.get_mut(at)) {
+                *slot = Some(value.clone());
+            }
+        }
+        sent
+    }
+
+    /// Remove every stamp `event` holds, looking up only the ones it does.
+    fn remove(event: &mut Event) -> [Option<(String, Value)>; STAMPS.len()] {
+        let mut removed = std::array::from_fn(|_| None);
+        let Some(fields) = event.as_value_mut().as_object_mut() else {
+            return removed;
+        };
+        let held = fields
+            .keys()
+            .filter_map(|key| Self::at(key))
+            .fold(0_u32, |held, at| held | 1 << at);
+        for (at, (key, slot)) in STAMPS.into_iter().zip(&mut removed).enumerate() {
+            if held & (1 << at) != 0 {
+                *slot = fields.shift_remove_entry(key);
+            }
+        }
+        removed
+    }
+
+    /// Take the stamps off `event`, each as `sent` held it, so none it didn't arrive with stays.
+    fn take(event: &mut Event, sent: [Option<Value>; STAMPS.len()]) -> Self {
+        let mut sent = sent.into_iter();
+        Self(Self::remove(event).map(|held| {
+            let own = sent.next().flatten();
+            held.map(|(key, _)| key).zip(own)
+        }))
+    }
+
+    /// Put each one back, over whatever the pipeline wrote under its name.
+    fn restore(self, event: &mut Event) {
+        Self::remove(event);
+        let Some(fields) = event.as_value_mut().as_object_mut() else {
+            return;
+        };
+        fields.extend(self.0.into_iter().flatten());
     }
 }
 
@@ -79,6 +202,16 @@ enum Route<'a> {
     Fixed(&'a Delivery),
     /// Decided per event, because one batch can span producers.
     PerEvent(&'a Resolver),
+}
+
+impl Route<'_> {
+    /// The data stream of the source whose transform runs.
+    const fn dataset(&self) -> &'static str {
+        match self {
+            Self::Fixed(delivery) => delivery.dataset,
+            Self::PerEvent(resolver) => resolver.dataset,
+        }
+    }
 }
 
 /// Apply `transform` to every event, returning the survivors.
@@ -102,27 +235,24 @@ pub fn transform_batch_with(
     delivery: &Delivery,
     events: Vec<Event>,
 ) -> (Vec<Event>, BatchOutcome) {
-    let (out, outcome, _) = run_batch(
-        transform,
-        &Route::Fixed(delivery),
-        &SourceConf::default(),
-        events,
-    );
-    (out, outcome)
+    let conf = SourceConf::default();
+    let (out, batch) = run_batch(transform, &Route::Fixed(delivery), &conf, events);
+    (out, batch.outcome)
 }
 
 /// Detect each event's envelope, unwrap it, set `conf` as `_conf`, then apply
 /// `transform`.
 ///
-/// The service path. A scalo `WorkBatch` spans partitions, so the family is
-/// read per event rather than off the batch's first one.
+/// A scalo `WorkBatch` spans partitions, so the family is read per event rather
+/// than off the batch's first one.
 pub fn transform_batch_resolved(
     transform: &dyn Transform,
     resolver: &Resolver,
     conf: &SourceConf,
     events: Vec<Event>,
 ) -> (Vec<Event>, BatchOutcome, EnvelopeOutcome) {
-    run_batch(transform, &Route::PerEvent(resolver), conf, events)
+    let (out, batch) = run_batch(transform, &Route::PerEvent(resolver), conf, events);
+    (out, batch.outcome, batch.envelopes)
 }
 
 fn run_batch(
@@ -130,85 +260,204 @@ fn run_batch(
     route: &Route<'_>,
     conf: &SourceConf,
     events: Vec<Event>,
-) -> (Vec<Event>, BatchOutcome, EnvelopeOutcome) {
+) -> (Vec<Event>, Batch) {
     let mut out = Vec::with_capacity(events.len());
-    let mut outcome = BatchOutcome::default();
-    let mut envelopes = EnvelopeOutcome::default();
-    // One sample of each kind, reported once for the whole batch rather than
-    // once per event -- see `report_failures`.
-    let mut unwrap_failure: Option<String> = None;
-    let mut transform_failure: Option<String> = None;
+    let mut batch = Batch::default();
+    for event in events {
+        out.extend(
+            batch
+                .run(transform, route, conf, event, None)
+                .and_then(Result::ok),
+        );
+    }
+    batch.log_failures();
+    (out, batch)
+}
 
-    for mut event in events {
+/// What a run of events came to, added to an event at a time, so each one can
+/// be serialised and freed before the next is read.
+#[derive(Debug, Default)]
+pub struct Batch {
+    /// How many events went, dropped and failed.
+    pub outcome: BatchOutcome,
+    /// What their envelopes turned out to be.
+    pub envelopes: EnvelopeOutcome,
+    /// The first failure and whose transform it was.
+    sample: Option<(String, String)>,
+    /// The line the pipeline was given, in one buffer for every event.
+    line: String,
+}
+
+impl Batch {
+    /// Detect the event's envelope, unwrap it, set `conf` as `_conf` and apply
+    /// `transform`. `None` is an event the transform dropped, and an error is
+    /// why it failed.
+    pub fn transform(
+        &mut self,
+        transform: &dyn Transform,
+        resolver: &Resolver,
+        conf: &SourceConf,
+        event: Event,
+    ) -> Option<Result<Event, String>> {
+        self.run(transform, &Route::PerEvent(resolver), conf, event, None)
+    }
+
+    /// [`Batch::transform`] for an event [`crate::envelope::open`] has read, which returned `taken`.
+    pub(crate) fn transform_opened(
+        &mut self,
+        transform: &dyn Transform,
+        resolver: &Resolver,
+        conf: &SourceConf,
+        event: Event,
+        taken: Option<Value>,
+    ) -> Option<Result<Event, String>> {
+        self.run(transform, &Route::PerEvent(resolver), conf, event, taken)
+    }
+
+    fn run(
+        &mut self,
+        transform: &dyn Transform,
+        route: &Route<'_>,
+        conf: &SourceConf,
+        mut event: Event,
+        carried: Option<Value>,
+    ) -> Option<Result<Event, String>> {
+        let sent_stamps = Stamps::sent(&event);
         let unwrapped = match route {
-            Route::Fixed(delivery) => delivery.apply(&mut event),
+            Route::Fixed(delivery) => delivery.unwrap_for_pipeline(&mut event, carried),
             Route::PerEvent(resolver) => {
+                let taken = match crate::envelope::open(&mut event) {
+                    Ok(taken) => taken.or(carried),
+                    Err(e) => {
+                        return Some(Err(self.failed(transform.name(), did_not_unwrap(&e))));
+                    }
+                };
                 let resolution = resolver.resolve(&event);
-                envelopes.contradicted |= resolution.contradicted;
-                envelopes.unaccepted |= resolution.unaccepted;
-                let applied = resolution.delivery.apply(&mut event);
-                if envelopes.first.is_none() {
-                    envelopes.first = Some(resolution);
+                let unread = resolution.unread;
+                if let Some(reason) = unread {
+                    self.envelopes.note(resolution);
+                    self.envelopes.unread.add(reason);
+                    keep_read_time(&mut event, taken);
+                    return Some(self.emitted(transform.name(), event));
                 }
+                let applied = resolution.delivery.unwrap_for_pipeline(&mut event, taken);
+                self.envelopes.note(resolution);
                 applied
             }
         };
-        if let Err(e) = unwrapped {
-            outcome.errored += 1;
-            if unwrap_failure.is_none() {
-                unwrap_failure = Some(shortened(e.to_string()));
-            }
-            continue;
-        }
+        let mut late = match unwrapped {
+            Ok(late) => late,
+            Err(e) => return Some(Err(self.failed(transform.name(), did_not_unwrap(&e)))),
+        };
+        let stamps = Stamps::take(&mut event, sent_stamps);
         conf.apply(&mut event);
+        // A blank copy of the line is none, and a pipeline reading it would parse nothing.
+        let blank = |held: &Value| {
+            held.is_null() || held.as_str().is_some_and(|text| text.trim().is_empty())
+        };
+        let copy = event
+            .as_value()
+            .get("event")
+            .and_then(|fields| fields.get("original"));
+        // The line that came is the line, so these pipelines are not given another.
+        let beside = |held: &Value| {
+            READS_ORIGINAL.binary_search(&route.dataset()).is_ok()
+                && (event.as_value().get("message"))
+                    .is_some_and(|line| !blank(line) && line != held)
+        };
+        if copy.is_some_and(|held| blank(held) || beside(held)) {
+            event.remove("event.original");
+        }
+        let sent = Sent::mark(&event);
+        self.line.clear();
+        if let Some(message) = event.as_value().get("message").and_then(Value::as_str) {
+            self.line.push_str(message);
+        }
+        let moved = late.line.take();
         match transform.transform(&mut event) {
             Ok(TransformResult::Continue) => {
-                if settle_original(&mut event) == Original::Restored {
-                    outcome.restored += 1;
+                // Not every pipeline removes it, and it can hold a secret.
+                event.remove("_conf");
+                // Looked at only where a line is about to go back.
+                let hide = MASKING_DATASETS.binary_search(&route.dataset()).is_ok()
+                    && (event.has("_ingest.masked")
+                        || event.has("error.message") && holds_mask(event.as_value()));
+                // A pipeline that failed can leave its failure fields here.
+                event.remove("_ingest");
+                // A line the delivery moved is owed back where the pipeline kept nothing of it.
+                if let Some(moved) = moved
+                    && self.line.is_empty()
+                    && !keeps_content(&event)
+                {
+                    self.line = moved;
                 }
-                outcome.emitted += 1;
-                out.push(event);
+                let restored = if hide {
+                    if !keeps_original(&event) {
+                        event.remove("event.original");
+                    }
+                    false
+                } else {
+                    settle_original(&mut event, &sent, &self.line) == Original::Restored
+                };
+                stamps.restore(&mut event);
+                if let Err(e) = late.stamp(&mut event) {
+                    return Some(Err(self.failed(transform.name(), did_not_unwrap(&e))));
+                }
+                if let Some(source) = endpoint(route.dataset())
+                    && event.get_str("host.name").is_none_or(str::is_empty)
+                {
+                    *self.envelopes.unnamed.entry(source).or_default() += 1;
+                }
+                let out = self.emitted(transform.name(), event);
+                // Only an event that goes out counts as restored.
+                self.outcome.restored += usize::from(restored && out.is_ok());
+                Some(out)
             }
-            Ok(TransformResult::Drop) => outcome.dropped += 1,
+            Ok(TransformResult::Drop) => {
+                self.outcome.dropped += 1;
+                None
+            }
             Err(e) => {
-                outcome.errored += 1;
-                if transform_failure.is_none() {
-                    transform_failure = Some(for_the_log(&e).into_owned());
-                }
+                let reason = format!("did not transform: {}", for_the_log(&e));
+                Some(Err(self.failed(transform.name(), reason)))
             }
         }
     }
 
-    if outcome.errored > 0 {
-        report_failures(
-            transform.name(),
-            outcome.errored,
-            unwrap_failure.as_deref(),
-            transform_failure.as_deref(),
-        );
+    /// Count an event that goes out, which is one JSON object whose record kept
+    /// to its [`Budget`].
+    pub(crate) fn emitted(&mut self, transform: &str, event: Event) -> Result<Event, String> {
+        if let Err(over) = Budget::kept() {
+            return Err(self.failed(transform, over.to_string()));
+        }
+        if !event.as_value().is_object() {
+            return Err(self.failed(transform, "the event is not a JSON object".to_owned()));
+        }
+        self.outcome.emitted += 1;
+        Ok(event)
     }
 
-    (out, outcome, envelopes)
+    /// Count an event that failed, and hand its reason back.
+    pub(crate) fn failed(&mut self, transform: &str, reason: String) -> String {
+        self.outcome.errored += 1;
+        self.sample
+            .get_or_insert_with(|| (transform.to_owned(), reason.clone()));
+        reason
+    }
+
+    /// One line for all of them, because a device that mixes formats can fail
+    /// every event.
+    pub fn log_failures(&self) {
+        if let Some((transform, sample)) = &self.sample {
+            let errored = self.outcome.errored;
+            tracing::warn!(transform, errored, sample, "events did not transform");
+        }
+    }
 }
 
-/// One line per batch for the events that did not make it.
-///
-/// A grok miss is normal on a device that mixes formats, so the per-event warn
-/// this replaces put up to 20,000 lines in the log for one batch and drowned
-/// everything else. The count is the signal; the samples make it actionable.
-fn report_failures(
-    transform: &str,
-    errored: usize,
-    unwrap_failure: Option<&str>,
-    transform_failure: Option<&str>,
-) {
-    tracing::warn!(
-        transform,
-        errored,
-        unwrap_sample = unwrap_failure.unwrap_or("-"),
-        transform_sample = transform_failure.unwrap_or("-"),
-        "events did not transform"
-    );
+/// The dead-letter reason for an event whose envelope would not unwrap.
+pub(crate) fn did_not_unwrap(error: &crate::Error) -> String {
+    format!("did not unwrap: {}", shortened(error.to_string()))
 }
 
 /// Bytes of a grok's input that may reach a log line.
@@ -221,7 +470,8 @@ const GROK_VALUE_LOG_MAX: usize = 120;
 /// url-decode error quotes the value it could not read.
 const ERROR_LOG_MAX: usize = 512;
 
-/// One transform error, rendered for an operator rather than for the document.
+/// One transform error, rendered for an operator, in the log and as the
+/// dead-letter reason, rather than for the document.
 ///
 /// [`TransformError::GrokNoMatch`] carries the WHOLE field value, which on a
 /// grok miss is the customer's raw log line. The document still gets the full
@@ -258,123 +508,143 @@ pub(crate) fn elided(value: &str) -> Cow<'_, str> {
     Cow::Owned(format!("{kept}... ({} bytes)", value.len()))
 }
 
-/// The dead-letter reason for input that is not JSON.
-pub const NOT_JSON: &str = "payload is not JSON";
+/// Why a record can't be read as an event, which is its dead-letter reason.
+#[derive(Debug, thiserror::Error)]
+pub enum Unreadable {
+    /// `MessagePack`, any other binary, or text.
+    #[error("payload is not JSON")]
+    NotJson(#[source] TransformError),
+    /// A record is one event, so its producer has to send each object in a
+    /// record of its own.
+    #[error("payload holds more than one JSON object")]
+    Several,
+    /// Its values take more memory than one record may.
+    #[error("payload is too large to read: {0}")]
+    TooLarge(serde_json::Error),
+}
 
-/// The dead-letter reason for an event that serialised over the per-message
-/// budget: names its size and the budget it broke.
-#[must_use]
-pub fn oversize_reason(bytes: usize, budget: usize) -> String {
-    format!(
+/// The event one record holds, and whether bytes in it were replaced.
+#[derive(Debug)]
+pub struct Read {
+    /// The event, or why there is none.
+    pub event: Result<Event, Unreadable>,
+    /// The payload was not valid UTF-8, and each bad sequence was replaced
+    /// with U+FFFD, which is what Beats puts in for a file it can't decode.
+    pub lossy: bool,
+}
+
+/// Read one record as the one event it holds. A record with nothing but white
+/// space in it holds none.
+///
+/// The event is Beats-shaped: the raw vendor payload as a STRING in `message`.
+/// A bare vendor object parses fine and transforms almost not at all, because
+/// every processor after the first reads fields that only exist once `message`
+/// has been unpacked.
+pub fn read_record(payload: &[u8]) -> Option<Read> {
+    // Borrowed where it is already valid UTF-8, straight from the transport's
+    // buffer.
+    let text = String::from_utf8_lossy(payload);
+    if text.trim().is_empty() {
+        return None;
+    }
+    let event = Event::from_json(&text).map_err(|e| match e {
+        TransformError::Json(json) if json.is_data() => Unreadable::TooLarge(json),
+        _ if holds_several(&text) => Unreadable::Several,
+        other => Unreadable::NotJson(other),
+    });
+    Some(Read {
+        event,
+        lossy: matches!(text, Cow::Owned(_)),
+    })
+}
+
+/// Whether `text` is a JSON object with another behind it.
+fn holds_several(text: &str) -> bool {
+    let mut objects = serde_json::Deserializer::from_str(text).into_iter::<IgnoredAny>();
+    let mut opens = || {
+        let rest = text.get(objects.byte_offset()..).unwrap_or_default();
+        rest.trim_start().starts_with('{') && objects.next().is_some_and(|object| object.is_ok())
+    };
+    opens() && opens()
+}
+
+/// Why a transformed event can't go out.
+#[derive(Debug, thiserror::Error)]
+pub enum Unsendable {
+    /// serde refused to serialise it.
+    #[error("did not serialise: {0}")]
+    Unserialisable(#[from] TransformError),
+    /// On its own it is over the whole per-message budget. No broker would take
+    /// it, and a retry would block the partition behind it.
+    #[error(
         "event serialises to {bytes} bytes, over the {budget} byte per-message budget \
          (sink.max_message_bytes)"
-    )
+    )]
+    Oversize {
+        /// The size it serialised to.
+        bytes: usize,
+        /// `sink.max_message_bytes`.
+        budget: usize,
+    },
 }
 
-/// What a payload cost to decode.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub struct ParseOutcome {
-    /// Lines that produced an event.
-    pub parsed: usize,
-    /// Lines that were not valid JSON.
-    pub bad_lines: usize,
-    /// The payload was not valid UTF-8 and was decoded with replacements.
-    pub lossy: bool,
-    /// What is refused as not JSON, each one a dead letter: the whole payload
-    /// when no line of it parsed, otherwise each line that did not.
-    pub refused: Vec<Vec<u8>>,
-}
-
-/// Parse one NDJSON payload into events.
+/// Serialise one event as a message payload of its own.
 ///
-/// Each line must be Beats-shaped: the raw vendor payload as a STRING in
-/// `message`. A bare vendor object parses fine and transforms almost not at
-/// all, because every processor after the first reads fields that only exist
-/// once `message` has been unpacked.
+/// ONE JSON document per payload, never NDJSON: dfe-loader parses exactly one
+/// document per message (hyperi-io/dfe-transform-elastic#67).
 ///
-/// JSON is the only payload format. A payload no line of which parses --
-/// `MessagePack`, or any other binary -- is refused whole, with its original
-/// bytes, so a dead letter holds what the producer sent rather than fragments
-/// split at whatever newline bytes the binary happened to contain. In a payload
-/// that is otherwise JSON, each line that does not parse is refused on its own
-/// and the events beside it still go.
+/// `budget` bounds each payload on its own, because that is what a broker
+/// bounds.
 ///
-/// Bytes that are not valid UTF-8 are replaced with U+FFFD, matching what Beats
-/// itself substitutes for a file it cannot decode, and counted.
-pub fn parse_batch(payload: &[u8]) -> (Vec<Event>, ParseOutcome) {
-    // Sized from the payload's own newline count -- one SIMD pass against a
-    // `Vec` that reallocated its way up to 20,000 events on every batch.
-    let lines = memchr::memchr_iter(b'\n', payload).count();
-    let mut events = Vec::with_capacity(lines.max(1));
-    let Ok(outcome) = parse_each(payload, |event| {
-        events.push(event);
-        Ok::<(), std::convert::Infallible>(())
-    });
-    (events, outcome)
-}
-
-/// [`parse_batch`], handing each event to `each` as it is parsed rather than
-/// collecting them.
-///
-/// The service path: one record's lines are bounded by nothing but its bytes,
-/// so the caller decides how many parsed events it holds at once.
+/// Written to `scratch` and copied out at its exact length: a payload is held
+/// until it is delivered, and a buffer sized by a guess holds the guess.
 ///
 /// # Errors
 ///
-/// The first error `each` returns, at which point parsing stops.
-pub fn parse_each<E>(
-    payload: &[u8],
-    mut each: impl FnMut(Event) -> Result<(), E>,
-) -> Result<ParseOutcome, E> {
-    // Borrowed when the payload is already valid UTF-8, which is the common
-    // case, so the hot path still reads straight out of the Kafka buffer.
-    let text = String::from_utf8_lossy(payload);
-    let mut outcome = ParseOutcome {
-        lossy: matches!(text, std::borrow::Cow::Owned(_)),
-        ..ParseOutcome::default()
+/// [`Unsendable`] when it won't serialise, or is over `budget`.
+pub fn serialise_event(
+    event: &Event,
+    budget: usize,
+    scratch: &mut Vec<u8>,
+) -> Result<Vec<u8>, Unsendable> {
+    scratch.clear();
+    let bytes = if Budget::is_large() {
+        let mut capped = Capped {
+            out: scratch,
+            most: budget,
+            bytes: 0,
+        };
+        event.write_json(&mut capped)?;
+        capped.bytes
+    } else {
+        event.write_json(&mut *scratch)?;
+        scratch.len()
     };
+    if bytes > budget {
+        return Err(Unsendable::Oversize { bytes, budget });
+    }
+    Ok(scratch.clone())
+}
 
-    let mut bad: Vec<&str> = Vec::new();
-    let mut first_bad: Option<String> = None;
-    for line in text.lines() {
-        if line.trim().is_empty() {
-            continue;
+/// Counts what is written and keeps no more than `most` bytes of it.
+struct Capped<'a> {
+    out: &'a mut Vec<u8>,
+    most: usize,
+    bytes: usize,
+}
+
+impl std::io::Write for Capped<'_> {
+    fn write(&mut self, part: &[u8]) -> std::io::Result<usize> {
+        self.bytes += part.len();
+        if self.bytes <= self.most {
+            self.out.extend_from_slice(part);
         }
-        match Event::from_json(line) {
-            Ok(event) => {
-                outcome.parsed += 1;
-                each(event)?;
-            }
-            Err(e) => {
-                outcome.bad_lines += 1;
-                bad.push(line);
-                if first_bad.is_none() {
-                    first_bad = Some(e.to_string());
-                }
-            }
-        }
+        Ok(part.len())
     }
 
-    let Some(sample) = first_bad else {
-        return Ok(outcome);
-    };
-    outcome.refused = if outcome.parsed == 0 {
-        vec![payload.to_vec()]
-    } else {
-        bad.iter().map(|line| line.as_bytes().to_vec()).collect()
-    };
-
-    // One line per payload, not one per bad line: a payload of 20,000 lines
-    // that a producer wrote in the wrong format is 20,000 warns otherwise.
-    tracing::warn!(
-        bad_lines = outcome.bad_lines,
-        refused = outcome.refused.len(),
-        whole_payload = outcome.parsed == 0,
-        sample = %sample,
-        "input is not JSON; refused and dead-lettered"
-    );
-
-    Ok(outcome)
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
 }
 
 /// What serialising a batch produced.
@@ -382,129 +652,30 @@ pub fn parse_each<E>(
 pub struct SerialiseOutcome {
     /// Events that became an outbound message.
     pub serialised: usize,
-    /// Events that on their own exceed the whole per-message budget. No
-    /// broker will ever accept one, so it is dead-lettered rather than
-    /// blocking the partition behind a record that can only fail.
+    /// Events over the per-message budget.
     pub oversize: usize,
-    /// Events serde refused to serialise. Dropped, on the same footing as an
-    /// event the transform rejected.
+    /// Events serde refused to serialise.
     pub failed: usize,
 }
 
-impl SerialiseOutcome {
-    /// Add `other`'s counts to these.
-    pub const fn absorb(&mut self, other: Self) {
-        self.serialised += other.serialised;
-        self.oversize += other.oversize;
-        self.failed += other.failed;
-    }
-}
-
-/// The smallest per-message budget worth honouring.
-///
-/// Below this a single ordinary event is oversize and the batch is dropped
-/// wholesale, so a misconfigured value is clamped up rather than obeyed.
-///
-/// Public for the same reason as [`message_budget`]: the floor is part of what
-/// that function promises, so a caller reading the promise can read the value.
-pub const MIN_MESSAGE_BYTES: usize = 4096;
-
-/// The per-message byte budget actually applied, floored at
-/// [`MIN_MESSAGE_BYTES`].
-///
-/// Public because the service bounds an outbound BLOCK by the same number, and
-/// a block judged against the raw value while the records in it were judged
-/// against the floor would disagree about what fits.
+/// [`serialise_event`] over a batch, for tests, benches and offline tools that
+/// only count what can't go out.
 #[must_use]
-pub const fn message_budget(max_bytes: usize) -> usize {
-    if max_bytes > MIN_MESSAGE_BYTES {
-        max_bytes
-    } else {
-        MIN_MESSAGE_BYTES
-    }
-}
-
-/// What [`serialise_events_with_oversize`] produced.
-#[derive(Debug, Default)]
-pub struct Serialised {
-    /// One payload per event that fits the budget.
-    pub payloads: Vec<Vec<u8>>,
-    /// The whole serialised body of each event over the budget, for the DLQ.
-    pub oversize: Vec<Vec<u8>>,
-    /// The counts behind both.
-    pub outcome: SerialiseOutcome,
-}
-
-/// Serialise each event into a message payload of its own.
-///
-/// ONE JSON document per payload, never NDJSON. dfe-loader parses exactly one
-/// document per message and has no NDJSON path, so a batch concatenated into a
-/// single payload was dead-lettered whole instead of loaded
-/// (hyperi-io/dfe-transform-elastic#67).
-///
-/// `max_bytes` bounds each payload on its own, because that is what a broker
-/// bounds. An event above the budget is returned in [`Serialised::oversize`]
-/// for the caller to dead-letter, rather than blocking the partition behind a
-/// record no broker would take.
-#[must_use]
-pub fn serialise_events_with_oversize(events: &[Event], max_bytes: usize) -> Serialised {
-    let budget = message_budget(max_bytes);
-    let mut serialised = Serialised {
-        payloads: Vec::with_capacity(events.len()),
-        ..Serialised::default()
-    };
-    // Written once and copied out at its exact length: a payload is held until
-    // its block is delivered, and a buffer sized by a guess holds the guess.
-    let mut scratch: Vec<u8> = Vec::with_capacity(1024);
-
+pub fn serialise_events(events: &[Event], budget: usize) -> (Vec<Vec<u8>>, SerialiseOutcome) {
+    let mut payloads = Vec::with_capacity(events.len());
+    let mut outcome = SerialiseOutcome::default();
+    let mut scratch = Vec::with_capacity(1024);
     for event in events {
-        scratch.clear();
-        if let Err(e) = event.write_json(&mut scratch) {
-            serialised.outcome.failed += 1;
-            tracing::warn!(error = %e, "event could not be serialised, dropped");
-            continue;
+        match serialise_event(event, budget, &mut scratch) {
+            Ok(payload) => {
+                outcome.serialised += 1;
+                payloads.push(payload);
+            }
+            Err(Unsendable::Oversize { .. }) => outcome.oversize += 1,
+            Err(Unsendable::Unserialisable(_)) => outcome.failed += 1,
         }
-        if scratch.len() > budget {
-            serialised.outcome.oversize += 1;
-            tracing::error!(
-                bytes = scratch.len(),
-                budget,
-                "event exceeds the per-message budget and cannot be produced, dead-lettered"
-            );
-            serialised.oversize.push(scratch.clone());
-            continue;
-        }
-
-        serialised.outcome.serialised += 1;
-        serialised.payloads.push(scratch.clone());
     }
-
-    serialised
-}
-
-/// [`serialise_events_with_oversize`] without the oversize bodies, for tests
-/// and offline tools that only count them. The service keeps the bodies and
-/// dead-letters them.
-#[must_use]
-pub fn serialise_events(events: &[Event], max_bytes: usize) -> (Vec<Vec<u8>>, SerialiseOutcome) {
-    let serialised = serialise_events_with_oversize(events, max_bytes);
-    (serialised.payloads, serialised.outcome)
-}
-
-/// Serialise every event into ONE NDJSON payload, whatever its size.
-///
-/// For tests and offline tools, and what [`parse_batch`] reads back. The
-/// service sends one record per event ([`serialise_events`]), because the
-/// loader parses one document per message.
-#[must_use]
-pub fn serialise_batch(events: &[Event]) -> (Vec<u8>, SerialiseOutcome) {
-    let (payloads, outcome) = serialise_events(events, usize::MAX);
-    let mut ndjson = Vec::with_capacity(payloads.iter().map(|p| p.len() + 1).sum());
-    for payload in payloads {
-        ndjson.extend_from_slice(&payload);
-        ndjson.push(b'\n');
-    }
-    (ndjson, outcome)
+    (payloads, outcome)
 }
 
 #[cfg(test)]
@@ -545,8 +716,13 @@ mod tests {
         }
     }
 
+    fn read(payload: impl AsRef<[u8]>) -> Event {
+        let read = read_record(payload.as_ref()).expect("not blank");
+        read.event.expect("one JSON document")
+    }
+
     fn three() -> Vec<Event> {
-        parse_batch(b"{\"a\":1}\n{\"a\":2}\n{\"a\":3}\n").0
+        [r#"{"a":1}"#, r#"{"a":2}"#, r#"{"a":3}"#].map(read).into()
     }
 
     #[test]
@@ -578,52 +754,104 @@ mod tests {
         }
     }
 
+    /// A record is one event however its JSON is laid out, and nothing where it
+    /// is not one document.
     #[test]
-    fn parses_ndjson_and_skips_blank_lines() {
-        let (events, outcome) = parse_batch(b"{\"a\":1}\n\n{\"a\":2}\n");
-        assert_eq!(events.len(), 2);
-        assert_eq!(outcome.parsed, 2);
-        assert_eq!(outcome.bad_lines, 0);
-        assert!(!outcome.lossy);
+    fn a_record_is_one_document_or_none() {
+        // `{"message": "hello", "n": 1}` as `MessagePack`.
+        let messagepack = b"\x82\xa7message\xa5hello\xa1n\x01";
+        let list = format!("{{\"a\":[{}0]}}", "0,".repeat(1 << 19));
+        for (name, payload, refused) in [
+            ("on one line", &b"{\"a\":[1,2]}"[..], None),
+            ("ending in a newline", b"{\"a\":[1,2]}\r\n", None),
+            ("over several lines", b"{\n  \"a\": [\n1,\n2\n]\n}", None),
+            (
+                "two objects",
+                b"{\"a\":[1,2]}\n{\"a\":[1,2]}\n",
+                Some("payload holds more than one JSON object"),
+            ),
+            ("an object and text", b"{} x", Some("payload is not JSON")),
+            ("not JSON", b"{not json}", Some("payload is not JSON")),
+            ("MessagePack", messagepack, Some("payload is not JSON")),
+            (
+                "too large",
+                list.as_bytes(),
+                Some("payload is too large to read"),
+            ),
+        ] {
+            let read = read_record(payload).expect(name);
+            assert_eq!(read.lossy, payload == messagepack, "{name}");
+            if let Some(reason) = refused {
+                let error = read.event.expect_err(name).to_string();
+                assert!(error.starts_with(reason), "{name}: {error}");
+            } else {
+                let event = read.event.expect(name);
+                assert_eq!(event.as_value(), &serde_json::json!({"a": [1, 2]}));
+            }
+        }
+        assert!(read_record(b" \r\n").is_none());
     }
 
-    #[test]
-    fn counts_malformed_json_without_failing() {
-        let (events, outcome) = parse_batch(b"{not json}\n");
-        assert!(events.is_empty());
-        assert_eq!(outcome.bad_lines, 1);
+    /// Writes a value of its own under every stamp, and the event over with a
+    /// list where `whole` is set.
+    struct Overwrites {
+        whole: bool,
+    }
+    impl Transform for Overwrites {
+        fn name(&self) -> &str {
+            "overwrites"
+        }
+        fn transform(&self, e: &mut Event) -> TransformOutcome<TransformResult> {
+            for key in STAMPS {
+                e.set(key, "pipeline")?;
+            }
+            if self.whole {
+                *e.as_value_mut() = serde_json::json!([]);
+            }
+            Ok(TransformResult::Continue)
+        }
     }
 
-    /// `{"message": "hello", "n": 1}` as `MessagePack`: a fixmap of two
-    /// entries, two fixstr keys, a fixstr value and a positive fixint.
-    const MSGPACK_MAP: &[u8] = &[
-        0x82, 0xa7, b'm', b'e', b's', b's', b'a', b'g', b'e', 0xa5, b'h', b'e', b'l', b'l', b'o',
-        0xa1, b'n', 0x01,
-    ];
-
-    /// A `MessagePack` record is refused whole, with the bytes the producer
-    /// sent, not split into fragments at newline bytes.
+    /// An event goes out with the stamps it came with, whatever its pipeline
+    /// wrote, and one that is no longer an object doesn't go.
     #[test]
-    fn a_messagepack_payload_is_refused_whole() {
-        let (events, outcome) = parse_batch(MSGPACK_MAP);
-        assert!(events.is_empty());
-        assert_eq!(outcome.refused, vec![MSGPACK_MAP.to_vec()]);
-        assert!(outcome.lossy, "MessagePack is not UTF-8");
+    fn an_event_keeps_the_stamps_it_came_with() {
+        let all = STAMPS.map(|key| (key.to_owned(), key.into()));
+        for came in [&all[..], &all[..2], &[]] {
+            let came = Value::Object(came.iter().cloned().collect());
+            let (out, _) =
+                transform_batch(&Overwrites { whole: false }, vec![Event::new(came.clone())]);
+            assert_eq!(out[0].as_value(), &came);
+        }
+        let (out, outcome) = transform_batch(&Overwrites { whole: true }, three());
+        assert_eq!((out.len(), outcome.errored), (0, 3));
     }
 
-    /// In a payload that is otherwise JSON, only the bad line is refused, and
-    /// the events beside it still go.
+    /// Only a source whose records are a host's own is counted.
     #[test]
-    fn a_bad_line_among_good_ones_is_refused_on_its_own() {
-        let (events, outcome) = parse_batch(b"{\"a\":1}\n{not json}\n{\"a\":2}\n");
-        assert_eq!(events.len(), 2);
-        assert_eq!(outcome.refused, vec![b"{not json}".to_vec()]);
-    }
-
-    #[test]
-    fn a_json_payload_refuses_nothing() {
-        let (_, outcome) = parse_batch(b"{\"a\":1}\n");
-        assert_eq!(outcome.refused, [] as [std::vec::Vec<u8>; 0]);
+    fn a_host_record_with_no_name_is_counted_by_its_source() {
+        let line = "type=EXECVE msg=audit(1.0:1): argc=1 a0=\"id\"";
+        let named = format!("node=web1 {line}");
+        for (source, message, want) in [
+            ("linux_endpoint", line, Some("linux-endpoint")),
+            ("linux_endpoint", &named, None),
+            ("linux_endpoint", "not a record", None),
+            ("auditd_log", line, Some("auditd-log")),
+            ("cisco_asa", line, None),
+        ] {
+            let source = crate::registry::source(&format!("filebeat.{source}.default")).unwrap();
+            let setting = crate::envelope::EnvelopeSetting::Auto;
+            let resolver = Resolver::new(setting, source.framing, source.dataset);
+            let event = Event::new(serde_json::json!({ "message": message }));
+            let (_, _, envelopes) = transform_batch_resolved(
+                source.transform,
+                &resolver,
+                &SourceConf::default(),
+                vec![event],
+            );
+            let want: BTreeMap<_, _> = want.map(|label| (label, 1)).into_iter().collect();
+            assert_eq!(envelopes.unnamed, want, "{message}");
+        }
     }
 
     /// A record nested far past the decode's recursion limit is refused as not
@@ -642,14 +870,13 @@ mod tests {
             .spawn(|| {
                 let levels = 100_000;
                 let line = format!("{}1{}", r#"{"a":"#.repeat(levels), "}".repeat(levels));
-                let (events, outcome) = parse_batch(line.as_bytes());
-                let nested = events.is_empty() && outcome.refused.len() == 1;
+                let nested = read_record(line.as_bytes()).is_some_and(|read| read.event.is_err());
 
                 let vendor = serde_json::json!({ "a.".repeat(levels) + "a": 1 }).to_string();
                 let record = serde_json::json!({ "message": vendor }).to_string();
                 let transform =
                     crate::registry::lookup("filebeat.keycloak_log.default").expect("registered");
-                let (out, outcome) = transform_batch(transform, parse_batch(record.as_bytes()).0);
+                let (out, outcome) = transform_batch(transform, vec![read(record)]);
                 let (payloads, _) = serialise_events(&out, usize::MAX);
                 (nested, outcome, payloads)
             })
@@ -672,6 +899,13 @@ mod tests {
         assert_eq!(outcome.total(), 3);
     }
 
+    #[test]
+    fn a_pipelines_scratch_fields_never_leave() {
+        let line = br#"{"a":1,"_conf":{"b":2},"_ingest":{"on_failure_message":"c"}}"#;
+        let (out, _) = transform_batch(&Passthrough, vec![read(line)]);
+        assert_eq!(out[0].as_value(), &serde_json::json!({ "a": 1 }));
+    }
+
     /// Moves `message` to `event.original` and parses nothing out of it.
     struct MovesMessage;
     impl Transform for MovesMessage {
@@ -689,7 +923,7 @@ mod tests {
 
     #[test]
     fn the_only_copy_goes_back_to_message_and_is_counted() {
-        let (out, outcome) = transform_batch(&MovesMessage, parse_batch(UNTAGGED).0);
+        let (out, outcome) = transform_batch(&MovesMessage, vec![read(UNTAGGED)]);
         assert_eq!((outcome.emitted, outcome.restored), (1, 1));
         assert_eq!(out[0].get_str("message"), Some("a"));
         assert!(!out[0].has("event.original"));
@@ -697,7 +931,7 @@ mod tests {
 
     #[test]
     fn a_tagged_event_keeps_event_original_and_restores_nothing() {
-        let (out, outcome) = transform_batch(&MovesMessage, parse_batch(TAGGED).0);
+        let (out, outcome) = transform_batch(&MovesMessage, vec![read(TAGGED)]);
         assert_eq!((outcome.emitted, outcome.restored), (1, 0));
         assert_eq!(out[0].get_str("event.original"), Some("a"));
         assert!(!out[0].has("message"));
@@ -720,7 +954,7 @@ mod tests {
 
     #[test]
     fn a_doubled_line_loses_its_event_original() {
-        let (out, outcome) = transform_batch(&CopiesMessage, parse_batch(UNTAGGED).0);
+        let (out, outcome) = transform_batch(&CopiesMessage, vec![read(UNTAGGED)]);
         assert_eq!((outcome.emitted, outcome.restored), (1, 0));
         assert_eq!(out[0].get_str("message"), Some("a"));
         assert!(!out[0].has("event.original"));
@@ -744,22 +978,21 @@ mod tests {
     #[test]
     fn round_trips_through_serialise() {
         let (out, _) = transform_batch(&Passthrough, three());
-        let (bytes, outcome) = serialise_batch(&out);
-        assert_eq!(outcome.serialised, 3);
-        assert_eq!(parse_batch(&bytes).0.len(), 3);
+        let (payloads, _) = serialise_events(&out, 8192);
+        let back: Vec<Event> = payloads.iter().map(read).collect();
+        let values = |events: &[Event]| -> Vec<Value> {
+            events.iter().map(|e| e.as_value().clone()).collect()
+        };
+        assert_eq!(values(&back), values(&three()));
     }
 
     /// Events roughly the size of a real ECS document, so the split is
     /// exercised at a realistic ratio rather than at one event per chunk.
     fn padded(count: usize, bytes: usize) -> Vec<Event> {
-        use std::fmt::Write as _;
-
         let filler = "x".repeat(bytes);
-        let mut lines = String::with_capacity(count * (bytes + 32));
-        for i in 0..count {
-            let _ = writeln!(lines, "{{\"i\":{i},\"pad\":\"{filler}\"}}");
-        }
-        parse_batch(lines.as_bytes()).0
+        (0..count)
+            .map(|i| Event::new(serde_json::json!({ "i": i, "pad": filler })))
+            .collect()
     }
 
     /// The defect: dfe-loader parses ONE JSON document per message, so a batch
@@ -833,76 +1066,21 @@ mod tests {
         assert_eq!(payloads.first().map(Vec::len), Some(8_000_000));
         assert_eq!((outcome.serialised, outcome.oversize), (1, 0));
 
+        // The same event as a record's, which is held to the budget as it is
+        // written rather than after.
+        let record = Budget::start();
+        let event = read(&payloads[0]);
+        let mut scratch = Vec::new();
+        let sent = serialise_event(&event, budget, &mut scratch).expect("at the budget");
+        assert_eq!(sent, payloads[0]);
+        let over = serialise_event(&event, budget - 1, &mut scratch).expect_err("over it");
+        assert!(over.to_string().contains("to 8000000 bytes"), "{over}");
+        assert!(scratch.len() < budget);
+        drop(record);
+
         let (payloads, outcome) = serialise_events(&padded(1, budget - overhead + 1), budget);
         assert_eq!(payloads, [] as [Vec<u8>; 0]);
         assert_eq!((outcome.serialised, outcome.oversize), (0, 1));
-    }
-
-    /// A record no broker can accept is counted and handed back whole for the
-    /// DLQ, rather than retried forever behind the rest of the partition.
-    #[test]
-    fn an_event_larger_than_the_budget_is_counted_and_returned_for_the_dlq() {
-        let mut events = padded(2, 100);
-        events.extend(padded(1, 20_000));
-
-        let serialised = serialise_events_with_oversize(&events, MIN_MESSAGE_BYTES);
-        assert_eq!(serialised.outcome.oversize, 1);
-        assert_eq!(serialised.outcome.serialised, 2);
-        assert_eq!(serialised.payloads.len(), 2);
-        assert_eq!(serialised.oversize.len(), 1);
-        assert!(
-            serialised.oversize[0].len() > 20_000,
-            "the body was cut before it reached the DLQ"
-        );
-        let body: serde_json::Value =
-            serde_json::from_slice(&serialised.oversize[0]).expect("a whole document");
-        assert_eq!(body.get("i"), Some(&serde_json::json!(0)));
-    }
-
-    #[test]
-    fn the_oversize_reason_names_the_size_and_the_budget() {
-        let reason = oversize_reason(8_000_001, 8_000_000);
-        assert!(reason.contains("8000001 bytes"), "{reason}");
-        assert!(reason.contains("8000000 byte"), "{reason}");
-    }
-
-    /// A budget below one ordinary event would drop the entire batch as
-    /// oversize, so it is clamped rather than obeyed.
-    #[test]
-    fn an_absurd_budget_is_clamped_not_obeyed() {
-        let events = padded(4, 100);
-        let (payloads, outcome) = serialise_events(&events, 1);
-        assert_eq!(outcome.oversize, 0);
-        assert_eq!(outcome.serialised, 4);
-        assert_eq!(payloads.len(), 4);
-    }
-
-    /// The clamp raises the budget, and an event that sits BETWEEN the
-    /// configured value and the floor is what tells the direction apart: the
-    /// other way round it would be dropped as oversize rather than sent.
-    #[test]
-    fn the_clamp_raises_the_budget_rather_than_lowering_it() {
-        let events = padded(1, 2_000);
-        let (payloads, outcome) = serialise_events(&events, 512);
-
-        assert_eq!(outcome.oversize, 0, "the event was judged against 512");
-        assert_eq!(outcome.serialised, 1);
-        assert!(
-            payloads.first().is_some_and(|p| p.len() > 512),
-            "a payload under 512 bytes means the budget was obeyed, not clamped"
-        );
-    }
-
-    /// A budget ABOVE the floor is obeyed as given -- the clamp is a floor, not
-    /// a replacement. An event between the two is what tells them apart.
-    #[test]
-    fn a_budget_above_the_floor_is_used_as_given() {
-        let events = padded(1, 6_000);
-        let (payloads, outcome) = serialise_events(&events, MIN_MESSAGE_BYTES * 2);
-
-        assert_eq!(outcome.oversize, 0, "the floor was used instead of 8192");
-        assert_eq!(payloads.len(), 1);
-        assert_eq!(message_budget(MIN_MESSAGE_BYTES * 2), MIN_MESSAGE_BYTES * 2);
     }
 
     #[test]

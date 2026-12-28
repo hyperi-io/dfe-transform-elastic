@@ -42,12 +42,34 @@ fn unescape_values(event: &mut Event, _params: &Value) {
 }
 
 /// Every `ti_socradar_taxii` script this module runs.
-pub const ENTRIES: &[Entry] = &[Entry {
-    hash: "d93cb354343f2410769a7949780d2870b7f027168ee1285665772f78378424e4",
-    source: "ti_socradar_taxii",
-    name: "unescape_values",
-    run: unescape_values,
-}];
+pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "d93cb354343f2410769a7949780d2870b7f027168ee1285665772f78378424e4",
+        source: "ti_socradar_taxii",
+        name: "unescape_values",
+        run: unescape_values,
+    },
+    Entry {
+        hash: "ebbcacc9ba3806c2c16f2215fec6bee138b5221e57fee58d0d019aa19009d97e",
+        source: "ti_socradar_taxii",
+        name: "tlp_marking",
+        run: tlp_marking,
+    },
+];
+
+/// `ti_socradar_taxii/indicator`, `script_tlp_mapping`: the first marking
+/// reference that names a TLP level, as `params.tlp_map` spells it.
+fn tlp_marking(event: &mut Event, params: &Value) {
+    let refs = event.get_array("ti_socradar_taxii.stix.object_marking_refs");
+    let level = refs
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .find_map(|marking| params.get("tlp_map")?.get(marking));
+    if let Some(level) = level {
+        let _ = event.set("threat.indicator.marking.tlp", level.clone());
+    }
+}
 
 #[cfg(test)]
 mod tests {

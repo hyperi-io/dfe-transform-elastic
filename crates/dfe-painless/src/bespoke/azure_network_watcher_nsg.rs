@@ -97,7 +97,7 @@ fn rewrite_tuples(inner: &mut Map<String, Value>, gathered: &mut Gathered) {
         let Some(line) = line.as_str() else {
             continue;
         };
-        let parts: Vec<&str> = line.split(',').collect();
+        let parts: Vec<&str> = line.split(',').take(TUPLE_WIDTH + 1).collect();
         if parts.len() != TUPLE_WIDTH {
             continue;
         }
@@ -221,13 +221,7 @@ pub(super) fn write_set(event: &mut Event, path: &str, gathered: Vec<Value>) {
     if event.has_value(path) {
         return;
     }
-    let mut distinct: Vec<Value> = Vec::with_capacity(gathered.len());
-    for member in gathered {
-        if !distinct.contains(&member) {
-            distinct.push(member);
-        }
-    }
-    let _ = event.set(path, Value::Array(java_set_order(distinct)));
+    let _ = event.set(path, java_set_order(gathered));
 }
 
 /// Every `azure_network_watcher_nsg` script this module runs.

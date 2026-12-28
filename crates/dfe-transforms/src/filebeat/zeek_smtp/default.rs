@@ -152,11 +152,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.smtp.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.smtp.ts".into(),
-                });
-            }
+            event.remove("zeek.smtp.ts");
 
             let _cond = { event.has_value("zeek.smtp.date") };
             if _cond {

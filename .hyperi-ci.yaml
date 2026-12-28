@@ -9,6 +9,10 @@ classification: product
 
 language: rust
 
+description:
+  headline: Turns logs and metrics from over 1,000 sources into enriched ECS events, whatever ships them.
+  subline: Elastic's ingest pipelines, compiled to Rust.
+
 quality:
   enabled: true
   rust:

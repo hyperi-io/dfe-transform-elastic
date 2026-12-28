@@ -141,11 +141,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.dnp3.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.dnp3.ts".into(),
-                });
-            }
+            event.remove("zeek.dnp3.ts");
 
             let _cond = { event.has_value("zeek.dnp3.function.request") };
             if _cond {

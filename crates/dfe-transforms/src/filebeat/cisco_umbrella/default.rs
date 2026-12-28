@@ -681,14 +681,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_cisco_umbrella_first_packet_timestamp",
             )?;
-            if event
-                .remove("cisco.umbrella.first_packet_timestamp")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "cisco.umbrella.first_packet_timestamp".into(),
-                });
-            }
+            event.remove("cisco.umbrella.first_packet_timestamp");
             event.append(
                 "error.message",
                 json!(format!(
@@ -742,14 +735,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_cisco_umbrella_last_packet_timestamp",
             )?;
-            if event
-                .remove("cisco.umbrella.last_packet_timestamp")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "cisco.umbrella.last_packet_timestamp".into(),
-                });
-            }
+            event.remove("cisco.umbrella.last_packet_timestamp");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1205,7 +1191,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if event.has_value("cisco.umbrella.audit.before") {
                 if let Some(kv_str) = event.get_string("cisco.umbrella.audit.before") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("\\n").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("\\n").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -1272,19 +1258,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("cisco.umbrella.audit.type") != Some("global_settings") };
     if _cond {
         if event.has_value("cisco.umbrella.audit.before") {
-            if let Some(s) = event.get_string("cisco.umbrella.audit.before") {
-                let mut parts: Vec<Value> = cached_regex!("\\n")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("cisco.umbrella.audit.before", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "cisco.umbrella.audit.before",
+                "cisco.umbrella.audit.before",
+                false,
+                |s| cached_regex!("\\n").split(s),
+            )?;
         }
     }
 
@@ -1295,7 +1275,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if event.has_value("cisco.umbrella.audit.after") {
                 if let Some(kv_str) = event.get_string("cisco.umbrella.audit.after") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("\\n").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("\\n").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -1362,19 +1342,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.get_str("cisco.umbrella.audit.type") != Some("global_settings") };
     if _cond {
         if event.has_value("cisco.umbrella.audit.after") {
-            if let Some(s) = event.get_string("cisco.umbrella.audit.after") {
-                let mut parts: Vec<Value> = cached_regex!("\\n")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("cisco.umbrella.audit.after", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "cisco.umbrella.audit.after",
+                "cisco.umbrella.audit.after",
+                false,
+                |s| cached_regex!("\\n").split(s),
+            )?;
         }
     }
 
@@ -1420,19 +1394,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.has_value("cisco.umbrella._tmp.identities_tail") };
     if _cond {
-        if let Some(s) = event.get_string("cisco.umbrella._tmp.identities_tail") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("cisco.umbrella._tmp.identities_tail", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "cisco.umbrella._tmp.identities_tail",
+            "cisco.umbrella._tmp.identities_tail",
+            false,
+            |s| cached_regex!(",\\s*").split(s),
+        )?;
     }
 
     let _cond = { event.has_value("cisco.umbrella._tmp.identities_tail") };
@@ -1459,19 +1427,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && !event.has_value("cisco.umbrella._tmp.identities")
     };
     if _cond {
-        if let Some(s) = event.get_string("cisco.umbrella.identities") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("cisco.umbrella.identities", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "cisco.umbrella.identities",
+            "cisco.umbrella.identities",
+            false,
+            |s| cached_regex!(",\\s*").split(s),
+        )?;
     }
 
     let _cond = {
@@ -1484,19 +1446,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.has_value("cisco.umbrella.categories")
     };
     if _cond {
-        if let Some(s) = event.get_string("cisco.umbrella.categories") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("cisco.umbrella.categories", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "cisco.umbrella.categories",
+            "cisco.umbrella.categories",
+            false,
+            |s| cached_regex!(",\\s*").split(s),
+        )?;
     }
 
     let _cond = {
@@ -1509,53 +1465,35 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.has_value("cisco.umbrella.blocked_categories")
     };
     if _cond {
-        if let Some(s) = event.get_string("cisco.umbrella.blocked_categories") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("cisco.umbrella.blocked_categories", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "cisco.umbrella.blocked_categories",
+            "cisco.umbrella.blocked_categories",
+            false,
+            |s| cached_regex!(",\\s*").split(s),
+        )?;
     }
 
     let _cond = { event.has_value("cisco.umbrella.identity_types") };
     if _cond {
-        if let Some(s) = event.get_string("cisco.umbrella.identity_types") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("cisco.umbrella.identity_types", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "cisco.umbrella.identity_types",
+            "cisco.umbrella.identity_types",
+            false,
+            |s| cached_regex!(",\\s*").split(s),
+        )?;
     }
 
     let _cond = { event.has_value("cisco.umbrella.fqdns") };
     if _cond {
-        if let Some(s) = event.get_string("cisco.umbrella.fqdns") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("cisco.umbrella.fqdns", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "cisco.umbrella.fqdns",
+            "cisco.umbrella.fqdns",
+            false,
+            |s| cached_regex!(",\\s*").split(s),
+        )?;
     }
 
     let _cond = {
@@ -1654,29 +1592,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get_str("user.email") == Some("null") };
     if _cond {
-        if event.remove("user.email").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "user.email".into(),
-            });
-        }
+        event.remove("user.email");
     }
 
     let _cond = { event.get_str("user.id") == Some("null") };
     if _cond {
-        if event.remove("user.id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "user.id".into(),
-            });
-        }
+        event.remove("user.id");
     }
 
     let _cond = { event.get_str("user.name") == Some("null") };
     if _cond {
-        if event.remove("user.name").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "user.name".into(),
-            });
-        }
+        event.remove("user.name");
     }
 
     let _cond = {
@@ -1733,15 +1659,15 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -1749,7 +1675,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }
@@ -1823,11 +1749,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_source_packets_to_long",
             )?;
-            if event.remove("source.packets").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "source.packets".into(),
-                });
-            }
+            event.remove("source.packets");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1875,11 +1797,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_destination_bytes_to_long",
             )?;
-            if event.remove("destination.bytes").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "destination.bytes".into(),
-                });
-            }
+            event.remove("destination.bytes");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1927,11 +1845,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_destination_packets_to_long",
             )?;
-            if event.remove("destination.packets").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "destination.packets".into(),
-                });
-            }
+            event.remove("destination.packets");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1959,11 +1873,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("destination.packets") && event.has_value("source.packets") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2123,6 +2032,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("cisco.umbrella.action")
             && event.has_value("log.file.path")
@@ -2485,11 +2399,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     })() {
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
-        if event.remove("source.nat.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.nat.ip".into(),
-            });
-        }
+        event.remove("source.nat.ip");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");

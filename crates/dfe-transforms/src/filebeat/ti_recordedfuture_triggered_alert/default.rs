@@ -210,14 +210,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_log_note_date")?;
-                    if event
-                        .remove("recordedfuture.triggered_alert.log.note_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.triggered_alert.log.note_date".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.triggered_alert.log.note_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -303,14 +296,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_log_status_date")?;
-                    if event
-                        .remove("recordedfuture.triggered_alert.log.status_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.triggered_alert.log.status_date".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.triggered_alert.log.status_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -365,14 +351,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_log_triggered")?;
-                    if event
-                        .remove("recordedfuture.triggered_alert.log.triggered")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.triggered_alert.log.triggered".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.triggered_alert.log.triggered");
                     event.append(
                         "error.message",
                         json!(format!(

@@ -44,7 +44,7 @@ impl Transform for Ipflows {
             if _cond {
                 if let Some(kv_str) = event.get_string("_temp.event") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(" ") {
+                    for pair in bounded_list(kv_str.split(" "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

@@ -86,11 +86,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("iis.error.time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "iis.error.time".into(),
-                });
-            }
+            event.remove("iis.error.time");
 
             if let Some(input) = event.get_string("destination.address") {
                 // Grok pattern: (?P<destination_ip>(?:[^%]*))

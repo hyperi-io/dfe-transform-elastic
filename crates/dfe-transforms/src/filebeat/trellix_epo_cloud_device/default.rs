@@ -1212,18 +1212,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attributes.tags") {
-                if let Some(s) = event.get_string("json.attributes.tags") {
-                    let mut parts: Vec<Value> = s.split(", ").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "trellix_epo_cloud.device.attributes.tags",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "json.attributes.tags",
+                    "trellix_epo_cloud.device.attributes.tags",
+                    false,
+                    |s| bounded_list(s.split(", ").map(String::from)),
+                )?;
             }
 
             let _cond = { event.get_str("json.attributes.tenantId") != Some("") };

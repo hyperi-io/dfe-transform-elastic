@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! `salesforce`'s apex scripts, as the runtime runs them.
+//! `salesforce`'s apex scripts, and the labels behind a login's and a logout's codes.
 //!
 //! An Apex event log line arrives as one flat object of upper-case column
 //! names, and the whole data stream hangs off lifting those columns onto
@@ -251,6 +251,58 @@ fn user_agent_from_code(event: &mut Event, params: &Value) {
     event.update(&path(APEX, "user_agent"), name);
 }
 
+/// The label a table under `params` gives the code at `path`.
+fn label<'p>(event: &Event, params: &'p Value, table: &str, path: &str) -> Option<&'p Value> {
+    let code = event.get(path).filter(|code| !code.is_null())?;
+    params.get(table)?.get(painless_to_string(code))
+}
+
+/// Replace the code at `path` by its label, or leave one the table doesn't know.
+fn relabel(event: &mut Event, params: &Value, table: &str, path: &str) {
+    if let Some(label) = label(event, params, table, path) {
+        event.update(path, label.clone());
+    }
+}
+
+/// The API a login came through.
+fn login_api_type(event: &mut Event, params: &Value) {
+    relabel(event, params, "api_type_map", "salesforce.login.api.type");
+}
+
+/// How a login's request ended.
+fn login_request_status(event: &mut Event, params: &Value) {
+    let path = "salesforce.login.request.status";
+    relabel(event, params, "request_status_map", path);
+}
+
+/// The platform a logout came from.
+fn logout_platform(event: &mut Event, params: &Value) {
+    relabel(
+        event,
+        params,
+        "platforms",
+        "salesforce.logout.platform_type",
+    );
+}
+
+/// The application a logout came from.
+fn logout_application(event: &mut Event, params: &Value) {
+    relabel(event, params, "appTypes", "salesforce.logout.app_type");
+}
+
+/// The API a logout came through.
+fn logout_api_type(event: &mut Event, params: &Value) {
+    relabel(event, params, "apiTypes", "salesforce.logout.api.type");
+}
+
+/// The kind of user who logged out, as the list `user.roles` is.
+fn logout_roles(event: &mut Event, params: &Value) {
+    let path = "salesforce.logout.user.roles";
+    if let Some(role) = label(event, params, "userRoles", path) {
+        event.update(path, vec![role.clone()]);
+    }
+}
+
 /// One field under `salesforce.apex`.
 fn path(prefix: &str, field: &str) -> String {
     format!("{prefix}.{field}")
@@ -281,5 +333,41 @@ pub const ENTRIES: &[Entry] = &[
         source: "salesforce",
         name: "user_agent_from_code",
         run: user_agent_from_code,
+    },
+    Entry {
+        hash: "bea34624d60d9b93f8d793e870c9f94e4c421a55df6661d525cdf97123a15a2f",
+        source: "salesforce",
+        name: "login_api_type",
+        run: login_api_type,
+    },
+    Entry {
+        hash: "2afd7a50dfba9ea48d8ea74f2d0aa70004c2b618bf19a0a6bd65e9bd74538146",
+        source: "salesforce",
+        name: "login_request_status",
+        run: login_request_status,
+    },
+    Entry {
+        hash: "1d848702932da0147a7424fb82d65762085f906a11b26b83eb7b7e81a7ad76de",
+        source: "salesforce",
+        name: "logout_platform",
+        run: logout_platform,
+    },
+    Entry {
+        hash: "89fc53a900227120a9eb2494f3b9066cb147d2404c1514b7d4dee0e9de5ecb03",
+        source: "salesforce",
+        name: "logout_application",
+        run: logout_application,
+    },
+    Entry {
+        hash: "59d081e2b0bc39c0055577f1553207fbcf97a42fb5403250f194ff9509bf5905",
+        source: "salesforce",
+        name: "logout_api_type",
+        run: logout_api_type,
+    },
+    Entry {
+        hash: "e4bdb0750b1c66899cbf084bd4a7a36d143a39eb5e860a405087119c356865a3",
+        source: "salesforce",
+        name: "logout_roles",
+        run: logout_roles,
     },
 ];

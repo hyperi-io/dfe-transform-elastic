@@ -1,7 +1,11 @@
 target
 artifacts
 coverage
-# Only the hand-picked seeds and the crash regressions are committed.
+# Only the hand-picked seeds and libFuzzer's failing inputs are committed.
 corpus/*/*
 !corpus/*/seed-*
 !corpus/*/crash-*
+!corpus/*/oom-*
+!corpus/*/timeout-*
+!corpus/*/leak-*
+!corpus/*/slow-unit-*

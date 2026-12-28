@@ -2404,11 +2404,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_file_origin_ip")?;
-            if event.remove("json.properties.FileOriginIP").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.properties.FileOriginIP".into(),
-                });
-            }
+            event.remove("json.properties.FileOriginIP");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2440,11 +2436,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_remote_ip")?;
-            if event.remove("json.properties.RemoteIP").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.properties.RemoteIP".into(),
-                });
-            }
+            event.remove("json.properties.RemoteIP");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2473,11 +2465,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_local_ip")?;
-            if event.remove("json.properties.LocalIP").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.properties.LocalIP".into(),
-                });
-            }
+            event.remove("json.properties.LocalIP");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2509,11 +2497,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_request_source_ip",
             )?;
-            if event.remove("json.properties.RequestSourceIP").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.properties.RequestSourceIP".into(),
-                });
-            }
+            event.remove("json.properties.RequestSourceIP");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2563,11 +2547,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_public_ip")?;
-            if event.remove("json.properties.PublicIP").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.properties.PublicIP".into(),
-                });
-            }
+            event.remove("json.properties.PublicIP");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3706,11 +3686,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         event.set("process.parent.code_signature.status", json!("trusted"))?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("event.category")
             && !(event.get("event.category").is_some_and(|v| match v {
@@ -3759,6 +3734,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         event.set("process.parent.code_signature.trusted", json!(false))?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("event.category")
             && !(event.get("event.category").is_some_and(|v| match v {
@@ -5787,11 +5767,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             || event.get_str("network.transport") == Some("microsoft_authentication_package_v1_0")
     };
     if _cond {
-        if event.remove("network.transport").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "network.transport".into(),
-            });
-        }
+        event.remove("network.transport");
     }
     if let Some(v) = event
         .get("m365_defender.event.request.protocol")
@@ -5849,11 +5825,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             || event.get_str("network.protocol") == Some("unknown")
     };
     if _cond {
-        if event.remove("network.protocol").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "network.protocol".into(),
-            });
-        }
+        event.remove("network.protocol");
     }
     let _cond = {
         event.has_value("event.category")
@@ -6560,7 +6532,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    let _cond = { event.has_value("process.hash.md5") };
+    let _cond = { event.has_value("process.parent.hash.md5") };
     if _cond {
         event.append_unique(
             "related.hash",
@@ -6571,7 +6543,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    let _cond = { event.has_value("process.hash.sha1") };
+    let _cond = { event.has_value("process.parent.hash.sha1") };
     if _cond {
         event.append_unique(
             "related.hash",
@@ -6582,7 +6554,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    let _cond = { event.has_value("process.hash.sha256") };
+    let _cond = { event.has_value("process.parent.hash.sha256") };
     if _cond {
         event.append_unique(
             "related.hash",
@@ -12371,15 +12343,15 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Ok(ua) = parse_user_agent(&ua_str) {
                     event.remove("user_agent");
                     event.set("user_agent.original", json!(ua_str))?;
-                    if let Some(name) = ua.name {
+                    if let Some(name) = &ua.name {
                         event.set("user_agent.name", json!(name))?;
                     }
-                    if let Some(version) = ua.version {
+                    if let Some(version) = &ua.version {
                         event.set("user_agent.version", json!(version))?;
                     }
-                    if let Some(os_name) = ua.os_name {
+                    if let Some(os_name) = &ua.os_name {
                         event.set("user_agent.os.name", json!(os_name))?;
-                        if let Some(os_version) = ua.os_version {
+                        if let Some(os_version) = &ua.os_version {
                             event.set("user_agent.os.version", json!(os_version))?;
                             event.set(
                                 "user_agent.os.full",
@@ -12387,7 +12359,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             )?;
                         }
                     }
-                    if let Some(device) = ua.device {
+                    if let Some(device) = &ua.device {
                         event.set("user_agent.device.name", json!(device))?;
                     }
                 }
@@ -12404,15 +12376,15 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Ok(ua) = parse_user_agent(&ua_str) {
                     event.remove("user_agent");
                     event.set("user_agent.original", json!(ua_str))?;
-                    if let Some(name) = ua.name {
+                    if let Some(name) = &ua.name {
                         event.set("user_agent.name", json!(name))?;
                     }
-                    if let Some(version) = ua.version {
+                    if let Some(version) = &ua.version {
                         event.set("user_agent.version", json!(version))?;
                     }
-                    if let Some(os_name) = ua.os_name {
+                    if let Some(os_name) = &ua.os_name {
                         event.set("user_agent.os.name", json!(os_name))?;
-                        if let Some(os_version) = ua.os_version {
+                        if let Some(os_version) = &ua.os_version {
                             event.set("user_agent.os.version", json!(os_version))?;
                             event.set(
                                 "user_agent.os.full",
@@ -12420,7 +12392,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             )?;
                         }
                     }
-                    if let Some(device) = ua.device {
+                    if let Some(device) = &ua.device {
                         event.set("user_agent.device.name", json!(device))?;
                     }
                 }

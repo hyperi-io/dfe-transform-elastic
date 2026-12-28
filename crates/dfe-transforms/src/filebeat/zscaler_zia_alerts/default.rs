@@ -114,11 +114,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_destination_address_to_ip",
                     )?;
-                    if event.remove("destination.address").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "destination.address".into(),
-                        });
-                    }
+                    event.remove("destination.address");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -210,11 +206,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_timestamp")?;
-                    if event.remove("_tmp.timestamp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_tmp.timestamp".into(),
-                        });
-                    }
+                    event.remove("_tmp.timestamp");
                     event.append(
                         "error.message",
                         json!(format!(

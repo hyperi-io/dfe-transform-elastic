@@ -109,11 +109,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_user_created")?;
-                        if event.remove("activedirectory.user.when_created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.user.when_created".into(),
-                            });
-                        }
+                        event.remove("activedirectory.user.when_created");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -165,11 +161,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_user_changed")?;
-                        if event.remove("activedirectory.user.when_changed").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.user.when_changed".into(),
-                            });
-                        }
+                        event.remove("activedirectory.user.when_changed");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -226,11 +218,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_user_password_changed",
                         )?;
-                        if event.remove("activedirectory.user.pwd_last_set").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.user.pwd_last_set".into(),
-                            });
-                        }
+                        event.remove("activedirectory.user.pwd_last_set");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -287,14 +275,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_user_last_logon_timestamp",
                         )?;
-                        if event
-                            .remove("activedirectory.user.last_logon_timestamp")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.user.last_logon_timestamp".into(),
-                            });
-                        }
+                        event.remove("activedirectory.user.last_logon_timestamp");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -731,14 +712,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_device_created")?;
-                        if event
-                            .remove("activedirectory.device.when_created")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.device.when_created".into(),
-                            });
-                        }
+                        event.remove("activedirectory.device.when_created");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -790,14 +764,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_device_changed")?;
-                        if event
-                            .remove("activedirectory.device.when_changed")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.device.when_changed".into(),
-                            });
-                        }
+                        event.remove("activedirectory.device.when_changed");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -854,14 +821,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_user_password_changed",
                         )?;
-                        if event
-                            .remove("activedirectory.device.pwd_last_set")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.device.pwd_last_set".into(),
-                            });
-                        }
+                        event.remove("activedirectory.device.pwd_last_set");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -918,14 +878,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_device_last_logon_timestamp",
                         )?;
-                        if event
-                            .remove("activedirectory.device.last_logon_timestamp")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.device.last_logon_timestamp".into(),
-                            });
-                        }
+                        event.remove("activedirectory.device.last_logon_timestamp");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1378,11 +1331,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_group_created")?;
-                        if event.remove("activedirectory.group.when_created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.group.when_created".into(),
-                            });
-                        }
+                        event.remove("activedirectory.group.when_created");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1434,11 +1383,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_group_changed")?;
-                        if event.remove("activedirectory.group.when_changed").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "activedirectory.group.when_changed".into(),
-                            });
-                        }
+                        event.remove("activedirectory.group.when_changed");
                         event.append(
                             "error.message",
                             json!(format!(

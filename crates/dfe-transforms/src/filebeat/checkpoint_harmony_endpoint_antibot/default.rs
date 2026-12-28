@@ -240,11 +240,7 @@ impl Transform for Default {
 
             let _cond = { event.get_str("destination.ip") == Some("0.0.0.0") };
             if _cond {
-                if event.remove("destination.ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "destination.ip".into(),
-                    });
-                }
+                event.remove("destination.ip");
             }
 
             let _cond = { event.has_value("json.dst_country") };
@@ -509,14 +505,7 @@ impl Transform for Default {
                 event.get_str("checkpoint_harmony_endpoint.antibot.proxy_src_ip") == Some("0.0.0.0")
             };
             if _cond {
-                if event
-                    .remove("checkpoint_harmony_endpoint.antibot.proxy_src_ip")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "checkpoint_harmony_endpoint.antibot.proxy_src_ip".into(),
-                    });
-                }
+                event.remove("checkpoint_harmony_endpoint.antibot.proxy_src_ip");
             }
 
             let _cond = { event.has_value("checkpoint_harmony_endpoint.antibot.web_client_type") };

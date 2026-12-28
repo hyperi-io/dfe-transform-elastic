@@ -431,40 +431,20 @@ impl Transform for Default {
                 event.rename("json.ext_permissions", "neon_cyber.events.ext_permissions")?;
             }
 
-            if event.remove("json.event_timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.event_timestamp".into(),
-                });
-            }
+            event.remove("json.event_timestamp");
 
-            if event.remove("json.inserted_at").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.inserted_at".into(),
-                });
-            }
+            event.remove("json.inserted_at");
 
-            if event.remove("json.updated_at").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.updated_at".into(),
-                });
-            }
+            event.remove("json.updated_at");
 
             let _cond = { event.has_value("json.start_timestamp") };
             if _cond {
-                if event.remove("json.start_timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.start_timestamp".into(),
-                    });
-                }
+                event.remove("json.start_timestamp");
             }
 
             let _cond = { event.has_value("json.end_timestamp") };
             if _cond {
-                if event.remove("json.end_timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.end_timestamp".into(),
-                    });
-                }
+                event.remove("json.end_timestamp");
             }
 
             // The pipeline's script, emitted as the runtime's equivalent

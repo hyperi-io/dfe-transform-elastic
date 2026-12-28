@@ -16,6 +16,9 @@ use std::sync::{OnceLock, RwLock};
 use regex::Regex;
 use scalo::grippo::strmatch::{Dialect, ReplaceSyntax, Replacement, StrMatcher};
 
+use crate::bounds::{MAX_LIST_ITEMS, bounded_list};
+use crate::error::Result;
+
 /// A distinct pattern's compiled form, keyed by the pattern text.
 type Cache = RwLock<Option<HashMap<String, &'static Pattern>>>;
 
@@ -326,9 +329,12 @@ impl Pattern {
     }
 
     /// Split on every match.
-    #[must_use]
-    pub fn split(&self, text: &str) -> Vec<String> {
-        self.splitn(text, usize::MAX)
+    ///
+    /// # Errors
+    ///
+    /// Past [`MAX_LIST_ITEMS`] pieces.
+    pub fn split(&self, text: &str) -> Result<Vec<String>> {
+        bounded_list(self.splitn(text, MAX_LIST_ITEMS + 1))
     }
 
     /// Split on the first `limit - 1` matches, keeping the rest whole.
@@ -501,7 +507,7 @@ mod tests {
         assert!(!excluded.is_match("x/AUTHORIZATIONRULES/y"));
 
         let split = Pattern::compile("(?<=,) ", "(?<=,) ");
-        assert_eq!(split.split("a, b, c"), ["a,", "b,", "c"]);
+        assert_eq!(split.split("a, b, c").unwrap(), ["a,", "b,", "c"]);
         assert_eq!(split.splitn("a, b, c", 2), ["a,", "b, c"]);
         assert_eq!(split.capture_names(), [None]);
 
@@ -516,7 +522,7 @@ mod tests {
     fn a_pipeline_pattern_reads_as_java() {
         let space = regex(r"\s+");
         assert!(space.is_java());
-        assert_eq!(space.split("a\u{a0}b c"), ["a\u{a0}b", "c"]);
+        assert_eq!(space.split("a\u{a0}b c").unwrap(), ["a\u{a0}b", "c"]);
 
         let end = regex(r"\d+$");
         assert_eq!(end.replace_all("12\n", "X"), "X\n");

@@ -91,11 +91,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("threat.indicator.first_seen") };
             if _cond {
-                if event.remove("abusech.sslblacklist.ts").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "abusech.sslblacklist.ts".into(),
-                    });
-                }
+                event.remove("abusech.sslblacklist.ts");
             }
 
             if let Some(v) = event.get("abusech.sslblacklist.sha1").cloned() {

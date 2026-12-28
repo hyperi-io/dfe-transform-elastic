@@ -253,11 +253,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.access_device.ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.access_device.ip".into(),
-                    });
-                }
+                event.remove("json.access_device.ip");
                 event.append(
                     "error.message",
                     json!(
@@ -291,11 +287,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.access_device.port").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.access_device.port".into(),
-                    });
-                }
+                event.remove("json.access_device.port");
                 event.append(
                     "error.message",
                     json!(
@@ -503,11 +495,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.auth_device.ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.auth_device.ip".into(),
-                    });
-                }
+                event.remove("json.auth_device.ip");
                 event.append(
                     "error.message",
                     json!(
@@ -541,11 +529,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.auth_device.port").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.auth_device.port".into(),
-                    });
-                }
+                event.remove("json.auth_device.port");
                 event.append(
                     "error.message",
                     json!(
@@ -891,11 +875,7 @@ impl Transform for Default {
                 event.has_value("json.access_device.security_agents") && (!(event.get("json.access_device.security_agents").is_some_and(|v| v.is_array())) || event.get("json.access_device.security_agents").is_some_and(|v| match v { serde_json::Value::Array(a) => a.len(), serde_json::Value::Object(o) => o.len(), serde_json::Value::String(s) => s.chars().count(), _ => 0 } == 0) || !(event.has_value("json.access_device.security_agents.0")))
             };
             if _cond {
-                if event.remove("json.access_device.security_agents").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.access_device.security_agents".into(),
-                    });
-                }
+                event.remove("json.access_device.security_agents");
             }
 
             if event.has_value("json.access_device.security_agents") {
@@ -1071,14 +1051,9 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_adaptive_trust_assessments_more_secure_auth_policy_enabled_to_boolean",
                 )?;
-                if event
-                    .remove(
-                        "cisco_duo.auth.adaptive_trust_assessments.more_secure_auth.policy_enabled",
-                    )
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound { path: "cisco_duo.auth.adaptive_trust_assessments.more_secure_auth.policy_enabled".into() });
-                }
+                event.remove(
+                    "cisco_duo.auth.adaptive_trust_assessments.more_secure_auth.policy_enabled",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1132,16 +1107,8 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_adaptive_trust_assessments_remember_me_policy_enabled_to_boolean",
                 )?;
-                if event
-                    .remove("cisco_duo.auth.adaptive_trust_assessments.remember_me.policy_enabled")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path:
-                            "cisco_duo.auth.adaptive_trust_assessments.remember_me.policy_enabled"
-                                .into(),
-                    });
-                }
+                event
+                    .remove("cisco_duo.auth.adaptive_trust_assessments.remember_me.policy_enabled");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1185,9 +1152,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set("_ingest.on_failure_processor_tag", "convert_adaptive_trust_assessments_more_secure_auth_preview_mode_enabled_to_boolean")?;
-                if event.remove("cisco_duo.auth.adaptive_trust_assessments.more_secure_auth.preview_mode_enabled").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "cisco_duo.auth.adaptive_trust_assessments.more_secure_auth.preview_mode_enabled".into() });
-                        }
+                event.remove("cisco_duo.auth.adaptive_trust_assessments.more_secure_auth.preview_mode_enabled");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1233,9 +1198,9 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set("_ingest.on_failure_processor_tag", "convert_adaptive_trust_assessments_remember_me_preview_mode_enabled_to_boolean")?;
-                if event.remove("cisco_duo.auth.adaptive_trust_assessments.remember_me.preview_mode_enabled").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "cisco_duo.auth.adaptive_trust_assessments.remember_me.preview_mode_enabled".into() });
-                        }
+                event.remove(
+                    "cisco_duo.auth.adaptive_trust_assessments.remember_me.preview_mode_enabled",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1291,14 +1256,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_passport_assessment_is_supported_to_boolean",
                 )?;
-                if event
-                    .remove("cisco_duo.auth.passport_assessment.is_supported")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "cisco_duo.auth.passport_assessment.is_supported".into(),
-                    });
-                }
+                event.remove("cisco_duo.auth.passport_assessment.is_supported");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1338,108 +1296,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("cisco_duo.auth.rbfs_triggered_attacks").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.detected_occurrences") {
-                                    if let Some(val) =
-                                        event.get("_ingest._value.detected_occurrences")
-                                    {
-                                        let converted =
-                                            convert_value(val, "long").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.detected_occurrences"
-                                                        .into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set(
-                                            "_ingest._value.detected_occurrences",
-                                            converted,
-                                        )?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_rbfs_triggered_attacks_detected_occurrences_to_long",
-                                )?;
-                                if event
-                                    .remove("_ingest._value.detected_occurrences")
-                                    .is_none()
-                                {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "cisco_duo.auth.rbfs_triggered_attacks", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.detected_occurrences") {
+                            if let Some(val) = event.get("_ingest._value.detected_occurrences") {
+                                let converted = convert_value(val, "long").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.detected_occurrences".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.detected_occurrences", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "cisco_duo.auth.rbfs_triggered_attacks",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert_rbfs_triggered_attacks_detected_occurrences_to_long",
                         )?;
+                        event.remove("_ingest._value.detected_occurrences");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -1448,99 +1354,57 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("cisco_duo.auth.rbfs_triggered_attacks").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.shadow_mode") {
-                                    if let Some(val) = event.get("_ingest._value.shadow_mode") {
-                                        let converted =
-                                            convert_value(val, "boolean").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.shadow_mode".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.shadow_mode", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_rbfs_triggered_attacks_shadow_mode_to_boolean",
-                                )?;
-                                if event.remove("_ingest._value.shadow_mode").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.shadow_mode".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                foreach_array(event, "cisco_duo.auth.rbfs_triggered_attacks", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.shadow_mode") {
+                            if let Some(val) = event.get("_ingest._value.shadow_mode") {
+                                let converted =
+                                    convert_value(val, "boolean").map_err(|message| {
+                                        TransformError::ParseError {
+                                            path: "_ingest._value.shadow_mode".into(),
+                                            message,
+                                        }
+                                    })?;
+                                event.set("_ingest._value.shadow_mode", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "cisco_duo.auth.rbfs_triggered_attacks",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert_rbfs_triggered_attacks_shadow_mode_to_boolean",
                         )?;
+                        event.remove("_ingest._value.shadow_mode");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -1549,108 +1413,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("cisco_duo.auth.rbfs_triggered_attacks").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.threshold_occurrences") {
-                                    if let Some(val) =
-                                        event.get("_ingest._value.threshold_occurrences")
-                                    {
-                                        let converted =
-                                            convert_value(val, "long").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.threshold_occurrences"
-                                                        .into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set(
-                                            "_ingest._value.threshold_occurrences",
-                                            converted,
-                                        )?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_rbfs_triggered_attacks_threshold_occurrences_to_long",
-                                )?;
-                                if event
-                                    .remove("_ingest._value.threshold_occurrences")
-                                    .is_none()
-                                {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "cisco_duo.auth.rbfs_triggered_attacks", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.threshold_occurrences") {
+                            if let Some(val) = event.get("_ingest._value.threshold_occurrences") {
+                                let converted = convert_value(val, "long").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.threshold_occurrences".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.threshold_occurrences", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "cisco_duo.auth.rbfs_triggered_attacks",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert_rbfs_triggered_attacks_threshold_occurrences_to_long",
                         )?;
+                        event.remove("_ingest._value.threshold_occurrences");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -1659,108 +1471,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("cisco_duo.auth.rbfs_triggered_attacks").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.threshold_time_frame") {
-                                    if let Some(val) =
-                                        event.get("_ingest._value.threshold_time_frame")
-                                    {
-                                        let converted =
-                                            convert_value(val, "long").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.threshold_time_frame"
-                                                        .into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set(
-                                            "_ingest._value.threshold_time_frame",
-                                            converted,
-                                        )?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_rbfs_triggered_attacks_threshold_time_frame_to_long",
-                                )?;
-                                if event
-                                    .remove("_ingest._value.threshold_time_frame")
-                                    .is_none()
-                                {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "cisco_duo.auth.rbfs_triggered_attacks", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.threshold_time_frame") {
+                            if let Some(val) = event.get("_ingest._value.threshold_time_frame") {
+                                let converted = convert_value(val, "long").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.threshold_time_frame".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.threshold_time_frame", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "cisco_duo.auth.rbfs_triggered_attacks",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert_rbfs_triggered_attacks_threshold_time_frame_to_long",
                         )?;
+                        event.remove("_ingest._value.threshold_time_frame");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -1769,106 +1529,59 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("cisco_duo.auth.rbfs_triggered_attacks").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.unrealistic_travel_velocity") {
-                                    if let Some(val) =
-                                        event.get("_ingest._value.unrealistic_travel_velocity")
-                                    {
-                                        let converted =
-                                            convert_value(val, "long").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path:
-                                                        "_ingest._value.unrealistic_travel_velocity"
-                                                            .into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set(
-                                            "_ingest._value.unrealistic_travel_velocity",
-                                            converted,
-                                        )?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set("_ingest.on_failure_processor_tag", "convert_rbfs_triggered_attacks_unrealistic_travel_velocity_to_long")?;
-                                if event
-                                    .remove("_ingest._value.unrealistic_travel_velocity")
-                                    .is_none()
-                                {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "cisco_duo.auth.rbfs_triggered_attacks", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.unrealistic_travel_velocity") {
+                            if let Some(val) =
+                                event.get("_ingest._value.unrealistic_travel_velocity")
+                            {
+                                let converted = convert_value(val, "long").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.unrealistic_travel_velocity".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event
+                                    .set("_ingest._value.unrealistic_travel_velocity", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "cisco_duo.auth.rbfs_triggered_attacks",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert_rbfs_triggered_attacks_unrealistic_travel_velocity_to_long",
                         )?;
+                        event.remove("_ingest._value.unrealistic_travel_velocity");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = { event.has_value("source.ip") };

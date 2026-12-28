@@ -122,11 +122,7 @@ impl Transform for Default {
 
             let _cond = { event.get_str("mimecast.emailAddr") == Some("<>") };
             if _cond {
-                if event.remove("mimecast.emailAddr").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "mimecast.emailAddr".into(),
-                    });
-                }
+                event.remove("mimecast.emailAddr");
             }
 
             if event.has_value("mimecast.emailAddr") {
@@ -145,15 +141,9 @@ impl Transform for Default {
 
             let _cond = { event.has_value("user.email") };
             if _cond {
-                if let Some(s) = event.get_string("user.email") {
-                    let mut parts: Vec<Value> = s.split("@").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("user.parts", Value::Array(parts))?;
-                }
+                split_field(event, "user.email", "user.parts", false, |s| {
+                    bounded_list(s.split("@").map(String::from))
+                })?;
             }
 
             let _cond = {

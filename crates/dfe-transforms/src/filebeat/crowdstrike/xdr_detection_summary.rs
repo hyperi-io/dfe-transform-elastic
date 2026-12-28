@@ -73,15 +73,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.DataDomains") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("crowdstrike.event.DataDomains", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.DataDomains",
+                    "crowdstrike.event.DataDomains",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -97,15 +95,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.EmailAddresses") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("crowdstrike.event.EmailAddresses", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.EmailAddresses",
+                    "crowdstrike.event.EmailAddresses",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -121,15 +117,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.IPV4Addresses") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("related.ip", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.IPV4Addresses",
+                    "related.ip",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -168,15 +162,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.IPV6Addresses") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("related.ip", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.IPV6Addresses",
+                    "related.ip",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -215,15 +207,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.HostNames") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("related.hosts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.HostNames",
+                    "related.hosts",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -262,15 +252,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.DomainNames") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("related.hosts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.DomainNames",
+                    "related.hosts",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -309,15 +297,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.SHA256Hashes") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("related.hash", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.SHA256Hashes",
+                    "related.hash",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -356,15 +342,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.MD5Hashes") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("related.hash", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.MD5Hashes",
+                    "related.hash",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -403,15 +387,13 @@ impl Transform for XdrDetectionSummary {
                         })
             };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.Users") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("related.user", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.Users",
+                    "related.user",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -595,54 +577,46 @@ impl Transform for XdrDetectionSummary {
 
             let _cond = { event.has_value("crowdstrike.event.Techniques") };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.Techniques") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("threat.technique.name", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.Techniques",
+                    "threat.technique.name",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = { event.has_value("crowdstrike.event.TechniqueIds") };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.TechniqueIds") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("threat.technique.id", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.TechniqueIds",
+                    "threat.technique.id",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = { event.has_value("crowdstrike.event.Tactics") };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.Tactics") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("threat.tactic.name", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.Tactics",
+                    "threat.tactic.name",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = { event.has_value("crowdstrike.event.TacticIds") };
             if _cond {
-                if let Some(s) = event.get_string("crowdstrike.event.TacticIds") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("threat.tactic.id", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.TacticIds",
+                    "threat.tactic.id",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             Ok(TransformResult::Continue)

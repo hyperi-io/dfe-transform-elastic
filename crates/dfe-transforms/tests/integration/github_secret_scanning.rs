@@ -5,11 +5,15 @@
 
 use dfe_runtime::{Event, Transform, TransformResult};
 use dfe_transforms::filebeat::github_secret_scanning;
-use serde_json::json;
+use serde_json::{Value, json};
 
 /// The event one alert leaves as, serialised the way it would be written.
 fn written(message: &str, tags: &[&str]) -> String {
-    let mut event = Event::new(json!({ "message": message, "tags": tags }));
+    stored(json!({ "message": message, "tags": tags }))
+}
+
+fn stored(event: Value) -> String {
+    let mut event = Event::new(event);
     let outcome = github_secret_scanning::default::Default
         .transform(&mut event)
         .expect("the transform handles its own failures");
@@ -68,6 +72,11 @@ fn hide_secret_leaves_no_copy_of_the_secret() {
         assert!(!stored.contains(secret), "{case} stored it: {stored}");
         assert_eq!(stored.contains("pipeline_error"), fails, "{case}: {stored}");
     }
+    let both = stored(json!({
+        "message": alert(LONG, good), "event": { "original": alert(LONG, good) },
+        "tags": ["preserve_original_event", "hide_secret"],
+    }));
+    assert!(!both.contains(LONG), "a second copy stored it: {both}");
 }
 
 #[test]

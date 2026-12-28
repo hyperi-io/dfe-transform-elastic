@@ -19,8 +19,12 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::bounded_list;
 
 use super::Entry;
+use crate::coercion::java_decode;
+use crate::helpers::members_for;
+use crate::sddl::letter_pairs;
 
 /// Where every field this reads and writes sits.
 const EVENT_DATA: &str = "winlog.event_data";
@@ -113,7 +117,7 @@ fn aces(run: &str) -> impl Iterator<Item = String> + '_ {
 
 /// One ACE's `grantee`, `type` and `perms`, off its semicolon-separated parts.
 fn translate_acl(params: &Value, ace: &str) -> Map<String, Value> {
-    let parts: Vec<&str> = ace.split(';').collect();
+    let parts: Vec<&str> = ace.split(';').take(6).collect();
     let mut out = Map::new();
     if parts.len() >= 6 {
         out.insert("grantee".to_owned(), translate_sid(params, parts[5]));
@@ -130,14 +134,9 @@ fn translate_acl(params: &Value, ace: &str) -> Map<String, Value> {
         } else {
             // `/.{1,2}/` walked with `find()` is the string in pairs, the last
             // one short where the length is odd.
-            mask.chars()
-                .collect::<Vec<char>>()
-                .chunks(2)
-                .map(|pair| {
-                    let flag: String = pair.iter().collect();
-                    lookup(params, "PermissionDescription", &flag).unwrap_or(Value::Null)
-                })
-                .collect()
+            let named = letter_pairs(mask)
+                .map(|flag| lookup(params, "PermissionDescription", &flag).unwrap_or(Value::Null));
+            bounded_list(named).unwrap_or_else(|_| vec![Value::from(*mask)])
         };
         out.insert("perms".to_owned(), Value::Array(perms));
     }
@@ -192,13 +191,16 @@ fn translate_sid(params: &Value, sid: &str) -> Value {
 
 /// The space-separated SID run, as a list beside the names it resolves to.
 fn split_sid_list(event: &mut Event, params: &Value, sids: &str) {
-    let list: Vec<&str> = sids.split(' ').collect();
+    let target = format!("{EVENT_DATA}.SidList");
+    let Some(list) = members_for(event, &target, sids.split(' ')) else {
+        return;
+    };
     let described: Vec<Value> = list
         .iter()
         .map(|sid| translate_sid(params, &sid.replace(['%', '{', '}', ' '], "")))
         .collect();
     let _ = event.set(
-        &format!("{EVENT_DATA}.SidList"),
+        &target,
         Value::Array(
             list.iter()
                 .map(|sid| Value::String((*sid).to_owned()))
@@ -244,25 +246,6 @@ fn hash_order(map: &Map<String, Value>) -> Vec<(&String, &Value)> {
         .into_iter()
         .map(|(_, _, key, value)| (key, value))
         .collect()
-}
-
-/// `Long.decode`: an optional sign, then `0x`, `0X` or `#` for hexadecimal, a
-/// leading `0` for octal, and decimal otherwise.
-fn java_decode(text: &str) -> Option<i64> {
-    let (sign, body) = match text.strip_prefix('-') {
-        Some(rest) => (-1i64, rest),
-        None => (1i64, text.strip_prefix('+').unwrap_or(text)),
-    };
-    let (radix, digits) = if let Some(rest) = body.strip_prefix("0x").or(body.strip_prefix("0X")) {
-        (16, rest)
-    } else if let Some(rest) = body.strip_prefix('#') {
-        (16, rest)
-    } else if body.len() > 1 && body.starts_with('0') {
-        (8, &body[1..])
-    } else {
-        (10, body)
-    };
-    i64::from_str_radix(digits, radix).ok().map(|n| sign * n)
 }
 
 /// Every `system` script this module runs.

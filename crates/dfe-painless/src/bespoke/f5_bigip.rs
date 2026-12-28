@@ -14,6 +14,7 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 use crate::helpers::{java_set_order, painless_to_string};
@@ -140,20 +141,18 @@ fn rename_cve_ids(entry: &mut Map<String, Value>, listed: &Value) {
 /// One of the script's `HashSet`s: distinct members, in the order they arrived.
 #[derive(Default)]
 struct Gathered {
-    members: Vec<Value>,
+    members: Unique<Value>,
 }
 
 impl Gathered {
     /// Add a member the set does not already hold.
     fn add(&mut self, member: &Value) {
-        if !self.members.contains(member) {
-            self.members.push(member.clone());
-        }
+        self.members.push(member.clone());
     }
 
     /// The set as the field receives it, in Java's own iteration order.
     fn into_value(self) -> Value {
-        Value::Array(java_set_order(self.members))
+        Value::Array(java_set_order(self.members.into_vec()))
     }
 }
 

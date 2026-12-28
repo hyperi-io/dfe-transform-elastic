@@ -146,15 +146,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.android_phone",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.android_phone")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.android_phone"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.android_phone");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -214,14 +206,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.ios",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.ios")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.ios".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.ios");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -281,14 +266,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.mac",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.mac")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.mac".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.mac");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -348,14 +326,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.web",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.web")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.web".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.web");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -420,14 +391,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.windows",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.windows")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.windows".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.windows");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -493,15 +457,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.windows_phone",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.windows_phone")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.windows_phone"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.windows_phone");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -566,14 +522,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.linux",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.linux")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.linux".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.linux");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -639,14 +588,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.device.usage.user.counts.chrome_os",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.chrome_os")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.chrome_os".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.chrome_os");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -711,14 +653,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics.teams.device.usage.user.counts.report_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.device.usage.user.counts.report_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.device.usage.user.counts.report_date".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.device.usage.user.counts.report_date");
                     event.append(
                         "error.message",
                         json!(format!(

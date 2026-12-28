@@ -54,6 +54,14 @@ pub enum TransformError {
     #[error("path of {depth} segments is deeper than the {limit} allowed")]
     PathTooDeep { depth: usize, limit: usize },
 
+    /// A field's text splits into more members than a list may hold.
+    #[error("splits into more than {limit} members")]
+    TooManyItems { limit: usize },
+
+    /// A record's values take more memory than one record may.
+    #[error("the record's values take more than {limit} bytes of memory")]
+    TooLarge { limit: usize },
+
     /// JSON serialisation/deserialisation error.
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),

@@ -3,10 +3,9 @@
 
 //! What a `GeoIP` cache hit costs, on one thread and on eight.
 //!
-//! The service runs one transform thread per Kafka partition, so a shared
-//! reader-count atomic that is free on one core is not free on eight. The
-//! eight-thread group is the one that decides: `grok_cache` measured the same
-//! pattern at 29 ns on one thread and 1,522 ns on eight.
+//! The service transforms a block on one thread, so the one-thread group is the
+//! cost it pays. The eight-thread group is what a shared reader count costs a
+//! caller that runs the transforms side by side.
 //!
 //! Sized at the shipped `batch_size` of 20,000, because a win at 100 lookups
 //! can be a cache artefact.
@@ -29,7 +28,7 @@ use serde_json::json;
 /// Events in one batch, matching the shipped `source.batch_size`.
 const BATCH: usize = 20_000;
 
-/// Transform threads in the parallel group -- one per Kafka partition.
+/// Threads in the parallel group.
 const THREADS: usize = 8;
 
 /// Distinct addresses in the hot set. Log data repeats addresses heavily: a
@@ -76,7 +75,7 @@ fn warmed() -> (Arc<Cache>, Vec<IpAddr>) {
     (cache, addresses)
 }
 
-/// One transform thread, reading its own partition's batch.
+/// One thread, as the service transforms a block.
 fn hits(c: &mut Criterion) {
     let (cache, addresses) = warmed();
 
@@ -93,9 +92,8 @@ fn hits(c: &mut Criterion) {
     group.finish();
 }
 
-/// Eight transform threads against the one process-global cache, which is how
-/// the service actually runs. A shared reader-count atomic shows up here and
-/// nowhere else.
+/// Eight threads against the one process-global cache. A shared reader-count
+/// atomic shows up here and nowhere else.
 fn hits_parallel(c: &mut Criterion) {
     let (cache, addresses) = warmed();
     let addresses = Arc::new(addresses);

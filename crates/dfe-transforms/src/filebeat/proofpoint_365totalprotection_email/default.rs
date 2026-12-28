@@ -329,11 +329,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_source_ip_proofpoint",
                 )?;
-                if event.remove("proofpoint.email.source_ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "proofpoint.email.source_ip".into(),
-                    });
-                }
+                event.remove("proofpoint.email.source_ip");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -363,11 +359,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_destination_ip_proofpoint",
                 )?;
-                if event.remove("proofpoint.email.destination_ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "proofpoint.email.destination_ip".into(),
-                    });
-                }
+                event.remove("proofpoint.email.destination_ip");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");

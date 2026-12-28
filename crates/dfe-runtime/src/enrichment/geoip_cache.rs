@@ -1,51 +1,41 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! A bounded cache in front of the MMDB readers.
+//! A cache in front of the MMDB readers, bounded by the memory it takes.
 //!
 //! Ported from dfe-loader's `GeoIpEnricher`, which owns IP enrichment for the
-//! platform. The two repos keep independent copies while both are moving; the
-//! shared parts are extracted once they settle (see docs/shared-crates.md).
+//! platform. The two repos keep independent copies.
 //!
 //! Worth having because the miss path walks an MMDB B-tree and log data
 //! repeats addresses heavily: a firewall talks to the same handful of
-//! neighbours for hours. 14 of the 60 source pipelines carry a geoip
-//! processor, several of them four or more, so this sits under a 20k-event
-//! batch several times per event.
-//!
-//! Eviction is oldest-STORED first, not least-recently-USED. True LRU means
-//! taking the write lock on every hit to restamp the entry, which serialises
-//! the read-mostly path this cache exists to keep parallel. With 100,000
-//! entries against a hot set orders of magnitude smaller, the two evict the
-//! same entries anyway.
+//! neighbours for hours. A source pipeline with a geoip processor often has
+//! four or more, so this runs several times per event.
 //!
 //! The key is a parsed [`IpAddr`], never the event string it came from: a
 //! 17-byte key cannot be grown by whatever a vendor decided to put in
 //! `source.ip`.
 //!
 //! A hit hands back an `Arc`, so it costs a refcount bump rather than a deep
-//! clone of the nine-field city result. Cloning the map out was 769 ns a hit on
-//! one thread and 5.3 us on eight, because the allocator ran nine times inside
-//! the read lock; the enrichers only ever read the result, never mutate it.
+//! clone of the nine-field city result. The enrichers only ever read it.
 
 use std::collections::HashMap;
 use std::net::IpAddr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use parking_lot::RwLock;
+use quick_cache::Weighter;
 use serde_json::Value;
 
 /// A lookup result, shared rather than copied.
 pub type Fields = Arc<HashMap<String, Value>>;
 
-/// Entries kept before eviction starts.
-const DEFAULT_CAPACITY: usize = 100_000;
+/// What the cache may weigh: about 20,000 addresses in the city database.
+const MAX_BYTES: u64 = 32 * 1024 * 1024;
 
-/// Fraction of the cache dropped when it fills, as a divisor. Evicting a
-/// quarter at a time amortises the selection over many inserts.
-const EVICT_DIVISOR: usize = 4;
+/// What an entry costs beside its fields, and what each field costs, taken from
+/// the resident memory a full cache adds.
+const ENTRY_BYTES: usize = 128;
+const FIELD_BYTES: usize = 256;
 
 /// The one empty result every miss hands back.
 ///
@@ -68,12 +58,6 @@ pub enum Database {
     Asn,
 }
 
-/// A cached lookup and when it was stored.
-struct Entry {
-    fields: Fields,
-    stored_at: u64,
-}
-
 /// Hits, misses and current size.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Stats {
@@ -92,116 +76,68 @@ struct Counts {
     misses: AtomicU64,
 }
 
+/// Weighs an entry by its fields, so one cap bounds both entries and memory.
+#[derive(Clone)]
+struct EntryWeight;
+
+impl Weighter<(Database, IpAddr), Fields> for EntryWeight {
+    fn weight(&self, _key: &(Database, IpAddr), fields: &Fields) -> u64 {
+        (ENTRY_BYTES + fields.len() * FIELD_BYTES) as u64
+    }
+}
+
 /// A bounded cache of lookup results.
 pub struct Cache {
-    entries: RwLock<HashMap<(Database, IpAddr), Entry>>,
-    capacity: usize,
+    entries: quick_cache::sync::Cache<(Database, IpAddr), Fields, EntryWeight>,
     counts: Arc<Counts>,
 }
 
 impl Default for Cache {
     fn default() -> Self {
-        Self::with_capacity(DEFAULT_CAPACITY)
+        Self {
+            // The item estimate only sets how many shards the cache is split into.
+            entries: quick_cache::sync::Cache::with_weighter(16 * 1024, MAX_BYTES, EntryWeight),
+            counts: Arc::default(),
+        }
     }
 }
 
 impl Cache {
-    /// A cache holding at most `capacity` entries.
-    #[must_use]
-    pub fn with_capacity(capacity: usize) -> Self {
-        Self {
-            entries: RwLock::new(HashMap::with_capacity(1024)),
-            capacity: capacity.max(1),
-            counts: Arc::default(),
-        }
-    }
-
     /// Go on counting where `previous` is, and with it while both are in use.
     pub fn share_counts(&mut self, previous: &Self) {
         self.counts = Arc::clone(&previous.counts);
     }
 
     /// The cached fields for `ip` in `database`, if any.
-    ///
-    /// The read lock is held for a hash lookup and a refcount bump and nothing
-    /// else, which is what keeps concurrent transform threads off each other's
-    /// back.
     #[must_use]
     pub fn get(&self, database: Database, ip: IpAddr) -> Option<Fields> {
-        let hit = self
-            .entries
-            .read()
-            .get(&(database, ip))
-            .map(|entry| Arc::clone(&entry.fields));
-        if hit.is_some() {
-            self.counts.hits.fetch_add(1, Ordering::Relaxed);
+        let hit = self.entries.get(&(database, ip));
+        let count = if hit.is_some() {
+            &self.counts.hits
         } else {
-            self.counts.misses.fetch_add(1, Ordering::Relaxed);
-        }
+            &self.counts.misses
+        };
+        count.fetch_add(1, Ordering::Relaxed);
         hit
     }
 
-    /// Store `fields` for `ip`, evicting the oldest entries if full.
+    /// Store `fields` for `ip`, evicting entries where they pass the cap.
     ///
     /// An empty result is cached too: a miss in the database is as worth
-    /// remembering as a hit, and private ranges are the common case.
+    /// remembering as a hit.
     pub fn put(&self, database: Database, ip: IpAddr, fields: Fields) {
-        let mut entries = self.entries.write();
-
-        if entries.len() >= self.capacity {
-            // At least one, or a capacity under four makes the eviction a
-            // no-op and the map grows without a bound.
-            evict_oldest(&mut entries, (self.capacity / EVICT_DIVISOR).max(1));
-        }
-
-        entries.insert(
-            (database, ip),
-            Entry {
-                fields,
-                stored_at: now(),
-            },
-        );
+        self.entries.insert((database, ip), fields);
     }
 
     /// Hits, misses and current size.
     #[must_use]
     pub fn stats(&self) -> Stats {
-        let size = self.entries.read().len();
         Stats {
             hits: self.counts.hits.load(Ordering::Relaxed),
             misses: self.counts.misses.load(Ordering::Relaxed),
-            size,
+            size: self.entries.len(),
         }
     }
-}
-
-/// Remove the `count` oldest entries.
-///
-/// Partitioned rather than sorted: every transform thread is parked on the
-/// write lock for the duration, and ordering the 75,000 entries that survive is
-/// work the eviction never reads.
-fn evict_oldest(entries: &mut HashMap<(Database, IpAddr), Entry>, count: usize) {
-    let count = count.min(entries.len());
-    if count == 0 {
-        return;
-    }
-
-    let mut by_age: Vec<((Database, IpAddr), u64)> = entries
-        .iter()
-        .map(|(key, entry)| (*key, entry.stored_at))
-        .collect();
-    let (older, nth, _) = by_age.select_nth_unstable_by_key(count - 1, |(_, stored_at)| *stored_at);
-
-    for (key, _) in older.iter().chain(std::iter::once(&*nth)) {
-        entries.remove(key);
-    }
-}
-
-/// Nanoseconds since the epoch, or 0 if the clock is before it.
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX))
 }
 
 #[cfg(test)]
@@ -290,63 +226,13 @@ mod tests {
     }
 
     #[test]
-    fn eviction_keeps_the_cache_within_capacity() {
-        let cache = Cache::with_capacity(8);
-
-        for i in 0..40 {
-            cache.put(
-                Database::City,
-                addr(&format!("198.51.100.{i}")),
-                fields("AU"),
-            );
+    fn a_flood_of_distinct_addresses_stays_inside_the_cap() {
+        let cache = Cache::default();
+        for ip in 0..100_000_u32 {
+            cache.put(Database::City, IpAddr::V4(ip.into()), fields("AU"));
         }
-
-        assert!(
-            cache.stats().size <= 8,
-            "size {} exceeded capacity",
-            cache.stats().size
-        );
-    }
-
-    /// Eviction drops the oldest first, so a recently stored entry survives a
-    /// round of it.
-    #[test]
-    fn eviction_takes_the_oldest_first() {
-        let cache = Cache::with_capacity(4);
-
-        cache.put(Database::City, addr("1.1.1.1"), fields("AU"));
-        cache.put(Database::City, addr("2.2.2.2"), fields("AU"));
-        cache.put(Database::City, addr("3.3.3.3"), fields("AU"));
-        // Fills it and evicts one, which must be 1.1.1.1.
-        cache.put(Database::City, addr("4.4.4.4"), fields("AU"));
-        cache.put(Database::City, addr("5.5.5.5"), fields("AU"));
-
-        assert!(cache.get(Database::City, addr("5.5.5.5")).is_some());
-        assert!(cache.get(Database::City, addr("1.1.1.1")).is_none());
-    }
-
-    /// A capacity under the evict divisor still bounds the map.
-    ///
-    /// `capacity / EVICT_DIVISOR` is zero for anything below four, which made
-    /// the eviction a no-op and let the cache grow without a ceiling. One entry
-    /// could never see it: the map only exceeds its capacity on the SECOND
-    /// insert.
-    #[test]
-    fn a_capacity_below_the_evict_divisor_still_bounds_the_map() {
-        for capacity in 0..=4 {
-            let cache = Cache::with_capacity(capacity);
-            for i in 0..40 {
-                cache.put(
-                    Database::City,
-                    addr(&format!("198.51.100.{i}")),
-                    fields("AU"),
-                );
-            }
-            let size = cache.stats().size;
-            assert!(
-                size <= capacity.max(1),
-                "capacity {capacity} held {size} entries"
-            );
-        }
+        let weight = cache.entries.weight();
+        assert!(weight <= MAX_BYTES, "{weight}");
+        assert!(cache.stats().size > 10_000, "{:?}", cache.stats());
     }
 }

@@ -386,11 +386,7 @@ impl Transform for Default {
                     == Some("{00000000-0000-0000-0000-000000000000}")
             };
             if _cond {
-                if event.remove("winlog.activity_guid").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "winlog.activity_guid".into(),
-                    });
-                }
+                event.remove("winlog.activity_guid");
             }
 
             if event.has_value("winlog.activity_guid") {

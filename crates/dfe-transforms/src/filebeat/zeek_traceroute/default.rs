@@ -82,11 +82,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.traceroute.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.traceroute.ts".into(),
-                });
-            }
+            event.remove("zeek.traceroute.ts");
 
             if event.has_value("destination.ip") {
                 if let Some(ip_str) = event.get_string("destination.ip") {

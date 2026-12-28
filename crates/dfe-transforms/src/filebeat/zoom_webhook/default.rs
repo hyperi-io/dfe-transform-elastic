@@ -43,11 +43,7 @@ impl Transform for Default {
 
             event.rename("zoom.payload", "_temp_.payload")?;
 
-            if event.remove("zoom").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zoom".into(),
-                });
-            }
+            event.remove("zoom");
 
             event.rename("_temp_.payload", "zoom")?;
 
@@ -1314,26 +1310,12 @@ impl Transform for Default {
                 let _cond =
                     { event.get_str("zoom.recording.recording_file.recording_start") == Some("") };
                 if _cond {
-                    if event
-                        .remove("zoom.recording.recording_file.recording_start")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "zoom.recording.recording_file.recording_start".into(),
-                        });
-                    }
+                    event.remove("zoom.recording.recording_file.recording_start");
                 }
                 let _cond =
                     { event.get_str("zoom.recording.recording_file.recording_end") == Some("") };
                 if _cond {
-                    if event
-                        .remove("zoom.recording.recording_file.recording_end")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "zoom.recording.recording_file.recording_end".into(),
-                        });
-                    }
+                    event.remove("zoom.recording.recording_file.recording_end");
                 }
                 let _cond = { event.get_str("event.action") == Some("recording.started") };
                 if _cond {

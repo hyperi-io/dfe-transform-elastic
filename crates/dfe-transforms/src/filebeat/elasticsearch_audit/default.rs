@@ -96,11 +96,7 @@ impl Transform for Default {
                         && event.has_value("event.timezone")
                 };
                 if _cond {
-                    if event.remove("event.timezone").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "event.timezone".into(),
-                        });
-                    }
+                    event.remove("event.timezone");
                 }
                 if event.has_value("elasticsearch.audit.timestamp") {
                     event.rename(
@@ -173,19 +169,11 @@ impl Transform for Default {
                 }
                 let _cond = { event.has_value("elasticsearch.audit.url.path") };
                 if _cond {
-                    if event.remove("elasticsearch.audit.url.path").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "elasticsearch.audit.url.path".into(),
-                        });
-                    }
+                    event.remove("elasticsearch.audit.url.path");
                 }
                 let _cond = { event.has_value("elasticsearch.audit.url.query") };
                 if _cond {
-                    if event.remove("elasticsearch.audit.url.query").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "elasticsearch.audit.url.query".into(),
-                        });
-                    }
+                    event.remove("elasticsearch.audit.url.query");
                 }
                 dot_expand(event, "elasticsearch.audit", "node.id")?;
                 dot_expand(event, "elasticsearch.audit", "node.name")?;
@@ -380,17 +368,9 @@ impl Transform for Default {
                 )?;
             }
 
-            if event.remove("elasticsearch.audit.@timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "elasticsearch.audit.@timestamp".into(),
-                });
-            }
+            event.remove("elasticsearch.audit.@timestamp");
 
-            if event.remove("first_char").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "first_char".into(),
-                });
-            }
+            event.remove("first_char");
 
             Ok(TransformResult::Continue)
         })(event);

@@ -95,14 +95,7 @@ impl Transform for DataProtectionDetectionSummary {
                     "_ingest.on_failure_processor_tag",
                     "convert_ContentPatterns_ConfidenceLevel_to_long",
                 )?;
-                if event
-                    .remove("crowdstrike.event.ContentPatterns.ConfidenceLevel")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.ContentPatterns.ConfidenceLevel".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.ContentPatterns.ConfidenceLevel");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -150,14 +143,7 @@ impl Transform for DataProtectionDetectionSummary {
                     "_ingest.on_failure_processor_tag",
                     "convert_ContentPatterns_MatchCount_to_long",
                 )?;
-                if event
-                    .remove("crowdstrike.event.ContentPatterns.MatchCount")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.ContentPatterns.MatchCount".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.ContentPatterns.MatchCount");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -205,14 +191,7 @@ impl Transform for DataProtectionDetectionSummary {
                     "_ingest.on_failure_processor_tag",
                     "convert_FilesEgressedCount_to_long",
                 )?;
-                if event
-                    .remove("crowdstrike.event.FilesEgressedCount")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.FilesEgressedCount".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.FilesEgressedCount");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -260,11 +239,7 @@ impl Transform for DataProtectionDetectionSummary {
                     "_ingest.on_failure_processor_tag",
                     "convert_UserNotified_to_boolean",
                 )?;
-                if event.remove("crowdstrike.event.UserNotified").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.UserNotified".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.UserNotified");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -312,11 +287,7 @@ impl Transform for DataProtectionDetectionSummary {
                     "_ingest.on_failure_processor_tag",
                     "convert_UserMapped_to_boolean",
                 )?;
-                if event.remove("crowdstrike.event.UserMapped").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.UserMapped".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.UserMapped");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -364,11 +335,7 @@ impl Transform for DataProtectionDetectionSummary {
                     "_ingest.on_failure_processor_tag",
                     "convert_IsClipboard_to_boolean",
                 )?;
-                if event.remove("crowdstrike.event.IsClipboard").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.IsClipboard".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.IsClipboard");
                 event.append(
                     "error.message",
                     json!(format!(

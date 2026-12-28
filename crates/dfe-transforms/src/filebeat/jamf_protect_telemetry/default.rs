@@ -574,6 +574,10 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             )?;
             Ok(())
         })();
+        let _cond = { !event.has_value("process.args") };
+        if _cond {
+            event.set("process.args_count", json!(0))?;
+        }
         let _cond = { event.has_value("jamf_protect.telemetry.event.exec.env") };
         if _cond {
             if event.has_value("jamf_protect.telemetry.event.exec.env") {
@@ -894,9 +898,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -1006,9 +1010,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -1244,9 +1248,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -1356,9 +1360,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -1658,9 +1662,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -1770,9 +1774,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -2072,9 +2076,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -2184,9 +2188,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -2419,9 +2423,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -2531,9 +2535,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -2759,9 +2763,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -2871,9 +2875,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -3099,9 +3103,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -3211,9 +3215,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -3513,9 +3517,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -3625,9 +3629,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -3865,9 +3869,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -3977,9 +3981,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -4232,9 +4236,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -4344,9 +4348,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -4599,9 +4603,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -4711,9 +4715,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -4961,9 +4965,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -5073,9 +5077,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -5320,9 +5324,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -5432,9 +5436,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -5682,9 +5686,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -5794,9 +5798,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -6045,7 +6049,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "source.ip",
             )?;
         }
-        let _cond = { event.has_value("jamf_protect.session_username") };
+        let _cond = { event.has_value("jamf_protect.telemetry.session_username") };
         if _cond {
             event.append_unique(
                 "related.user",
@@ -6056,7 +6060,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        let _cond = { event.has_value("jamf_protect.graphical_authentication_username") };
+        let _cond = { event.has_value("jamf_protect.telemetry.graphical_authentication_username") };
         if _cond {
             event.append_unique(
                 "related.user",
@@ -6189,9 +6193,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -6301,9 +6305,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -6595,9 +6599,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -6707,9 +6711,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -6999,9 +7003,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -7111,9 +7115,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -7226,7 +7230,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "event.reason",
             json!("A user has logged out of an OpenSSH session"),
         )?;
-        event.append("event.type", json!("start"))?;
+        event.append("event.type", json!("end"))?;
         event.append("event.category", json!("authentication"))?;
         event.append("event.category", json!("session"))?;
         if event.has_value("jamf_protect.telemetry.event.openssh_logout.graphical_session_id") {
@@ -7389,9 +7393,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -7501,9 +7505,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -7753,9 +7757,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -7865,9 +7869,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -8109,9 +8113,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -8221,9 +8225,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -8494,17 +8498,18 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
         if event.has_value(
-            "jamf_protect.telemetry.event.btm_launch_item_add.instigator.audit_token.e_username",
-        ) {
-            event.rename("jamf_protect.telemetry.event.btm_launch_item_add.instigator.audit_token.e_username", "process.user.name")?;
-        }
-        if event.has_value(
             "jamf_protect.telemetry.event.btm_launch_item_add.app.audit_token.e_username",
         ) {
             event.rename(
                 "jamf_protect.telemetry.event.btm_launch_item_add.app.audit_token.e_username",
                 "process.user.name",
             )?;
+        }
+        let _cond = { !event.has_value("process.user.name") };
+        if _cond {
+            if event.has_value("jamf_protect.telemetry.event.btm_launch_item_add.instigator.audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.btm_launch_item_add.instigator.audit_token.e_username", "process.user.name")?;
+                }
         }
         if event.has_value("jamf_protect.telemetry.event.btm_launch_item_add.app.audit_token.euid")
         {
@@ -8562,6 +8567,10 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.append_unique("user.effective.id", json!(event.get("jamf_protect.telemetry.event.btm_launch_item_add.instigator.audit_token.euid").map_or_else(String::new, template_to_string)))?;
                 Ok(())
             })();
+        }
+        let _cond = { event.has_value("jamf_protect.telemetry.event.btm_launch_item_add.app") };
+        if _cond {
+            event.remove("jamf_protect.telemetry.event.btm_launch_item_add.instigator");
         }
         if event
             .has_value("jamf_protect.telemetry.event.btm_launch_item_add.app.is_platform_binary")
@@ -8682,6 +8691,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "jamf_protect.telemetry.tty",
             )?;
         }
+        event.set("process.interactive", json!(false))?;
         let _cond = { event.has_value("jamf_protect.telemetry.event.btm_launch_item_add.app.tty") };
         if _cond {
             event.set("process.interactive", json!(true))?;
@@ -8690,16 +8700,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             { event.has_value("jamf_protect.telemetry.event.btm_launch_item_add.instigator.tty") };
         if _cond {
             event.set("process.interactive", json!(true))?;
-        }
-        let _cond =
-            { !event.has_value("jamf_protect.telemetry.event.btm_launch_item_add.app.tty") };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
-        }
-        let _cond =
-            { !event.has_value("jamf_protect.telemetry.event.btm_launch_item_add.instigator.tty") };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
         }
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -9227,9 +9227,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ),
                 )?;
             }
-            if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+            if event.has_value("jamf_protect.telemetry.process.tty.path") {
                 event.rename(
-                    "jamf_protect.telemetry.custom.tty.path",
+                    "jamf_protect.telemetry.process.tty.path",
                     "jamf_protect.telemetry.tty",
                 )?;
             }
@@ -9342,10 +9342,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     event.set("process.parent.user.id", converted)?;
                 }
             }
-            if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username")
-            {
+            if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
                 event.rename(
-                    "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                    "jamf_protect.telemetry.process.parent_audit_token.e_username",
                     "process.parent.user.name",
                 )?;
             }
@@ -9612,17 +9611,18 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
         if event.has_value(
-            "jamf_protect.telemetry.event.btm_launch_item_remove.instigator.audit_token.e_username",
-        ) {
-            event.rename("jamf_protect.telemetry.event.btm_launch_item_remove.instigator.audit_token.e_username", "process.user.name")?;
-        }
-        if event.has_value(
             "jamf_protect.telemetry.event.btm_launch_item_remove.app.audit_token.e_username",
         ) {
             event.rename(
                 "jamf_protect.telemetry.event.btm_launch_item_remove.app.audit_token.e_username",
                 "process.user.name",
             )?;
+        }
+        let _cond = { !event.has_value("process.user.name") };
+        if _cond {
+            if event.has_value("jamf_protect.telemetry.event.btm_launch_item_remove.instigator.audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.btm_launch_item_remove.instigator.audit_token.e_username", "process.user.name")?;
+                }
         }
         if event
             .has_value("jamf_protect.telemetry.event.btm_launch_item_remove.app.audit_token.euid")
@@ -9831,6 +9831,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 )?;
             }
         }
+        event.set("process.interactive", json!(false))?;
         let _cond =
             { event.has_value("jamf_protect.telemetry.event.btm_launch_item_remove.app.tty") };
         if _cond {
@@ -9842,18 +9843,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             event.set("process.interactive", json!(true))?;
-        }
-        let _cond =
-            { !event.has_value("jamf_protect.telemetry.event.btm_launch_item_remove.app.tty") };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
-        }
-        let _cond = {
-            !event.has_value("jamf_protect.telemetry.event.btm_launch_item_remove.instigator.tty")
-                && !event.has_value("jamf_protect.telemetry.event.btm_launch_item_remove.app")
-        };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
         }
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -10386,9 +10375,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ),
                 )?;
             }
-            if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+            if event.has_value("jamf_protect.telemetry.process.tty.path") {
                 event.rename(
-                    "jamf_protect.telemetry.custom.tty.path",
+                    "jamf_protect.telemetry.process.tty.path",
                     "jamf_protect.telemetry.tty",
                 )?;
             }
@@ -10501,10 +10490,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     event.set("process.parent.user.id", converted)?;
                 }
             }
-            if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username")
-            {
+            if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
                 event.rename(
-                    "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                    "jamf_protect.telemetry.process.parent_audit_token.e_username",
                     "process.parent.user.name",
                 )?;
             }
@@ -11604,6 +11592,10 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             )?;
             Ok(())
         })();
+        let _cond = { !event.has_value("process.args") };
+        if _cond {
+            event.set("process.args_count", json!(0))?;
+        }
         let _cond = { event.has_value("jamf_protect.telemetry.event.su.env") };
         if _cond {
             if event.has_value("jamf_protect.telemetry.event.su.env") {
@@ -11660,7 +11652,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("jamf_protect.failure_reason", converted)?;
             }
         }
-        let _cond = { event.has_value("jamf_protect.to_username") };
+        let _cond = { event.has_value("jamf_protect.telemetry.to_username") };
         if _cond {
             event.append_unique(
                 "related.user",
@@ -11671,7 +11663,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        let _cond = { event.has_value("jamf_protect.from_username") };
+        let _cond = { event.has_value("jamf_protect.telemetry.from_username") };
         if _cond {
             event.append_unique(
                 "related.user",
@@ -11793,9 +11785,9 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -11905,9 +11897,9 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -12519,17 +12511,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "jamf_protect.telemetry.tty",
             )?;
         }
+        event.set("process.interactive", json!(false))?;
         let _cond = {
             event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.tty")
         };
         if _cond {
             event.set("process.interactive", json!(true))?;
-        }
-        let _cond = {
-            !event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.tty")
-        };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
         }
         let _cond = {
             event.has_value("jamf_protect.telemetry.event.authentication.data.token.instigator.tty")
@@ -12538,13 +12525,6 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("process.interactive", json!(true))?;
         }
         let _cond = {
-            !event
-                .has_value("jamf_protect.telemetry.event.authentication.data.token.instigator.tty")
-        };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
-        }
-        let _cond = {
             event.has_value(
                 "jamf_protect.telemetry.event.authentication.data.touchid.instigator.tty",
             )
@@ -12553,28 +12533,12 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("process.interactive", json!(true))?;
         }
         let _cond = {
-            !event.has_value(
-                "jamf_protect.telemetry.event.authentication.data.touchid.instigator.tty",
-            )
-        };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
-        }
-        let _cond = {
             event.has_value(
                 "jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.tty",
             )
         };
         if _cond {
             event.set("process.interactive", json!(true))?;
-        }
-        let _cond = {
-            !event.has_value(
-                "jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.tty",
-            )
-        };
-        if _cond {
-            event.set("process.interactive", json!(false))?;
         }
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -12910,24 +12874,17 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
                 }
                 }
-        if event.has_value(
-            "jamf_protect.telemetry.event.authentication.data.od.parent_audit_token.e_username",
-        ) {
-            event.rename(
-                "jamf_protect.telemetry.event.authentication.data.od.parent_audit_token.e_username",
-                "process.parent.user.name",
-            )?;
-        }
-        if event.has_value(
-            "jamf_protect.telemetry.event.authentication.data.token.parent_audit_token.e_username",
-        ) {
-            event.rename("jamf_protect.telemetry.event.authentication.data.token.parent_audit_token.e_username", "process.parent.user.name")?;
-        }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.touchid.parent_audit_token.e_username") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.touchid.parent_audit_token.e_username", "process.parent.user.name")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.parent_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.od.instigator.parent_audit_token.e_username", "process.parent.user.name")?;
                 }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.parent_audit_token.e_username") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.parent_audit_token.e_username", "process.parent.user.name")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.token.instigator.parent_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.token.instigator.parent_audit_token.e_username", "process.parent.user.name")?;
+                }
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.touchid.instigator.parent_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.touchid.instigator.parent_audit_token.e_username", "process.parent.user.name")?;
+                }
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.parent_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.parent_audit_token.e_username", "process.parent.user.name")?;
                 }
         if event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.parent_audit_token.ruid") {
                 if let Some(val) = event.get("jamf_protect.telemetry.event.authentication.data.od.instigator.parent_audit_token.ruid") {
@@ -13021,26 +12978,17 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.parent_audit_token.signing_id") {
                 event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.parent_audit_token.signing_id", "process.parent.code_signature.signing_id")?;
                 }
-        if event.has_value(
-            "jamf_protect.telemetry.event.authentication.data.od.parent_audit_token.exec_path",
-        ) {
-            event.rename(
-                "jamf_protect.telemetry.event.authentication.data.od.parent_audit_token.exec_path",
-                "process.parent.executable",
-            )?;
-        }
-        if event.has_value(
-            "jamf_protect.telemetry.event.authentication.data.token.parent_audit_token.exec_path",
-        ) {
-            event.rename("jamf_protect.telemetry.event.authentication.data.token.parent_audit_token.exec_path", "process.parent.executable")?;
-        }
-        if event.has_value(
-            "jamf_protect.telemetry.event.authentication.data.touchid.parent_audit_token.exec_path",
-        ) {
-            event.rename("jamf_protect.telemetry.event.authentication.data.touchid.parent_audit_token.exec_path", "process.parent.executable")?;
-        }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.parent_audit_token.exec_path") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.parent_audit_token.exec_path", "process.parent.executable")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.parent_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.od.instigator.parent_audit_token.exec_path", "process.parent.executable")?;
+                }
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.token.instigator.parent_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.token.instigator.parent_audit_token.exec_path", "process.parent.executable")?;
+                }
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.touchid.instigator.parent_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.touchid.instigator.parent_audit_token.exec_path", "process.parent.executable")?;
+                }
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.parent_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.parent_audit_token.exec_path", "process.parent.executable")?;
                 }
         if event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.uuid") {
                 event.rename("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.uuid", "process.responsible.entity_id")?;
@@ -13106,17 +13054,17 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.responsible.user.id", converted)?;
                 }
                 }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.od.responsible_audit_token.e_username") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.od.responsible_audit_token.e_username", "process.responsible.user.name")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.e_username", "process.responsible.user.name")?;
                 }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.token.responsible_audit_token.e_username") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.token.responsible_audit_token.e_username", "process.responsible.user.name")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.token.instigator.responsible_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.token.instigator.responsible_audit_token.e_username", "process.responsible.user.name")?;
                 }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.touchid.responsible_audit_token.e_username") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.touchid.responsible_audit_token.e_username", "process.responsible.user.name")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.touchid.instigator.responsible_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.touchid.instigator.responsible_audit_token.e_username", "process.responsible.user.name")?;
                 }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.responsible_audit_token.e_username") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.responsible_audit_token.e_username", "process.responsible.user.name")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.responsible_audit_token.e_username") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.responsible_audit_token.e_username", "process.responsible.user.name")?;
                 }
         if event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.ruid") {
                 if let Some(val) = event.get("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.ruid") {
@@ -13210,19 +13158,17 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.responsible_audit_token.signing_id") {
                 event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.responsible_audit_token.signing_id", "process.responsible.code_signature.signing_id")?;
                 }
-        if event.has_value(
-            "jamf_protect.telemetry.event.authentication.data.od.responsible_audit_token.exec_path",
-        ) {
-            event.rename("jamf_protect.telemetry.event.authentication.data.od.responsible_audit_token.exec_path", "process.responsible.executable")?;
-        }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.token.responsible_audit_token.exec_path") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.token.responsible_audit_token.exec_path", "process.responsible.executable")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.od.instigator.responsible_audit_token.exec_path", "process.responsible.executable")?;
                 }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.touchid.responsible_audit_token.exec_path") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.touchid.responsible_audit_token.exec_path", "process.responsible.executable")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.token.instigator.responsible_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.token.instigator.responsible_audit_token.exec_path", "process.responsible.executable")?;
                 }
-        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.responsible_audit_token.exec_path") {
-                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.responsible_audit_token.exec_path", "process.responsible.executable")?;
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.touchid.instigator.responsible_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.touchid.instigator.responsible_audit_token.exec_path", "process.responsible.executable")?;
+                }
+        if event.has_value("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.responsible_audit_token.exec_path") {
+                event.rename("jamf_protect.telemetry.event.authentication.data.auto_unlock.instigator.responsible_audit_token.exec_path", "process.responsible.executable")?;
                 }
         let _cond = {
             !event.has_value("jamf_protect.telemetry.event.authentication.data.od")
@@ -13346,9 +13292,9 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ),
                 )?;
             }
-            if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+            if event.has_value("jamf_protect.telemetry.process.tty.path") {
                 event.rename(
-                    "jamf_protect.telemetry.custom.tty.path",
+                    "jamf_protect.telemetry.process.tty.path",
                     "jamf_protect.telemetry.tty",
                 )?;
             }
@@ -13461,10 +13407,9 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     event.set("process.parent.user.id", converted)?;
                 }
             }
-            if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username")
-            {
+            if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
                 event.rename(
-                    "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                    "jamf_protect.telemetry.process.parent_audit_token.e_username",
                     "process.parent.user.name",
                 )?;
             }
@@ -13727,9 +13672,9 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -13839,9 +13784,9 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -17087,8 +17032,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.parent.real_group.id", converted)?;
                 }
                 }
-        if event.has_value("jamf_protect.telemetry.event.od_attribute_value_add.instigator.parent_audit_token.signing_id") {
-                event.rename("jamf_protect.telemetry.event.od_attribute_value_add.instigator.parent_audit_token.signing_id", "process.parent.code_signature.signing_id")?;
+        if event.has_value("jamf_protect.telemetry.event.od_attribute_value_remove.instigator.parent_audit_token.signing_id") {
+                event.rename("jamf_protect.telemetry.event.od_attribute_value_remove.instigator.parent_audit_token.signing_id", "process.parent.code_signature.signing_id")?;
                 }
         if event.has_value("jamf_protect.telemetry.event.od_attribute_value_remove.instigator.parent_audit_token.exec_path") {
                 event.rename("jamf_protect.telemetry.event.od_attribute_value_remove.instigator.parent_audit_token.exec_path", "process.parent.executable")?;
@@ -17434,11 +17379,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "process.code_signature.team_id",
             )?;
         }
-        if event.has_value(
-            "jamf_protect.telemetry.event.od_attribute_value_set.instigator.codesigning_flags",
-        ) {
+        if event
+            .has_value("jamf_protect.telemetry.event.od_attribute_set.instigator.codesigning_flags")
+        {
             event.rename(
-                "jamf_protect.telemetry.event.od_attribute_value_set.instigator.codesigning_flags",
+                "jamf_protect.telemetry.event.od_attribute_set.instigator.codesigning_flags",
                 "process.code_signature.flags",
             )?;
         }
@@ -18374,7 +18319,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "event.reason",
             json!("A user has been deleted using Open Directory"),
         )?;
-        event.append("event.type", json!("creation"))?;
+        event.append("event.type", json!("deletion"))?;
         event.append("event.category", json!("configuration"))?;
         if event.has_value("jamf_protect.telemetry.event.od_delete_user.group_name") {
             event.rename(
@@ -19488,9 +19433,9 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -19600,9 +19545,9 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -20754,9 +20699,9 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -20866,9 +20811,9 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }
@@ -21104,9 +21049,9 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 ),
             )?;
         }
-        if event.has_value("jamf_protect.telemetry.custom.tty.path") {
+        if event.has_value("jamf_protect.telemetry.process.tty.path") {
             event.rename(
-                "jamf_protect.telemetry.custom.tty.path",
+                "jamf_protect.telemetry.process.tty.path",
                 "jamf_protect.telemetry.tty",
             )?;
         }
@@ -21216,9 +21161,9 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 event.set("process.parent.user.id", converted)?;
             }
         }
-        if event.has_value("jamf_protect.telemetry.process.responsible_audit_token.e_username") {
+        if event.has_value("jamf_protect.telemetry.process.parent_audit_token.e_username") {
             event.rename(
-                "jamf_protect.telemetry.process.responsible_audit_token.e_username",
+                "jamf_protect.telemetry.process.parent_audit_token.e_username",
                 "process.parent.user.name",
             )?;
         }

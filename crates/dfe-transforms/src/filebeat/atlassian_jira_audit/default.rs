@@ -228,15 +228,9 @@ impl Transform for Default {
             }
 
             if event.has_value("json.source") {
-                if let Some(s) = event.get_string("json.source") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_tmp.source_ip", Value::Array(parts))?;
-                }
+                split_field(event, "json.source", "_tmp.source_ip", false, |s| {
+                    bounded_list(s.split(",").map(String::from))
+                })?;
             }
 
             let _cond = { event.get("_tmp.source_ip").is_some_and(|v| v.is_array()) };
@@ -260,15 +254,15 @@ impl Transform for Default {
                 foreach_array(event, "jira.audit.additional_source_ips", |event| {
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("{{{_ingest._value}}}") {
-                            if let Some(val) = event.get("{{{_ingest._value}}}") {
+                        if event.has_value("_ingest._value") {
+                            if let Some(val) = event.get("_ingest._value") {
                                 let converted = convert_value(val, "ip").map_err(|message| {
                                     TransformError::ParseError {
-                                        path: "{{{_ingest._value}}}".into(),
+                                        path: "_ingest._value".into(),
                                         message,
                                     }
                                 })?;
-                                event.set("{{{_ingest._value}}}", converted)?;
+                                event.set("_ingest._value", converted)?;
                             }
                         }
                         Ok(())

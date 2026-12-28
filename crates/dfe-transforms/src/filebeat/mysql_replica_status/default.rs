@@ -1010,9 +1010,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("sql").is_none() {
-                return Err(TransformError::FieldNotFound { path: "sql".into() });
-            }
+            event.remove("sql");
 
             // The pipeline's script, emitted as the runtime's equivalent
             drop_empty(

@@ -182,11 +182,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("apache.error.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "apache.error.timestamp".into(),
-                    });
-                }
+                event.remove("apache.error.timestamp");
                 Ok(())
             })();
 

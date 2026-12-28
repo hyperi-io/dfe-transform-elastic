@@ -94,11 +94,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.ocsp.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.ocsp.ts".into(),
-                });
-            }
+            event.remove("zeek.ocsp.ts");
 
             let _cond = { event.has_value("zeek.ocsp.revoke.date") };
             if _cond {

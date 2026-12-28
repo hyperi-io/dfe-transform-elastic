@@ -426,9 +426,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_panel_evidence_summary_compromised_host_exfiltration_date",
                     )?;
-                    if event.remove("recordedfuture.playbook_alert.panel_evidence_summary.compromised_host.exfiltration_date").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "recordedfuture.playbook_alert.panel_evidence_summary.compromised_host.exfiltration_date".into() });
-                        }
+                    event.remove("recordedfuture.playbook_alert.panel_evidence_summary.compromised_host.exfiltration_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -484,9 +482,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_panel_evidence_summary_exposed_secret_effectively_clear_to_boolean",
                 )?;
-                if event.remove("recordedfuture.playbook_alert.panel_evidence_summary.exposed_secret.effectively_clear").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "recordedfuture.playbook_alert.panel_evidence_summary.exposed_secret.effectively_clear".into() });
-                        }
+                event.remove("recordedfuture.playbook_alert.panel_evidence_summary.exposed_secret.effectively_clear");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -541,9 +537,9 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_panel_evidence_summary_infrastructure_ip_to_ip",
                     )?;
-                    if event.remove("recordedfuture.playbook_alert.panel_evidence_summary.infrastructure.ip").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "recordedfuture.playbook_alert.panel_evidence_summary.infrastructure.ip".into() });
-                        }
+                    event.remove(
+                        "recordedfuture.playbook_alert.panel_evidence_summary.infrastructure.ip",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -725,9 +721,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_panel_evidence_summary_reregistration_expiration",
                     )?;
-                    if event.remove("recordedfuture.playbook_alert.panel_evidence_summary.reregistration.expiration").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "recordedfuture.playbook_alert.panel_evidence_summary.reregistration.expiration".into() });
-                        }
+                    event.remove("recordedfuture.playbook_alert.panel_evidence_summary.reregistration.expiration");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1792,14 +1786,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_panel_status_created",
                     )?;
-                    if event
-                        .remove("recordedfuture.playbook_alert.panel_status.created")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.playbook_alert.panel_status.created".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.playbook_alert.panel_status.created");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1974,14 +1961,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_panel_status_risk_score_to_double",
                     )?;
-                    if event
-                        .remove("recordedfuture.playbook_alert.panel_status.risk_score")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.playbook_alert.panel_status.risk_score".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.playbook_alert.panel_status.risk_score");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -2050,14 +2030,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_panel_status_updated",
                     )?;
-                    if event
-                        .remove("recordedfuture.playbook_alert.panel_status.updated")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "recordedfuture.playbook_alert.panel_status.updated".into(),
-                        });
-                    }
+                    event.remove("recordedfuture.playbook_alert.panel_status.updated");
                     event.append(
                         "error.message",
                         json!(format!(

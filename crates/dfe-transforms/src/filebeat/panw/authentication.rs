@@ -260,7 +260,27 @@ impl Transform for Authentication {
 
             event.append("event.category", json!("authentication"))?;
 
-            event.set("event.outcome", json!("success"))?;
+            event.set("event.outcome", json!("unknown"))?;
+
+            let _cond = {
+                event.has_value("panw.panos.event.result")
+                    && event
+                        .get_str("panw.panos.event.result")
+                        .is_some_and(|s| s.to_lowercase().contains("success"))
+            };
+            if _cond {
+                event.set("event.outcome", json!("success"))?;
+            }
+
+            let _cond = {
+                event.has_value("panw.panos.event.result")
+                    && event
+                        .get_str("panw.panos.event.result")
+                        .is_some_and(|s| s.to_lowercase().contains("fail"))
+            };
+            if _cond {
+                event.set("event.outcome", json!("failure"))?;
+            }
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {

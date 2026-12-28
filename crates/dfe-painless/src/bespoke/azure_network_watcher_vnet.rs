@@ -94,7 +94,7 @@ fn rewrite_tuples(group: &mut Map<String, Value>, gathered: &mut Gathered) {
         let Some(line) = line.as_str() else {
             continue;
         };
-        let parts: Vec<&str> = line.split(',').collect();
+        let parts: Vec<&str> = line.split(',').take(TUPLE_WIDTH + 1).collect();
         if parts.len() != TUPLE_WIDTH {
             continue;
         }

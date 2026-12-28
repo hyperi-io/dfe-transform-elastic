@@ -1,6 +1,6 @@
 // Project:   dfe-transform-elastic
-// File:      fuzz/fuzz_targets/kv_csv.rs
-// Purpose:   Fuzz target for the kv_csv body
+// File:      fuzz/fuzz_targets/csv.rs
+// Purpose:   Fuzz target for the csv body
 // Language:  Rust
 //
 // License:   BUSL-1.1
@@ -12,4 +12,6 @@
 #[path = "bodies.rs"]
 mod bodies;
 
-libfuzzer_sys::fuzz_target!(|data: &[u8]| bodies::kv_csv(data));
+libfuzzer_sys::fuzz_target!(|data: &[u8]| {
+    bodies::csv(data);
+});

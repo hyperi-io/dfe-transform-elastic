@@ -1,0 +1,28 @@
+{
+  "provenance": {
+    "file": "hyperi-agent docs/delivery.md, the http sink's default body",
+    "producer": "hyperi-agent, http sink",
+    "note": "The whole request body as one event, which is what arrives when nothing upstream splits it."
+  },
+  "shape": {
+    "family": "hyperi_agent",
+    "variant": "events"
+  },
+  "detect": {
+    "family": "hyperi_agent",
+    "variant": "events"
+  },
+  "event": {
+    "events": [
+      {
+        "id": "000102030405060708090a0b0c0d0e0f",
+        "collected": "2026-01-02T03:04:06Z",
+        "host": { "name": "web01", "os": "linux" },
+        "agent": { "version": "0.4.0", "id": "a1" },
+        "source": { "type": "file", "name": "audit" },
+        "event": { "message": "type=EOE msg=audit(1767323045.562:1006):", "path": "/var/log/audit/audit.log", "offset": 0 }
+      }
+    ],
+    "_timestamp_received": 1767323046000
+  }
+}

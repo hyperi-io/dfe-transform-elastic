@@ -127,11 +127,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_category_count_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.category_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.category_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.category_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -230,11 +226,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_start_time")?;
-                    if event.remove("ibm_qradar.offense.start_time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ibm_qradar.offense.start_time".into(),
-                        });
-                    }
+                    event.remove("ibm_qradar.offense.start_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -290,11 +282,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_close_time")?;
-                    if event.remove("ibm_qradar.offense.close_time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ibm_qradar.offense.close_time".into(),
-                        });
-                    }
+                    event.remove("ibm_qradar.offense.close_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -363,11 +351,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_credibility_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.credibility").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.credibility".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.credibility");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -423,11 +407,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_device_count_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.device_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.device_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.device_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -487,11 +467,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_event_count_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.event_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.event_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.event_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -545,14 +521,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_first_persisted_time",
                     )?;
-                    if event
-                        .remove("ibm_qradar.offense.first_persisted_time")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ibm_qradar.offense.first_persisted_time".into(),
-                        });
-                    }
+                    event.remove("ibm_qradar.offense.first_persisted_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -609,11 +578,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_flow_count_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.flow_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.flow_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.flow_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -661,11 +626,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_follow_up_to_boolean",
                 )?;
-                if event.remove("ibm_qradar.offense.follow_up").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.follow_up".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.follow_up");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -733,11 +694,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_inactive_to_boolean",
                 )?;
-                if event.remove("ibm_qradar.offense.inactive").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.inactive".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.inactive");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -791,14 +748,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_last_persisted_time",
                     )?;
-                    if event
-                        .remove("ibm_qradar.offense.last_persisted_time")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ibm_qradar.offense.last_persisted_time".into(),
-                        });
-                    }
+                    event.remove("ibm_qradar.offense.last_persisted_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -858,14 +808,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_last_updated_time")?;
-                    if event
-                        .remove("ibm_qradar.offense.last_updated_time")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ibm_qradar.offense.last_updated_time".into(),
-                        });
-                    }
+                    event.remove("ibm_qradar.offense.last_updated_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -929,14 +872,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_local_destination_count_to_long",
                 )?;
-                if event
-                    .remove("ibm_qradar.offense.local_destination_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.local_destination_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.local_destination_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1028,11 +964,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_magnitude_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.magnitude").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.magnitude".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.magnitude");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1092,14 +1024,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_policy_category_count_to_long",
                 )?;
-                if event
-                    .remove("ibm_qradar.offense.policy_category_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.policy_category_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.policy_category_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1147,11 +1072,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_protected_to_boolean",
                 )?;
-                if event.remove("ibm_qradar.offense.protected").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.protected".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.protected");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1199,11 +1120,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_relevance_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.relevance").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.relevance".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.relevance");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1251,14 +1168,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_remote_destination_count_to_long",
                 )?;
-                if event
-                    .remove("ibm_qradar.offense.remote_destination_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.remote_destination_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.remote_destination_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1925,14 +1835,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_security_category_count_to_long",
                 )?;
-                if event
-                    .remove("ibm_qradar.offense.security_category_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.security_category_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.security_category_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1980,11 +1883,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_severity_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.severity").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.severity".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.severity");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -2091,11 +1990,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_source_count_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.source_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.source_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.source_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -2143,11 +2038,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_username_count_to_long",
                 )?;
-                if event.remove("ibm_qradar.offense.username_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ibm_qradar.offense.username_count".into(),
-                    });
-                }
+                event.remove("ibm_qradar.offense.username_count");
                 event.append(
                     "error.message",
                     json!(format!(

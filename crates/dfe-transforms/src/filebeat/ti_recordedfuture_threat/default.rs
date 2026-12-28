@@ -127,11 +127,7 @@ impl Transform for Default {
                             "{\"default\":{\"col0\":\"Name\",\"col1\":\"Risk\",\"col2\":\"RiskString\",\"col3\":\"EvidenceDetails\"},\"hash\":{\"col0\":\"Name\",\"col1\":\"Algorithm\",\"col2\":\"Risk\",\"col3\":\"RiskString\",\"col4\":\"EvidenceDetails\"}}"
                         ),
                     )?;
-                    if event.remove("_tmp_").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_tmp_".into(),
-                        });
-                    }
+                    event.remove("_tmp_");
                     // End nested pipeline: "decode_csv"
                     Ok(TransformResult::Continue)
                 })(event);
@@ -196,19 +192,9 @@ impl Transform for Default {
 
             if event.has_value("_temp_.providers") {
                 foreach_array(event, "_temp_.providers", |event| {
-                    if let Some(s) = event.get_string("_ingest._value") {
-                        let mut parts: Vec<Value> = cached_regex!(", *")
-                            .split(&s)
-                            .into_iter()
-                            .map(|p| json!(p))
-                            .collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("_ingest._value", Value::Array(parts))?;
-                    }
+                    split_field(event, "_ingest._value", "_ingest._value", false, |s| {
+                        cached_regex!(", *").split(s)
+                    })?;
                     Ok(())
                 })?;
             }

@@ -12,6 +12,7 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 use crate::helpers::{java_set_order, painless_to_string};
@@ -302,45 +303,27 @@ fn fold_list(items: &[Value]) -> Value {
 /// maps merged and two disagreeing values GATHERED rather than one winning.
 fn merge_into(into: &mut Map<String, Value>, from: &Map<String, Value>) {
     for (key, value) in from {
-        let combined = match into.get(key) {
-            None => value.clone(),
-            Some(held) if held == value => value.clone(),
-            Some(Value::Object(nested)) if value.is_object() => {
-                let mut nested = nested.clone();
-                if let Some(right) = value.as_object() {
-                    merge_into(&mut nested, right);
-                }
-                Value::Object(nested)
-            }
-            Some(held) => {
-                let mut gathered: Vec<Value> = Vec::new();
-                match held {
-                    Value::Array(items) => {
-                        for item in items {
-                            add_unique(&mut gathered, item);
-                        }
-                    }
-                    other => add_unique(&mut gathered, other),
-                }
-                match value {
-                    Value::Array(items) => {
-                        for item in items {
-                            add_unique(&mut gathered, item);
-                        }
-                    }
-                    other => add_unique(&mut gathered, other),
-                }
-                Value::Array(java_set_order(gathered))
-            }
+        let Some(held) = into.get_mut(key) else {
+            into.insert(key.clone(), value.clone());
+            continue;
         };
-        into.insert(key.clone(), combined);
+        if held == value {
+            continue;
+        }
+        if let (Value::Object(nested), Value::Object(right)) = (&mut *held, value) {
+            merge_into(nested, right);
+            continue;
+        }
+        let gathered = members_of(held).iter().chain(members_of(value));
+        *held = Value::Array(java_set_order(gathered.cloned().collect()));
     }
 }
 
-/// Add a value the way a `HashSet` does -- once.
-fn add_unique(gathered: &mut Vec<Value>, value: &Value) {
-    if !gathered.contains(value) {
-        gathered.push(value.clone());
+/// A list's members, or the one value that is not a list.
+fn members_of(value: &Value) -> &[Value] {
+    match value {
+        Value::Array(items) => items,
+        other => std::slice::from_ref(other),
     }
 }
 
@@ -358,14 +341,15 @@ fn file_hashes_into_related(event: &mut Event, _params: &Value) {
             Value::Array(items) => items.iter().collect(),
             other => vec![other],
         };
-        let mut gathered: Vec<Value> = event.get_array("related.hash").cloned().unwrap_or_default();
+        let related = event.get_array("related.hash").cloned();
+        let mut gathered: Unique<Value> = related.unwrap_or_default().into();
         for file in files {
             let Some(hashes) = file.get("hash").filter(|hashes| !hashes.is_null()) else {
                 continue;
             };
             for algorithm in RELATED_ALGORITHMS {
                 if let Some(digest) = hashes.get(algorithm).filter(|digest| !digest.is_null()) {
-                    add_unique(&mut gathered, digest);
+                    gathered.push(digest.clone());
                 }
             }
         }
@@ -377,7 +361,7 @@ fn file_hashes_into_related(event: &mut Event, _params: &Value) {
     }
     // The script reads the gathered digests out of a `HashSet`, and
     // `related.hash` carries no ordering either side of the comparison.
-    let _ = event.set("related.hash", Value::Array(gathered));
+    let _ = event.set("related.hash", Value::from(gathered));
 }
 
 /// `get_file_extensions` in `ti_opencti/indicator`: the extension behind an
@@ -420,25 +404,19 @@ fn extensions_from_observable_names(event: &mut Event, _params: &Value) {
 /// The name may arrive as a whole path in either slash, so the last segment is
 /// the name and the last dot in it opens the extension.
 fn extension_of(fullname: &str) -> Option<String> {
-    let last = java_split(fullname, &['/', '\\']).pop()?;
+    let last = last_segment(fullname, &['/', '\\'])?;
     if !last.contains('.') {
         return None;
     }
-    let extension = java_split(last, &['.']).pop()?;
-    if extension.is_empty() {
-        return None;
-    }
-    Some(extension.to_string())
+    last_segment(last, &['.']).map(str::to_string)
 }
 
-/// Java's `Pattern.split`, which discards the EMPTY segments a trailing
-/// separator leaves behind.
-fn java_split<'t>(text: &'t str, separators: &[char]) -> Vec<&'t str> {
-    let mut parts: Vec<&str> = text.split(separators).collect();
-    while parts.last().is_some_and(|part| part.is_empty()) {
-        parts.pop();
-    }
-    parts
+/// The last segment of Java's `Pattern.split`, which discards the EMPTY ones a
+/// trailing separator leaves behind.
+fn last_segment<'t>(text: &'t str, separators: &[char]) -> Option<&'t str> {
+    let text = text.trim_end_matches(separators);
+    let last = text.rsplit(separators).next()?;
+    (!last.is_empty()).then_some(last)
 }
 
 /// `convert_strings_to_arrays` in `ti_opencti/indicator`: the indicator fields
@@ -458,8 +436,77 @@ fn wrap_indicator_values(event: &mut Event, _params: &Value) {
     }
 }
 
+/// The list at `path` without its null and empty members, or gone where none is left.
+fn drop_blanks(event: &mut Event, path: &str) {
+    let Some(mut items) = event.take_array(path) else {
+        return;
+    };
+    items.retain(|item| !item.is_null() && item != "");
+    if items.is_empty() {
+        event.remove(path);
+    } else {
+        event.update(path, items);
+    }
+}
+
+/// The URLs found in the pattern.
+fn drop_blank_urls(event: &mut Event, _params: &Value) {
+    drop_blanks(event, "_tmp_found_urls");
+}
+
+/// A file's names.
+fn drop_blank_names(event: &mut Event, _params: &Value) {
+    drop_blanks(event, "_tmp_file.name");
+}
+
+/// An artifact's names, a single one on its own.
+fn drop_blank_artifact_names(event: &mut Event, _params: &Value) {
+    let path = "_tmp_file.name";
+    drop_blanks(event, path);
+    if let Some([only]) = event.get_array(path).map(Vec::as_slice) {
+        let only = only.clone();
+        event.update(path, only);
+    }
+}
+
+/// Every `related` list.
+fn drop_blank_related(event: &mut Event, _params: &Value) {
+    for path in [
+        "related.hash",
+        "related.hosts",
+        "related.ip",
+        "related.user",
+    ] {
+        drop_blanks(event, path);
+    }
+}
+
 /// Every `ti_opencti` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "a4445d9ad722f6888ee43d56c10512b1bea8ed4e0b4632c99f25256496cf5645",
+        source: "ti_opencti",
+        name: "drop_blank_urls",
+        run: drop_blank_urls,
+    },
+    Entry {
+        hash: "7c942c3c9ed2d3f336698b0961db559d7cade6a804e27ebd41136eb33f64e8f6",
+        source: "ti_opencti",
+        name: "drop_blank_names",
+        run: drop_blank_names,
+    },
+    Entry {
+        hash: "90e5f60079795a5e7402f22d302cd91e8db0ca91b4182dfb1ade6bc4ff72fce8",
+        source: "ti_opencti",
+        name: "drop_blank_artifact_names",
+        run: drop_blank_artifact_names,
+    },
+    Entry {
+        hash: "d3ccf7d52ba2e4551d6e20e1c4da86ad60e1da02ee94eb98e5c7e947e9097dad",
+        source: "ti_opencti",
+        name: "drop_blank_related",
+        run: drop_blank_related,
+    },
     Entry {
         hash: "b8554175dc85d017c05b4d9aeab91366d6acdc3f8af64eb21a6aa6bb3ae8254b",
         source: "ti_opencti",

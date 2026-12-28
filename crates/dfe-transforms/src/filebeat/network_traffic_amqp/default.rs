@@ -105,11 +105,7 @@ impl Transform for Default {
                     })
             };
             if _cond {
-                if event.remove("host").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "host".into(),
-                    });
-                }
+                event.remove("host");
             }
 
             let _cond = {

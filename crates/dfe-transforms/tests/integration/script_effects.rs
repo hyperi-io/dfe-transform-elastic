@@ -14,7 +14,7 @@ use dfe_transforms::filebeat::{
 };
 use serde_json::{Value, json};
 
-/// Every case whose event does not hold `expected` at `path`.
+/// Every case whose event does not hold `expected` at `path`, null being no field at all.
 pub(crate) fn check(transform: &dyn Transform, cases: Vec<(&str, Value, &str, Value)>) {
     let wrong: Vec<_> = cases
         .into_iter()
@@ -24,9 +24,9 @@ pub(crate) fn check(transform: &dyn Transform, cases: Vec<(&str, Value, &str, Va
                 .transform(&mut event)
                 .expect("the transform handles its own failures");
             assert_eq!(outcome, TransformResult::Continue, "{case}");
-            let held = event.get(path).cloned().unwrap_or(Value::Null);
-            (held != expected)
-                .then(|| format!("{case}: {path} is {held}, not {expected}\n{event:?}"))
+            let held = event.get(path);
+            (held != Some(&expected).filter(|expected| !expected.is_null()))
+                .then(|| format!("{case}: {path} is {held:?}, not {expected}\n{event:?}"))
         })
         .collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -106,7 +106,7 @@ fn cisco_asa_decodes_the_ftd_security_events_it_receives() {
             ),
             (
                 "a pair with no value",
-                event("%FTD-1-430002: SrcIP: 192.0.2.1, DstIP: 198.51.100.2, broken"),
+                event("%FTD-1-430002: broken, SrcIP: 192.0.2.1, DstIP: 198.51.100.2"),
                 "event.kind",
                 json!("event"),
             ),
@@ -320,6 +320,42 @@ fn an_anomali_indicator_expires_after_the_configured_lifetime() {
                 json!("2026-04-01T00:00:00.500Z"),
             ),
             (
+                "the longest in days",
+                event("2900000d"),
+                path,
+                json!("9965-12-07T00:00:00.500Z"),
+            ),
+            (
+                "the longest in hours",
+                event("69600000h"),
+                path,
+                json!("9965-12-07T00:00:00.500Z"),
+            ),
+            (
+                "the longest in minutes",
+                event("4176000000m"),
+                path,
+                json!("9965-12-07T00:00:00.500Z"),
+            ),
+            (
+                "a day too long",
+                event("2900001d"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
+                "an hour too long",
+                event("69600001h"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
+                "a minute too long",
+                event("4176000001m"),
+                path,
+                json!("2026-04-01T00:00:00.500Z"),
+            ),
+            (
                 "a negative one",
                 event("-5d"),
                 path,
@@ -439,6 +475,12 @@ fn a_crowdstrike_indicator_expires_after_the_configured_lifetime() {
                 path,
                 json!("2026-04-01T00:00:00.000Z"),
             ),
+            (
+                "the complaint",
+                event("5y"),
+                "error.message",
+                json!([COMPLAINT]),
+            ),
         ],
     );
 }
@@ -473,6 +515,12 @@ fn a_cif3_indicator_needs_no_configured_lifetime() {
                 lasting("-5d"),
                 expiry,
                 json!("2026-04-01T00:00:00.000Z"),
+            ),
+            (
+                "the complaint",
+                lasting("-5d"),
+                "error.message",
+                json!([COMPLAINT]),
             ),
         ],
     );
@@ -543,12 +591,19 @@ fn a_threatq_indicator_says_when_it_expires_and_why() {
     let active = |span: &str| event(span, "status", "Active");
     let expired = || event("10d", "status", "Expired");
     let due = || event("10d", "expires_at", "2026-02-01 00:00:00");
+    let gone = || event("10d", "expired_at", "2026-01-15 00:00:00");
+    let mut twice = line(json!({
+        "id": 1, "updated_at": "2026-01-01 00:00:00",
+        "expired_at": "2026-01-15 00:00:00", "expires_at": "2026-02-01 00:00:00",
+    }));
+    twice["_conf"] = json!({ "ioc_expiration_duration": "10d" });
     let (expiry, reason) = ("threatq.ioc_expired_at", "threatq.ioc_expiration_reason");
     let day = |date: &str| json!(format!("2026-{date}T00:00:00.000Z"));
     let setting = "Expiration set by Elastic from the integration's parameter \
                    `IOC Expiration Duration`";
     let status = "Expiration set by Elastic when threatq.status is 'Expired'";
     let theirs = "Expiration set by ThreatQ from expires_at field";
+    let past = "Expiration set by ThreatQ from expired_at field";
     check(
         &filebeat::ti_threatq_threat::default::Default,
         vec![
@@ -564,18 +619,27 @@ fn a_threatq_indicator_says_when_it_expires_and_why() {
             ("the status as reason", expired(), reason, json!(status)),
             ("ThreatQ's own", due(), expiry, day("02-01")),
             ("ThreatQ's reason", due(), reason, json!(theirs)),
+            ("one that has expired", gone(), expiry, day("01-15")),
+            ("and why", gone(), reason, json!(past)),
+            ("both of its dates", twice, reason, json!(past)),
+            (
+                "the complaint",
+                active("10w"),
+                "error.message",
+                json!([COMPLAINT]),
+            ),
         ],
     );
 }
 
 #[test]
 fn a_defender_assessment_is_created_at_its_later_date() {
-    let event = |evaluated: &str, changed: &str| {
+    let event = |evaluated: Option<&str>, changed: Option<&str>| {
         line(json!({ "id": "/a", "properties": { "status": {
             "code": "Healthy", "firstEvaluationDate": evaluated, "statusChangeDate": changed,
         } } }))
     };
-    let (january, february) = ("2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z");
+    let (january, february) = (Some("2026-01-01T00:00:00Z"), Some("2026-02-01T00:00:00Z"));
     let created = "event.created";
     check(
         &filebeat::microsoft_defender_cloud_assessment::default::Default,
@@ -592,33 +656,85 @@ fn a_defender_assessment_is_created_at_its_later_date() {
                 created,
                 json!("2026-02-01T00:00:00.000Z"),
             ),
+            (
+                "evaluated only",
+                event(january, None),
+                created,
+                json!("2026-01-01T00:00:00.000Z"),
+            ),
+            (
+                "changed only",
+                event(None, january),
+                created,
+                json!("2026-01-01T00:00:00.000Z"),
+            ),
         ],
     );
 }
 
 #[test]
 fn a_sysmon_qword_keeps_its_high_half() {
-    let event = |channel: &str| {
+    let event = |channel: &str, halves: &str| {
         json!({ "winlog": {
             "channel": channel, "event_id": "13", "computer_name": "host-1",
             "time_created": "2026-01-01T00:00:00.000Z",
             "event_data": {
                 "UtcTime": "2026-01-01 00:00:00.000", "EventType": "SetValue",
                 "TargetObject": r"HKLM\System\Setup\Size",
-                "Details": "QWORD (0x00000001-0x00000002)",
+                "Details": format!("QWORD ({halves})"),
             },
         } })
     };
-    let (path, value) = ("registry.data.strings", json!(["4294967298"]));
-    let linux = event("Linux-Sysmon/Operational");
+    let path = "registry.data.strings";
+    let cases = |channel: &str| {
+        vec![
+            (
+                "both halves",
+                event(channel, "0x00000001-0x00000002"),
+                path,
+                json!(["4294967298"]),
+            ),
+            (
+                "the largest",
+                event(channel, "0xFFFFFFFF-0xFFFFFFFF"),
+                path,
+                json!(["18446744073709551615"]),
+            ),
+        ]
+    };
     check(
         &sysmon_linux_log::default::Default,
-        vec![("linux", linux, path, value.clone())],
+        cases("Linux-Sysmon/Operational"),
     );
-    let windows = event("Microsoft-Windows-Sysmon/Operational");
     check(
         &filebeat::windows_sysmon_operational::default::Default,
-        vec![("windows", windows, path, value)],
+        cases("Microsoft-Windows-Sysmon/Operational"),
+    );
+}
+
+/// systemd escapes a `-` in a unit's file name as `\x2d`.
+#[test]
+fn a_linux_file_name_keeps_its_backslash() {
+    let event = |path: &str| {
+        json!({ "winlog": {
+            "channel": "Linux-Sysmon/Operational", "event_id": "11", "computer_name": "host-1",
+            "time_created": "2026-01-01T00:00:00.000Z",
+            "event_data": { "UtcTime": "2026-01-01 00:00:00.000", "TargetFilename": path },
+        } })
+    };
+    let unit = r"/run/systemd/by\x2dlabel.swap";
+    check(
+        &sysmon_linux_log::default::Default,
+        vec![
+            ("name", event(unit), "file.name", json!(r"by\x2dlabel.swap")),
+            (
+                "directory",
+                event(unit),
+                "file.directory",
+                json!("/run/systemd"),
+            ),
+            ("root", event("/initrd"), "file.directory", json!("/")),
+        ],
     );
 }
 
@@ -688,6 +804,24 @@ fn okta_lists_risky_behaviours_without_the_flattened_copy() {
 }
 
 #[test]
+fn an_okta_event_type_picks_its_categories_and_tags() {
+    let event = || line(json!({ "uuid": "1", "eventType": "zone.create" }));
+    check(
+        &okta::default::Default,
+        vec![
+            (
+                "the category",
+                event(),
+                "event.category",
+                json!(["configuration"]),
+            ),
+            ("the type", event(), "event.type", json!(["creation"])),
+            ("the tag", event(), "tags", json!(["network-zone"])),
+        ],
+    );
+}
+
+#[test]
 fn a_jamf_screen_sharing_session_ends_with_its_address_type() {
     let event = |code: Value| {
         line(
@@ -708,18 +842,28 @@ fn a_jamf_screen_sharing_session_ends_with_its_address_type() {
 
 #[test]
 fn vertexai_renames_the_keys_of_the_prompt_too() {
-    let event = json!({ "gcp": { "vertexai_logs": {
-        "full_request": { "generationConfig": { "maxOutputTokens": 256 } },
-        "full_response": { "modelVersion": "m" },
-    } } });
+    let event = || {
+        json!({ "gcp": { "vertexai_logs": {
+            "full_request": { "generationConfig": { "maxOutputTokens": 256 } },
+            "full_response": { "modelVersion": "m" },
+        } } })
+    };
     check(
         &filebeat::gcp_vertexai_prompt_response_logs::default::Default,
-        vec![(
-            "the token limit",
-            event,
-            "gcp.vertexai.prompt_response_logs.full_request.generation_config.max_output_tokens",
-            json!(256),
-        )],
+        vec![
+            (
+                "the token limit",
+                event(),
+                "gcp.vertexai.prompt_response_logs.full_request.generation_config.max_output_tokens",
+                json!(256),
+            ),
+            (
+                "the response",
+                event(),
+                "gcp.vertexai.prompt_response_logs.full_response.model_version",
+                json!("m"),
+            ),
+        ],
     );
 }
 
@@ -732,11 +876,15 @@ fn a_firewall_totals_one_direction_or_both() {
         json!({ "message": format!("<174>Jul  8 08:58:34 INFO  uvm[0]:  {record}") })
     };
     let total = "network.bytes";
+    let mut counted = event("s2pBytes", 5);
+    counted["source"] = json!({ "packets": 3 });
+    counted["destination"] = json!({ "packets": 4 });
     check(
         &filebeat::arista_ngfw_log::default::Default,
         vec![
             ("both", event("s2pBytes", 5), total, json!(100)),
             ("sent alone", event("c2pBytes", 95), total, json!(95)),
+            ("packets", counted, "network.packets", json!(7)),
         ],
     );
     let traffic = |counts: &str| {
@@ -769,9 +917,19 @@ fn a_tag_that_picks_cloud_metadata_goes_once_it_is_read() {
         &filebeat::qualys_vmdr_asset_host_detection::default::Default,
         vec![("vmdr", event(), "tags", kept())],
     );
+    let mut described = event();
+    described["cloud"] = json!({ "provider": "aws" });
     check(
         &filebeat::teleport_audit::default::Default,
-        vec![("teleport", event(), "tags", kept())],
+        vec![
+            ("teleport", event(), "tags", kept()),
+            (
+                "teleport, with the agent's own metadata",
+                described,
+                "tags",
+                json!(["forwarded", "elastic_cloud_data", "provider_cloud_data"]),
+            ),
+        ],
     );
 }
 
@@ -779,9 +937,18 @@ fn a_tag_that_picks_cloud_metadata_goes_once_it_is_read() {
 fn claude_code_keeps_the_event_as_it_arrived() {
     let raw = json!({ "attributes": { "elastic.preserve_original_event": "true" } });
     let (original, tags) = ("event.original", "tags");
+    let mut ours = raw.clone();
+    ours["_conf"] = json!({ "secret": "synthetic" });
+    ours["_ingest"] = json!({ "timestamp": "2026-06-01T00:00:00Z" });
     let cases = || {
         vec![
             ("marked", raw.clone(), original, json!(raw.to_string())),
+            (
+                "with fields no sender wrote",
+                ours.clone(),
+                original,
+                json!(raw.to_string()),
+            ),
             (
                 "the tag",
                 raw.clone(),
@@ -844,9 +1011,10 @@ fn an_okta_entity_keeps_the_event_as_it_arrived() {
     let mut wrong = Vec::new();
     for kind in ["user", "device"] {
         let mut event = Event::new(entity(kind));
-        filebeat::entityanalytics_okta_entity::default::Default
+        let outcome = filebeat::entityanalytics_okta_entity::default::Default
             .transform(&mut event)
             .expect("the transform handles its own failures");
+        assert_eq!(outcome, TransformResult::Continue, "{kind}");
         let original: Option<Value> = event
             .get_str("event.original")
             .and_then(|text| serde_json::from_str(text).ok());
@@ -939,9 +1107,89 @@ fn an_ingress_error_is_dated_from_its_line() {
                 path,
                 json!("2026-12-31T23:15:13.816+11:00"),
             ),
-            ("no zone", unzoned, path, Value::Null),
+            (
+                "this year's",
+                event("0601 10:00:00", json!("UTC"), "2027-06-01T10:00:05.000Z"),
+                path,
+                json!("2027-06-01T10:00:00.816Z"),
+            ),
+            ("no zone", unzoned.clone(), path, Value::Null),
+            (
+                "no zone, and why",
+                unzoned.clone(),
+                "error.message",
+                json!(["can't read the line's time in time zone []"]),
+            ),
+            (
+                "nothing left behind",
+                unzoned,
+                "timestamp_month",
+                Value::Null,
+            ),
             ("no such zone", unread, path, Value::Null),
         ],
+    );
+}
+
+#[test]
+fn a_kafka_metric_set_is_fingerprinted() {
+    let event = json!({ "kafka": { "topic": { "net": { "in": 1 }, "name": "t" } } });
+    let topic = &filebeat::kafka_topic::default::Default;
+    let expected = json!("SDr6dGpzV80I7P99pfUBxjoCdDk=");
+    let path = "kafka.topic.metric_fingerprint";
+    check(
+        topic,
+        vec![
+            ("the names", event.clone(), path, expected),
+            ("no error", event, "error", Value::Null),
+        ],
+    );
+}
+
+#[test]
+fn an_envoy_line_that_is_no_access_log_is_an_error() {
+    let event = || json!({ "message": "ACCESS nothing else" });
+    check(
+        &filebeat::envoyproxy_log::default::Default,
+        vec![
+            ("the kind", event(), "event.kind", json!("pipeline_error")),
+            ("nothing left behind", event(), "temp_message", Value::Null),
+        ],
+    );
+}
+
+#[test]
+fn a_fortinet_time_is_read_in_the_mapped_zone() {
+    let line = "<190>date=2026-01-01 time=10:00:00 devname=\"fw1\" type=\"traffic\" tz=\"AEST\"";
+    let rows = json!([{ "tz_match_value": "AEST", "tz_replace_value": "Australia/Brisbane" }]);
+    let event = || json!({ "message": line, "_conf": { "tz_map": rows } });
+    check(
+        &filebeat::fortinet::default::Default,
+        vec![
+            (
+                "the time",
+                event(),
+                "@timestamp",
+                json!("2026-01-01T10:00:00.000+10:00"),
+            ),
+            (
+                "the zone",
+                event(),
+                "event.timezone",
+                json!("Australia/Brisbane"),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn a_panw_url_log_reads_past_its_http_headers() {
+    let event =
+        json!({ "message": r#"a,b,Host:"x, y"; ,c"#, "panw": { "panos": { "sub_type": "url" } } });
+    let quoted = json!(r#"a,b,"Host:""x, y""; ",c"#);
+    check(
+        &filebeat::panw::threat::Threat,
+        vec![("one column", event, "message", quoted)],
     );
 }
 

@@ -682,10 +682,7 @@ impl Transform for Default {
                     if event.has_value("_tmp.raw_data") {
                         if let Some(kv_str) = event.get_string("_tmp.raw_data") {
                             let mut kv_gap = false;
-                            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=\")")
-                                .split(&kv_str)
-                                .into_iter()
-                            {
+                            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=\")").split(&kv_str)? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;
@@ -820,15 +817,15 @@ impl Transform for Default {
                         if let Ok(ua) = parse_user_agent(&ua_str) {
                             event.remove("user_agent");
                             event.set("user_agent.original", json!(ua_str))?;
-                            if let Some(name) = ua.name {
+                            if let Some(name) = &ua.name {
                                 event.set("user_agent.name", json!(name))?;
                             }
-                            if let Some(version) = ua.version {
+                            if let Some(version) = &ua.version {
                                 event.set("user_agent.version", json!(version))?;
                             }
-                            if let Some(os_name) = ua.os_name {
+                            if let Some(os_name) = &ua.os_name {
                                 event.set("user_agent.os.name", json!(os_name))?;
-                                if let Some(os_version) = ua.os_version {
+                                if let Some(os_version) = &ua.os_version {
                                     event.set("user_agent.os.version", json!(os_version))?;
                                     event.set(
                                         "user_agent.os.full",
@@ -836,7 +833,7 @@ impl Transform for Default {
                                     )?;
                                 }
                             }
-                            if let Some(device) = ua.device {
+                            if let Some(device) = &ua.device {
                                 event.set("user_agent.device.name", json!(device))?;
                             }
                         }
@@ -882,37 +879,31 @@ impl Transform for Default {
                     event.set("event.severity", json!(7))?;
                 }
                 if event.has_value("sophos.utm.category") {
-                    if let Some(s) = event.get_string("sophos.utm.category") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("sophos.utm.category", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "sophos.utm.category",
+                        "sophos.utm.category",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 if event.has_value("sophos.utm.categoryname") {
-                    if let Some(s) = event.get_string("sophos.utm.categoryname") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("sophos.utm.categoryname", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "sophos.utm.categoryname",
+                        "sophos.utm.categoryname",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 if event.has_value("sophos.utm.exceptions") {
-                    if let Some(s) = event.get_string("sophos.utm.exceptions") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("sophos.utm.exceptions", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "sophos.utm.exceptions",
+                        "sophos.utm.exceptions",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 foreach_array(event, "sophos.utm", |event| {
                     gsub_field(
@@ -1157,10 +1148,7 @@ impl Transform for Default {
                     if event.has_value("_tmp.raw_data") {
                         if let Some(kv_str) = event.get_string("_tmp.raw_data") {
                             let mut kv_gap = false;
-                            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=)")
-                                .split(&kv_str)
-                                .into_iter()
-                            {
+                            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=)").split(&kv_str)? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;
@@ -1288,19 +1276,13 @@ impl Transform for Default {
                     event.set("event.severity", json!(7))?;
                 }
                 if event.has_value("sophos.utm.tcpflags") {
-                    if let Some(s) = event.get_string("sophos.utm.tcpflags") {
-                        let mut parts: Vec<Value> = cached_regex!("\\s+")
-                            .split(&s)
-                            .into_iter()
-                            .map(|p| json!(p))
-                            .collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("sophos.utm.tcpflags", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "sophos.utm.tcpflags",
+                        "sophos.utm.tcpflags",
+                        false,
+                        |s| cached_regex!("\\s+").split(s),
+                    )?;
                 }
                 if event.has_value("sophos.utm.tcpflags") {
                     map_strings(

@@ -209,11 +209,7 @@ impl Transform for Default {
                         }
                     }
                 }
-                if event.remove("system.syslog.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "system.syslog.timestamp".into(),
-                    });
-                }
+                event.remove("system.syslog.timestamp");
                 event.set("ecs.version", json!("8.11.0"))?;
                 // End nested pipeline: "log"
             }

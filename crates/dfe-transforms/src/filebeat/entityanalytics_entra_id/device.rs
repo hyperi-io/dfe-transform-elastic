@@ -59,14 +59,7 @@ impl Transform for Device {
                     "_ingest.on_failure_processor_tag",
                     "convert_accountEnabled_to_boolean",
                 )?;
-                if event
-                    .remove("entityanalytics_entra_id.device.account_enabled")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "entityanalytics_entra_id.device.account_enabled".into(),
-                    });
-                }
+                event.remove("entityanalytics_entra_id.device.account_enabled");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -418,14 +411,7 @@ impl Transform for Device {
                     "_ingest.on_failure_processor_tag",
                     "convert_isCompliant_to_boolean",
                 )?;
-                if event
-                    .remove("entityanalytics_entra_id.device.is_compliant")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "entityanalytics_entra_id.device.is_compliant".into(),
-                    });
-                }
+                event.remove("entityanalytics_entra_id.device.is_compliant");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -473,14 +459,7 @@ impl Transform for Device {
                     "_ingest.on_failure_processor_tag",
                     "convert_isManaged_to_boolean",
                 )?;
-                if event
-                    .remove("entityanalytics_entra_id.device.is_managed")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "entityanalytics_entra_id.device.is_managed".into(),
-                    });
-                }
+                event.remove("entityanalytics_entra_id.device.is_managed");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -643,14 +622,7 @@ impl Transform for Device {
                     "_ingest.on_failure_processor_tag",
                     "convert_onPremisesSyncEnabled_to_boolean",
                 )?;
-                if event
-                    .remove("entityanalytics_entra_id.device.on_premises_sync_enabled")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "entityanalytics_entra_id.device.on_premises_sync_enabled".into(),
-                    });
-                }
+                event.remove("entityanalytics_entra_id.device.on_premises_sync_enabled");
                 event.append(
                     "error.message",
                     json!(format!(

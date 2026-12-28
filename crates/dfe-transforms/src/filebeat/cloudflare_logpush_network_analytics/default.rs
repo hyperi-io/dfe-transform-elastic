@@ -2248,19 +2248,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.get_str("json.IPv4Options") != Some("")
     };
     if _cond {
-        if let Some(s) = event.get_string("json.IPv4Options") {
-            let mut parts: Vec<Value> = cached_regex!(", *")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("json.IPv4Options", Value::Array(parts))?;
-        }
+        split_field(event, "json.IPv4Options", "json.IPv4Options", false, |s| {
+            cached_regex!(", *").split(s)
+        })?;
     }
 
     let _cond = { event.get_str("json.IPv4Options") != Some("") };
@@ -2511,19 +2501,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.get_str("json.IPv6ExtensionHeaders") != Some("")
     };
     if _cond {
-        if let Some(s) = event.get_string("json.IPv6ExtensionHeaders") {
-            let mut parts: Vec<Value> = cached_regex!(", *")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("json.IPv6ExtensionHeaders", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "json.IPv6ExtensionHeaders",
+            "json.IPv6ExtensionHeaders",
+            false,
+            |s| cached_regex!(", *").split(s),
+        )?;
     }
 
     let _cond = { event.get_str("json.IPv6ExtensionHeaders") != Some("") };
@@ -2742,11 +2726,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.SampleInterval") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2837,6 +2816,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("source.geo.country_iso_code", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("json.SourceGeoHash") {
         event.rename(
             "json.SourceGeoHash",
@@ -3170,19 +3154,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.get_str("json.TCPOptions") != Some("")
     };
     if _cond {
-        if let Some(s) = event.get_string("json.TCPOptions") {
-            let mut parts: Vec<Value> = cached_regex!(", *")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("json.TCPOptions", Value::Array(parts))?;
-        }
+        split_field(event, "json.TCPOptions", "json.TCPOptions", false, |s| {
+            cached_regex!(", *").split(s)
+        })?;
     }
 
     let _cond = { event.get_str("json.TCPOptions") != Some("") };
@@ -3245,19 +3219,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.get_str("json.TCPSACKBlocks") != Some("")
     };
     if _cond {
-        if let Some(s) = event.get_string("json.TCPSACKBlocks") {
-            let mut parts: Vec<Value> = cached_regex!(", *")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("json.TCPSACKBlocks", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "json.TCPSACKBlocks",
+            "json.TCPSACKBlocks",
+            false,
+            |s| cached_regex!(", *").split(s),
+        )?;
     }
 
     let _cond = {
@@ -3267,19 +3235,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.get_str("json.TCPSackBlocks") != Some("")
     };
     if _cond {
-        if let Some(s) = event.get_string("json.TCPSackBlocks") {
-            let mut parts: Vec<Value> = cached_regex!(", *")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("json.TCPSackBlocks", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "json.TCPSackBlocks",
+            "json.TCPSackBlocks",
+            false,
+            |s| cached_regex!(", *").split(s),
+        )?;
     }
 
     // on_failure: 1 handler(s)

@@ -443,7 +443,7 @@ impl Transform for Default {
                     if event.has_value("cyberarkpas.audit.ExtraDetails") {
                         if let Some(kv_str) = event.get_string("cyberarkpas.audit.ExtraDetails") {
                             let mut kv_gap = false;
-                            for pair in cached_regex!("(?<!\\\\);").split(&kv_str).into_iter() {
+                            for pair in cached_regex!("(?<!\\\\);").split(&kv_str)? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;

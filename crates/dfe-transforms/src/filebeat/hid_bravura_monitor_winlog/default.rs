@@ -46,7 +46,7 @@ impl Transform for Default {
 
             if let Some(kv_str) = event.get_string("kvpairs") {
                 let mut kv_gap = false;
-                for pair in cached_regex!("\\|").split(&kv_str).into_iter() {
+                for pair in cached_regex!("\\|").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -72,17 +72,23 @@ impl Transform for Default {
             })();
 
             if event.has_value("winlog.event_data.ClientIPs") {
-                if let Some(s) = event.get_string("winlog.event_data.ClientIPs") {
-                    let parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    event.set("winlog.event_data.ClientIPs", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.ClientIPs",
+                    "winlog.event_data.ClientIPs",
+                    true,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             if event.has_value("winlog.event_data.FailedTargets") {
-                if let Some(s) = event.get_string("winlog.event_data.FailedTargets") {
-                    let parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    event.set("winlog.event_data.FailedTargets", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.FailedTargets",
+                    "winlog.event_data.FailedTargets",
+                    true,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             // The pipeline's script, run by the runtime's equivalent

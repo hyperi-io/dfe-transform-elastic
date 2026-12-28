@@ -330,11 +330,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.dns.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.dns.ts".into(),
-                });
-            }
+            event.remove("zeek.dns.ts");
 
             if event.has_value("source.ip") {
                 if let Some(ip_str) = event.get_string("source.ip") {

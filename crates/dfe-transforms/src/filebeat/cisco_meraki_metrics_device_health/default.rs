@@ -44,11 +44,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("meraki.uplink.rsrp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "meraki.uplink.rsrp".into(),
-                        });
-                    }
+                    event.remove("meraki.uplink.rsrp");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -78,11 +74,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("meraki.uplink.rsrq").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "meraki.uplink.rsrq".into(),
-                        });
-                    }
+                    event.remove("meraki.uplink.rsrq");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");

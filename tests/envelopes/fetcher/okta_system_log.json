@@ -3,7 +3,7 @@
     "file": "dfe-fetcher src/pipeline/mod.rs",
     "line": "enrich_record, asserted in test_enrich_record and around test line 885 for the source name",
     "producer": "dfe-fetcher, okta.system_log source",
-    "note": "enrich_record appends the three keys textually before the payload's closing brace, so the provider's own JSON is untouched and sits at the TOP LEVEL -- not wrapped in message, which is where Beats puts the same payload. The timestamps are epoch MILLISECONDS as numbers. The Okta record below is the shape our okta transform already parses."
+    "note": "enrich_record appends its five keys textually before the payload's closing brace, so the provider's own JSON is untouched and sits at the TOP LEVEL -- not wrapped in message, which is where Beats puts the same payload. The timestamps are epoch MILLISECONDS as numbers. The Okta record below is the shape our okta transform already parses."
   },
   "shape": {
     "family": "fetcher",
@@ -34,6 +34,8 @@
     },
     "_timestamp_fetcher": 1771459200000,
     "_timestamp_received": 1771459200000,
-    "_source_fetcher": "okta.system_log"
+    "_source": "okta",
+    "_source_fetcher": "okta.system_log",
+    "_org_id": "default"
   }
 }

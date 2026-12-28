@@ -50,11 +50,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_parse_timestamp_6a33e08a",
                     )?;
-                    if event.remove("date").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "date".into(),
-                        });
-                    }
+                    event.remove("date");
                     event.append(
                         "error.message",
                         json!(format!(

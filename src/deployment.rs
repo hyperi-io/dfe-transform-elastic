@@ -181,9 +181,7 @@ fn shipped_config() -> Config {
             allow_insecure_transport: false,
             // `auto` reads the family off each event, which is what the code
             // defaults to. Naming one instead pins it: `receiver` reads
-            // dfe-receiver's output and `fetcher` dfe-fetcher's. Which a source
-            // accepts is in the capability catalogue, and a wrong one is
-            // refused at startup.
+            // dfe-receiver's output and `fetcher` dfe-fetcher's.
             envelope: crate::envelope::EnvelopeSetting::Auto,
             topics: vec!["raw_events".into()],
             // Batch-first default: amortises commit, allocation and SIMD setup.
@@ -209,7 +207,7 @@ fn shipped_config() -> Config {
             #[cfg(feature = "grpc")]
             endpoint_tls: None,
             brokers: Some(vec!["kafka:9092".into()]),
-            // The DFE record cap. An event over it is dropped and counted.
+            // The DFE record cap. An event over it is a dead letter.
             max_message_bytes: crate::config::default_max_message_bytes(),
         },
         // scalo provisions the MMDB databases, re-downloading a file older than
@@ -272,18 +270,15 @@ pub fn default_config_yaml() -> String {
 # default, reads it off each event, so a topic fed by two producers still
 # unwraps both. Naming one pins it: `beats`, `receiver` (also spelled `syslog`)
 # for dfe-receiver's output, or `fetcher` for dfe-fetcher's. The transform is
-# the same for all of them; only the unwrapping differs. Which envelopes a
-# source accepts is listed per source in the capability catalogue, and an
-# envelope it cannot arrive in is refused at startup rather than at the first
-# batch.
+# the same for all of them, and every source takes all three.
 #
 # `source.max_batch_bytes` caps one inbound fetch, the way
 # `sink.max_message_bytes` caps one outbound record. Raise the pod's memory
 # limit with it: the parsed documents are several times the raw bytes.
 #
 # `source.conf` sets the settings an integration's pipeline reads from `_conf`,
-# such as cisco_nexus's `tz_map`, which turns a zone abbreviation like `AEST`
-# into `Australia/Sydney`. It is left out of this file while it is empty.
+# such as cisco_nexus's `tz_map`, which turns a zone abbreviation like `IST`
+# into `Asia/Kolkata`. It is left out of this file while it is empty.
 #
 # `source.acknowledgements.enabled` holds the Kafka offset commit, or the answer
 # to a push, until every event built from a record is delivered. A sink outage
@@ -313,20 +308,8 @@ pub fn default_config_yaml() -> String {
 /// adds it here.
 fn capabilities() -> Vec<Capability> {
     let sources = crate::registry::sources().map(|name| {
-        // The intakes are the operator-facing fact: which transports can carry
-        // this source to us, not just the one Elastic ships.
-        let envelopes = crate::registry::intake(name).map_or_else(String::new, |intake| {
-            intake
-                .envelopes
-                .iter()
-                .map(|e| format!("{e:?}").to_lowercase())
-                .collect::<Vec<_>>()
-                .join(", ")
-        });
         Capability::service(name)
-            .description(format!(
-                "Compiled transform. Accepts the envelopes: {envelopes}."
-            ))
+            .description("Compiled transform.")
             .maturity("beta")
     });
 
@@ -337,11 +320,10 @@ fn capabilities() -> Vec<Capability> {
                  mutation and enrichment applied per event, selected by source name.",
             )
             .maturity("beta")
-            .field(
-                FieldSpec::string("source.name")
-                    .required()
-                    .description("Which compiled transform to apply, e.g. filebeat.okta.default."),
-            )
+            .field(FieldSpec::string("source.name").description(
+                "Which compiled transform to apply, e.g. filebeat.okta.default. Agent \
+                         mode needs one, and agentless mode takes none.",
+            ))
             .field(
                 // The schema lists no `syslog`: it parses as an alias of `receiver`.
                 FieldSpec::enumeration("source.envelope", ["auto", "beats", "receiver", "fetcher"])
@@ -350,9 +332,9 @@ fn capabilities() -> Vec<Capability> {
                     .description(
                         "How the payload is wrapped on the way in. `auto` reads it off each \
                      event; `receiver` (spelled `syslog` before it grew the other \
-                     transports) reads dfe-receiver's output and applies only to device \
-                     sources; `fetcher` reads dfe-fetcher's and applies only to sources \
-                     Elastic pulls from an API.",
+                     transports) reads dfe-receiver's output and `fetcher` reads \
+                     dfe-fetcher's. Every source takes all of them but the macOS ones, which read \
+                     edge-integration-macos and hyperi-agent records under `auto`.",
                     ),
             )
             .children(sources),
@@ -380,7 +362,7 @@ fn capabilities() -> Vec<Capability> {
             ),
         Capability::new("enrichment", "geoip")
             .description(
-                "City and ASN lookups for the geoip processors 14 of the source pipelines \
+                "City and ASN lookups for the geoip processors the source pipelines \
                  carry. scalo downloads and refreshes the MMDB files; the lookup runs \
                  in-process behind a bounded cache. A database that cannot be obtained \
                  leaves the geo fields empty and never stops the service.",
@@ -791,7 +773,7 @@ mod tests {
 
     /// The geoip downloader and the file DLQ write under a read-only root
     /// filesystem, so each directory needs an ungated writable path. Without
-    /// one, 14 of the source pipelines enrich to nothing, and the DLQ starts
+    /// one, an address is looked up in no database, and the DLQ starts
     /// with no backend and holds every block that has a dead letter.
     #[test]
     fn every_directory_the_config_writes_has_a_writable_path() {

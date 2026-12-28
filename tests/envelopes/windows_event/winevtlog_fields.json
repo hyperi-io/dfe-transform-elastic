@@ -1,0 +1,60 @@
+{
+  "provenance": {
+    "file": "Fluent Bit plugins/in_winevtlog/pack.c",
+    "line": "winevtlog_pack_event",
+    "producer": "Fluent Bit 5.1.5, winevtlog input at its defaults, over OTLP",
+    "note": "The record is written from the source, because the input runs on Windows alone. Fluent Bit and dfe-receiver carried it."
+  },
+  "shape": {
+    "family": "windows_event",
+    "variant": "winevtlog"
+  },
+  "detect": {
+    "family": "windows_event",
+    "variant": "winevtlog"
+  },
+  "event": {
+    "_signal": "log",
+    "_timestamp": "2026-01-02T03:04:06.000000000Z",
+    "_observed_timestamp": "",
+    "trace_id": "",
+    "span_id": "",
+    "severity_text": "",
+    "severity_number": 0,
+    "body": {
+      "hostname": "WS01",
+      "ProviderName": "Microsoft-Windows-Security-Auditing",
+      "ProviderGuid": "{54849625-5478-4994-A5BA-3E3B0328C30D}",
+      "Qualifiers": null,
+      "EventID": 4688,
+      "Version": 2,
+      "Level": 0,
+      "Task": 13312,
+      "Opcode": 0,
+      "Keywords": "0x8020000000000000",
+      "TimeCreated": "2026-01-02 14:04:05 +1100",
+      "EventRecordID": 5927,
+      "ActivityID": null,
+      "RelatedActivityID": null,
+      "ProcessID": 4,
+      "ThreadID": 420,
+      "Channel": "Security",
+      "Computer": "WS01",
+      "UserID": null,
+      "Message": "A new process has been created.\r\n",
+      "StringInserts": [
+        "S-1-5-18",
+        5996,
+        true,
+        "alice"
+      ]
+    },
+    "attributes": {},
+    "resource": {},
+    "scope_name": "",
+    "scope_version": "",
+    "_timestamp_received": 1767323046500,
+    "_source": "main",
+    "_org_id": "default"
+  }
+}

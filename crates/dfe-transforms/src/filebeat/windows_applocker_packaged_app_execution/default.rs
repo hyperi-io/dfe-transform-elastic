@@ -55,11 +55,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event.remove("winlog.time_created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.time_created".into(),
-                            });
-                        }
+                        event.remove("winlog.time_created");
                         Ok(())
                     })();
                     event.append(
@@ -138,19 +134,13 @@ impl Transform for Default {
 
             let _cond = { event.has_value("winlog.event_data.User") };
             if _cond {
-                if let Some(s) = event.get_string("winlog.event_data.User") {
-                    let mut parts: Vec<Value> = cached_regex!("\\\\")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_temp.user_parts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.User",
+                    "_temp.user_parts",
+                    false,
+                    |s| cached_regex!("\\\\").split(s),
+                )?;
             }
 
             let _cond = {
@@ -219,11 +209,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.user_data.FileHashLength").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.FileHashLength".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.FileHashLength");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -253,11 +239,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.user_data.FilePathLength").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.FilePathLength".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.FilePathLength");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -287,11 +269,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.user_data.FqbnLength").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.FqbnLength".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.FqbnLength");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -321,14 +299,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event
-                        .remove("winlog.user_data.FullFilePathLength")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.FullFilePathLength".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.FullFilePathLength");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -358,11 +329,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.user_data.PolicyNameLength").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.PolicyNameLength".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.PolicyNameLength");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -392,11 +359,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.user_data.RuleNameLength").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.RuleNameLength".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.RuleNameLength");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -426,11 +389,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.user_data.RuleSddlLength").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.RuleSddlLength".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.RuleSddlLength");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");
@@ -460,11 +419,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.user_data.TargetProcessId").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.user_data.TargetProcessId".into(),
-                        });
-                    }
+                    event.remove("winlog.user_data.TargetProcessId");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");

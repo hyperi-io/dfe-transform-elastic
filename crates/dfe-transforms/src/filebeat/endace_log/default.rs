@@ -450,11 +450,7 @@ impl Transform for Default {
                 // End nested pipeline: "endace-netflow"
             }
 
-            if event.remove("_conf").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_conf".into(),
-                });
-            }
+            event.remove("_conf");
 
             let _cond = { event.has_value("error.message") };
             if _cond {

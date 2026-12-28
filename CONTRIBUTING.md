@@ -31,7 +31,7 @@ another workload, and retries the pair on a failure, so the two together are
 roughly two hours per architecture and three with a retry.
 
 That cost falls on a release, never on a PR, because the build half runs
-behind the `Publish: true` trailer or a `hyperi-ci publish` dispatch.
+behind the `Release: true` trailer or a `hyperi-ci release` dispatch.
 
 Everything below runs locally. `hyperi-ci check` takes about an hour and runs
 the same gates CI does, and the rest answer in seconds:
@@ -185,10 +185,10 @@ The generated transforms reach the Painless matchers through `dfe-runtime`, whic
 | `config.rs` | The config fields: `source.*`, `sink.*` and `geoip`, read once at startup, and `work_state`, which decides whether an instance has work or idles. Also `Transport`, the `bus`/`direct` selector on each side |
 | `config/loader.rs` | The flat env spellings of every setting, applied by scalo's `load_typed`, which reads the cascade or an explicit `--config` file |
 | `config/validate.rs` | Rejecting a configuration that cannot work. The range checks run ahead of the idle gate, so an out-of-range value fails even on an instance with no work |
-| `registry.rs` | Source name to `Transform`, plus each source's `Intake` (the envelopes it accepts), `Framing` and dataset |
-| `envelope.rs` | Detects which of the three producer families wrapped an event and unwraps it into the bare event every transform expects |
+| `registry.rs` | Source name to `Transform`, plus each source's syslog `Framing` and dataset |
+| `envelope.rs` | Detects which of the four producer families wrapped an event and unwraps it into the bare event every transform expects |
 | `agentless.rs`, `detect/` | Agentless mode: names each event's source from the marker table, runs that source's transform and stamps `_source` |
-| `pipeline.rs` | Batch processing: NDJSON parse, envelope unwrap, transform, serialise, with per-batch outcome counts |
+| `pipeline.rs` | Record processing: JSON parse, envelope unwrap, transform, serialise, with per-batch outcome counts |
 | `service.rs` | Runs `pipeline.rs` on scalo's `BatchEngine` between the scalo consumer and producer, Kafka on the bus and a Push listener and gRPC client on direct, and maps what the sink answers onto the delivery rules below |
 | `deployment.rs` | The deployment contract the Dockerfile, chart, compose fragment and KEDA scaler come from. Its tests pin some of the generated artefacts, [Generated artefacts](#generated-artefacts) says which |
 | `metrics.rs` | Metric definitions registered with scalo's `MetricsManager` |
@@ -199,11 +199,20 @@ Nothing is hot-reloaded, `--config` and the scalo cascade are not equivalent, an
 ## Working in this repo
 
 ```bash
-cargo test --workspace --all-features
+cargo nextest run --workspace --all-features
 hyperi-ci check
 ```
 
 `librdkafka` 2.12.1 or later is needed for the `kafka` feature, which is on by default. `cargo build --no-default-features` builds without it.
+
+The fuzz targets are `record`, `grok_dissect`, `csv` and `date`. They need nightly and [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz), and `record` needs its feature:
+
+```bash
+cargo +nightly fuzz run --features record record
+cargo +nightly fuzz run grok_dissect
+```
+
+Copy an input that fails to `fuzz/corpus/<target>/` with the name libFuzzer gave it (`crash-...`). `tests/fuzz_seeds.rs` replays those and the `seed-` files on stable, and skips any other name.
 
 Non-English text is a tested case, not an edge case. `tests/unicode.rs` runs every registered transform against seventeen samples of scripts, combining marks, emoji and degenerate inputs.
 
@@ -244,12 +253,12 @@ docker build -t dfe-transform-elastic .
 | `pipelines` | Where the source's pipelines sit in the pipeline tree |
 | `fixtures` | The source's fixture directory |
 | `beats` | The Beats module and fileset for the same source, if any |
-| `intakes` | Every way the payload can arrive: `beats` always, `receiver` when a device pushes it, `fetcher` when Elastic's agent input is a pure transport such as `httpjson`, `cel` or `aws-s3` |
-| `framing` | Receiver intakes only. `line` if the pipeline groks an RFC 3164 header out of `message`, `rfc5424` if it reads no RFC 3164 header after a `<PRI>`, `mixed` if it reads both, `bsd5424` if it reads both but its RFC 3164 header takes only a `Mmm dd` stamp, `body` if a header would corrupt its first field, `priority` if so but it reads a `<PRI>` ahead of the body |
+| `intakes` | How the payload arrives: `beats` always, `receiver` when a device pushes it, `fetcher` when the agent input is a pure transport such as `httpjson`, `cel` or `aws-s3`, `hyperi_agent` when hyperi-agent reads the same log off the host, `windows_event` when Fluent Bit or OpenTelemetry does. The service takes the first three whatever is listed. A source whose pipeline reads its record anywhere but `message` needs its place in `src/envelope/fetcher.rs`, checked by `tests/any_shipper.rs` |
+| `framing` | `line`, `rfc5424`, `mixed`, `bsd5424`, `body` or `priority`, and `body` where absent ([what each leaves in `message`](docs/envelopes.md#syslog-framing)) |
 | `transforms` | The generated transforms wired into the registry, as `filebeat.<source>.<transform>` |
 
-None of it is derivable from the name: fortinet's package is `fortinet_fortigate`, and one azure package is four of our modules.
+None of it is derivable from the name: fortinet's package is `fortinet_fortigate`, and one azure package is four of our modules. `laid_out` holds the sources with no Elastic integration.
 
-`scripts/emit_variants.py` prints every registered variant with the intakes it accepts. On a push to `main` that changes it, `.github/workflows/sync-elastic-variants.yml` opens or updates a `chore(elastic-variants)` PR on dfe-schemas, and its catalogue test checks every elastic entry against that file.
+`scripts/emit_variants.py` prints every registered variant with the intakes it accepts, which is all of them. On a push to `main` that changes it, `.github/workflows/sync-elastic-variants.yml` opens or updates a `chore(elastic-variants)` PR on dfe-schemas, and its catalogue test checks every elastic entry against that file.
 
 The other direction is generated code. `src/detect/labels.rs` (each variant's `_source` label) and `src/detect/markers.rs` (the agentless marker table) come from the dfe-schemas wheel `scripts/dfe-schemas.toml` pins by version and sha256. To move the pin, set both values from `https://pypi.org/pypi/dfe-schemas/<version>/json` and run `scripts/gen_detect_tables.py`. `tests/scripts_suite.rs` runs it with `--check`, so a stale file fails the test job.

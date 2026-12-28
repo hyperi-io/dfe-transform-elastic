@@ -155,12 +155,7 @@ impl Transform for Default {
 
             event.set("network.protocol", json!("dns"))?;
 
-            let _cond = {
-                event.has_value("dns.response_code")
-                    && event
-                        .get("dns.response_code")
-                        .is_some_and(|v| v.is_number())
-            };
+            let _cond = { event.has_value("dns.response_code") };
             if _cond {
                 // The pipeline's script, run by the runtime's equivalent
                 painless_exec_plan_params(
@@ -170,7 +165,7 @@ impl Transform for Default {
                         r#"{"params":null,"known":[]}"#
                     ),
                     cached_params!(
-                        "{\"codes\":[\"NOERROR\",\"FORMERR\",\"SERVFAIL\",\"NXDOMAIN\",\"NOTIMP\",\"REFUSED\",\"YXDOMAIN\",\"XRRSET\",\"NOTAUTH\",\"NOTZONE\"]}"
+                        "{\"codes\":[\"NOERROR\",\"FORMERR\",\"SERVFAIL\",\"NXDOMAIN\",\"NOTIMP\",\"REFUSED\",\"YXDOMAIN\",\"YXRRSET\",\"NXRRSET\",\"NOTAUTH\",\"NOTZONE\"]}"
                     ),
                 )?;
             }
@@ -205,15 +200,9 @@ impl Transform for Default {
             }
 
             if event.has_value("dns.header_flags") {
-                if let Some(s) = event.get_string("dns.header_flags") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("dns.header_flags", Value::Array(parts))?;
-                }
+                split_field(event, "dns.header_flags", "dns.header_flags", false, |s| {
+                    bounded_list(s.split(",").map(String::from))
+                })?;
             }
 
             let _cond = {
@@ -248,11 +237,7 @@ impl Transform for Default {
                     && event.get_bool("coredns.log.dnssec_ok") == Some(true)
             };
             if _cond {
-                if event.remove("dns.header_flags").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "dns.header_flags".into(),
-                    });
-                }
+                event.remove("dns.header_flags");
             }
 
             let _cond = {
@@ -278,7 +263,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "67d5ce49242914c38b07a79e3649d975de88d98be24d2f1c1d2f9c071678a40d",
-                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"S_TO_NS","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"S_TO_NS\":1000000000}"),
                 )?;

@@ -328,15 +328,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _cond = { !event.has_value("host.mac") };
         if _cond {
             if event.has_value("panw_cortex.xdr.mac") {
-                if let Some(s) = event.get_string("panw_cortex.xdr.mac") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("host.mac", Value::Array(parts))?;
-                }
+                split_field(event, "panw_cortex.xdr.mac", "host.mac", false, |s| {
+                    bounded_list(s.split(",").map(String::from))
+                })?;
             }
         }
         let _cond = { event.has_value("host.mac") };

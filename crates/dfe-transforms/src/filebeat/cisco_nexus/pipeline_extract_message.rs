@@ -333,7 +333,7 @@ impl Transform for PipelineExtractMessage {
                 if event.has_value("temp.message") {
                     if let Some(kv_str) = event.get_string("temp.message") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\s+").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\s+").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -361,7 +361,7 @@ impl Transform for PipelineExtractMessage {
                 if event.has_value("temp.message2") {
                     if let Some(kv_str) = event.get_string("temp.message2") {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(" ; ") {
+                        for pair in bounded_list(kv_str.split(" ; "))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;

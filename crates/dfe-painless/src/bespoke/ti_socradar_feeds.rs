@@ -9,7 +9,7 @@
 //! rest is the confidence the vendor score maps to, and the expiry the
 //! integration's own configuration sets.
 
-use chrono::{DateTime, Days, FixedOffset, SecondsFormat, TimeDelta};
+use chrono::{DateTime, SecondsFormat, TimeDelta};
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
@@ -158,19 +158,14 @@ fn ioc_expiration(event: &mut Event, _params: &Value) {
         return;
     };
 
-    let expiry: Option<DateTime<FixedOffset>> = match unit {
-        'h' => now.checked_add_signed(TimeDelta::hours(amount)),
-        'm' => now.checked_add_signed(TimeDelta::minutes(amount)),
-        // 'd', and every unit the script does not name, which it defaults to
-        // ninety days rather than rejecting.
-        _ => {
-            let days = if unit == 'd' { amount } else { 90 };
-            u64::try_from(days)
-                .ok()
-                .and_then(|days| now.checked_add_days(Days::new(days)))
-        }
+    let span = match unit {
+        'h' => TimeDelta::try_hours(amount),
+        'm' => TimeDelta::try_minutes(amount),
+        'd' => TimeDelta::try_days(amount),
+        // The script reads a unit it does not name as ninety days.
+        _ => TimeDelta::try_days(90),
     };
-    let Some(expiry) = expiry else {
+    let Some(expiry) = span.and_then(|span| now.checked_add_signed(span)) else {
         return;
     };
 

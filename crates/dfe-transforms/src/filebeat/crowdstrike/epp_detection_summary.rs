@@ -99,11 +99,7 @@ impl Transform for EppDetectionSummary {
                     )?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event.remove("crowdstrike.event.LocalIPv6").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "crowdstrike.event.LocalIPv6".into(),
-                            });
-                        }
+                        event.remove("crowdstrike.event.LocalIPv6");
                         Ok(())
                     })();
                     event.append(
@@ -197,11 +193,7 @@ impl Transform for EppDetectionSummary {
                                     )?;
                                     // ignore_failure: true
                                     let _ = (|| -> Result<()> {
-                                        if event.remove("_ingest._value.Timestamp").is_none() {
-                                            return Err(TransformError::FieldNotFound {
-                                                path: "_ingest._value.Timestamp".into(),
-                                            });
-                                        }
+                                        event.remove("_ingest._value.Timestamp");
                                         Ok(())
                                     })();
                                     event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
@@ -313,11 +305,7 @@ impl Transform for EppDetectionSummary {
                                     )?;
                                     // ignore_failure: true
                                     let _ = (|| -> Result<()> {
-                                        if event.remove("_ingest._value.Timestamp").is_none() {
-                                            return Err(TransformError::FieldNotFound {
-                                                path: "_ingest._value.Timestamp".into(),
-                                            });
-                                        }
+                                        event.remove("_ingest._value.Timestamp");
                                         Ok(())
                                     })();
                                     event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
@@ -461,15 +449,13 @@ impl Transform for EppDetectionSummary {
                 event.rename("crowdstrike.event.ProcessId", "process.pid")?;
             }
             if event.has_value("crowdstrike.event.HostGroups") {
-                if let Some(s) = event.get_string("crowdstrike.event.HostGroups") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("crowdstrike.event.HostGroups", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.HostGroups",
+                    "crowdstrike.event.HostGroups",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
             if event.has_value("crowdstrike.event.ParentProcessId") {
                 event.rename("crowdstrike.event.ParentProcessId", "process.parent.pid")?;

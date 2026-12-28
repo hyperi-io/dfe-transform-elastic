@@ -1,0 +1,66 @@
+{
+  "provenance": {
+    "file": "opentelemetry-collector-contrib pkg/stanza/operator/input/windows/xml.go",
+    "line": "formattedBody",
+    "producer": "OpenTelemetry collector 0.164.0, windows_event_log receiver at its defaults, over OTLP",
+    "note": "The record is written from the source, because the receiver runs on Windows alone. A real collector and dfe-receiver carried it."
+  },
+  "shape": {
+    "family": "windows_event",
+    "variant": "windows_event_log"
+  },
+  "detect": {
+    "family": "windows_event",
+    "variant": "windows_event_log"
+  },
+  "event": {
+    "_signal": "log",
+    "_timestamp": "2026-01-02T03:04:05.499152900Z",
+    "_observed_timestamp": "2026-01-02T03:04:06.000000000Z",
+    "trace_id": "",
+    "span_id": "",
+    "severity_text": "Information",
+    "severity_number": 9,
+    "body": {
+      "message": "A new process has been created.",
+      "provider": {
+        "event_source": "",
+        "guid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "name": "Microsoft-Windows-Security-Auditing"
+      },
+      "system_time": "2026-01-02T03:04:05.4991529Z",
+      "task": "Process Creation",
+      "version": 2,
+      "execution": {
+        "process_id": 4,
+        "thread_id": 420
+      },
+      "computer": "WS01",
+      "event_id": {
+        "id": 4688,
+        "qualifiers": 0
+      },
+      "opcode": "Info",
+      "channel": "Security",
+      "event_data": {
+        "SubjectUserName": "alice"
+      },
+      "keywords": [
+        "Audit Success"
+      ],
+      "record_id": 5927,
+      "level": "Information"
+    },
+    "attributes": {
+      "log.file.name": "parsed.log"
+    },
+    "resource": {
+      "host.name": "WS01"
+    },
+    "scope_name": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+    "scope_version": "0.164.0",
+    "_timestamp_received": 1767323046500,
+    "_source": "main",
+    "_org_id": "default"
+  }
+}

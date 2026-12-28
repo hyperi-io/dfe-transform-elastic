@@ -149,11 +149,7 @@ impl Transform for Default {
                         }
                     }
                 }
-                if event.remove("logstash.log.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "logstash.log.timestamp".into(),
-                    });
-                }
+                event.remove("logstash.log.timestamp");
                 event.set("event.kind", json!("event"))?;
                 // The pipeline's script, run by the runtime's equivalent
                 painless_exec_plan(
@@ -191,16 +187,8 @@ impl Transform for Default {
                     }
                 }
                 event.rename("logstash.log.loggerName", "logstash.log.module")?;
-                if event.remove("message").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "message".into(),
-                    });
-                }
-                if event.remove("logstash.log.timeMillis").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "logstash.log.timeMillis".into(),
-                    });
-                }
+                event.remove("message");
+                event.remove("logstash.log.timeMillis");
                 event.rename("logstash.log.logEvent.message", "message")?;
                 event.rename("logstash.log.logEvent", "logstash.log.log_event")?;
                 event.rename("logstash.log.level", "log.level")?;
@@ -235,11 +223,7 @@ impl Transform for Default {
                 event.set("event.created", v)?;
             }
 
-            if event.remove("first_char").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "first_char".into(),
-                });
-            }
+            event.remove("first_char");
 
             Ok(TransformResult::Continue)
         })(event);

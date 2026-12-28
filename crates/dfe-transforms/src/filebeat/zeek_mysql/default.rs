@@ -146,11 +146,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.mysql.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.mysql.ts".into(),
-                });
-            }
+            event.remove("zeek.mysql.ts");
 
             let _cond = { event.has_value("source.ip") };
             if _cond {

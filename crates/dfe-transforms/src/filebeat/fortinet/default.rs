@@ -89,11 +89,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("event.original", v)?;
     }
 
-    if event.remove("message").is_none() {
-        return Err(TransformError::FieldNotFound {
-            path: "message".into(),
-        });
-    }
+    event.remove("message");
 
     if let Some(input) = event.get_string("event.original") {
         // Grok pattern: ^(?:%{SYSLOG5424PRI}%{NONNEGINT} )+(?:%{TIMESTAMP_ISO8601}|-) +(?:%{HOSTNAME:syslog5424_host}|-) +(-|%{SYSLOG5424PRINTASCII}) +(-|%{SYSLOG5424PRINTASCII}) +(-|%{SYSLOG5424PRINTASCII}) +(-|%{SYSLOG5424PRINTASCII}) +(?:%{GREEDYDATA:syslog5424_msg}|-|)
@@ -505,7 +501,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.rename("fortinet.firewall.level", "log.level")?;
     }
 
-    let _cond = { event.has_value("fortinet.cc.address") };
+    let _cond = { event.has_value("fortinet.firewall.cc") };
     if _cond {
         event.append(
             "email.cc.address",
@@ -1517,11 +1513,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_fortinet_firewall_tranip_to_destination_nat_ip_7b6fb54b",
             )?;
-            if event.remove("fortinet.firewall.tranip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "fortinet.firewall.tranip".into(),
-                });
-            }
+            event.remove("fortinet.firewall.tranip");
             event.append(
                 "error.message",
                 json!(
@@ -1741,11 +1733,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_fortinet_firewall_transip_to_source_nat_ip_c36fcafa",
             )?;
-            if event.remove("fortinet.firewall.transip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "fortinet.firewall.transip".into(),
-                });
-            }
+            event.remove("fortinet.firewall.transip");
             event.append(
                 "error.message",
                 json!(
@@ -2241,15 +2229,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.rename("fortinet.firewall.ipaddr", "dns.resolved_ip")?;
         }
         if event.has_value("dns.resolved_ip") {
-            if let Some(s) = event.get_string("dns.resolved_ip") {
-                let mut parts: Vec<Value> = s.split(", ").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("dns.resolved_ip", Value::Array(parts))?;
-            }
+            split_field(event, "dns.resolved_ip", "dns.resolved_ip", false, |s| {
+                bounded_list(s.split(", ").map(String::from))
+            })?;
         }
         if event.has_value("fortinet.firewall.level") {
             event.rename("fortinet.firewall.level", "log.level")?;
@@ -2470,9 +2452,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ),
             )?;
         }
-        if event.has_value("fortinet.firewall.sender") {
-            event.rename("fortinet.firewall.sender", "tls.server.issuer")?;
-        }
+        event.remove("fortinet.firewall.sender");
         let _cond = { !event.has_value("tls.server.issuer") };
         if _cond {
             if event.has_value("fortinet.firewall.issuer") {
@@ -2563,15 +2543,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("tls.server.x509.not_before", v)?;
         }
         if event.has_value("fortinet.firewall.san") {
-            if let Some(s) = event.get_string("fortinet.firewall.san") {
-                let mut parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("tls.server.x509.alternative_names", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "fortinet.firewall.san",
+                "tls.server.x509.alternative_names",
+                false,
+                |s| bounded_list(s.split(";").map(String::from)),
+            )?;
         }
         let _cond = { event.has_value("fortinet.firewall.cn") };
         if _cond {

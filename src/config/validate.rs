@@ -17,6 +17,10 @@ const MIN_BATCH_BYTES: usize = 4 * 1024 * 1024;
 /// librdkafka.
 const MAX_BATCH_BYTES: usize = 256 * 1024 * 1024;
 
+/// The smallest per-record budget. Under it an ordinary event is oversize, so
+/// every one would be dead-lettered.
+const MIN_MESSAGE_BYTES: usize = 4096;
+
 impl Config {
     /// Reject a configuration that is structurally wrong.
     ///
@@ -42,14 +46,13 @@ impl Config {
                 self.source.max_batch_bytes
             )));
         }
-        // A budget under one event's worth drops every event as oversize, and
-        // one over the stack's record ceiling admits records no layer carries.
-        if self.sink.max_message_bytes < 4096
+        // Over the stack's record ceiling, a budget admits records no layer carries.
+        if self.sink.max_message_bytes < MIN_MESSAGE_BYTES
             || self.sink.max_message_bytes > PIPELINE_MESSAGE_MAX_BYTES
         {
             return Err(crate::Error::Config(format!(
-                "sink.max_message_bytes must be between 4096 and {PIPELINE_MESSAGE_MAX_BYTES}, \
-                 got {}",
+                "sink.max_message_bytes must be between {MIN_MESSAGE_BYTES} and \
+                 {PIPELINE_MESSAGE_MAX_BYTES}, got {}",
                 self.sink.max_message_bytes
             )));
         }
@@ -92,34 +95,23 @@ impl Config {
             ));
         }
 
+        if self.dlq.enabled
+            && self.dlq.mode == scalo::dlq::DlqMode::KafkaOnly
+            && self.source.transport.is_direct()
+            && self.sink.transport.is_direct()
+        {
+            return Err(crate::Error::Config(
+                "dlq.mode is kafka_only, but both transports are direct, so there is no broker"
+                    .into(),
+            ));
+        }
+
         if self.source.mode == super::Mode::Agentless {
             return self.validate_agentless();
         }
 
-        let intake = crate::registry::intake(&self.source.name)
-            .ok_or_else(|| crate::Error::UnknownSource(self.source.name.clone()))?;
-
-        // An envelope this source never arrives in would unwrap a shape that
-        // is not there and quietly emit nothing useful. Refuse it at startup
-        // rather than at the first batch. Only a PINNED envelope can be checked
-        // here: under `auto` there is no event yet to detect from, so the same
-        // mismatch is counted per batch instead.
-        if let Some(pinned) = self.source.envelope.pinned()
-            && !intake.accepts(pinned)
-        {
-            let name = |e: &crate::envelope::Envelope| format!("{e:?}").to_lowercase();
-            let accepts: Vec<String> = intake.envelopes.iter().map(name).collect();
-            return Err(crate::Error::Config(format!(
-                "source '{}' cannot arrive over {}; it accepts {}, and the {} \
-                 envelope applies to: {}",
-                self.source.name,
-                name(&pinned),
-                accepts.join(" and "),
-                name(&pinned),
-                crate::registry::sources_accepting(pinned)
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )));
+        if crate::registry::lookup(&self.source.name).is_none() {
+            return Err(crate::Error::UnknownSource(self.source.name.clone()));
         }
 
         crate::conf::check_readers(&self.source.conf, &[&self.source.name], &self.source.name)
@@ -285,6 +277,30 @@ mod tests {
         assert!(c.validate().is_err());
     }
 
+    #[test]
+    fn a_kafka_only_dlq_needs_a_broker_on_one_side() {
+        use crate::config::Transport::{Bus, Direct};
+        for (source, sink, enabled, refused) in [
+            (Direct, Direct, true, true),
+            (Direct, Direct, false, false),
+            (Direct, Bus, true, false),
+            (Bus, Direct, true, false),
+        ] {
+            let mut c = valid();
+            c.dlq.mode = scalo::dlq::DlqMode::KafkaOnly;
+            c.dlq.enabled = enabled;
+            c.source.transport = source;
+            c.sink.transport = sink;
+            c.sink.endpoint = "http://loader:50051".into();
+            let answer = c.validate();
+            assert_eq!(
+                answer.is_err(),
+                refused,
+                "{source:?} to {sink:?}: {answer:?}"
+            );
+        }
+    }
+
     /// The bus still needs its own fields, so the split must not relax them.
     #[test]
     fn the_bus_still_refuses_missing_brokers() {
@@ -330,65 +346,23 @@ mod tests {
         assert!(c.validate().is_err());
     }
 
-    /// `auto` cannot be checked against the intake at startup, so a source that
-    /// refuses a pinned envelope must still validate when nothing is pinned.
+    /// No wrapper is closed to a source, so any pinned envelope passes.
     #[test]
-    fn auto_validates_on_a_source_that_refuses_a_pinned_envelope() {
-        let mut c = valid();
-        c.source.envelope = crate::envelope::EnvelopeSetting::Receiver;
-        assert!(c.validate().is_err(), "okta pinned to receiver is refused");
-
-        c.source.envelope = crate::envelope::EnvelopeSetting::Auto;
-        assert!(c.validate().is_ok());
-    }
-
-    #[test]
-    fn accepts_the_receiver_envelope_on_a_pushed_source() {
-        let mut c = valid();
-        c.source.name = "filebeat.cisco_ios.default".into();
-        c.source.envelope = crate::envelope::EnvelopeSetting::Receiver;
-        assert!(c.validate().is_ok());
-    }
-
-    /// okta is pulled from an API. Asking for it over syslog is a config
-    /// error, not a silent no-op at the first batch.
-    #[test]
-    fn rejects_the_receiver_envelope_on_a_fetched_source() {
-        let mut c = valid();
-        c.source.envelope = crate::envelope::EnvelopeSetting::Receiver;
-
-        let err = c.validate().expect_err("okta over syslog must be rejected");
-        let message = err.to_string();
-        assert!(message.contains("cannot arrive over receiver"), "{message}");
-        // The error must name both what this source DOES take and what would.
-        assert!(message.contains("beats and fetcher"), "{message}");
-        assert!(message.contains("filebeat.cisco_ios.default"), "{message}");
-    }
-
-    /// The other direction: a device pushes `cisco_ios`, so there is nothing for
-    /// dfe-fetcher to pull and the fetcher envelope is refused.
-    #[test]
-    fn rejects_the_fetcher_envelope_on_a_pushed_source() {
-        let mut c = valid();
-        c.source.name = "filebeat.cisco_ios.default".into();
-        c.source.envelope = crate::envelope::EnvelopeSetting::Fetcher;
-
-        let message = c
-            .validate()
-            .expect_err("cisco_ios over fetcher must be rejected")
-            .to_string();
-        assert!(message.contains("cannot arrive over fetcher"), "{message}");
-        assert!(message.contains("beats and receiver"), "{message}");
-        assert!(message.contains("filebeat.okta.default"), "{message}");
-    }
-
-    /// dfe-fetcher can obtain what Elastic's `httpjson` input obtains, so okta
-    /// accepts it and the config is valid.
-    #[test]
-    fn accepts_the_fetcher_envelope_on_a_pulled_source() {
-        let mut c = valid();
-        c.source.envelope = crate::envelope::EnvelopeSetting::Fetcher;
-        assert!(c.validate().is_ok());
+    fn every_pinned_envelope_validates_on_any_source() {
+        use crate::envelope::EnvelopeSetting;
+        for source in ["filebeat.okta.default", "filebeat.cisco_ios.default"] {
+            for envelope in [
+                EnvelopeSetting::Auto,
+                EnvelopeSetting::Beats,
+                EnvelopeSetting::Receiver,
+                EnvelopeSetting::Fetcher,
+            ] {
+                let mut c = valid();
+                c.source.name = source.into();
+                c.source.envelope = envelope;
+                assert!(c.validate().is_ok(), "{source} {envelope:?}");
+            }
+        }
     }
 
     /// Each row edits an agentless config and names the text its refusal must

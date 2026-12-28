@@ -61,13 +61,17 @@ sequenceDiagram
 
 The loop is scalo's `BatchEngine` (`service.rs::run_loop`). It holds each block's source acknowledgement, the Kafka offset commit on the bus or the answer to a push on direct, until the sink has taken every event built from it. `source.acknowledgements.enabled: false` releases it at receipt, and a crash then loses what was in flight.
 
-JSON is the one payload format. A MessagePack record, which DFE/XDR 2.0 and 2.1 accepted, is a dead letter like any other binary.
+One record is one event ([envelopes.md](envelopes.md#interfaces)), and JSON is the one payload format. A record whose event would take more than 24 MiB of memory is a dead letter. A MessagePack record, which DFE/XDR 2.0 and 2.1 accepted, is a dead letter like any other binary. Bytes that aren't valid UTF-8 are replaced with U+FFFD and counted on `lossy_payloads_total`, as Beats replaces them before it sends to Elasticsearch, whose own parser rejects the document.
 
-An event that fails to unwrap or transform is counted on `events_errored_total` and left out of the output, and the batch continues. A transform that returns `Continue` has its `event.original` settled as [parity.md](parity.md) describes.
+A block is transformed one record at a time and sent a piece at a time, each piece at most one `sink.max_message_bytes` of output. The source is released after the last piece. A retry starts at the piece that failed.
+
+An event goes out with the `_org_id`, `_source` and receive time it arrived with. In agentless mode `_source` is the detected source's label.
+
+An event that fails to unwrap or transform is counted on `events_errored_total`, its record goes to the DLQ, and the batch continues. A transform that returns `Continue` has its `event.original` settled as [parity.md](parity.md) describes.
 
 ## Interfaces
 
-Each event goes out as a separate record. `pipeline.rs::serialise_events_with_oversize` gives each one a payload, and `service.rs::send_blocks` sends them in blocks through `TransportSender::send_batch`, because dfe-loader parses one JSON document per message ([#67](https://github.com/hyperi-io/dfe-transform-elastic/issues/67)). `sink.max_message_bytes`, 8,000,000 bytes by default, bounds each payload under the 16 MiB producer ceiling and each block under gRPC's 16 MiB. An event over the budget goes to the DLQ, with its size and the budget as the reason, and is counted on `events_oversize_total`. No broker would take it, and retrying would block the partition.
+Each event goes out as a separate record. `pipeline.rs::serialise_event` gives each one a payload, and `service.rs::send_each` sends them in blocks through `TransportSender::send_batch`, because dfe-loader parses one JSON document per message ([#67](https://github.com/hyperi-io/dfe-transform-elastic/issues/67)). `sink.max_message_bytes`, 8,000,000 bytes by default, bounds each payload under the 16 MiB producer ceiling and each block under gRPC's 16 MiB. An event over the budget sends its record to the DLQ, with its size and the budget as the reason, and is counted on `events_oversize_total`. No broker would take it, and retrying would block the partition.
 
 The sink's `SendResult` decides what happens to the block:
 
@@ -83,18 +87,18 @@ When the sink answers `Backpressured`, the block is held and retried until the s
 
 A push is held at most the hold of this stage's rung on scalo's hold ladder (`push_max_hold`), inside the deadline the stage in front waits, and the bytes held are leased on the memory guard. Every send a held block waits on gives up at that rung's next-hop deadline (`next_hop_send_timeout_ms`): a direct sink's gRPC deadline, and on the bus the producer's `message.timeout.ms` when a direct source holds its pushes. A send that outlasted the hold would land after the push was answered `unavailable`, and its retry would be a duplicate.
 
-Duplicates are the accepted cost: a retried block re-sends the records that landed, so every consumer downstream must be idempotent.
+Duplicates are the accepted cost: a retried piece re-sends the records that landed, so every consumer downstream must be idempotent.
 
-A record the sink transport would reject, over its `message.max.bytes`, is screened out before the send. Input that is not JSON is a dead letter with the reason `payload is not JSON`: the whole record when no line parses, else the bad line. Both go to the DLQ `dlq` configures, the `dfe_transform_dlq` topic with a transport on the bus and files otherwise ([configuration.md](configuration.md#a-record-that-will-not-parse-goes-to-the-dlq-one-that-will-not-transform-is-counted)). The block is released once the DLQ holds them. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total{reason}` and `dlq_dropped_total`.
+A record the sink transport would reject, over its `message.max.bytes`, is screened out before the send. Input that is not JSON is a dead letter with the reason `payload is not JSON`. All of them go to the DLQ `dlq` configures, the `dfe_transform_dlq` topic with a transport on the bus and files otherwise ([configuration.md](configuration.md#a-record-that-fails-goes-to-the-dlq-as-it-came)). The block is released once the DLQ holds them. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total{reason}` and `dlq_dropped_total`.
 
 ## Key metrics
 
-Each metric, and what a healthy value looks like.
+All are counters from the pod's start.
 
 | Metric | Healthy when |
 |---|---|
 | `events_transformed_total` | Tracks the events in |
-| `events_errored_total` | Flat. A rise is events no handler kept |
+| `events_errored_total` | Flat. Each is an event that failed, sent to the DLQ |
 | `events_oversize_total` | Flat. Each is an event too big for one record |
 | `pipeline_dead_letters_dropped_total{reason}` | Zero while a DLQ is on |
 

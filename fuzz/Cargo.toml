@@ -21,9 +21,10 @@ record = ["dep:dfe-transform-elastic"]
 
 [dependencies]
 dfe-runtime = { path = "../crates/dfe-runtime" }
-dfe-transform-elastic = { path = "..", optional = true }
+# One transport is required, and gRPC builds without librdkafka.
+dfe-transform-elastic = { path = "..", optional = true, default-features = false, features = ["grpc"] }
 libfuzzer-sys = ">=0.4.13, <0.5"
-serde_json = { version = ">=1.0.157", features = ["preserve_order", "float_roundtrip"] }
+serde_json = { version = ">=1.0.157, <2", features = ["preserve_order", "float_roundtrip"] }
 
 [[bin]]
 name = "record"
@@ -41,8 +42,8 @@ doc = false
 bench = false
 
 [[bin]]
-name = "kv_csv"
-path = "fuzz_targets/kv_csv.rs"
+name = "csv"
+path = "fuzz_targets/csv.rs"
 test = false
 doc = false
 bench = false

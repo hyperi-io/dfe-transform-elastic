@@ -22645,106 +22645,47 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
 
     if event.has_value("ocsf.resources") {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ocsf.resources").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
+        foreach_array(event, "ocsf.resources", |event| {
+            // Begin nested pipeline: "pipeline_resources_data_json"
+            event.rename("_ingest._value", "_tmp_resource")?;
+            let _cond = {
+                event
+                    .get("_tmp_resource.data")
+                    .is_some_and(|v| v.is_string())
             };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // Begin nested pipeline: "pipeline_resources_data_json"
-                    event.rename("_ingest._value", "_tmp_resource")?;
-                    let _cond = {
-                        event
-                            .get("_tmp_resource.data")
-                            .is_some_and(|v| v.is_string())
-                    };
-                    if _cond {
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            parse_json_field(event, "_tmp_resource.data", "_tmp_resource.data")?;
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "json")?;
-                            event.rename("_tmp_resource.data", "_tmp_resource.data.value")?;
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                    }
-                    let _cond = {
-                        event.has_value("_tmp_resource.data")
-                            && !(event
-                                .get("_tmp_resource.data")
-                                .is_some_and(|v| v.is_object()))
-                    };
-                    if _cond {
-                        event.rename("_tmp_resource.data", "_tmp_resource.data.value")?;
-                    }
-                    if let Some(v) = event.get("_tmp_resource").cloned() {
-                        event.set("_ingest._value", v)?;
-                    }
-                    if event.remove("_tmp_resource").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_tmp_resource".into(),
-                        });
-                    }
-                    // End nested pipeline: "pipeline_resources_data_json"
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+            if _cond {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    parse_json_field(event, "_tmp_resource.data", "_tmp_resource.data")?;
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "json")?;
+                    event.rename("_tmp_resource.data", "_tmp_resource.data.value")?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "ocsf.resources",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
             }
-        }
+            let _cond = {
+                event.has_value("_tmp_resource.data")
+                    && !(event
+                        .get("_tmp_resource.data")
+                        .is_some_and(|v| v.is_object()))
+            };
+            if _cond {
+                event.rename("_tmp_resource.data", "_tmp_resource.data.value")?;
+            }
+            if let Some(v) = event.get("_tmp_resource").cloned() {
+                event.set("_ingest._value", v)?;
+            }
+            event.remove("_tmp_resource");
+            // End nested pipeline: "pipeline_resources_data_json"
+            Ok(())
+        })?;
     }
 
     let _cond = { event.get("ocsf.unmapped").is_some_and(|v| v.is_string()) };
@@ -24842,11 +24783,6 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_object_attack"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.class_uid")
             && [
@@ -25088,6 +25024,11 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_object_network_connection_info"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.class_uid")
             && [
@@ -25245,11 +25186,7 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 || event.get_str("ocsf.device.ip") == Some("-")
         };
         if _cond {
-            if event.remove("ocsf.device.ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "ocsf.device.ip".into(),
-                });
-            }
+            event.remove("ocsf.device.ip");
         }
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -27436,15 +27373,15 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Ok(ua) = parse_user_agent(&ua_str) {
                     event.remove("user_agent");
                     event.set("user_agent.original", json!(ua_str))?;
-                    if let Some(name) = ua.name {
+                    if let Some(name) = &ua.name {
                         event.set("user_agent.name", json!(name))?;
                     }
-                    if let Some(version) = ua.version {
+                    if let Some(version) = &ua.version {
                         event.set("user_agent.version", json!(version))?;
                     }
-                    if let Some(os_name) = ua.os_name {
+                    if let Some(os_name) = &ua.os_name {
                         event.set("user_agent.os.name", json!(os_name))?;
-                        if let Some(os_version) = ua.os_version {
+                        if let Some(os_version) = &ua.os_version {
                             event.set("user_agent.os.version", json!(os_version))?;
                             event.set(
                                 "user_agent.os.full",
@@ -27452,7 +27389,7 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                             )?;
                         }
                     }
-                    if let Some(device) = ua.device {
+                    if let Some(device) = &ua.device {
                         event.set("user_agent.device.name", json!(device))?;
                     }
                 }
@@ -28746,11 +28683,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 || event.get_str("ocsf.src_endpoint.ip") == Some("-")
         };
         if _cond {
-            if event.remove("ocsf.src_endpoint.ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "ocsf.src_endpoint.ip".into(),
-                });
-            }
+            event.remove("ocsf.src_endpoint.ip");
         }
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -29281,11 +29214,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 || event.get_str("ocsf.dst_endpoint.ip") == Some("-")
         };
         if _cond {
-            if event.remove("ocsf.dst_endpoint.ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "ocsf.dst_endpoint.ip".into(),
-                });
-            }
+            event.remove("ocsf.dst_endpoint.ip");
         }
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -29745,11 +29674,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 || event.get_str("ocsf.proxy.ip") == Some("-")
         };
         if _cond {
-            if event.remove("ocsf.proxy.ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "ocsf.proxy.ip".into(),
-                });
-            }
+            event.remove("ocsf.proxy.ip");
         }
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -36485,11 +36410,7 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 || event.get_str("ocsf.relay.ip") == Some("-")
         };
         if _cond {
-            if event.remove("ocsf.relay.ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "ocsf.relay.ip".into(),
-                });
-            }
+            event.remove("ocsf.relay.ip");
         }
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {

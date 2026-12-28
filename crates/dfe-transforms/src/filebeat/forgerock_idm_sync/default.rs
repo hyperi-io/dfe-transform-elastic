@@ -115,11 +115,7 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("forgerock.exception").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forgerock.exception".into(),
-                        });
-                    }
+                    event.remove("forgerock.exception");
                     Ok(())
                 })();
             }
@@ -128,11 +124,7 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("forgerock.message").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forgerock.message".into(),
-                        });
-                    }
+                    event.remove("forgerock.message");
                     Ok(())
                 })();
             }
@@ -141,11 +133,7 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("forgerock.sourceObjectId").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forgerock.sourceObjectId".into(),
-                        });
-                    }
+                    event.remove("forgerock.sourceObjectId");
                     Ok(())
                 })();
             }
@@ -154,27 +142,15 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("forgerock.targetObjectId").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forgerock.targetObjectId".into(),
-                        });
-                    }
+                    event.remove("forgerock.targetObjectId");
                     Ok(())
                 })();
             }
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("json.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.timestamp".into(),
-                    });
-                }
-                if event.remove("json.type").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.type".into(),
-                    });
-                }
+                event.remove("json.timestamp");
+                event.remove("json.type");
                 Ok(())
             })();
 

@@ -115,11 +115,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_indicator_created_at_into_ti_flashpoint_indicator_created_at_425aeb53")?;
-                    if event.remove("ti_flashpoint.indicator.created_at").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.indicator.created_at".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.indicator.created_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -174,14 +170,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_indicator_last_seen_at_into_ti_flashpoint_indicator_last_seen_at_89fe6397")?;
-                    if event
-                        .remove("ti_flashpoint.indicator.last_seen_at")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.indicator.last_seen_at".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.indicator.last_seen_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -236,14 +225,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_indicator_modified_at_into_ti_flashpoint_indicator_modified_at_ab37f0f7")?;
-                    if event
-                        .remove("ti_flashpoint.indicator.modified_at")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.indicator.modified_at".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.indicator.modified_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -298,14 +280,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_indicator_score_last_scored_at_into_ti_flashpoint_indicator_score_last_scored_at_3a1841be")?;
-                    if event
-                        .remove("ti_flashpoint.indicator.score.last_scored_at")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.indicator.score.last_scored_at".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.indicator.score.last_scored_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -359,11 +334,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_indicator_sort_date_into_ti_flashpoint_indicator_sort_date_5dd8c107")?;
-                    if event.remove("ti_flashpoint.indicator.sort_date").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.indicator.sort_date".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.indicator.sort_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -421,14 +392,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_ti_flashpoint_indicator_latest_sighting_sighted_at_into_ti_flashpoint_indicator_latest_sighting_sighted_at_e2c676a4")?;
-                    if event
-                        .remove("ti_flashpoint.indicator.latest_sighting.sighted_at")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ti_flashpoint.indicator.latest_sighting.sighted_at".into(),
-                        });
-                    }
+                    event.remove("ti_flashpoint.indicator.latest_sighting.sighted_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -511,11 +475,7 @@ impl Transform for Default {
                                 event.set("_ingest.on_failure_message", err.to_string())?;
                                 event.set("_ingest.on_failure_processor_type", "date")?;
                                 event.set("_ingest.on_failure_processor_tag", "date__ingest__value_sighted_at_into__ingest__value_sighted_at_2c9dd7b3")?;
-                                if event.remove("_ingest._value.sighted_at").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.sighted_at".into(),
-                                    });
-                                }
+                                event.remove("_ingest._value.sighted_at");
                                 event.remove("_ingest.on_failure_message");
                                 event.remove("_ingest.on_failure_processor_type");
                                 event.remove("_ingest.on_failure_processor_tag");
@@ -614,14 +574,7 @@ impl Transform for Default {
                                 event.set("_ingest.on_failure_message", err.to_string())?;
                                 event.set("_ingest.on_failure_processor_type", "date")?;
                                 event.set("_ingest.on_failure_processor_tag", "date__ingest__value_score_last_scored_at_into__ingest__value_score_last_scored_at_5db754c4")?;
-                                if event
-                                    .remove("_ingest._value.score.last_scored_at")
-                                    .is_none()
-                                {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.score.last_scored_at".into(),
-                                    });
-                                }
+                                event.remove("_ingest._value.score.last_scored_at");
                                 event.remove("_ingest.on_failure_message");
                                 event.remove("_ingest.on_failure_processor_type");
                                 event.remove("_ingest.on_failure_processor_tag");
@@ -685,14 +638,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_ti_flashpoint_indicator_total_sightings_to_long_398da6b1",
                 )?;
-                if event
-                    .remove("ti_flashpoint.indicator.total_sightings")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "ti_flashpoint.indicator.total_sightings".into(),
-                    });
-                }
+                event.remove("ti_flashpoint.indicator.total_sightings");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -725,33 +671,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event
-                        .get("ti_flashpoint.indicator.latest_sighting.related_iocs")
-                        .cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
+                foreach_array(
+                    event,
+                    "ti_flashpoint.indicator.latest_sighting.related_iocs",
+                    |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.score.raw_score") {
+                                if let Some(val) = event.get("_ingest._value.score.raw_score") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.score.raw_score".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.score.raw_score", converted)?;
+                                }
                             }
-                            event.set("_ingest._value", item)?;
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert__ingest__value_score_raw_score_to_long_bbda34b7",
+                            )?;
+                            event.remove("_ingest._value.score.raw_score");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    },
+                )?;
+            }
+
+            let _cond = {
+                event
+                    .get("ti_flashpoint.indicator.sightings")
+                    .is_some_and(|v| v.is_array())
+            };
+            if _cond {
+                foreach_array(event, "ti_flashpoint.indicator.sightings", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.related_iocs", |event| {
                             // on_failure: 2 handler(s)
                             if let Err(err) = (|| -> Result<()> {
                                 if event.has_value("_ingest._value.score.raw_score") {
@@ -772,13 +741,9 @@ impl Transform for Default {
                                 event.set("_ingest.on_failure_processor_type", "convert")?;
                                 event.set(
                                     "_ingest.on_failure_processor_tag",
-                                    "convert__ingest__value_score_raw_score_to_long_bbda34b7",
+                                    "convert__ingest__value_score_raw_score_to_long_56228ea4",
                                 )?;
-                                if event.remove("_ingest._value.score.raw_score").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.score.raw_score".into(),
-                                    });
-                                }
+                                event.remove("_ingest._value.score.raw_score");
                                 event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
                                 event.remove("_ingest.on_failure_message");
                                 event.remove("_ingest.on_failure_processor_type");
@@ -787,224 +752,12 @@ impl Transform for Default {
                                     event.remove("_ingest");
                                 }
                             }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.indicator.latest_sighting.related_iocs",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
-            }
-
-            let _cond = {
-                event
-                    .get("ti_flashpoint.indicator.sightings")
-                    .is_some_and(|v| v.is_array())
-            };
-            if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ti_flashpoint.indicator.sightings").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // ignore_failure: true
-                            let _ = (|| -> Result<()> {
-                                {
-                                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                    // binds `_ingest._key` per entry, which is what a target of
-                                    // `<field>.{{{_ingest._key}}}` reads.
-                                    let subject = event.get("_ingest._value.related_iocs").cloned();
-                                    let keyed = matches!(subject, Some(Value::Object(_)));
-                                    let entries: Vec<(Option<String>, Value)> = match subject {
-                                        Some(Value::Array(items)) => {
-                                            items.into_iter().map(|v| (None, v)).collect()
-                                        }
-                                        Some(Value::Object(fields)) => {
-                                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                        }
-                                        _ => Vec::new(),
-                                    };
-                                    if !entries.is_empty() {
-                                        // A NESTED loop borrows the same slots, so the enclosing
-                                        // entry is saved and put back afterwards.
-                                        let enclosing = event.get("_ingest._value").cloned();
-                                        let enclosing_key = event.get("_ingest._key").cloned();
-                                        let mut list = Vec::with_capacity(entries.len());
-                                        let mut fields = Map::new();
-                                        for (key, item) in entries {
-                                            if let Some(key) = key.as_deref() {
-                                                event.set(
-                                                    "_ingest._key",
-                                                    Value::String(key.to_string()),
-                                                )?;
-                                            }
-                                            event.set("_ingest._value", item)?;
-                                            // on_failure: 2 handler(s)
-                                            if let Err(err) = (|| -> Result<()> {
-                                                if event.has_value("_ingest._value.score.raw_score")
-                                                {
-                                                    if let Some(val) =
-                                                        event.get("_ingest._value.score.raw_score")
-                                                    {
-                                                        let converted = convert_value(val, "long")
-                                                            .map_err(|message| {
-                                                                TransformError::ParseError {
-                            path: "_ingest._value.score.raw_score".into(),
-                            message,
-                            }
-                                                            })?;
-                                                        event.set(
-                                                            "_ingest._value.score.raw_score",
-                                                            converted,
-                                                        )?;
-                                                    }
-                                                }
-                                                Ok(())
-                                            })(
-                                            ) {
-                                                event.set(
-                                                    "_ingest.on_failure_message",
-                                                    err.to_string(),
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_type",
-                                                    "convert",
-                                                )?;
-                                                event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_score_raw_score_to_long_56228ea4")?;
-                                                if event
-                                                    .remove("_ingest._value.score.raw_score")
-                                                    .is_none()
-                                                {
-                                                    return Err(TransformError::FieldNotFound {
-                                                        path: "_ingest._value.score.raw_score"
-                                                            .into(),
-                                                    });
-                                                }
-                                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                                event.remove("_ingest.on_failure_message");
-                                                event.remove("_ingest.on_failure_processor_type");
-                                                event.remove("_ingest.on_failure_processor_tag");
-                                                if event
-                                                    .get_object("_ingest")
-                                                    .is_some_and(|m| m.is_empty())
-                                                {
-                                                    event.remove("_ingest");
-                                                }
-                                            }
-                                            let left = event.remove("_ingest._value");
-                                            match key {
-                                                // An entry the body renamed AWAY is gone from the
-                                                // object, which is how a foreach lifts fields up.
-                                                Some(key) => {
-                                                    if let Some(value) = left {
-                                                        fields.insert(key, value);
-                                                    }
-                                                }
-                                                None => list.push(left.unwrap_or(Value::Null)),
-                                            }
-                                        }
-                                        match enclosing {
-                                            Some(previous) => {
-                                                event.set("_ingest._value", previous)?;
-                                            }
-                                            None => {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        if let Some(previous) = enclosing_key {
-                                            event.set("_ingest._key", previous)?;
-                                        }
-                                        event.set(
-                                            "_ingest._value.related_iocs",
-                                            if keyed {
-                                                Value::Object(fields)
-                                            } else {
-                                                Value::Array(list)
-                                            },
-                                        )?;
-                                    }
-                                }
-                                Ok(())
-                            })();
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.indicator.sightings",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
             }
 
             if let Some(v) = event

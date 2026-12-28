@@ -177,11 +177,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.rdp.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.rdp.ts".into(),
-                });
-            }
+            event.remove("zeek.rdp.ts");
 
             if event.has_value("zeek.rdp.ssl") {
                 if let Some(val) = event.get("zeek.rdp.ssl") {

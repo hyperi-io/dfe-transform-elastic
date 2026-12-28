@@ -463,7 +463,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if event.has_value("details") {
             if let Some(kv_str) = event.get_string("details") {
                 let mut kv_gap = false;
-                for pair in kv_str.split(" ") {
+                for pair in bounded_list(kv_str.split(" "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;

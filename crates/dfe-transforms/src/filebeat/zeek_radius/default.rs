@@ -148,11 +148,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.radius.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.radius.ts".into(),
-                });
-            }
+            event.remove("zeek.radius.ts");
 
             let _cond = { event.has_value("source.ip") };
             if _cond {

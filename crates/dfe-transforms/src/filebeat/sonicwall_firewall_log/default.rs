@@ -132,10 +132,7 @@ impl Transform for Default {
             if let Err(err) = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("_temp_.serialized_kv") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!(" +(?=[a-zA-Z0-9_-]+=)")
-                        .split(&kv_str)
-                        .into_iter()
-                    {
+                    for pair in cached_regex!(" +(?=[a-zA-Z0-9_-]+=)").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -381,11 +378,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("observer.ip") };
             if _cond {
-                if event.remove("observer.hostname").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "observer.hostname".into(),
-                    });
-                }
+                event.remove("observer.hostname");
             }
 
             // ignore_failure: true
@@ -406,11 +399,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("source.ip") };
             if _cond {
-                if event.remove("source.address").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "source.address".into(),
-                    });
-                }
+                event.remove("source.address");
             }
 
             // ignore_failure: true
@@ -431,11 +420,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("destination.ip") };
             if _cond {
-                if event.remove("destination.address").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "destination.address".into(),
-                    });
-                }
+                event.remove("destination.address");
             }
 
             if event.has_value("source.ip") {
@@ -634,11 +619,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_source_bytes_1c4305d3",
                 )?;
-                if event.remove("source.bytes").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "source.bytes".into(),
-                    });
-                }
+                event.remove("source.bytes");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -668,11 +649,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_source_port_4955d6a9",
                 )?;
-                if event.remove("source.port").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "source.port".into(),
-                    });
-                }
+                event.remove("source.port");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -702,11 +679,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_source_nat_port_cae51fbb",
                 )?;
-                if event.remove("source.nat.port").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "source.nat.port".into(),
-                    });
-                }
+                event.remove("source.nat.port");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -736,11 +709,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_source_packets_7718e13b",
                 )?;
-                if event.remove("source.packets").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "source.packets".into(),
-                    });
-                }
+                event.remove("source.packets");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -770,11 +739,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_destination_bytes_9a9d8ca5",
                 )?;
-                if event.remove("destination.bytes").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "destination.bytes".into(),
-                    });
-                }
+                event.remove("destination.bytes");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -804,11 +769,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_destination_port_cdbd1c15",
                 )?;
-                if event.remove("destination.port").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "destination.port".into(),
-                    });
-                }
+                event.remove("destination.port");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -838,11 +799,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_destination_nat_port_d61b8981",
                 )?;
-                if event.remove("destination.nat.port").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "destination.nat.port".into(),
-                    });
-                }
+                event.remove("destination.nat.port");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -872,11 +829,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_destination_packets_7faf12a5",
                 )?;
-                if event.remove("destination.packets").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "destination.packets".into(),
-                    });
-                }
+                event.remove("destination.packets");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -906,11 +859,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_event_duration_dfe9fd73",
                 )?;
-                if event.remove("event.duration").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "event.duration".into(),
-                    });
-                }
+                event.remove("event.duration");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -940,11 +889,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_event_sequence_562f390f",
                 )?;
-                if event.remove("event.sequence").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "event.sequence".into(),
-                    });
-                }
+                event.remove("event.sequence");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -974,11 +919,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_event_severity_4d6b0993",
                 )?;
-                if event.remove("event.severity").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "event.severity".into(),
-                    });
-                }
+                event.remove("event.severity");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -1203,11 +1144,7 @@ impl Transform for Default {
                 event.get("sonicwall.firewall").is_some_and(|v| match v { serde_json::Value::Array(a) => a.len(), serde_json::Value::Object(o) => o.len(), serde_json::Value::String(s) => s.chars().count(), _ => 0 } == 0)
             };
             if _cond {
-                if event.remove("sonicwall").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sonicwall".into(),
-                    });
-                }
+                event.remove("sonicwall");
             }
 
             let _cond = { event.has_value("error.message") };

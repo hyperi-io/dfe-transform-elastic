@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! One record at the DFE record cap, holding the smallest Beats line the
-//! transform still emits, through the whole service loop, with its memory held
-//! to the deployment contract.
+//! The largest block one receive takes, `source.batch_size` records that come to
+//! `source.max_batch_bytes`, through the whole service loop, with its memory
+//! held to the deployment contract.
 //!
-//! Intake is bounded by bytes, and a record's NDJSON lines by nothing, so this
-//! is the most events one accepted record can ask the service to hold. This
-//! test is its own process, so the high-water mark is that record's alone.
+//! This test is its own process, so the high-water mark is that block's alone.
 
 #![cfg(any(feature = "kafka", feature = "grpc"))]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -16,7 +14,7 @@ use std::future::Future;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use dfe_transform_elastic::config::{Config, default_max_message_bytes};
+use dfe_transform_elastic::config::Config;
 use dfe_transform_elastic::metrics::TransformMetrics;
 use dfe_transform_elastic::service::{engine_config, run_loop, with_dead_letters};
 use scalo::transport::memory::MemoryTransport;
@@ -27,14 +25,11 @@ use scalo::transport::{
 use scalo::worker::BatchEngine;
 use tokio_util::sync::CancellationToken;
 
-/// The smallest line okta's pipeline still turns into a document.
-const LINE: &[u8] = br#"{"message":"{}"}"#;
+/// Sent after the block, so its arrival says every event before it went.
+const MARKER: &[u8] = br#"{"message":"{\"uuid\":\"block-marker\"}"}"#;
 
-/// Sent after the record, so its arrival says every event before it went.
-const MARKER: &[u8] = br#"{"message":"{\"uuid\":\"fanout-marker\"}"}"#;
-
-/// Inside nextest's 10 minute kill for this test, so a stall fails with a count.
-const MARKER_DEADLINE: Duration = Duration::from_secs(480);
+/// Inside nextest's 5 minute kill, so a stall fails with a count.
+const MARKER_DEADLINE: Duration = Duration::from_secs(240);
 
 /// A sink that counts what it is given and keeps none of it, so the peak is
 /// the service's and not the sink's.
@@ -75,7 +70,7 @@ impl TransportSender for Counting {
         self.records.fetch_add(records.len(), Ordering::Relaxed);
         let bytes: usize = records.iter().map(|r| r.payload.len()).sum();
         self.bytes.fetch_add(bytes, Ordering::Relaxed);
-        let finder = memchr::memmem::Finder::new(b"fanout-marker");
+        let finder = memchr::memmem::Finder::new(b"block-marker");
         if records.iter().any(|r| finder.find(&r.payload).is_some()) {
             self.marker.store(true, Ordering::Release);
         }
@@ -83,39 +78,38 @@ impl TransportSender for Counting {
     }
 }
 
-/// `count` copies of [`LINE`], newline-terminated, filling `cap` bytes.
-fn record_at_the_cap(cap: usize) -> (Vec<u8>, usize) {
-    let count = cap / (LINE.len() + 1);
-    let mut payload = Vec::with_capacity(count * (LINE.len() + 1));
-    for _ in 0..count {
-        payload.extend_from_slice(LINE);
-        payload.push(b'\n');
-    }
-    (payload, count)
+/// One okta record of `bytes` bytes.
+fn record_of(bytes: usize) -> Vec<u8> {
+    let around = |text: &str| format!(r#"{{"message":"{{\"displayMessage\":\"{text}\"}}"}}"#);
+    around(&"x".repeat(bytes - around("").len())).into_bytes()
 }
 
 #[tokio::test]
-async fn a_record_of_tiny_lines_at_the_record_cap_stays_inside_the_pod_limit() {
+async fn the_largest_block_stays_inside_the_pod_limit() {
     let config: Config = serde_json::from_value(serde_json::json!({
         "source": { "name": "filebeat.okta.default", "topics": ["in"], "envelope": "beats" },
         "sink": { "topic": "out" },
     }))
     .expect("a valid config");
 
-    let (record, lines) = record_at_the_cap(default_max_message_bytes());
+    let records = config.source.batch_size;
+    let record = record_of(config.source.max_batch_bytes / records);
     let source = MemoryTransport::new(&MemoryConfig {
         recv_timeout_ms: 50,
+        buffer_size: records + 1,
         ..MemoryConfig::default()
     })
     .unwrap();
-    source.inject(Some("in"), record).await.unwrap();
+    for _ in 0..records {
+        source.inject(Some("in"), record.clone()).await.unwrap();
+    }
     source.inject(Some("in"), MARKER.to_vec()).await.unwrap();
     let consumer = AnyReceiver::Memory(source);
 
     let engine = with_dead_letters(BatchEngine::new(engine_config(&config)));
     let sink = Counting::default();
     let shutdown = CancellationToken::new();
-    let manager = scalo::metrics::MetricsManager::new("transform_elastic_fanout_test");
+    let manager = scalo::metrics::MetricsManager::new("transform_elastic_block_test");
     let metrics = TransformMetrics::register(&manager, "0.0.0-test", "test");
 
     let run = run_loop(
@@ -133,7 +127,7 @@ async fn a_record_of_tiny_lines_at_the_record_cap_stays_inside_the_pod_limit() {
             panic!(
                 "the marker did not reach the sink within {MARKER_DEADLINE:?}: {} of {} records sent",
                 sink.records.load(Ordering::Relaxed),
-                lines + 1,
+                records + 1,
             )
         }),
     }
@@ -142,12 +136,12 @@ async fn a_record_of_tiny_lines_at_the_record_cap_stays_inside_the_pod_limit() {
 
     let sent = sink.records.load(Ordering::Relaxed);
     let bytes = sink.bytes.load(Ordering::Relaxed);
-    eprintln!("{lines} lines in one record, {sent} records of {bytes} bytes sent");
-    assert_eq!(sent, lines + 1, "every line and the marker became a record");
+    eprintln!("{records} records in one block, {sent} records of {bytes} bytes sent");
+    assert_eq!(sent, records + 1, "every record and the marker went");
 
     // Fails over the contract's memory limit, warns over its request.
     scalo::deployment::test_support::assert_peak_memory(
-        "a_record_of_tiny_lines_at_the_record_cap_stays_inside_the_pod_limit",
+        "the_largest_block_stays_inside_the_pod_limit",
         &dfe_transform_elastic::deployment::contract().resources,
     );
 }

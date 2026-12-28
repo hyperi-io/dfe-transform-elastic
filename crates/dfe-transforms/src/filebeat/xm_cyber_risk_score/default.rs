@@ -105,11 +105,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_stats_score_to_long",
                 )?;
-                if event.remove("xm_cyber.risk_score.stats.score").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "xm_cyber.risk_score.stats.score".into(),
-                    });
-                }
+                event.remove("xm_cyber.risk_score.stats.score");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -157,11 +153,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_stats_trend_to_long",
                 )?;
-                if event.remove("xm_cyber.risk_score.stats.trend").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "xm_cyber.risk_score.stats.trend".into(),
-                    });
-                }
+                event.remove("xm_cyber.risk_score.stats.trend");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -242,11 +234,7 @@ impl Transform for Default {
                                     "_ingest.on_failure_processor_tag",
                                     "date__ingest__value_date_into__ingest__value_date",
                                 )?;
-                                if event.remove("_ingest._value.date").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.date".into(),
-                                    });
-                                }
+                                event.remove("_ingest._value.date");
                                 event.remove("_ingest.on_failure_message");
                                 event.remove("_ingest.on_failure_processor_type");
                                 event.remove("_ingest.on_failure_processor_tag");
@@ -295,99 +283,56 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("xm_cyber.risk_score.avg_graph_data").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.score") {
-                                    if let Some(val) = event.get("_ingest._value.score") {
-                                        let converted =
-                                            convert_value(val, "float").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.score".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.score", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert__ingest__value_score_to_long",
-                                )?;
-                                if event.remove("_ingest._value.score").is_none() {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "xm_cyber.risk_score.avg_graph_data", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.score") {
+                            if let Some(val) = event.get("_ingest._value.score") {
+                                let converted = convert_value(val, "float").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.score".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.score", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "xm_cyber.risk_score.avg_graph_data",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert__ingest__value_score_to_long",
                         )?;
+                        event.remove("_ingest._value.score");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -420,14 +365,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_xm_cyber_risk_score_graph_data_from_date",
                     )?;
-                    if event
-                        .remove("xm_cyber.risk_score.graph_data.from_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "xm_cyber.risk_score.graph_data.from_date".into(),
-                        });
-                    }
+                    event.remove("xm_cyber.risk_score.graph_data.from_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -485,14 +423,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_xm_cyber_risk_score_graph_data_to_date",
                     )?;
-                    if event
-                        .remove("xm_cyber.risk_score.graph_data.to_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "xm_cyber.risk_score.graph_data.to_date".into(),
-                        });
-                    }
+                    event.remove("xm_cyber.risk_score.graph_data.to_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -541,14 +472,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_xm_cyber_risk_score_graph_data_score_to_float",
                 )?;
-                if event
-                    .remove("xm_cyber.risk_score.graph_data.score")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "xm_cyber.risk_score.graph_data.score".into(),
-                    });
-                }
+                event.remove("xm_cyber.risk_score.graph_data.score");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -632,11 +556,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_xm_cyber_risk_score_scenario_score_to_float",
                 )?;
-                if event.remove("xm_cyber.risk_score.scenario.score").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "xm_cyber.risk_score.scenario.score".into(),
-                    });
-                }
+                event.remove("xm_cyber.risk_score.scenario.score");
                 event.append(
                     "error.message",
                     json!(format!(

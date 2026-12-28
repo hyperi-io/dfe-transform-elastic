@@ -9,17 +9,96 @@
 //! no I/O, no side effects beyond operating on the provided values.
 
 use dfe_core::Event;
+use dfe_core::bounds::{Unique, bounded_list};
 use serde::Serializer;
 use serde_json::{Map, Value, json};
 
-/// The whole event as JSON text, without the `_ingest` metadata no sender wrote.
+/// The whole event as JSON text, without the `_ingest` metadata no sender wrote
+/// or the `_conf` that holds the operator's settings and their secrets.
 pub fn event_text(event: &Event) -> Option<String> {
     let members = event.as_value().as_object()?.iter();
     let mut text = Vec::new();
     serde_json::Serializer::new(&mut text)
-        .collect_map(members.filter(|(key, _)| *key != "_ingest"))
+        .collect_map(members.filter(|(key, _)| !matches!(key.as_str(), "_ingest" | "_conf")))
         .ok()?;
     String::from_utf8(text).ok()
+}
+
+/// The names a script's `params` lists under `key`.
+pub(crate) fn names<'a>(params: &'a Value, key: &str) -> impl Iterator<Item = &'a str> + use<'a> {
+    let listed = params.get(key).and_then(Value::as_array);
+    listed.into_iter().flatten().filter_map(Value::as_str)
+}
+
+/// A whole number however the sender spelled it: `42`, `42.0` or `"42"`.
+///
+/// A boolean, a fraction and a number an `i64` can't hold are none.
+pub(crate) fn whole_number(value: &Value) -> Option<i64> {
+    /// The largest whole number a double tells from its neighbours.
+    const EXACT: f64 = 9_007_199_254_740_992.0;
+    match value {
+        Value::Number(number) => number.as_i64().or_else(|| {
+            let real = number.as_f64()?;
+            (real.fract() == 0.0 && real.abs() <= EXACT).then_some(real as i64)
+        }),
+        Value::String(text) => text.trim().parse().ok(),
+        _ => None,
+    }
+}
+
+/// A scalar as the text a `keyword` list holds, or none for a null, an empty
+/// string, a list or an object.
+pub(crate) fn keyword(value: &Value) -> Option<Value> {
+    match value {
+        Value::String(text) => (!text.is_empty()).then(|| value.clone()),
+        Value::Number(_) | Value::Bool(_) => Some(painless_to_string(value).into()),
+        Value::Null | Value::Array(_) | Value::Object(_) => None,
+    }
+}
+
+/// What follows a path's last `/`, or its last `\` where there is no `/`,
+/// because a Linux file name may hold a backslash.
+pub(crate) fn file_name(path: &str) -> Option<&str> {
+    let separator = if path.contains('/') { '/' } else { '\\' };
+    path.rsplit(separator)
+        .next()
+        .filter(|name| !name.is_empty())
+}
+
+/// The ECS name of the digest this hex text is, by its length.
+pub(crate) fn digest_name(hex: &str) -> Option<&'static str> {
+    if !hex.bytes().all(|digit| digit.is_ascii_hexdigit()) {
+        return None;
+    }
+    match hex.len() {
+        32 => Some("md5"),
+        40 => Some("sha1"),
+        64 => Some("sha256"),
+        96 => Some("sha384"),
+        128 => Some("sha512"),
+        _ => None,
+    }
+}
+
+/// Say the field at `path` had to be a number and isn't one.
+pub(crate) fn not_a_number(event: &mut Event, path: &str) {
+    let _ = event.append("error.message", format!("field [{path}] is not a number"));
+}
+
+/// The members a field's text gives `target`, or `None` and an `error.message`
+/// where there are more than a list may hold.
+pub(crate) fn members_for<T>(
+    event: &mut Event,
+    target: &str,
+    members: impl IntoIterator<Item = T>,
+) -> Option<Vec<T>> {
+    match bounded_list(members) {
+        Ok(list) => Some(list),
+        Err(error) => {
+            let _ = event.append("error.message", format!("field [{target}] {error}"));
+            None
+        }
+    }
 }
 
 /// Painless truthiness: `null`/`false`/`0`/`""` -> false, everything else -> true.
@@ -354,10 +433,11 @@ pub(crate) fn java_bucket(key: &str, table: usize) -> usize {
 ///
 /// A script that collects into a `HashSet` and assigns it to a field leaves a
 /// JSON array in exactly this order, which is neither the order the source
-/// spelled the members nor a sorted one. `members` is the DISTINCT members in
-/// the order they were added.
+/// spelled the members nor a sorted one. `members` is what was added, in
+/// order, and a repeat is dropped here as the set drops it.
 #[must_use]
 pub fn java_set_order(members: Vec<Value>) -> Vec<Value> {
+    let members = members.into_iter().collect::<Unique<Value>>().into_vec();
     let table = java_table_size(members.len());
     java_bucket_order(members, |member| set_bucket(member, table))
 }
@@ -468,19 +548,7 @@ pub fn painless_drop_empty(v: &mut Value) -> bool {
         Value::Null => true,
         Value::String(s) if s.is_empty() => true,
         Value::Object(map) => {
-            let keys_to_remove: Vec<String> = map
-                .iter_mut()
-                .filter_map(|(k, v)| {
-                    if painless_drop_empty(v) {
-                        Some(k.clone())
-                    } else {
-                        None
-                    }
-                })
-                .collect();
-            for k in keys_to_remove {
-                map.shift_remove(&k);
-            }
+            map.retain(|_, v| !painless_drop_empty(v));
             map.is_empty()
         }
         Value::Array(arr) => {
@@ -525,19 +593,11 @@ pub fn filetime_to_unix_ms(value: i64) -> i64 {
 /// Used after multiple `append` calls that may produce duplicates
 /// (e.g., related.ip being appended from both source.ip and destination.ip
 /// when they're the same address).
-///
-/// The kept members compact to the front rather than into a second list, so
-/// the distinct prefix IS the seen-set and nothing is cloned.
 pub fn dedup_array(arr: &mut Vec<Value>) {
-    let mut kept = 0;
-    for at in 0..arr.len() {
-        if arr[..kept].contains(&arr[at]) {
-            continue;
-        }
-        arr.swap(kept, at);
-        kept += 1;
-    }
-    arr.truncate(kept);
+    *arr = std::mem::take(arr)
+        .into_iter()
+        .collect::<Unique<Value>>()
+        .into_vec();
 }
 
 /// Recursive camelCase-to-snake_case key renaming on a `Value` tree.

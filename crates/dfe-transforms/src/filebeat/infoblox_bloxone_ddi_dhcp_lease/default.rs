@@ -520,14 +520,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_processor_type", "json")?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event
-                            .remove("infoblox_bloxone_ddi.dhcp_lease.options")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "infoblox_bloxone_ddi.dhcp_lease.options".into(),
-                            });
-                        }
+                        event.remove("infoblox_bloxone_ddi.dhcp_lease.options");
                         Ok(())
                     })();
                     event.append(

@@ -116,15 +116,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics_groups_activity_group_detail_report_refresh_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.groups.activity.group.detail.report_refresh_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.groups.activity.group.detail.report_refresh_date"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.groups.activity.group.detail.report_refresh_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -199,15 +191,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics_groups_activity_group_detail_last_activity_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.groups.activity.group.detail.last_activity_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.groups.activity.group.detail.last_activity_date"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.groups.activity.group.detail.last_activity_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -279,14 +263,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics_groups_activity_group_detail_is_deleted",
                     )?;
-                    if event
-                        .remove("o365.metrics.groups.activity.group.detail.is_deleted")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.groups.activity.group.detail.is_deleted".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.groups.activity.group.detail.is_deleted");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -488,14 +465,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365_reports_m365 _groups_activity_group_member_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.groups.activity.group.detail.member_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.groups.activity.group.detail.member_count".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.groups.activity.group.detail.member_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -560,15 +530,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365_reports_m365 _groups_activity_group_external_member_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.groups.activity.group.detail.external_member_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.groups.activity.group.detail.external_member_count"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.groups.activity.group.detail.external_member_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -628,9 +590,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_exchange_received_email_count")?;
-                    if event.remove("o365.metrics.groups.activity.group.detail.exchange_received_email_count").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.exchange_received_email_count".into() });
-                        }
+                    event.remove(
+                        "o365.metrics.groups.activity.group.detail.exchange_received_email_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -692,9 +654,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_sharepoint_active_file_count")?;
-                    if event.remove("o365.metrics.groups.activity.group.detail.sharepoint_active_file_count").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.sharepoint_active_file_count".into() });
-                        }
+                    event.remove(
+                        "o365.metrics.groups.activity.group.detail.sharepoint_active_file_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -759,14 +721,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_yammer_liked_message_count")?;
-                    if event
-                        .remove(
-                            "o365.metrics.groups.activity.group.detail.yammer_liked_message_count",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.yammer_liked_message_count".into() });
-                    }
+                    event.remove(
+                        "o365.metrics.groups.activity.group.detail.yammer_liked_message_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -831,14 +788,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_yammer_posted_message_count")?;
-                    if event
-                        .remove(
-                            "o365.metrics.groups.activity.group.detail.yammer_posted_message_count",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.yammer_posted_message_count".into() });
-                    }
+                    event.remove(
+                        "o365.metrics.groups.activity.group.detail.yammer_posted_message_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -903,14 +855,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_yammer_read_message_count")?;
-                    if event
-                        .remove(
-                            "o365.metrics.groups.activity.group.detail.yammer_read_message_count",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.yammer_read_message_count".into() });
-                    }
+                    event.remove(
+                        "o365.metrics.groups.activity.group.detail.yammer_read_message_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -970,9 +917,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_exchange_mailbox_total_item_count")?;
-                    if event.remove("o365.metrics.groups.activity.group.detail.exchange_mailbox_total_item_count").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.exchange_mailbox_total_item_count".into() });
-                        }
+                    event.remove("o365.metrics.groups.activity.group.detail.exchange_mailbox_total_item_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1037,14 +982,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_sharepoint_total_file_count")?;
-                    if event
-                        .remove(
-                            "o365.metrics.groups.activity.group.detail.sharepoint_total_file_count",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.sharepoint_total_file_count".into() });
-                    }
+                    event.remove(
+                        "o365.metrics.groups.activity.group.detail.sharepoint_total_file_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1104,9 +1044,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_exchange_mailbox_storage_used_byte")?;
-                    if event.remove("o365.metrics.groups.activity.group.detail.exchange_mailbox_storage_used_byte").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.exchange_mailbox_storage_used_byte".into() });
-                        }
+                    event.remove("o365.metrics.groups.activity.group.detail.exchange_mailbox_storage_used_byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1166,9 +1104,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_reports_m365 _groups_activity_group_sharepoint_site_storage_used_byte")?;
-                    if event.remove("o365.metrics.groups.activity.group.detail.sharepoint_site_storage_used_byte").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.groups.activity.group.detail.sharepoint_site_storage_used_byte".into() });
-                        }
+                    event.remove("o365.metrics.groups.activity.group.detail.sharepoint_site_storage_used_byte");
                     event.append(
                         "error.message",
                         json!(format!(

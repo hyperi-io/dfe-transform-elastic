@@ -189,14 +189,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
-                    if event
-                        .remove("beyondinsight_password_safe.managedsystem.ip_address")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "beyondinsight_password_safe.managedsystem.ip_address".into(),
-                        });
-                    }
+                    event.remove("beyondinsight_password_safe.managedsystem.ip_address");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");

@@ -1,0 +1,194 @@
+[
+  {
+    "name": "a program start",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:05.507123Z", "host": "mac01", "key": "example_key_1", "event": "exec", "Image": "/usr/sbin/spctl", "CommandLine": "/usr/sbin/spctl --master-disable", "ParentImage": "/bin/zsh", "uid": 0, "ruid": 501, "pid": 4211, "ppid": 4190, "signing_id": "com.apple.spctl", "seq": 90211, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:05.507123Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_1"],
+      "event.kind": "event", "event.category": ["process"], "event.type": ["start"], "event.action": "exec", "event.sequence": 90211,
+      "process.executable": "/usr/sbin/spctl", "process.name": "spctl", "process.command_line": "/usr/sbin/spctl --master-disable", "process.pid": 4211,
+      "process.parent.executable": "/bin/zsh", "process.parent.name": "zsh", "process.parent.pid": 4190,
+      "process.real_user.id": "501", "process.code_signature.signing_id": "com.apple.spctl", "user.id": "0", "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "a new file",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:06Z", "host": "mac01", "key": "example_key_2", "event": "create", "Image": "/Applications/Example.app/Contents/MacOS/Example", "TargetPath": "/Library/LaunchDaemons/com.example.agent.plist", "uid": 0, "ruid": 0, "pid": 4300, "ppid": 1, "signing_id": "com.example.app", "team_id": "AB12CD34EF", "seq": 90212, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:06Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_2"],
+      "event.kind": "event", "event.category": ["file"], "event.type": ["creation"], "event.action": "create", "event.sequence": 90212,
+      "process.executable": "/Applications/Example.app/Contents/MacOS/Example", "process.name": "Example", "process.pid": 4300, "process.parent.pid": 1,
+      "process.real_user.id": "0", "process.code_signature.signing_id": "com.example.app", "process.code_signature.team_id": "AB12CD34EF", "user.id": "0",
+      "file.path": "/Library/LaunchDaemons/com.example.agent.plist", "file.directory": "/Library/LaunchDaemons", "file.name": "com.example.agent.plist", "file.extension": "plist",
+      "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "a rename",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:07Z", "host": "mac01", "key": "example_key_3", "event": "rename", "Image": "/bin/mv", "TargetPath": "/private/tmp/sudoers.new", "DestinationPath": "/private/etc/sudoers", "pid": 4301, "seq": 90213, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:07Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_3"],
+      "event.kind": "event", "event.category": ["file"], "event.type": ["change"], "event.action": "rename", "event.sequence": 90213,
+      "process.executable": "/bin/mv", "process.name": "mv", "process.pid": 4301,
+      "file.Ext.original.path": "/private/tmp/sudoers.new", "file.path": "/private/etc/sudoers", "file.directory": "/private/etc", "file.name": "sudoers",
+      "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "a hard link",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:08Z", "host": "mac01", "key": "example_key_4", "event": "link", "Image": "/bin/ln", "TargetPath": "/private/tmp/a.plist", "DestinationPath": "/Users/alex/Library/LaunchAgents/b.plist", "pid": 4302, "seq": 90214, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:08Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_4"],
+      "event.kind": "event", "event.category": ["file"], "event.type": ["change"], "event.action": "link", "event.sequence": 90214,
+      "process.executable": "/bin/ln", "process.name": "ln", "process.pid": 4302,
+      "file.Ext.original.path": "/private/tmp/a.plist", "file.path": "/Users/alex/Library/LaunchAgents/b.plist", "file.directory": "/Users/alex/Library/LaunchAgents", "file.name": "b.plist", "file.extension": "plist",
+      "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "a clone",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:09Z", "host": "mac01", "key": "example_key_5", "event": "clone", "Image": "/bin/cp", "TargetPath": "/private/tmp/keys", "DestinationPath": "/Users/alex/.ssh/authorized_keys", "pid": 4303, "seq": 90215, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:09Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_5"],
+      "event.kind": "event", "event.category": ["file"], "event.type": ["change"], "event.action": "clone", "event.sequence": 90215,
+      "process.executable": "/bin/cp", "process.name": "cp", "process.pid": 4303,
+      "file.Ext.original.path": "/private/tmp/keys", "file.path": "/Users/alex/.ssh/authorized_keys", "file.directory": "/Users/alex/.ssh", "file.name": "authorized_keys",
+      "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "a deleted file whose name starts with a dot",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:10Z", "host": "mac01", "key": "example_key_6", "event": "unlink", "Image": "/bin/rm", "TargetPath": "/.zsh_history", "pid": 4304, "seq": 90216, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:10Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_6"],
+      "event.kind": "event", "event.category": ["file"], "event.type": ["deletion"], "event.action": "unlink", "event.sequence": 90216,
+      "process.executable": "/bin/rm", "process.name": "rm", "process.pid": 4304,
+      "file.path": "/.zsh_history", "file.directory": "/", "file.name": ".zsh_history",
+      "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "a changed mode",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:11Z", "host": "mac01", "key": "example_key_7", "event": "setmode", "Image": "/bin/chmod", "TargetPath": "/private/etc/pam.d/sudo", "pid": 4305, "seq": 90217, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:11Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_7"],
+      "event.kind": "event", "event.category": ["file"], "event.type": ["change"], "event.action": "setmode", "event.sequence": 90217,
+      "process.executable": "/bin/chmod", "process.name": "chmod", "process.pid": 4305,
+      "file.path": "/private/etc/pam.d/sudo", "file.directory": "/private/etc/pam.d", "file.name": "sudo",
+      "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "sudo",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:12Z", "host": "mac01", "key": "example_key_8", "event": "sudo", "Image": "/usr/bin/sudo", "uid": 0, "ruid": 501, "pid": 4306, "target": {"success": true, "command": "/usr/bin/whoami"}, "seq": 90218, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:12Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_8"],
+      "event.kind": "event", "event.category": ["authentication"], "event.type": ["start"], "event.action": "sudo", "event.sequence": 90218,
+      "process.executable": "/usr/bin/sudo", "process.name": "sudo", "process.pid": 4306, "process.real_user.id": "501", "user.id": "0",
+      "macos.target.success": true, "macos.target.command": "/usr/bin/whoami", "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "an ssh logout",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:13Z", "host": "mac01", "key": "example_key_9", "event": "openssh_logout", "Image": "/usr/libexec/sshd-session", "pid": 4307, "target": {"username": "alex"}, "seq": 90219, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:13Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_9"],
+      "event.kind": "event", "event.category": ["authentication"], "event.type": ["end"], "event.action": "openssh_logout", "event.sequence": 90219,
+      "process.executable": "/usr/libexec/sshd-session", "process.name": "sshd-session", "process.pid": 4307,
+      "macos.target.username": "alex", "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "an event ECS has no category for",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:14Z", "host": "mac01", "key": "example_key_10", "event": "tcc_modify", "Image": "/usr/libexec/tccd", "pid": 402, "target": {"service": "SystemPolicyAllFiles"}, "seq": 90220, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:14Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["example_key_10"],
+      "event.kind": "event", "event.action": "tcc_modify", "event.sequence": 90220,
+      "process.executable": "/usr/libexec/tccd", "process.name": "tccd", "process.pid": 402,
+      "macos.target.service": "SystemPolicyAllFiles", "macos.schema_version": 1
+    }
+  },
+  {
+    "name": "a unified log line",
+    "dataset": "macos.log",
+    "record": {"time": "2026-01-02T14:04:15.811699+11:00", "host": "mac01", "key": "syslog", "process": "sshd", "processImagePath": "/usr/sbin/sshd", "pid": 812, "uid": 0, "subsystem": "com.openssh.sshd", "category": "auth", "level": "Default", "message": "Accepted publickey for <private>"},
+    "fields": {
+      "@timestamp": "2026-01-02T14:04:15.811699+11:00", "host.name": "mac01", "host.os.type": "macos", "tags": ["syslog"],
+      "event.kind": "event", "process.name": "sshd", "process.executable": "/usr/sbin/sshd", "process.pid": 812, "user.id": "0",
+      "log.level": "info", "macos.subsystem": "com.openssh.sshd", "macos.category": "auth", "message": "Accepted publickey for <private>"
+    }
+  },
+  {
+    "name": "a fault with no process path",
+    "dataset": "macos.log",
+    "record": {"time": "2026-01-02T03:04:16Z", "host": "mac01", "key": "syslog", "pid": 0, "uid": 0, "level": "Fault", "message": "panic"},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:16Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["syslog"],
+      "event.kind": "event", "process.pid": 0, "user.id": "0", "log.level": "fault", "message": "panic"
+    }
+  },
+  {
+    "name": "lines the unified log lost",
+    "dataset": "macos.log",
+    "record": {"time": "2026-01-02T03:04:17Z", "host": "mac01", "key": "hyperi_syslog_loss", "pid": 0, "uid": 0, "message": "lost >=12 unreliable messages"},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:17Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["hyperi_syslog_loss"],
+      "event.kind": "metric", "process.pid": 0, "user.id": "0", "message": "lost >=12 unreliable messages"
+    }
+  },
+  {
+    "name": "events the kernel dropped",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:18Z", "host": "mac01", "key": "hyperi_audit_gap", "dropped": 7, "after": 90220},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:18Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["hyperi_audit_gap"],
+      "event.kind": "metric", "macos.dropped": 7, "macos.after": 90220
+    }
+  },
+  {
+    "name": "a restart",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:19Z", "host": "mac01", "key": "hyperi_audit_restart", "after": 90228},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:19Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["hyperi_audit_restart"],
+      "event.kind": "metric", "macos.after": 90228
+    }
+  },
+  {
+    "name": "a status",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:20Z", "host": "mac01", "key": "hyperi_audit_status", "example_count": 12},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:20Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["hyperi_audit_status"],
+      "event.kind": "metric", "macos.example_count": 12
+    }
+  },
+  {
+    "name": "a key of the integration's own that nothing here knows",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:21Z", "host": "mac01", "key": "hyperi_example", "example_count": 3},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:21Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["hyperi_example"],
+      "event.kind": "metric", "macos.example_count": 3
+    }
+  },
+  {
+    "name": "an event under the integration's own key",
+    "dataset": "macos.audit",
+    "record": {"time": "2026-01-02T03:04:22Z", "host": "mac01", "key": "hyperi_example", "event": "exec", "Image": "/usr/bin/true", "pid": 4308, "seq": 90221, "schema_version": 1},
+    "fields": {
+      "@timestamp": "2026-01-02T03:04:22Z", "host.name": "mac01", "host.os.type": "macos", "tags": ["hyperi_example"],
+      "event.kind": "event", "event.category": ["process"], "event.type": ["start"], "event.action": "exec", "event.sequence": 90221,
+      "process.executable": "/usr/bin/true", "process.name": "true", "process.pid": 4308, "macos.schema_version": 1
+    }
+  }
+]

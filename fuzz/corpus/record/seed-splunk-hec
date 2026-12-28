@@ -1,0 +1,1 @@
+{"_source": "splunk_hec", "host": "h", "source": "/var/log/x", "sourcetype": "syslog", "_time": 1e300, "event": "x"}

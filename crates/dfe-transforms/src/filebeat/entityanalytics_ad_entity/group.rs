@@ -85,11 +85,7 @@ impl Transform for Group {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_group_created")?;
-                    if event.remove("activedirectory.group.when_created").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "activedirectory.group.when_created".into(),
-                        });
-                    }
+                    event.remove("activedirectory.group.when_created");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -142,11 +138,7 @@ impl Transform for Group {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_group_changed")?;
-                    if event.remove("activedirectory.group.when_changed").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "activedirectory.group.when_changed".into(),
-                        });
-                    }
+                    event.remove("activedirectory.group.when_changed");
                     event.append(
                         "error.message",
                         json!(format!(

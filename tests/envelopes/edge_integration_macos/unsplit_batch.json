@@ -1,0 +1,26 @@
+{
+  "provenance": {
+    "file": "An HTTPS body from edge-integration-macos, with a made-up field",
+    "producer": "edge-integration-macos, https output's default body",
+    "note": "The whole request body as one event, which is what arrives when nothing upstream splits it."
+  },
+  "shape": {
+    "family": "edge_integration_macos",
+    "variant": "events"
+  },
+  "detect": {
+    "family": "edge_integration_macos",
+    "variant": "events"
+  },
+  "event": {
+    "events": [
+      {
+        "time": "2026-01-02T03:04:05Z",
+        "host": "mac01",
+        "key": "hyperi_audit_gap",
+        "example_count": 12
+      }
+    ],
+    "_timestamp_received": 1767323046000
+  }
+}

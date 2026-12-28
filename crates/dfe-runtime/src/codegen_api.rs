@@ -9,7 +9,9 @@
 //! databases, a Painless interpreter).
 
 use std::net::IpAddr;
+use std::sync::Arc;
 
+use dfe_core::bounds::{OBJECT_BYTES, charge};
 use scalo::grippo::convert::{self, Width, java};
 use scalo::grippo::domain::{self, Case, SuffixKind};
 use scalo::grippo::ip::IpSet;
@@ -40,8 +42,8 @@ pub fn geoip_lookup(db_name: &str, ip: &str) -> Result<crate::enrichment::geoip_
     Ok(crate::enrichment::geoip_global::geoip_lookup(db_name, ip))
 }
 
-/// Parse a User-Agent string into structured components.
-pub fn parse_user_agent(ua: &str) -> Result<user_agent::UserAgentResult> {
+/// Parse a User-Agent string into structured components, shared with the cache.
+pub fn parse_user_agent(ua: &str) -> Result<Arc<user_agent::UserAgentResult>> {
     Ok(user_agent::parse(ua))
 }
 
@@ -525,7 +527,7 @@ fn merge_object(held: &mut Map<String, Value>, incoming: Map<String, Value>) {
 /// Returns the parser's message, prefixed the way the generated modules
 /// always worded it.
 pub fn parse_json_str(text: &str) -> std::result::Result<Value, String> {
-    serde_json::from_str::<Value>(text).map_err(|e| format!("failed to parse JSON: {e}"))
+    dfe_core::json::parse(text).map_err(|e| format!("failed to parse JSON: {e}"))
 }
 
 /// Two `ctx` paths compared inside an ingest `if` condition.
@@ -564,52 +566,45 @@ pub fn condition_eq(left: Option<&Value>, right: Option<&Value>) -> bool {
 ///
 /// # Errors
 ///
-/// Returns an error if the event refuses a write, or
+/// Returns an error if the event refuses a write,
 /// [`crate::TransformError::PathTooDeep`] for a key of more segments than a
-/// path may write.
+/// path may write, or [`crate::TransformError::TooLarge`] where the objects
+/// the keys describe go over the record's budget.
 pub fn dot_expand(event: &mut crate::Event, path: &str, field: &str) -> crate::Result<()> {
-    // Decided on a BORROW, before anything is cloned. The rebuild below copies
-    // the whole container, and for the root that is the entire document -- a
-    // deep clone per event, on every source whose pipeline opens with a
-    // `dot_expander`, whether or not a single key held a dot.
-    let dotted = {
-        let members = if path.is_empty() {
-            event.as_value().as_object()
-        } else {
-            event.get(path).and_then(Value::as_object)
-        };
-        let Some(members) = members else {
-            return Ok(());
-        };
-        members
-            .keys()
-            .any(|key| key.contains('.') && (field == "*" || key == field))
+    let members = if path.is_empty() {
+        event.as_value().as_object()
+    } else {
+        event.get(path).and_then(Value::as_object)
     };
-    if !dotted {
+    let Some(members) = members else {
+        return Ok(());
+    };
+    let dotted = |key: &str| key.contains('.') && (field == "*" || key == field);
+    // The rebuild copies the whole container, which most documents don't need.
+    if !members.keys().any(|key| dotted(key)) {
         return Ok(());
     }
-
-    let container = if path.is_empty() {
-        event.as_value().clone()
-    } else {
-        match event.get(path) {
-            Some(value) => value.clone(),
-            None => return Ok(()),
-        }
-    };
-    let Some(members) = container.as_object() else {
+    let rebuilt = Value::Object(expanded(members, dotted)?);
+    if path.is_empty() {
+        *event.as_value_mut() = rebuilt;
         return Ok(());
-    };
+    }
+    event.set(path, rebuilt)
+}
 
-    // Rebuilt whole rather than removed and re-set key by key: a dotted key
-    // and the nested path that replaces it are spelled the same, so the two
-    // operations would race over one name.
-    let mut rebuilt = serde_json::Map::new();
-    let mut expanded = false;
+/// `members` with every `dotted` key as the nested objects it describes.
+///
+/// Rebuilt whole rather than removed and re-set key by key: a dotted key and
+/// the nested path that replaces it are spelled the same, so the two operations
+/// would race over one name.
+fn expanded(
+    members: &Map<String, Value>,
+    dotted: impl Fn(&str) -> bool,
+) -> crate::Result<Map<String, Value>> {
+    let mut rebuilt = Map::new();
     for (key, value) in members {
-        if key.contains('.') && (field == "*" || key == field) {
+        if dotted(key) {
             dfe_core::event::check_path_depth(key)?;
-            expanded = true;
             let mut node = &mut rebuilt;
             let mut segments = key.split('.').peekable();
             while let Some(segment) = segments.next() {
@@ -617,9 +612,12 @@ pub fn dot_expand(event: &mut crate::Event, path: &str, field: &str) -> crate::R
                     node.insert(segment.to_string(), value.clone());
                     break;
                 }
+                if !node.contains_key(segment) {
+                    charge(OBJECT_BYTES)?;
+                }
                 node = node
                     .entry(segment.to_string())
-                    .or_insert_with(|| Value::Object(serde_json::Map::new()))
+                    .or_insert_with(|| Value::Object(Map::new()))
                     .as_object_mut()
                     .ok_or_else(|| crate::TransformError::FieldNotFound { path: key.clone() })?;
             }
@@ -642,15 +640,7 @@ pub fn dot_expand(event: &mut crate::Event, path: &str, field: &str) -> crate::R
             rebuilt.insert(key.clone(), value.clone());
         }
     }
-
-    if expanded {
-        if path.is_empty() {
-            *event.as_value_mut() = Value::Object(rebuilt);
-        } else {
-            event.set(path, Value::Object(rebuilt))?;
-        }
-    }
-    Ok(())
+    Ok(rebuilt)
 }
 
 /// Convert a value the way Elastic's `convert` processor does.
@@ -855,11 +845,9 @@ pub fn fingerprint_with(
         "SHA-256" => encode_digest(&Sha256::digest(&payload)),
         "SHA-512" => encode_digest(&Sha512::digest(&payload)),
         "MurmurHash3" => {
-            let (high, low) = murmur3_x64_128(&payload);
-            let mut bytes = [0u8; 16];
-            bytes[..8].copy_from_slice(&high.to_be_bytes());
-            bytes[8..].copy_from_slice(&low.to_be_bytes());
-            encode_digest(&bytes)
+            // Elasticsearch writes the two halves the other way round.
+            let digest = murmur3::murmur3_x64_128_of_slice(&payload, 0).rotate_left(64);
+            encode_digest(&digest.to_be_bytes())
         }
         other => return Err(format!("unsupported fingerprint method '{other}'")),
     })
@@ -877,72 +865,6 @@ fn fingerprint_payload(values: &[Value], salt: &str) -> Vec<u8> {
 fn encode_digest(digest: &[u8]) -> String {
     use base64::Engine as _;
     base64::engine::general_purpose::STANDARD.encode(digest)
-}
-
-/// `MurmurHash3` x64 128-bit at seed 0, returned as its two halves in the
-/// order Elasticsearch writes them.
-///
-/// Hand-written rather than taken from `murmur3` 0.4.1, which is the only
-/// version vendored and does not build on this edition -- it spells `panic!(e)`
-/// and `9...15`. The algorithm is fixed and the engine's own digests pin it.
-fn murmur3_x64_128(data: &[u8]) -> (u64, u64) {
-    const C1: u64 = 0x87c3_7b91_1142_53d5;
-    const C2: u64 = 0x4cf5_ad43_2745_937f;
-
-    fn fmix64(mut k: u64) -> u64 {
-        k ^= k >> 33;
-        k = k.wrapping_mul(0xff51_afd7_ed55_8ccd);
-        k ^= k >> 33;
-        k = k.wrapping_mul(0xc4ce_b9fe_1a85_ec53);
-        k ^= k >> 33;
-        k
-    }
-
-    let (mut h1, mut h2) = (0u64, 0u64);
-    let (blocks, tail) = data.as_chunks::<16>();
-    for block in blocks {
-        let (first, second) = block.split_at(8);
-        let mut k1 = u64::from_le_bytes(first.try_into().unwrap_or_default());
-        let mut k2 = u64::from_le_bytes(second.try_into().unwrap_or_default());
-
-        k1 = k1.wrapping_mul(C1).rotate_left(31).wrapping_mul(C2);
-        h1 ^= k1;
-        h1 = h1.rotate_left(27).wrapping_add(h2);
-        h1 = h1.wrapping_mul(5).wrapping_add(0x52dc_e729);
-
-        k2 = k2.wrapping_mul(C2).rotate_left(33).wrapping_mul(C1);
-        h2 ^= k2;
-        h2 = h2.rotate_left(31).wrapping_add(h1);
-        h2 = h2.wrapping_mul(5).wrapping_add(0x3849_5ab5);
-    }
-
-    let (mut k1, mut k2) = (0u64, 0u64);
-    for (index, byte) in tail.iter().enumerate() {
-        if index < 8 {
-            k1 |= u64::from(*byte) << (8 * index);
-        } else {
-            k2 |= u64::from(*byte) << (8 * (index - 8));
-        }
-    }
-    if tail.len() > 8 {
-        k2 = k2.wrapping_mul(C2).rotate_left(33).wrapping_mul(C1);
-        h2 ^= k2;
-    }
-    if !tail.is_empty() {
-        k1 = k1.wrapping_mul(C1).rotate_left(31).wrapping_mul(C2);
-        h1 ^= k1;
-    }
-
-    let length = data.len() as u64;
-    h1 ^= length;
-    h2 ^= length;
-    h1 = h1.wrapping_add(h2);
-    h2 = h2.wrapping_add(h1);
-    h1 = fmix64(h1);
-    h2 = fmix64(h2);
-    h1 = h1.wrapping_add(h2);
-    h2 = h2.wrapping_add(h1);
-    (h1, h2)
 }
 
 /// Sort an array's elements, the way Elastic's `sort` processor does.
@@ -1519,12 +1441,21 @@ pub fn ip_in_networks(ip: &str, networks: &[&str]) -> bool {
     let Ok(address) = ip.parse::<IpAddr>() else {
         return false;
     };
+    if networks.iter().map(|entry| entry.len()).sum::<usize>() > IP_SET_BYTES {
+        return build_ip_set(networks).is_some_and(|set| set.contains(address));
+    }
     IP_SETS.with_borrow_mut(|sets| sets.get(networks).is_some_and(|set| set.contains(address)))
 }
 
 /// Lists a worker keeps built. A pipeline names its list as a literal or reads
 /// it from one config field, so a few are live at once.
 const IP_SETS_HELD: usize = 32;
+
+/// The text of the longest list a worker keeps built.
+const IP_SET_BYTES: usize = 64 * 1024;
+
+/// Bytes of an entry that reach a log line.
+const ENTRY_LOG_MAX: usize = 120;
 
 thread_local! {
     static IP_SETS: std::cell::RefCell<IpSets> = const { std::cell::RefCell::new(IpSets(Vec::new())) };
@@ -1555,17 +1486,14 @@ impl IpSets {
 
 /// The set of the entries in `networks` that build, each one alone.
 fn build_ip_set(networks: &[&str]) -> Option<IpSet> {
-    let kept: Vec<&str> = networks
+    let (kept, refused): (Vec<&str>, Vec<&str>) = networks
         .iter()
-        .copied()
-        .filter(|entry| {
-            IpSet::new([entry])
-                .inspect_err(|error| {
-                    tracing::warn!(%entry, %error, "network_direction entry holds no address");
-                })
-                .is_ok()
-        })
-        .collect();
+        .partition(|&entry| IpSet::new([entry]).is_ok());
+    if let Some(entry) = refused.first() {
+        let entry = &entry[..entry.floor_char_boundary(ENTRY_LOG_MAX)];
+        let refused = refused.len();
+        tracing::warn!(entry, refused, "network_direction entries hold no address");
+    }
     IpSet::new(kept).ok()
 }
 
@@ -1626,6 +1554,29 @@ pub fn kv_put(event: &mut Event, path: &str, value: impl AsRef<str>) -> Result<(
     } else {
         event.set(path, value)
     }
+}
+
+/// Remove a PowerShell event's `texts`, once the pipeline has read their fields out.
+///
+/// Windows writes the text in the host's language and the pipeline looks for English, so where
+/// `label` was not found nothing was read. The text is then all the event says, and it stays as
+/// it was sent.
+///
+/// # Errors
+///
+/// Propagates a failure to put a text back.
+pub fn remove_read_texts(event: &mut Event, label: &str, texts: &[&str]) -> Result<()> {
+    let sent = texts.first().is_some_and(|text| event.has_value(text));
+    let unread = sent && !event.has_value(label);
+    for path in texts {
+        let Some(text) = event.remove(path).filter(|_| unread) else {
+            continue;
+        };
+        // The pipeline split it into lines on the way.
+        let whole = join_values(&text, "\n").map(Value::from);
+        event.set(path, whole.unwrap_or(text))?;
+    }
+    Ok(())
 }
 
 /// Elastic's string processors: `lowercase`, `uppercase` and `trim`.
@@ -1696,6 +1647,62 @@ pub fn gsub_field(
     event.set(target, replaced)
 }
 
+/// Elastic's `split` processor: `field`'s text cut by `split` into `target`.
+///
+/// Java drops the empty pieces a trailing separator leaves unless
+/// `keep_trailing`, and gives a text its separator never matched back whole, so
+/// an empty text is one empty piece.
+///
+/// # Errors
+///
+/// Propagates a failure to split or to set the target.
+pub fn split_field(
+    event: &mut Event,
+    field: &str,
+    target: &str,
+    keep_trailing: bool,
+    split: impl FnOnce(&str) -> Result<Vec<String>>,
+) -> Result<()> {
+    let Some(text) = event.get_string(field) else {
+        return Ok(());
+    };
+    let mut parts: Vec<Value> = split(&text)?.into_iter().map(Into::into).collect();
+    if !keep_trailing && parts.len() > 1 {
+        let kept = parts.iter().rposition(|part| part != "");
+        parts.truncate(kept.map_or(0, |last| last + 1));
+    }
+    event.set(target, parts)
+}
+
+/// Cut `text` at each `separator` that has every quote after it closed, as
+/// `(,(?=(?:[^'"]|'[^']*'|"[^"]*")*$))` does for a comma, in one pass.
+///
+/// # Errors
+///
+/// Past [`MAX_LIST_ITEMS`](dfe_core::bounds::MAX_LIST_ITEMS) pieces.
+pub fn split_unquoted(text: &str, separator: char) -> Result<Vec<&str>> {
+    // Whether the quotes close from here on, and from past the next of each.
+    let mut closed = true;
+    let (mut past_single, mut past_double) = (false, false);
+    let mut end = text.len();
+    let cuts = text.char_indices().rev().filter_map(|(at, c)| {
+        match c {
+            '\'' => std::mem::swap(&mut closed, &mut past_single),
+            '"' => std::mem::swap(&mut closed, &mut past_double),
+            _ => {}
+        }
+        (c == separator && closed).then(|| {
+            let piece = &text[at + c.len_utf8()..end];
+            end = at;
+            piece
+        })
+    });
+    let mut pieces = dfe_core::bounds::bounded_list(cuts)?;
+    pieces.push(&text[..end]);
+    pieces.reverse();
+    Ok(pieces)
+}
+
 /// Split `field` into ECS `url.*` components under `target`.
 ///
 /// Elastic's `uri_parts` processor. Returns whether anything was written, so
@@ -1763,7 +1770,7 @@ pub fn uri_parts(
         );
     }
     if keep_original {
-        parts.insert("original".into(), Value::String(original.clone()));
+        parts.insert("original".into(), Value::String(original));
     }
 
     if remove_if_successful && field != target {
@@ -1783,6 +1790,7 @@ pub fn uri_parts(
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
+    use dfe_core::bounds::{MAX_LIST_ITEMS, bounded_list};
     use serde_json::json;
 
     // --- parse_json_field_to_root ---
@@ -2973,6 +2981,8 @@ mod tests {
                 Some("x=\u{e9}"),
                 Some("f g"),
             ),
+            // The space makes it a URL, not a URI, and that reading decodes nothing.
+            ("http://h/a b#f%20g", "/a b", None, Some("f%20g")),
         ] {
             let mut event = Event::new(json!({ "src": src }));
             assert!(uri_parts(&mut event, "src", "url", false, false).unwrap());
@@ -3142,6 +3152,52 @@ mod tests {
     fn parse_ua_returns_other_for_unknown() {
         let result = parse_user_agent("a value that names no client").unwrap();
         assert_eq!(result.name.as_deref(), Some("Other"));
+    }
+
+    // --- split_field ---
+
+    #[test]
+    fn split_keeps_the_pieces_java_keeps_and_has_a_limit() {
+        for (text, keep_trailing, want) in [
+            ("a,,b,,", false, json!(["a", "", "b"])),
+            ("a,,b,,", true, json!(["a", "", "b", "", ""])),
+            ("", false, json!([""])),
+            (",", false, json!([])),
+        ] {
+            let mut event = Event::new(json!({ "in": text }));
+            split_field(&mut event, "in", "out", keep_trailing, |s| {
+                bounded_list(s.split(',').map(String::from))
+            })
+            .unwrap();
+            assert_eq!(event.get("out"), Some(&want), "{text:?}");
+        }
+
+        let long = ",".repeat(MAX_LIST_ITEMS);
+        let mut event = Event::new(json!({ "in": long }));
+        let literal = split_field(&mut event, "in", "in", false, |s| {
+            bounded_list(s.split(',').map(String::from))
+        });
+        let pattern = split_field(&mut event, "in", "in", false, |s| {
+            crate::grok_cache::regex("[,;]").split(s)
+        });
+        assert!(literal.is_err() && pattern.is_err());
+        assert_eq!(event.get_str("in"), Some(long.as_str()));
+    }
+
+    /// Every text of up to seven of these characters, against the pattern.
+    #[test]
+    fn split_unquoted_cuts_where_its_pattern_does() {
+        let pattern = crate::grok_cache::regex(r#"(,(?=(?:[^'"]|'[^']*'|"[^"]*")*$))"#);
+        let mut texts = vec![String::new()];
+        for start in (0..7).map(|length| 4_usize.pow(length)) {
+            for at in texts.len() - start..texts.len() {
+                texts.extend([',', '\'', '"', 'x'].map(|c| format!("{}{c}", texts[at])));
+            }
+        }
+        for text in texts {
+            let want = pattern.split(&text).unwrap();
+            assert_eq!(split_unquoted(&text, ',').unwrap(), want, "{text}");
+        }
     }
 
     // --- gsub_field ---

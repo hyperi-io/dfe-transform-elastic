@@ -3326,23 +3326,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("qualys_vmdr.asset_host_detection.vulnerability.CVE") };
     if _cond {
         if event.has_value("qualys_vmdr.asset_host_detection.vulnerability.CVE") {
-            if let Some(s) = event.get_string("qualys_vmdr.asset_host_detection.vulnerability.CVE")
-            {
-                let mut parts: Vec<Value> = cached_regex!(",\\s?")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.vulnerability.cve",
-                    Value::Array(parts),
-                )?;
-            }
+            split_field(
+                event,
+                "qualys_vmdr.asset_host_detection.vulnerability.CVE",
+                "qualys_vmdr.asset_host_detection.vulnerability.cve",
+                false,
+                |s| cached_regex!(",\\s?").split(s),
+            )?;
         }
     }
 
@@ -3363,24 +3353,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_NAME") };
     if _cond {
         if event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_NAME") {
-            if let Some(s) =
-                event.get_string("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_NAME")
-            {
-                let mut parts: Vec<Value> = cached_regex!(",\\s?")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.vulnerability.mitre_tactic_name",
-                    Value::Array(parts),
-                )?;
-            }
+            split_field(
+                event,
+                "qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_NAME",
+                "qualys_vmdr.asset_host_detection.vulnerability.mitre_tactic_name",
+                false,
+                |s| cached_regex!(",\\s?").split(s),
+            )?;
         }
     }
 
@@ -3388,24 +3367,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_NAME") };
     if _cond {
         if event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_NAME") {
-            if let Some(s) = event
-                .get_string("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_NAME")
-            {
-                let mut parts: Vec<Value> = cached_regex!(",\\s?")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.vulnerability.mitre_technique_name",
-                    Value::Array(parts),
-                )?;
-            }
+            split_field(
+                event,
+                "qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_NAME",
+                "qualys_vmdr.asset_host_detection.vulnerability.mitre_technique_name",
+                false,
+                |s| cached_regex!(",\\s?").split(s),
+            )?;
         }
     }
 
@@ -3413,24 +3381,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_ID") };
     if _cond {
         if event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_ID") {
-            if let Some(s) =
-                event.get_string("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_ID")
-            {
-                let mut parts: Vec<Value> = cached_regex!(",\\s?")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.vulnerability.mitre_tactic_id",
-                    Value::Array(parts),
-                )?;
-            }
+            split_field(
+                event,
+                "qualys_vmdr.asset_host_detection.vulnerability.MITRE_TACTIC_ID",
+                "qualys_vmdr.asset_host_detection.vulnerability.mitre_tactic_id",
+                false,
+                |s| cached_regex!(",\\s?").split(s),
+            )?;
         }
     }
 
@@ -3438,24 +3395,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         { event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_ID") };
     if _cond {
         if event.has_value("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_ID") {
-            if let Some(s) = event
-                .get_string("qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_ID")
-            {
-                let mut parts: Vec<Value> = cached_regex!(",\\s?")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.vulnerability.mitre_technique_id",
-                    Value::Array(parts),
-                )?;
-            }
+            split_field(
+                event,
+                "qualys_vmdr.asset_host_detection.vulnerability.MITRE_TECHNIQUE_ID",
+                "qualys_vmdr.asset_host_detection.vulnerability.mitre_technique_id",
+                false,
+                |s| cached_regex!(",\\s?").split(s),
+            )?;
         }
     }
 
@@ -3482,21 +3428,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if event.has_value(
             "qualys_vmdr.asset_host_detection.vulnerability.VULNERABILITY_DETECTION_SOURCES",
         ) {
-            if let Some(s) = event.get_string(
+            split_field(
+                event,
                 "qualys_vmdr.asset_host_detection.vulnerability.VULNERABILITY_DETECTION_SOURCES",
-            ) {
-                let mut parts: Vec<Value> = cached_regex!(",\\s?")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("qualys_vmdr.asset_host_detection.vulnerability.vulnerability_detection_sources", Value::Array(parts))?;
-            }
+                "qualys_vmdr.asset_host_detection.vulnerability.vulnerability_detection_sources",
+                false,
+                |s| cached_regex!(",\\s?").split(s),
+            )?;
         }
     }
 
@@ -6231,11 +6169,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_vulnerability_score_base_to_float",
             )?;
-            if event.remove("vulnerability.score.base").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "vulnerability.score.base".into(),
-                });
-            }
+            event.remove("vulnerability.score.base");
             event.append(
                 "error.message",
                 json!(format!(

@@ -222,7 +222,7 @@ impl Transform for Default {
                     "related.hash",
                     json!(
                         event
-                            .get("threat.indicator.file.hash.pe.imphash")
+                            .get("threat.indicator.file.pe.imphash")
                             .map_or_else(String::new, template_to_string)
                     ),
                 )?;

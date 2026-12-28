@@ -674,11 +674,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
-                    if event.remove("email.attachments.file.size").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "email.attachments.file.size".into(),
-                        });
-                    }
+                    event.remove("email.attachments.file.size");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -759,11 +755,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_sender_domain_internal_to_boolean",
                     )?;
-                    if event.remove("mimecast.senderDomainInternal").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "mimecast.senderDomainInternal".into(),
-                        });
-                    }
+                    event.remove("mimecast.senderDomainInternal");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -854,11 +846,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_tagged_external_to_boolean",
                     )?;
-                    if event.remove("mimecast.taggedExternal").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "mimecast.taggedExternal".into(),
-                        });
-                    }
+                    event.remove("mimecast.taggedExternal");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -905,11 +893,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_tagged_malicious_to_boolean",
                     )?;
-                    if event.remove("mimecast.taggedMalicious").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "mimecast.taggedMalicious".into(),
-                        });
-                    }
+                    event.remove("mimecast.taggedMalicious");
                     event.append(
                         "error.message",
                         json!(format!(

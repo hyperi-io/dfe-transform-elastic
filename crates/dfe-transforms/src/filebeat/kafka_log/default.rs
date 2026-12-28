@@ -83,11 +83,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "grok")?;
-                if event.remove("kafka.log.trace").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "kafka.log.trace".into(),
-                    });
-                }
+                event.remove("kafka.log.trace");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -177,11 +173,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("kafka.log.timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "kafka.log.timestamp".into(),
-                });
-            }
+            event.remove("kafka.log.timestamp");
 
             event.set("event.kind", json!("event"))?;
 

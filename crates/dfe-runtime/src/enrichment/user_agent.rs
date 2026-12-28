@@ -4,14 +4,14 @@
 //! User-Agent strings read with uap-core's rules, which Elasticsearch's
 //! `user_agent` processor reads them with too.
 //!
-//! `data/uap-core/regexes.yaml` is uap-core v0.18.0's rule table less one device
-//! rule and a left-to-right mark in a comment: commit d668d6c6157db7737edfc0280adc6610c1b88029, Apache-2.0
+//! `data/uap-core/regexes.yaml` is uap-core v0.18.0's rule table with the
+//! changes its first line lists: commit d668d6c6157db7737edfc0280adc6610c1b88029, Apache-2.0
 //! (`LICENSES/uap-core-Apache-2.0.txt`). Elasticsearch 9.2.2 ships v0.10.0's,
 //! which has no name for clients released since.
 
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use quick_cache::Weighter;
 use quick_cache::sync::Cache;
@@ -34,14 +34,14 @@ const UA_MAX_BYTES: usize = 8 * 1024;
 /// The longest User-Agent whose answer is kept, so a few long strings can't fill the cache.
 const CACHED_UA_MAX_BYTES: usize = 1024;
 
-/// What the cache may weigh: about 7,000 browser strings, where the compat corpus holds 400 distinct.
+/// What the cache may weigh: about 7,000 browser strings.
 const CACHE_MAX_BYTES: u64 = 4 * 1024 * 1024;
 
 /// What an entry costs beside its text, taken from the resident memory a full cache adds.
 const ENTRY_BYTES: usize = 448;
 
 /// The answers already read, keyed on the whole User-Agent.
-type UaCache = Cache<Box<str>, UserAgentResult, EntryWeight>;
+type UaCache = Cache<Box<str>, Arc<UserAgentResult>, EntryWeight>;
 
 static CACHE: LazyLock<UaCache> = LazyLock::new(new_cache);
 
@@ -54,8 +54,8 @@ fn new_cache() -> UaCache {
 #[derive(Clone)]
 struct EntryWeight;
 
-impl Weighter<Box<str>, UserAgentResult> for EntryWeight {
-    fn weight(&self, ua: &Box<str>, read: &UserAgentResult) -> u64 {
+impl Weighter<Box<str>, Arc<UserAgentResult>> for EntryWeight {
+    fn weight(&self, ua: &Box<str>, read: &Arc<UserAgentResult>) -> u64 {
         let text: usize = [
             &read.name,
             &read.version,
@@ -111,9 +111,9 @@ impl UserAgentResult {
 ///
 /// A browser or a device no rule names is `Other`, and an operating system no
 /// rule names is absent, as Elasticsearch writes them.
-pub fn parse(ua: &str) -> UserAgentResult {
+pub fn parse(ua: &str) -> Arc<UserAgentResult> {
     let Some(parser) = PARSER.as_ref().filter(|_| !ua.is_empty()) else {
-        return UserAgentResult::default();
+        return Arc::default();
     };
     cached(&CACHE, ua, |ua| read_with(parser, ua))
 }
@@ -123,15 +123,15 @@ fn cached(
     cache: &UaCache,
     ua: &str,
     read: impl FnOnce(&str) -> UserAgentResult,
-) -> UserAgentResult {
+) -> Arc<UserAgentResult> {
     if ua.len() > CACHED_UA_MAX_BYTES {
-        return read(ua);
+        return Arc::new(read(ua));
     }
     if let Some(hit) = cache.get(ua) {
         return hit;
     }
-    let result = read(ua);
-    cache.insert(ua.into(), result.clone());
+    let result = Arc::new(read(ua));
+    cache.insert(ua.into(), Arc::clone(&result));
     result
 }
 
@@ -204,9 +204,26 @@ fn dotted(parts: [Option<&str>; 4]) -> Option<String> {
 fn device_type(ua: &str, os: Option<&str>, device: &str) -> &'static str {
     match (device, os) {
         ("Spider", _) => "Robot",
-        ("iPad" | "Generic Tablet", _) => "Tablet",
+        ("iPad" | "Generic Tablet", _) | (_, Some("BlackBerry Tablet OS")) => "Tablet",
         ("Generic Smartphone" | "Generic Feature Phone", _)
-        | (_, Some("iOS" | "Windows Phone")) => "Phone",
+        | (
+            _,
+            Some(
+                "iOS"
+                | "Windows Phone"
+                | "Windows Mobile"
+                | "BlackBerry OS"
+                | "Symbian OS"
+                | "Symbian^3"
+                | "Symbian^3 Anna"
+                | "Symbian^3 Belle"
+                | "Nokia Series 30 Plus"
+                | "Nokia Series 40"
+                | "Firefox OS"
+                | "KaiOS"
+                | "Bada",
+            ),
+        ) => "Phone",
         // Chrome on Android says `Mobile` on a phone and leaves it out on a tablet.
         (_, Some("Android")) if ua.contains("Mobile") => "Phone",
         (_, Some("Android")) => "Tablet",
@@ -225,10 +242,9 @@ mod tests {
         format!("{:?}", read_with(PARSER.as_ref().unwrap(), ua))
     }
 
-    /// The rows are uap-core v0.18.0's own cases, each string one that
-    /// `tests/test_ua.yaml`, `tests/test_os.yaml` and `tests/test_device.yaml`
-    /// all carry, with the versions joined as Elasticsearch joins them. The
-    /// device type is ours.
+    /// The strings are from uap-core v0.18.0's own `tests/`, bar the
+    /// `QuestPlatform`, `Quest 3` and `MyApp` rows, with the versions joined as
+    /// Elasticsearch joins them. The device type is ours.
     #[test]
     fn a_user_agent_reads_as_uap_core_expects() {
         for (ua, browser, os, device, device_type) in [
@@ -275,11 +291,46 @@ mod tests {
                 "Robot",
             ),
             (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 QuestPlatform/1.0",
+                ("Chrome", Some("137.0.0.0")),
+                (Some("Windows"), Some("10")),
+                "Other",
+                "Desktop",
+            ),
+            (
+                "Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/33.0.0.1.0 Chrome/124.0.0.0 VR Safari/537.36",
+                ("Chrome", Some("124.0.0.0")),
+                (Some("Android"), None),
+                "Quest",
+                "Tablet",
+            ),
+            (
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36 MyApp/android/4.2.1",
+                ("Chrome Mobile", Some("137.0.0.0")),
+                (Some("Android"), Some("10")),
+                "K",
+                "Phone",
+            ),
+            (
                 "PostmanRuntime/7.20.1",
                 ("PostmanRuntime", Some("7.20.1")),
                 (None, None),
                 "Other",
                 "Other",
+            ),
+            (
+                "Mozilla/5.0 (BlackBerry; U; BlackBerry 9800; en-GB) AppleWebKit/534.1+ (KHTML, like Gecko) Version/6.0.0.141 Mobile Safari/534.1+",
+                ("BlackBerry WebKit", Some("6.0.0")),
+                (Some("BlackBerry OS"), Some("6.0.0.141")),
+                "BlackBerry 9800",
+                "Phone",
+            ),
+            (
+                "Mozilla/5.0 (PlayBook; U; RIM Tablet OS 1.0.0; en-US) AppleWebKit/534.8+ (KHTML, like Gecko) Version/0.0.1 Safari/534.8+",
+                ("BlackBerry WebKit", Some("1.0.0")),
+                (Some("BlackBerry Tablet OS"), Some("1.0.0")),
+                "BlackBerry Playbook",
+                "Tablet",
             ),
             (
                 "Mozilla/5.0 (PLAYSTATION 3; 3.55)",
@@ -361,7 +412,7 @@ mod tests {
     #[test]
     fn an_entry_weighs_its_key_its_text_and_its_fixed_cost() {
         let ua = "curl/7.47.0";
-        let read = read_with(PARSER.as_ref().unwrap(), ua);
+        let read = Arc::new(read_with(PARSER.as_ref().unwrap(), ua));
         // "curl", "7.47.0" and "Other".
         assert_eq!(
             EntryWeight.weight(&ua.into(), &read),
@@ -383,6 +434,7 @@ mod tests {
         let shared = format!("curl/7.29.0 {}", "a".repeat(UA_MAX_BYTES));
         for tail in [" Firefox/1.0", " Chrome/2.0"] {
             let ua = format!("{shared}{tail}");
+            assert_eq!(parse(&ua).name.as_deref(), Some("curl"));
             assert_eq!(format!("{:?}", parse(&ua)), uncached(&ua));
             assert!(CACHE.get(ua.as_str()).is_none());
         }
@@ -410,7 +462,9 @@ mod tests {
     /// still reads.
     #[test]
     fn an_oversized_value_is_cut_on_a_character_boundary() {
-        let read = parse(&format!("curl/7.29.0 {}", "\u{e9}".repeat(UA_MAX_BYTES)));
+        let ua = format!("curl/7.29.0  {}", "\u{e9}".repeat(UA_MAX_BYTES));
+        assert!(!ua.is_char_boundary(UA_MAX_BYTES));
+        let read = parse(&ua);
         assert_eq!(read.name.as_deref(), Some("curl"));
         assert_eq!(read.version.as_deref(), Some("7.29.0"));
     }

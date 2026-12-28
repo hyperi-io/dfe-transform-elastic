@@ -141,10 +141,7 @@ impl Transform for Default {
                 if event.has_value("citrix.extended.message") {
                     if let Some(kv_str) = event.get_string("citrix.extended.message") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!(" (?=[a-zA-Z][a-zA-Z0-9]*=)")
-                            .split(&kv_str)
-                            .into_iter()
-                        {
+                        for pair in cached_regex!(" (?=[a-zA-Z][a-zA-Z0-9]*=)").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -166,11 +163,7 @@ impl Transform for Default {
                 }
                 let _cond = { event.has_value("citrix.extended_kv") };
                 if _cond {
-                    if event.remove("citrix.extended").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "citrix.extended".into(),
-                        });
-                    }
+                    event.remove("citrix.extended");
                 }
                 if event.has_value("citrix.extended_kv.src") {
                     if let Some(val) = event.get("citrix.extended_kv.src") {
@@ -268,6 +261,21 @@ impl Transform for Default {
                 }
             }
 
+            let _cond = { !event.has_value("_tmp.tz") && event.has_value("event.timezone") };
+            if _cond {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "a7b55ce8a818068d4185ac0d7e9fb0b8cd57d139bf299b3c329fdccc24287e47",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"zone\":\"event.timezone\",\"into\":\"_tmp.date_tz\",\"times\":[\"_tmp.syslog_timestamp\",\"_tmp.timestamp_native\",\"_tmp.timestamp\",\"_tmp.delink_time\",\"_tmp.start_time\",\"_tmp.end_time\"]}"
+                    ),
+                )?;
+            }
+
             let _cond = { event.has_value("event.timezone") };
             if _cond {
                 if let Some(v) = event.get("event.timezone").cloned() {
@@ -285,6 +293,16 @@ impl Transform for Default {
                 event.set("event.timezone", v)?;
             }
 
+            if let Some(v) = event
+                .get("event.timezone")
+                .filter(|v| !painless_is_empty_value(v))
+                .cloned()
+            {
+                if !event.has("_tmp.date_tz") {
+                    event.set("_tmp.date_tz", v)?;
+                }
+            }
+
             let _cond = { event.has_value("_tmp.timestamp8601") };
             if _cond {
                 // on_failure: 1 handler(s)
@@ -293,7 +311,7 @@ impl Transform for Default {
                         match parse_date_out(
                             &date_str,
                             &["ISO8601"],
-                            event.get_str("event.timezone"),
+                            event.get_str("_tmp.date_tz"),
                             None,
                         ) {
                             Some(parsed) => event.set("@timestamp", parsed)?,
@@ -381,7 +399,7 @@ impl Transform for Default {
                                 "yyyy MMMM  d HH:mm:ss",
                                 "yyyy MMMM dd HH:mm:ss",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("_tmp.date_tz"),
                             None,
                         ) {
                             Some(parsed) => event.set("@timestamp", parsed)?,
@@ -443,8 +461,8 @@ impl Transform for Default {
                 painless_exec_plan_params(
                     event,
                     compiled_painless!(
-                        "b9e7aba63cd1a10bf9a3ea21dce2e1206ea4c2eb487c5d90ba991ae919f0423b",
-                        r#"{"params":{"ConfiguredDateFormat":{"names":"fields","format":"_conf.custom_date_format","zone":"event.timezone","source":"_tmp","target":"citrix_adc.log"}},"known":[]}"#
+                        "7346797ce8f0ffe478612f0fcacf658cc757cf57366fe363eead43eefb6be60b",
+                        r#"{"params":{"ConfiguredDateFormat":{"names":"fields","format":"_conf.custom_date_format","zone":"_tmp.date_tz","source":"_tmp","target":"citrix_adc.log"}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"fields\":[\"timestamp_native\",\"timestamp\",\"delink_time\",\"start_time\",\"end_time\"]}"
@@ -469,7 +487,7 @@ impl Transform for Default {
                                 "MM/dd/yyyy:HH:mm:ss",
                                 "MM/dd/yyyy:HH:mm:ss z",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("_tmp.date_tz"),
                             None,
                         ) {
                             Some(parsed) => event.set("citrix_adc.log.timestamp_native", parsed)?,
@@ -529,7 +547,7 @@ impl Transform for Default {
                                 "MM/dd/yyyy:HH:mm:ss",
                                 "MM/dd/yyyy:HH:mm:ss z",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("_tmp.date_tz"),
                             None,
                         ) {
                             Some(parsed) => event.set("citrix_adc.log.timestamp", parsed)?,
@@ -589,7 +607,7 @@ impl Transform for Default {
                                 "MM/dd/yyyy:HH:mm:ss",
                                 "MM/dd/yyyy:HH:mm:ss z",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("_tmp.date_tz"),
                             None,
                         ) {
                             Some(parsed) => event.set("citrix_adc.log.start_time", parsed)?,
@@ -650,7 +668,7 @@ impl Transform for Default {
                                 "MM/dd/yyyy:HH:mm:ss z",
                                 "MM/dd/yyyy:HH:mm:ssz",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("_tmp.date_tz"),
                             None,
                         ) {
                             Some(parsed) => event.set("citrix_adc.log.end_time", parsed)?,
@@ -711,7 +729,7 @@ impl Transform for Default {
                                 "MM/dd/yyyy:HH:mm:ss",
                                 "MM/dd/yyyy:HH:mm:ss z",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("_tmp.date_tz"),
                             None,
                         ) {
                             Some(parsed) => event.set("citrix_adc.log.delink_time", parsed)?,
@@ -10674,15 +10692,15 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -10690,7 +10708,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }

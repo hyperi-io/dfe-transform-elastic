@@ -17,9 +17,11 @@
 //! document, its error type, and the two parsers that a matcher and a
 //! processor both need.
 
+pub mod bounds;
 pub mod date_formats;
 pub mod error;
 pub mod event;
+pub mod json;
 pub mod regex_cache;
 pub mod syslog_pri;
 

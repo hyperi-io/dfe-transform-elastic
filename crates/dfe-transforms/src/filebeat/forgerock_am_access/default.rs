@@ -229,7 +229,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "b4315345f6c63d4cd48864a3c785f53584103e4da490bb7b709b523452dd0f07",
-                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"MS_TO_NS","rounded":false,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"MS_TO_NS","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"MS_TO_NS\":1000000}"),
                 )?;
@@ -245,16 +245,8 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("json.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.timestamp".into(),
-                    });
-                }
-                if event.remove("json.type").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.type".into(),
-                    });
-                }
+                event.remove("json.timestamp");
+                event.remove("json.type");
                 Ok(())
             })();
 

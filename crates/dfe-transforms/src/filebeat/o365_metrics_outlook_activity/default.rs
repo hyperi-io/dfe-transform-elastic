@@ -135,11 +135,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.activity.read",
                     )?;
-                    if event.remove("o365.metrics.outlook.activity.read").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.activity.read".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.activity.read");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -198,14 +194,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.activity.receive",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.activity.receive")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.activity.receive".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.activity.receive");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -264,11 +253,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.activity.send",
                     )?;
-                    if event.remove("o365.metrics.outlook.activity.send").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.activity.send".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.activity.send");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -327,14 +312,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.activity.meeting_created",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.activity.meeting_created")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.activity.meeting_created".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.activity.meeting_created");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -397,14 +375,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.activity.meeting_interacted",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.activity.meeting_interacted")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.activity.meeting_interacted".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.activity.meeting_interacted");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -467,14 +438,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics.outlook.activity.report_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.activity.report_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.activity.report_date".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.activity.report_date");
                     event.append(
                         "error.message",
                         json!(format!(

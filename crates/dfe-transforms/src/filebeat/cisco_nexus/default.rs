@@ -116,6 +116,25 @@ impl Transform for Default {
             let _cond = {
                 event.has_value("temp.timezone")
                     && event.get_str("temp.timezone") != Some("")
+                    && !event.has_value("event.timezone")
+            };
+            if _cond {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "a7b55ce8a818068d4185ac0d7e9fb0b8cd57d139bf299b3c329fdccc24287e47",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"zone\":\"temp.timezone\",\"into\":\"temp.date_timezone\",\"times\":[\"temp.timestamp\",\"cisco_nexus.log.syslog_time\"]}"
+                    ),
+                )?;
+            }
+
+            let _cond = {
+                event.has_value("temp.timezone")
+                    && event.get_str("temp.timezone") != Some("")
                     && event.has_value("_conf.tz_map")
                     && !event.has_value("event.timezone")
             };
@@ -141,6 +160,16 @@ impl Transform for Default {
             if _cond {
                 if event.has_value("temp.timezone") {
                     event.rename("temp.timezone", "event.timezone")?;
+                }
+            }
+
+            if let Some(v) = event
+                .get("event.timezone")
+                .filter(|v| !painless_is_empty_value(v))
+                .cloned()
+            {
+                if !event.has("temp.date_timezone") {
+                    event.set("temp.date_timezone", v)?;
                 }
             }
 
@@ -273,7 +302,7 @@ impl Transform for Default {
                                 "MMM dd HH:mm:ss.SSS",
                                 "MMM d HH:mm:ss.SSS",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("temp.date_timezone"),
                             None,
                         ) {
                             Some(parsed) => event.set("@timestamp", parsed)?,
@@ -337,7 +366,7 @@ impl Transform for Default {
                                 "MMM dd HH:mm:ss.SSS",
                                 "MMM d HH:mm:ss.SSS",
                             ],
-                            event.get_str("event.timezone"),
+                            event.get_str("temp.date_timezone"),
                             None,
                         ) {
                             Some(parsed) => event.set("cisco_nexus.log.syslog_time", parsed)?,
@@ -1078,7 +1107,7 @@ impl Transform for Default {
                     if event.has_value("temp.message") {
                         if let Some(kv_str) = event.get_string("temp.message") {
                             let mut kv_gap = false;
-                            for pair in cached_regex!("\\s+").split(&kv_str).into_iter() {
+                            for pair in cached_regex!("\\s+").split(&kv_str)? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;
@@ -1105,7 +1134,7 @@ impl Transform for Default {
                     if event.has_value("temp.message2") {
                         if let Some(kv_str) = event.get_string("temp.message2") {
                             let mut kv_gap = false;
-                            for pair in kv_str.split(" ; ") {
+                            for pair in bounded_list(kv_str.split(" ; "))? {
                                 if pair.is_empty() {
                                     kv_gap = true;
                                     continue;

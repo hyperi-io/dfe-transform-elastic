@@ -139,11 +139,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "grok")?;
-                if event.remove("_tmp.host.ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp.host.ip".into(),
-                    });
-                }
+                event.remove("_tmp.host.ip");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");

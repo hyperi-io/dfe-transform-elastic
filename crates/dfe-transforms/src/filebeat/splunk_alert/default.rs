@@ -186,7 +186,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _ = (|| -> Result<()> {
         if let Some(kv_str) = event.get_string("_temp.alert") {
             let mut kv_gap = false;
-            for pair in kv_str.split(", ") {
+            for pair in bounded_list(kv_str.split(", "))? {
                 if pair.is_empty() {
                     kv_gap = true;
                     continue;
@@ -215,7 +215,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _ = (|| -> Result<()> {
         if let Some(kv_str) = event.get_string("_temp.alert") {
             let mut kv_gap = false;
-            for pair in kv_str.split(", ") {
+            for pair in bounded_list(kv_str.split(", "))? {
                 if pair.is_empty() {
                     kv_gap = true;
                     continue;
@@ -299,11 +299,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.raw_timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.raw_timestamp".into(),
-                });
-            }
+            event.remove("splunk.alert.raw_timestamp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -449,11 +445,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.time".into(),
-                });
-            }
+            event.remove("splunk.alert.time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -501,11 +493,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.EventCode").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.EventCode".into(),
-            });
-        }
+        event.remove("splunk.alert.EventCode");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -562,11 +550,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.Last_Login_Time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.Last_Login_Time".into(),
-                });
-            }
+            event.remove("splunk.alert.Last_Login_Time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -614,11 +598,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.Logon_Type").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.Logon_Type".into(),
-            });
-        }
+        event.remove("splunk.alert.Logon_Type");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -768,11 +748,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.Time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.Time".into(),
-                });
-            }
+            event.remove("splunk.alert.Time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -799,19 +775,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("event.action") {
-                if let Some(s) = event.get_string("event.action") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("event.action", Value::Array(parts))?;
-                }
+                split_field(event, "event.action", "event.action", false, |s| {
+                    cached_regex!("\\s+").split(s)
+                })?;
             }
             Ok(())
         })() {
@@ -935,11 +901,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.activity_timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.activity_timestamp".into(),
-                });
-            }
+            event.remove("splunk.alert.activity_timestamp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -1083,11 +1045,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.breach_date").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.breach_date".into(),
-                });
-            }
+            event.remove("splunk.alert.breach_date");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -1165,11 +1123,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.cci").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.cci".into(),
-            });
-        }
+        event.remove("splunk.alert.cci");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1227,11 +1181,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.count".into(),
-            });
-        }
+        event.remove("splunk.alert.count");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1278,11 +1228,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.craction").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.craction".into(),
-            });
-        }
+        event.remove("splunk.alert.craction");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1342,11 +1288,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.creation_timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.creation_timestamp".into(),
-                });
-            }
+            event.remove("splunk.alert.creation_timestamp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -1402,11 +1344,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.crscore").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.crscore".into(),
-            });
-        }
+        event.remove("splunk.alert.crscore");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1463,11 +1401,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.ctime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.ctime".into(),
-                });
-            }
+            event.remove("splunk.alert.ctime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -1515,11 +1449,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.date_hour").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.date_hour".into(),
-            });
-        }
+        event.remove("splunk.alert.date_hour");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1566,11 +1496,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.date_mday").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.date_mday".into(),
-            });
-        }
+        event.remove("splunk.alert.date_mday");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1617,11 +1543,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.date_minute").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.date_minute".into(),
-            });
-        }
+        event.remove("splunk.alert.date_minute");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1668,11 +1590,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.date_second").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.date_second".into(),
-            });
-        }
+        event.remove("splunk.alert.date_second");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1719,11 +1637,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.date_year").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.date_year".into(),
-            });
-        }
+        event.remove("splunk.alert.date_year");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1770,11 +1684,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.date_zone").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.date_zone".into(),
-            });
-        }
+        event.remove("splunk.alert.date_zone");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1821,11 +1731,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.dayDiff").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.dayDiff".into(),
-            });
-        }
+        event.remove("splunk.alert.dayDiff");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1872,11 +1778,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.day_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.day_count".into(),
-            });
-        }
+        event.remove("splunk.alert.day_count");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1920,11 +1822,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.delta").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.delta".into(),
-            });
-        }
+        event.remove("splunk.alert.delta");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2017,11 +1915,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.dest_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.dest_count".into(),
-            });
-        }
+        event.remove("splunk.alert.dest_count");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2067,11 +1961,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.dest_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.dest_ip".into(),
-                });
-            }
+            event.remove("splunk.alert.dest_ip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2135,11 +2025,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.dest_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.dest_port".into(),
-            });
-        }
+        event.remove("splunk.alert.dest_port");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2240,11 +2126,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.dlp_rule_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.dlp_rule_count".into(),
-            });
-        }
+        event.remove("splunk.alert.dlp_rule_count");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2299,11 +2181,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.dst_latitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.dst_latitude".into(),
-            });
-        }
+        event.remove("splunk.alert.dst_latitude");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2358,11 +2236,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.dst_longitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.dst_longitude".into(),
-            });
-        }
+        event.remove("splunk.alert.dst_longitude");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2408,11 +2282,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.dstip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.dstip".into(),
-                });
-            }
+            event.remove("splunk.alert.dstip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2491,11 +2361,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.dstport").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.dstport".into(),
-            });
-        }
+        event.remove("splunk.alert.dstport");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2520,11 +2386,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("splunk.alert.ef_received_at")
@@ -2573,11 +2434,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.ef_received_at").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.ef_received_at".into(),
-                });
-            }
+            event.remove("splunk.alert.ef_received_at");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2603,6 +2460,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("splunk.alert.eventtime")
@@ -2754,11 +2616,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.eventtime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.eventtime".into(),
-                });
-            }
+            event.remove("splunk.alert.eventtime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -2806,11 +2664,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.external_email").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.external_email".into(),
-            });
-        }
+        event.remove("splunk.alert.external_email");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2889,11 +2743,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.file_size").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.file_size".into(),
-            });
-        }
+        event.remove("splunk.alert.file_size");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -2966,11 +2816,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.firstTime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.firstTime".into(),
-                });
-            }
+            event.remove("splunk.alert.firstTime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3045,14 +2891,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event
-            .remove("splunk.alert.gef_meta.schema_version")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.gef_meta.schema_version".into(),
-            });
-        }
+        event.remove("splunk.alert.gef_meta.schema_version");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -3112,11 +2951,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.gef_meta.timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.gef_meta.timestamp".into(),
-                });
-            }
+            event.remove("splunk.alert.gef_meta.timestamp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3349,11 +3184,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.incidentserialno").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.incidentserialno".into(),
-            });
-        }
+        event.remove("splunk.alert.incidentserialno");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -3410,11 +3241,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert._indextime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert._indextime".into(),
-                });
-            }
+            event.remove("splunk.alert._indextime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3536,11 +3363,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.infection_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.infection_count".into(),
-            });
-        }
+        event.remove("splunk.alert.infection_count");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -3676,11 +3499,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_info_max_time")?;
-            if event.remove("splunk.alert.info_max_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.info_max_time".into(),
-                });
-            }
+            event.remove("splunk.alert.info_max_time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3817,11 +3636,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_info_min_time")?;
-            if event.remove("splunk.alert.info_min_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.info_min_time".into(),
-                });
-            }
+            event.remove("splunk.alert.info_min_time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3879,11 +3694,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.info_search_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.info_search_time".into(),
-                });
-            }
+            event.remove("splunk.alert.info_search_time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3944,14 +3755,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event
-                .remove("splunk.alert.insertion_epoch_timestamp")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.insertion_epoch_timestamp".into(),
-                });
-            }
+            event.remove("splunk.alert.insertion_epoch_timestamp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -3998,11 +3802,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.ip".into(),
-                });
-            }
+            event.remove("splunk.alert.ip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -4131,11 +3931,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.isotimestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.isotimestamp".into(),
-                });
-            }
+            event.remove("splunk.alert.isotimestamp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -4199,11 +3995,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.lastTime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.lastTime".into(),
-                });
-            }
+            event.remove("splunk.alert.lastTime");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -4261,11 +4053,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.last_seen").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.last_seen".into(),
-                });
-            }
+            event.remove("splunk.alert.last_seen");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -4313,11 +4101,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.linecount").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.linecount".into(),
-            });
-        }
+        event.remove("splunk.alert.linecount");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -4415,11 +4199,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.orig_linecount").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.orig_linecount".into(),
-            });
-        }
+        event.remove("splunk.alert.orig_linecount");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -4530,11 +4310,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.orig_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.orig_time".into(),
-                });
-            }
+            event.remove("splunk.alert.orig_time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -4582,11 +4358,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.orig_timeendpos").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.orig_timeendpos".into(),
-            });
-        }
+        event.remove("splunk.alert.orig_timeendpos");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -4633,11 +4405,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.orig_timestartpos").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.orig_timestartpos".into(),
-            });
-        }
+        event.remove("splunk.alert.orig_timestartpos");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -4708,11 +4476,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.outer_doc_type").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.outer_doc_type".into(),
-            });
-        }
+        event.remove("splunk.alert.outer_doc_type");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -4767,11 +4531,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.port".into(),
-            });
-        }
+        event.remove("splunk.alert.port");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -4919,11 +4679,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.raw_event_inserted_at").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.raw_event_inserted_at".into(),
-                });
-            }
+            event.remove("splunk.alert.raw_event_inserted_at");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -4952,11 +4708,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("splunk.alert.risk_score") {
@@ -4995,11 +4746,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.risk_score").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.risk_score".into(),
-            });
-        }
+        event.remove("splunk.alert.risk_score");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -5168,6 +4915,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("splunk.alert.signature_id") {
         if let Some(val) = event.get("splunk.alert.signature_id") {
             let converted =
@@ -5291,11 +5043,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.src_employee_no").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.src_employee_no".into(),
-            });
-        }
+        event.remove("splunk.alert.src_employee_no");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -5341,11 +5089,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.src_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.src_ip".into(),
-                });
-            }
+            event.remove("splunk.alert.src_ip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -5409,11 +5153,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.src_latitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.src_latitude".into(),
-            });
-        }
+        event.remove("splunk.alert.src_latitude");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -5468,11 +5208,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.src_longitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.src_longitude".into(),
-            });
-        }
+        event.remove("splunk.alert.src_longitude");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -5541,11 +5277,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.src_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.src_port".into(),
-            });
-        }
+        event.remove("splunk.alert.src_port");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -5610,11 +5342,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.src_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.src_time".into(),
-                });
-            }
+            event.remove("splunk.alert.src_time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -5639,15 +5367,15 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -5655,7 +5383,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }
@@ -5755,11 +5483,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.srcip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.srcip".into(),
-                });
-            }
+            event.remove("splunk.alert.srcip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -5823,11 +5547,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.srcport").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.srcport".into(),
-            });
-        }
+        event.remove("splunk.alert.srcport");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -5884,11 +5604,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert._time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert._time".into(),
-                });
-            }
+            event.remove("splunk.alert._time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -5944,11 +5660,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.timeendpos").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.timeendpos".into(),
-            });
-        }
+        event.remove("splunk.alert.timeendpos");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -5995,11 +5707,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.timestartpos").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.timestartpos".into(),
-            });
-        }
+        event.remove("splunk.alert.timestartpos");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -6065,11 +5773,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.tz").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.tz".into(),
-            });
-        }
+        event.remove("splunk.alert.tz");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -6140,11 +5844,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.user_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.user_count".into(),
-            });
-        }
+        event.remove("splunk.alert.user_count");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -6241,11 +5941,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 )),
             )?;
-            if event.remove("splunk.alert.userip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "splunk.alert.userip".into(),
-                });
-            }
+            event.remove("splunk.alert.userip");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -6352,11 +6048,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .map_or_else(String::new, template_to_string)
             )),
         )?;
-        if event.remove("splunk.alert.weight").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "splunk.alert.weight".into(),
-            });
-        }
+        event.remove("splunk.alert.weight");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");

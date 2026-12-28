@@ -486,16 +486,8 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("event.kind", json!("pipeline_error"))?;
                 event.append("error.message", json!(format!("Processor \"{}\" with tag \"{}\" in pipeline \"{}\" failed with message \"{}\"", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                if event.remove("_tmp_").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp_".into(),
-                    });
-                }
-                if event.remove("_conf").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_conf".into(),
-                    });
-                }
+                event.remove("_tmp_");
+                event.remove("_conf");
                 event.remove("_ingest.on_failure_message");
             }
         }

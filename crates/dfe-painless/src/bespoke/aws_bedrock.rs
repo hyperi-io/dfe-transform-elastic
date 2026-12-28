@@ -17,6 +17,7 @@ use sha1::{Digest, Sha1};
 
 use super::Entry;
 use crate::helpers::{java_bucket, java_set_order, java_table_size, painless_to_string};
+use dfe_core::bounds::Unique;
 use dfe_core::event::Event;
 
 /// The request body, under the name the vendor sends.
@@ -532,14 +533,7 @@ fn model_type_and_version(event: &mut Event, _params: &Value) {
 /// kinds were seen in.
 fn append_input_message_content_kinds(event: &mut Event, _params: &Value) {
     let kinds_path = "aws_bedrock.invocation.input.messages_content_kinds";
-    let mut kinds: Vec<Value> = Vec::new();
-    if let Some(existing) = event.get_array(kinds_path) {
-        for kind in existing {
-            if !kinds.contains(kind) {
-                kinds.push(kind.clone());
-            }
-        }
-    }
+    let mut kinds = event.get_array(kinds_path).cloned().unwrap_or_default();
     let Some(Value::Array(messages)) = event.get(&format!("{INPUT_BODY}.messages")).cloned() else {
         return;
     };
@@ -554,10 +548,7 @@ fn append_input_message_content_kinds(event: &mut Event, _params: &Value) {
             let Some(kind) = content_kind(item) else {
                 continue;
             };
-            let kind = Value::from(kind);
-            if !kinds.contains(&kind) {
-                kinds.push(kind);
-            }
+            kinds.push(Value::from(kind));
         }
     }
     let _ = event.set(kinds_path, Value::Array(java_set_order(kinds)));
@@ -601,7 +592,7 @@ fn guardrail_details(event: &mut Event, _params: &Value) {
 
     let findings = policy_findings(&bodies);
 
-    let mut ids: Vec<Value> = Vec::new();
+    let mut ids: Unique<Value> = Unique::default();
     for body in &bodies {
         for source in [
             assessment(body, "trace", "inputAssessment"),
@@ -610,9 +601,7 @@ fn guardrail_details(event: &mut Event, _params: &Value) {
             let Some(Value::Object(map)) = source else {
                 continue;
             };
-            for key in map.keys() {
-                push_distinct(&mut ids, Value::from(key.clone()));
-            }
+            ids.extend(map.keys().map(|key| Value::from(key.as_str())));
         }
     }
     let _ = event.set("gen_ai.guardrail_id", sorted(&ids));
@@ -734,18 +723,7 @@ fn many(value: Option<&Value>) -> Vec<Value> {
 
 /// The values of a stream with the repeats dropped, first occurrence kept.
 fn distinct(values: impl Iterator<Item = Value>) -> Vec<Value> {
-    let mut kept: Vec<Value> = Vec::new();
-    for value in values {
-        push_distinct(&mut kept, value);
-    }
-    kept
-}
-
-/// One value appended where the list does not already hold it.
-fn push_distinct(kept: &mut Vec<Value>, value: Value) {
-    if !kept.contains(&value) {
-        kept.push(value);
-    }
+    values.collect::<Unique<Value>>().into_vec()
 }
 
 /// A list in Java's natural string order.

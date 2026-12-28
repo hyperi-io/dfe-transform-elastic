@@ -58,11 +58,7 @@ impl Transform for Default {
                         }
                     }
                 }
-                if event.remove("mongodb.log.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "mongodb.log.timestamp".into(),
-                    });
-                }
+                event.remove("mongodb.log.timestamp");
                 let _cond = { event.get_str("mongodb.log.component") == Some("ACCESS") };
                 if _cond {
                     event.append("event.type", json!("access"))?;
@@ -199,11 +195,7 @@ impl Transform for Default {
                 )?;
             }
 
-            if event.remove("first_char").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "first_char".into(),
-                });
-            }
+            event.remove("first_char");
 
             Ok(TransformResult::Continue)
         })(event);

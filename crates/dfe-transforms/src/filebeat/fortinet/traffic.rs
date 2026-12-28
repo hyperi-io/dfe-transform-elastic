@@ -98,11 +98,7 @@ impl Transform for Traffic {
                     "_ingest.on_failure_processor_tag",
                     "convert_fortinet_firewall_tranip_to_destination_nat_ip_7b6fb54b",
                 )?;
-                if event.remove("fortinet.firewall.tranip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "fortinet.firewall.tranip".into(),
-                    });
-                }
+                event.remove("fortinet.firewall.tranip");
                 event.append(
                     "error.message",
                     json!(
@@ -343,11 +339,7 @@ impl Transform for Traffic {
                     "_ingest.on_failure_processor_tag",
                     "convert_fortinet_firewall_transip_to_source_nat_ip_c36fcafa",
                 )?;
-                if event.remove("fortinet.firewall.transip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "fortinet.firewall.transip".into(),
-                    });
-                }
+                event.remove("fortinet.firewall.transip");
                 event.append(
                     "error.message",
                     json!(

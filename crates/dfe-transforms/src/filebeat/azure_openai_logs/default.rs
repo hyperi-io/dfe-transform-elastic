@@ -64,11 +64,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "json-extract-stringly-Properties",
                     )?;
-                    if event.remove("azure.open_ai.properties").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "azure.open_ai.properties".into(),
-                        });
-                    }
+                    event.remove("azure.open_ai.properties");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -497,7 +493,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "9f9c90e4f91775fe67ee2632e8c138fcb8957f6e350220f240467745e1aed012",
-                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","rounded":false,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"param_nano\":1000000}"),
                 )?;

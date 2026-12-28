@@ -61,6 +61,7 @@ pub use dfe_painless::{
     windows as painless_windows,
 };
 
+pub use dfe_core::bounds::{Budget, OBJECT_BYTES, charge};
 pub use dfe_core::{Event, Result, TransformError};
 pub use transform::{Transform, TransformResult};
 

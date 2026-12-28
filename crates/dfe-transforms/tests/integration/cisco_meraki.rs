@@ -49,6 +49,24 @@ fn an_alert_is_kept_only_when_its_secret_matches_the_configured_one() {
     let cases = [
         ("right", Some(json!(SECRET)), configured, Continue),
         ("wrong", Some(json!("someone-else")), configured, Drop),
+        (
+            "a character short",
+            Some(json!(SECRET[1..])),
+            configured,
+            Drop,
+        ),
+        (
+            "a character short at the end",
+            Some(json!(SECRET[..SECRET.len() - 1])),
+            configured,
+            Drop,
+        ),
+        (
+            "a character over",
+            Some(json!(format!("{SECRET}x"))),
+            configured,
+            Drop,
+        ),
         ("absent", None, configured, Drop),
         ("null", Some(Value::Null), configured, Drop),
         ("empty string", Some(json!("")), configured, Drop),
@@ -62,6 +80,13 @@ fn an_alert_is_kept_only_when_its_secret_matches_the_configured_one() {
         ("sent, nothing configured", Some(json!(SECRET)), None, Drop),
         ("absent, nothing configured", None, None, Continue),
         ("empty, nothing configured", Some(json!("")), None, Continue),
+        (
+            "sent, an empty one configured",
+            Some(json!(SECRET)),
+            Some(""),
+            Drop,
+        ),
+        ("absent, an empty one configured", None, Some(""), Continue),
     ];
     let wrong: Vec<_> = cases
         .into_iter()
@@ -152,6 +177,20 @@ fn raw_bodies() -> Vec<(&'static str, String, Stored)> {
             Dropped,
         ),
         ("the secret again", body(&sent(SECRET), SECRET), Dropped),
+        ("it again, escaped", body(&sent(SECRET), &escaped), Dropped),
+        (
+            "it again, second in a list",
+            body(
+                &(sent(SECRET) + &format!(r#""list": ["up", "{SECRET}"],"#)),
+                "up",
+            ),
+            Dropped,
+        ),
+        (
+            "it again, as a key",
+            body(&(sent(SECRET) + &member(SECRET, "up")), "up"),
+            Dropped,
+        ),
         (
             "the secret under a repeated key",
             body(&(sent(SECRET) + &repeated), "up"),
@@ -187,11 +226,17 @@ fn raw_bodies() -> Vec<(&'static str, String, Stored)> {
 fn the_shared_secret_is_never_stored_in_a_raw_copy() {
     let mut wrong = Vec::new();
     for (case, sent, stored) in raw_bodies() {
-        for copy in ["event.original", "message"] {
+        for copies in [
+            &["event.original"][..],
+            &["message"],
+            &["event.original", "message"],
+        ] {
             for occurred_at in ["2026-01-01T00:00:00Z", "not a date"] {
                 for configured in [None, Some(SECRET)] {
                     let mut event = alert(configured.map(Value::from), configured, occurred_at);
-                    event.set(copy, sent.as_str()).expect("a raw copy");
+                    for copy in copies {
+                        event.set(copy, sent.as_str()).expect("a raw copy");
+                    }
                     let tags = json!(["preserve_original_event"]);
                     event.set("tags", tags).expect("tags");
                     let (outcome, written) = run(event);
@@ -203,10 +248,11 @@ fn the_shared_secret_is_never_stored_in_a_raw_copy() {
                         Stored::Dropped => None,
                         Stored::UnlessConfigured => configured.is_none().then_some(sent.as_str()),
                     };
-                    let kept = held.get_str(copy);
-                    if kept != expected || written.contains(&SECRET[1..]) {
+                    let kept: Vec<_> = copies.iter().map(|copy| held.get_str(copy)).collect();
+                    let right = kept.iter().all(|kept| *kept == expected);
+                    if !right || written.contains(&SECRET[1..]) {
                         wrong.push(format!(
-                            "{case} in {copy}, {occurred_at}, {configured:?}: {kept:?}"
+                            "{case} in {copies:?}, {occurred_at}, {configured:?}: {kept:?}"
                         ));
                     }
                 }

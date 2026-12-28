@@ -85,16 +85,8 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("openai.vector_stores.start_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.vector_stores.start_time".into(),
-                    });
-                }
-                if event.remove("openai.vector_stores.end_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.vector_stores.end_time".into(),
-                    });
-                }
+                event.remove("openai.vector_stores.start_time");
+                event.remove("openai.vector_stores.end_time");
                 Ok(())
             })();
 

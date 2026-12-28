@@ -110,9 +110,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_o365_metrics_viva_engage_groups_activity_group_detail_report_refresh_date")?;
-                    if event.remove("o365.metrics.viva_engage.groups.activity.group.detail.report_refresh_date").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.viva_engage.groups.activity.group.detail.report_refresh_date".into() });
-                        }
+                    event.remove(
+                        "o365.metrics.viva_engage.groups.activity.group.detail.report_refresh_date",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -185,9 +185,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_o365_metrics_viva_engage_groups_activity_group_detail_last_activity_date")?;
-                    if event.remove("o365.metrics.viva_engage.groups.activity.group.detail.last_activity_date").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.viva_engage.groups.activity.group.detail.last_activity_date".into() });
-                        }
+                    event.remove(
+                        "o365.metrics.viva_engage.groups.activity.group.detail.last_activity_date",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -260,16 +260,8 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365_metrics_viva_engage_groups_activity_group_detail_is_deleted",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva_engage.groups.activity.group.detail.is_deleted")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.viva_engage.groups.activity.group.detail.is_deleted"
-                                    .into(),
-                        });
-                    }
+                    event
+                        .remove("o365.metrics.viva_engage.groups.activity.group.detail.is_deleted");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -385,18 +377,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_metrics_viva_engage_groups_activity_group_detail_member_count")?;
-                    if event
-                        .remove(
-                            "o365.metrics.viva_engage.groups.activity.group.detail.member_count",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.viva_engage.groups.activity.group.detail.member_count"
-                                    .into(),
-                        });
-                    }
+                    event.remove(
+                        "o365.metrics.viva_engage.groups.activity.group.detail.member_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -462,16 +445,9 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365_metrics_viva_engage_groups_activity_group_detail_liked_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva_engage.groups.activity.group.detail.liked_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.viva_engage.groups.activity.group.detail.liked_count"
-                                    .into(),
-                        });
-                    }
+                    event.remove(
+                        "o365.metrics.viva_engage.groups.activity.group.detail.liked_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -535,18 +511,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_metrics_viva_engage_groups_activity_group_detail_posted_count")?;
-                    if event
-                        .remove(
-                            "o365.metrics.viva_engage.groups.activity.group.detail.posted_count",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.viva_engage.groups.activity.group.detail.posted_count"
-                                    .into(),
-                        });
-                    }
+                    event.remove(
+                        "o365.metrics.viva_engage.groups.activity.group.detail.posted_count",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -612,16 +579,8 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365_metrics_viva_engage_groups_activity_group_detail_read_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva_engage.groups.activity.group.detail.read_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.viva_engage.groups.activity.group.detail.read_count"
-                                    .into(),
-                        });
-                    }
+                    event
+                        .remove("o365.metrics.viva_engage.groups.activity.group.detail.read_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -699,9 +658,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365_metrics_viva_engage_groups_activity_group_detail_office_365_connected")?;
-                    if event.remove("o365.metrics.viva_engage.groups.activity.group.detail.office_365_connected").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "o365.metrics.viva_engage.groups.activity.group.detail.office_365_connected".into() });
-                        }
+                    event.remove("o365.metrics.viva_engage.groups.activity.group.detail.office_365_connected");
                     event.append(
                         "error.message",
                         json!(format!(

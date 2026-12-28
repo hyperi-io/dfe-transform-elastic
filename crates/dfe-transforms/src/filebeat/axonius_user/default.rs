@@ -85,11 +85,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_axonius_user_last_updated_into_axonius_user_last_updated_f5979b5d",
                     )?;
-                    if event.remove("axonius.user.last_updated").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "axonius.user.last_updated".into(),
-                        });
-                    }
+                    event.remove("axonius.user.last_updated");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -148,11 +144,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_axonius_user_last_login_into_axonius_user_last_login_d048bf89",
                     )?;
-                    if event.remove("axonius.user.last_login").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "axonius.user.last_login".into(),
-                        });
-                    }
+                    event.remove("axonius.user.last_login");
                     event.append(
                         "error.message",
                         json!(format!(

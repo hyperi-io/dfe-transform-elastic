@@ -68,11 +68,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.LogTimestamp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.LogTimestamp".into(),
-                        });
-                    }
+                    event.remove("json.LogTimestamp");
                     event.append(
                         "error.message",
                         json!(
@@ -107,11 +103,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.DefRouteGW").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.DefRouteGW".into(),
-                    });
-                }
+                event.remove("json.DefRouteGW");
                 event.append(
                     "error.message",
                     json!(
@@ -165,11 +157,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.TotalBytesTx").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.TotalBytesTx".into(),
-                    });
-                }
+                event.remove("json.TotalBytesTx");
                 event.append(
                     "error.message",
                     json!(
@@ -203,11 +191,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.TotalBytesRx").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.TotalBytesRx".into(),
-                    });
-                }
+                event.remove("json.TotalBytesRx");
                 event.append(
                     "error.message",
                     json!(
@@ -262,11 +246,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
-                    if event.remove("json.PublicIP").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.PublicIP".into(),
-                        });
-                    }
+                    event.remove("json.PublicIP");
                     event.append(
                         "error.message",
                         json!(
@@ -390,11 +370,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.PrivateIP").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.PrivateIP".into(),
-                    });
-                }
+                event.remove("json.PrivateIP");
                 event.append(
                     "error.message",
                     json!(
@@ -452,11 +428,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.TimestampAuthentication").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.TimestampAuthentication".into(),
-                        });
-                    }
+                    event.remove("json.TimestampAuthentication");
                     event.append(
                         "error.message",
                         json!(
@@ -499,11 +471,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.TimestampUnAuthentication").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.TimestampUnAuthentication".into(),
-                        });
-                    }
+                    event.remove("json.TimestampUnAuthentication");
                     event.append(
                         "error.message",
                         json!(
@@ -555,11 +523,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.PrimaryDNSResolver").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.PrimaryDNSResolver".into(),
-                    });
-                }
+                event.remove("json.PrimaryDNSResolver");
                 event.append(
                     "error.message",
                     json!(
@@ -617,11 +581,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.HostStartTime").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.HostStartTime".into(),
-                        });
-                    }
+                    event.remove("json.HostStartTime");
                     event.append(
                         "error.message",
                         json!(
@@ -665,11 +625,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.ConnectorStartTime").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.ConnectorStartTime".into(),
-                        });
-                    }
+                    event.remove("json.ConnectorStartTime");
                     event.append(
                         "error.message",
                         json!(

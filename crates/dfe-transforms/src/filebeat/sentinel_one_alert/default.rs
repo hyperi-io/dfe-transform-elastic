@@ -298,7 +298,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "820cb186d72b50e16b26a923fc412869132e05a3e9977ff4704685bf6505656f",
-                        r#"{"params":{"FirstContainedMember":{"subjects":[["sentinel_one.alert.agent.os.type",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
+                        r#"{"params":{"FirstContainedMember":{"subjects":[["sentinel_one.alert.agent.os.type",true]],"list":"os_type","target":"host.os.type","tail":[],"renamed":[]}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"
@@ -1950,11 +1950,7 @@ impl Transform for Default {
                 event.set("file.path", v)?;
             }
 
-            if event.remove("json").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json".into(),
-                });
-            }
+            event.remove("json");
 
             // The pipeline's script, emitted as the runtime's equivalent
             drop_empty(

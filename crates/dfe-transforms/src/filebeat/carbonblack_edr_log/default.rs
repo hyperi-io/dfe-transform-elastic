@@ -449,11 +449,7 @@ impl Transform for Default {
                                 .map_or_else(String::new, template_to_string)
                         )),
                     )?;
-                    if event.remove("json.ioc_attr").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.ioc_attr".into(),
-                        });
-                    }
+                    event.remove("json.ioc_attr");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -749,11 +745,7 @@ impl Transform for Default {
                         .contains(&event.get_str("host.os.type").unwrap_or("")))
             };
             if _cond {
-                if event.remove("host.os.type").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "host.os.type".into(),
-                    });
-                }
+                event.remove("host.os.type");
             }
 
             let _cond = { event.has_value("_tmp.forwarded") };
@@ -929,11 +921,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.doc.is_64bit").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.doc.is_64bit".into(),
-                    });
-                }
+                event.remove("json.doc.is_64bit");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -1018,21 +1006,9 @@ impl Transform for Default {
 
             let _cond = { event.get_bool("_tmp_ioc_done") == Some(true) };
             if _cond {
-                if event.remove("_tmp_ioc_done").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp_ioc_done".into(),
-                    });
-                }
-                if event.remove("json.ioc_type").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.ioc_type".into(),
-                    });
-                }
-                if event.remove("json.ioc_value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.ioc_value".into(),
-                    });
-                }
+                event.remove("_tmp_ioc_done");
+                event.remove("json.ioc_type");
+                event.remove("json.ioc_value");
             }
 
             if event.has_value("threat.indicator.file.hash.md5") {

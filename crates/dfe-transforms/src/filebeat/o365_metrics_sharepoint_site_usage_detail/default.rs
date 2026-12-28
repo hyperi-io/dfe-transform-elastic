@@ -135,16 +135,8 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.detail.storage_allocated.byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.detail.storage_allocated.byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.sharepoint.site.usage.detail.storage_allocated.byte"
-                                    .into(),
-                        });
-                    }
+                    event
+                        .remove("o365.metrics.sharepoint.site.usage.detail.storage_allocated.byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -210,15 +202,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.detail.storage_used.byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.detail.storage_used.byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.sharepoint.site.usage.detail.storage_used.byte"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.sharepoint.site.usage.detail.storage_used.byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -284,15 +268,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.detail.active_file.count",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.detail.active_file.count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.sharepoint.site.usage.detail.active_file.count"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.sharepoint.site.usage.detail.active_file.count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -357,14 +333,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.detail.file.count",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.detail.file.count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.sharepoint.site.usage.detail.file.count".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.sharepoint.site.usage.detail.file.count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -430,15 +399,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.detail.page_view.count",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.detail.page_view.count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.sharepoint.site.usage.detail.page_view.count"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.sharepoint.site.usage.detail.page_view.count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -570,15 +531,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.detail.visited_page.count",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.detail.visited_page.count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.sharepoint.site.usage.detail.visited_page.count"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.sharepoint.site.usage.detail.visited_page.count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -650,14 +603,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.sharepoint.site.usage.detail.is_deleted",
                     )?;
-                    if event
-                        .remove("o365.metrics.sharepoint.site.usage.detail.is_deleted")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.sharepoint.site.usage.detail.is_deleted".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.sharepoint.site.usage.detail.is_deleted");
                     event.append(
                         "error.message",
                         json!(format!(

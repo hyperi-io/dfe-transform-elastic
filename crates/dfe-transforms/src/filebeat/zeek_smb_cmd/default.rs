@@ -280,11 +280,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.smb_cmd.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.smb_cmd.ts".into(),
-                });
-            }
+            event.remove("zeek.smb_cmd.ts");
 
             event.remove("zeek.smb_cmd.referenced_file");
 

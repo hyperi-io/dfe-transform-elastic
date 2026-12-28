@@ -59,9 +59,7 @@ fn extract_role_permissions(event: &mut Event, _params: &Value) {
             if label.is_null() || label.as_str() == Some("") {
                 continue;
             }
-            if !labels.contains(&label) {
-                labels.push(label);
-            }
+            labels.push(label);
         }
     }
     if labels.is_empty() {

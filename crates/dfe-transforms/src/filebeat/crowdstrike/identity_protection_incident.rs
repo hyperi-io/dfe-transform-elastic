@@ -84,11 +84,7 @@ impl Transform for IdentityProtectionIncident {
 
             let _cond = { event.has_value("crowdstrike.event.EndpointIp") };
             if _cond {
-                if event.remove("crowdstrike.event.EndpointIp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.EndpointIp".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.EndpointIp");
             }
 
             let _cond = { event.has_value("crowdstrike.event.StartTime") };

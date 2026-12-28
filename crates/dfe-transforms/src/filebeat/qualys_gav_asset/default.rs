@@ -303,11 +303,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_address_to_ip_d1d43fcb",
             )?;
-            if event.remove("qualys_gav.asset.address").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.address".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.address");
             event.append(
                 "error.message",
                 json!(format!(
@@ -381,14 +377,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_agent_connected_from_to_ip_1199a23a",
             )?;
-            if event
-                .remove("qualys_gav.asset.agent.connected_from")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.agent.connected_from".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.agent.connected_from");
             event.append(
                 "error.message",
                 json!(format!(
@@ -454,14 +443,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_activity_ebb9b1a2",
             )?;
-            if event
-                .remove("qualys_gav.asset.agent.last_activity")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.agent.last_activity".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.agent.last_activity");
             event.append(
                 "error.message",
                 json!(format!(
@@ -515,14 +497,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_checked_in_6dd93541",
             )?;
-            if event
-                .remove("qualys_gav.asset.agent.last_checked_in")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.agent.last_checked_in".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.agent.last_checked_in");
             event.append(
                 "error.message",
                 json!(format!(
@@ -576,14 +551,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_inventory_48fd6be7",
             )?;
-            if event
-                .remove("qualys_gav.asset.agent.last_inventory")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.agent.last_inventory".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.agent.last_inventory");
             event.append(
                 "error.message",
                 json!(format!(
@@ -634,14 +602,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_agent_udc_manifest_assigned_to_boolean_7d41636c",
             )?;
-            if event
-                .remove("qualys_gav.asset.agent.udc_manifest_assigned")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.agent.udc_manifest_assigned".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.agent.udc_manifest_assigned");
             event.append(
                 "error.message",
                 json!(format!(
@@ -692,14 +653,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_agent_error_status_to_boolean_c5eb0130",
             )?;
-            if event
-                .remove("qualys_gav.asset.agent.error_status")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.agent.error_status".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.agent.error_status");
             event.append(
                 "error.message",
                 json!(format!(
@@ -769,14 +723,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_vm_scan_fa6518e4",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_vmscan")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_vmscan".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_vmscan");
             event.append(
                 "error.message",
                 json!(format!(
@@ -834,14 +781,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_compliance_scan_bce238f9",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_compliance_scan")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_compliance_scan".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_compliance_scan");
             event.append(
                 "error.message",
                 json!(format!(
@@ -895,14 +835,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_full_scan_a89be436",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_full_scan")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_full_scan".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_full_scan");
             event.append(
                 "error.message",
                 json!(format!(
@@ -960,14 +893,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_vm_scan_date_scanner_4d20be17",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_vm_scan_date_scanner")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_vm_scan_date_scanner".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_vm_scan_date_scanner");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1025,14 +951,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_first_easm_scan_date_a348ee42",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.first_easm_scan_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.first_easm_scan_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.first_easm_scan_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1090,14 +1009,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_vm_scan_date_agent_1cde43a5",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_vm_scan_date_agent")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_vm_scan_date_agent".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_vm_scan_date_agent");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1155,14 +1067,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_pc_scan_date_scanner_aaed3c3f",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_pc_scan_date_scanner")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_pc_scan_date_scanner".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_pc_scan_date_scanner");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1220,14 +1125,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_pc_scan_date_agent_12201bb1",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_pc_scan_date_agent")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_pc_scan_date_agent".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_pc_scan_date_agent");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1285,14 +1183,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_agent_last_easm_scan_date_054a385f",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor.last_easm_scan_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor.last_easm_scan_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor.last_easm_scan_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1429,14 +1320,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_container_no_of_containers_to_long_48cfa6f2",
             )?;
-            if event
-                .remove("qualys_gav.asset.container.no_of_containers")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.container.no_of_containers".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.container.no_of_containers");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1487,14 +1371,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_container_no_of_images_to_long_c53cf40b",
             )?;
-            if event
-                .remove("qualys_gav.asset.container.no_of_images")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.container.no_of_images".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.container.no_of_images");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1545,11 +1422,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cpu_count_to_long_3591cb22",
             )?;
-            if event.remove("qualys_gav.asset.cpu_count").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.cpu_count".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.cpu_count");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1603,11 +1476,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_created_date_89126040",
             )?;
-            if event.remove("qualys_gav.asset.created_date").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.created_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.created_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1666,14 +1535,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_criticality_is_default_to_boolean_86c69371",
             )?;
-            if event
-                .remove("qualys_gav.asset.criticality.is_default")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.criticality.is_default".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.criticality.is_default");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1730,14 +1592,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_criticality_last_updated_dcf502fa",
             )?;
-            if event
-                .remove("qualys_gav.asset.criticality.last_updated")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.criticality.last_updated".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.criticality.last_updated");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1788,11 +1643,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_criticality_score_to_long_8ff57787",
             )?;
-            if event.remove("qualys_gav.asset.criticality.score").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.criticality.score".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.criticality.score");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1927,14 +1778,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_hardware_lifecycle_eos_date_3931e96a",
             )?;
-            if event
-                .remove("qualys_gav.asset.hardware.lifecycle.eos_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.hardware.lifecycle.eos_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.hardware.lifecycle.eos_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1992,14 +1836,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_hardware_lifecycle_ga_date_8eb2d0a5",
             )?;
-            if event
-                .remove("qualys_gav.asset.hardware.lifecycle.ga_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.hardware.lifecycle.ga_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.hardware.lifecycle.ga_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2057,14 +1894,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_hardware_lifecycle_intro_date_ff3f4301",
             )?;
-            if event
-                .remove("qualys_gav.asset.hardware.lifecycle.intro_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.hardware.lifecycle.intro_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.hardware.lifecycle.intro_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2122,14 +1952,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_hardware_lifecycle_obsolete_date_7a629b28",
             )?;
-            if event
-                .remove("qualys_gav.asset.hardware.lifecycle.obsolete_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.hardware.lifecycle.obsolete_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.hardware.lifecycle.obsolete_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2233,11 +2056,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_inventory_created_73f80a4d",
             )?;
-            if event.remove("qualys_gav.asset.inventory.created").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.inventory.created".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.inventory.created");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2291,14 +2110,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_inventory_last_updated_1d6688ad",
             )?;
-            if event
-                .remove("qualys_gav.asset.inventory.last_updated")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.inventory.last_updated".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.inventory.last_updated");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2550,14 +2362,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_activity_last_scanned_date_6de00f4b",
             )?;
-            if event
-                .remove("qualys_gav.asset.activity.last_scanned_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.activity.last_scanned_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.activity.last_scanned_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2608,11 +2413,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_is_container_host_to_boolean_8f313971",
             )?;
-            if event.remove("qualys_gav.asset.is_container_host").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.is_container_host".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.is_container_host");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2666,11 +2467,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_boot_bfb23966",
             )?;
-            if event.remove("qualys_gav.asset.last_boot").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.last_boot".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.last_boot");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2762,11 +2559,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_gav.asset.network_interface_list_data.network_interface")
@@ -2780,15 +2572,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("_ingest._value.address_ip_v4") {
-                        if let Some(s) = event.get_string("_ingest._value.address_ip_v4") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("_ingest._value.address_ip_v4", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "_ingest._value.address_ip_v4",
+                            "_ingest._value.address_ip_v4",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -2901,6 +2691,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_gav.asset.network_interface_list_data.network_interface")
@@ -3049,15 +2844,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("_ingest._value.address_ip_v6") {
-                        if let Some(s) = event.get_string("_ingest._value.address_ip_v6") {
-                            let mut parts: Vec<Value> = s.split(", ").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("_ingest._value.address_ip_v6", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "_ingest._value.address_ip_v6",
+                            "_ingest._value.address_ip_v6",
+                            false,
+                            |s| bounded_list(s.split(", ").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -3658,14 +3451,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_operating_system_install_date_19d9d229",
             )?;
-            if event
-                .remove("qualys_gav.asset.operating_system.install_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.operating_system.install_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.operating_system.install_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3724,14 +3510,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_operating_system_lifecycle_eol_date_c87a81a8",
             )?;
-            if event
-                .remove("qualys_gav.asset.operating_system.lifecycle.eol_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.operating_system.lifecycle.eol_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.operating_system.lifecycle.eol_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3790,14 +3569,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_operating_system_lifecycle_eos_date_cb248794",
             )?;
-            if event
-                .remove("qualys_gav.asset.operating_system.lifecycle.eos_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.operating_system.lifecycle.eos_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.operating_system.lifecycle.eos_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3856,14 +3628,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_qualys_gav_asset_operating_system_lifecycle_ga_date_a52f0df3",
             )?;
-            if event
-                .remove("qualys_gav.asset.operating_system.lifecycle.ga_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.operating_system.lifecycle.ga_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.operating_system.lifecycle.ga_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3919,14 +3684,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_qualys_gav_asset_operating_system_lifecycle_detection_score_to_long_022dcda6")?;
-            if event
-                .remove("qualys_gav.asset.operating_system.lifecycle.detection_score")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.operating_system.lifecycle.detection_score".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.operating_system.lifecycle.detection_score");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4588,11 +4346,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_qualys_gav_asset_risk_score_to_float_9da7aa85",
             )?;
-            if event.remove("qualys_gav.asset.risk_score").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.risk_score".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.risk_score");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4682,14 +4436,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sensor_last_updated_date_8dbb485e",
             )?;
-            if event
-                .remove("qualys_gav.asset.sensor_last_updated_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.sensor_last_updated_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.sensor_last_updated_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5237,11 +4984,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_gav.asset.software_list_data.software")
@@ -5389,6 +5131,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_gav.asset.software_list_data.software")
@@ -6348,11 +6095,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_threads_per_core_d2d319f2",
             )?;
-            if event.remove("qualys_gav.asset.threads_per_core").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.threads_per_core".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.threads_per_core");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6411,11 +6154,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_total_memory_to_long_27024366",
             )?;
-            if event.remove("qualys_gav.asset.total_memory").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.total_memory".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.total_memory");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6893,14 +6632,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_modified_date_cd52caa3",
             )?;
-            if event
-                .remove("qualys_gav.asset.last_modified_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.last_modified_date".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.last_modified_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6951,11 +6683,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_processor_speed_to_long_977a1e8b",
             )?;
-            if event.remove("qualys_gav.asset.processor.speed").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.processor.speed".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.processor.speed");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7006,14 +6734,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_container_num_cpus_to_long_48e519a5",
             )?;
-            if event
-                .remove("qualys_gav.asset.processor.num_cpus")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.processor.num_cpus".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.processor.num_cpus");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7064,14 +6785,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_container_no_of_socket_to_long_73968f3b",
             )?;
-            if event
-                .remove("qualys_gav.asset.processor.no_of_socket")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.processor.no_of_socket".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.processor.no_of_socket");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7122,14 +6836,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_container_threads_per_core_to_long_d785cdee",
             )?;
-            if event
-                .remove("qualys_gav.asset.processor.threads_per_core")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.processor.threads_per_core".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.processor.threads_per_core");
             event.append(
                 "error.message",
                 json!(format!(
@@ -7180,14 +6887,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_container_cores_per_socket_to_long_99ed9560",
             )?;
-            if event
-                .remove("qualys_gav.asset.processor.cores_per_socket")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "qualys_gav.asset.processor.cores_per_socket".into(),
-                });
-            }
+            event.remove("qualys_gav.asset.processor.cores_per_socket");
             event.append(
                 "error.message",
                 json!(format!(

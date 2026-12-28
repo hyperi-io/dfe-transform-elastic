@@ -30,13 +30,6 @@ impl Transform for Default {
                     return Ok(outcome);
                 }
             }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_3(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
             Ok(TransformResult::Continue)
         })(event);
 
@@ -227,11 +220,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_finding_event_time",
             )?;
-            if event.remove("google_scc.finding.event_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.event_time".into(),
-                });
-            }
+            event.remove("google_scc.finding.event_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -285,11 +274,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_finding_createTime",
             )?;
-            if event.remove("google_scc.finding.create_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.create_time".into(),
-                });
-            }
+            event.remove("google_scc.finding.create_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -323,115 +308,56 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.connections").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.destination_ip") {
-                            if let Some(val) = event.get("_ingest._value.destination_ip") {
-                                let converted = convert_value(val, "ip").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.destination_ip".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.destination.ip", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_destination_ip_to_ip",
-                        )?;
-                        if event.remove("_ingest._value.destination_ip").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.connections", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.destination_ip") {
+                    if let Some(val) = event.get("_ingest._value.destination_ip") {
+                        let converted = convert_value(val, "ip").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.destination_ip".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.destination.ip", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.connections",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_destination_ip_to_ip",
                 )?;
+                event.remove("_ingest._value.destination_ip");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -440,115 +366,56 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.connections").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.destination_port") {
-                            if let Some(val) = event.get("_ingest._value.destination_port") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.destination_port".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.destination.port", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_destination_port_to_long",
-                        )?;
-                        if event.remove("_ingest._value.destination_port").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.connections", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.destination_port") {
+                    if let Some(val) = event.get("_ingest._value.destination_port") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.destination_port".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.destination.port", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.connections",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_destination_port_to_long",
                 )?;
+                event.remove("_ingest._value.destination_port");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -557,115 +424,56 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.connections").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.source_ip") {
-                            if let Some(val) = event.get("_ingest._value.source_ip") {
-                                let converted = convert_value(val, "ip").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.source_ip".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.source.ip", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_source_ip_to_ip",
-                        )?;
-                        if event.remove("_ingest._value.source_ip").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.connections", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.source_ip") {
+                    if let Some(val) = event.get("_ingest._value.source_ip") {
+                        let converted = convert_value(val, "ip").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.source_ip".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.source.ip", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.connections",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_source_ip_to_ip",
                 )?;
+                event.remove("_ingest._value.source_ip");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -674,115 +482,56 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.connections").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.source_port") {
-                            if let Some(val) = event.get("_ingest._value.source_port") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.source_port".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.source.port", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_source_port_to_long",
-                        )?;
-                        if event.remove("_ingest._value.source_port").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.connections", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.source_port") {
+                    if let Some(val) = event.get("_ingest._value.source_port") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.source_port".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.source.port", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.connections",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_source_port_to_long",
                 )?;
+                event.remove("_ingest._value.source_port");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -948,14 +697,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_finding_access_caller_ip_to_ip",
             )?;
-            if event
-                .remove("google_scc.finding.access.caller_ip")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.access.caller_ip".into(),
-                });
-            }
+            event.remove("google_scc.finding.access.caller_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1252,115 +994,56 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.size") {
-                            if let Some(val) = event.get("_ingest._value.size") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.size".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.size", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_files_size_to_long",
-                        )?;
-                        if event.remove("_ingest._value.size").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.files", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.size") {
+                    if let Some(val) = event.get("_ingest._value.size") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.size".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.size", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_files_size_to_long",
                 )?;
+                event.remove("_ingest._value.size");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -1369,115 +1052,56 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.hashed_size") {
-                            if let Some(val) = event.get("_ingest._value.hashed_size") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.hashed_size".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.hashed_size", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_files_hashed_size_to_long",
-                        )?;
-                        if event.remove("_ingest._value.hashed_size").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.files", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.hashed_size") {
+                    if let Some(val) = event.get("_ingest._value.hashed_size") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.hashed_size".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.hashed_size", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_files_hashed_size_to_long",
                 )?;
+                event.remove("_ingest._value.hashed_size");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -1486,116 +1110,56 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.partially_hashed") {
-                            if let Some(val) = event.get("_ingest._value.partially_hashed") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.partially_hashed".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.partially_hashed", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_files_partially_hashed_to_boolean",
-                        )?;
-                        if event.remove("_ingest._value.partially_hashed").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.files", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.partially_hashed") {
+                    if let Some(val) = event.get("_ingest._value.partially_hashed") {
+                        let converted = convert_value(val, "boolean").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.partially_hashed".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.partially_hashed", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_files_partially_hashed_to_boolean",
                 )?;
+                event.remove("_ingest._value.partially_hashed");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -1604,117 +1168,60 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("google_scc.finding.indicator.ip_addresses")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value") {
-                            if let Some(val) = event.get("_ingest._value") {
-                                let converted = convert_value(val, "ip").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_finding_indicator_ip_addresses_to_ip",
-                        )?;
-                        if event.remove("_ingest._value").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
+        foreach_array(
+            event,
+            "google_scc.finding.indicator.ip_addresses",
+            |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value") {
+                        if let Some(val) = event.get("_ingest._value") {
+                            let converted = convert_value(val, "ip").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value", converted)?;
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_finding_indicator_ip_addresses_to_ip",
+                    )?;
+                    event.remove("_ingest._value");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.indicator.ip_addresses",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -1723,173 +1230,47 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("google_scc.finding.indicator.signatures")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.memory_hash_signature.detections") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event
-                                .get("_ingest._value.memory_hash_signature.detections")
-                                .cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 2 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if event.has_value("_ingest._value.percent_pages_matched") {
-                                            if let Some(val) =
-                                                event.get("_ingest._value.percent_pages_matched")
-                                            {
-                                                let converted = convert_value(val, "long")
-                                                    .map_err(|message| {
-                                                        TransformError::ParseError {
-                            path: "_ingest._value.percent_pages_matched".into(),
-                            message,
-                            }
-                                                    })?;
-                                                event.set(
-                                                    "_ingest._value.percent_pages_matched",
-                                                    converted,
-                                                )?;
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event
-                                            .set("_ingest.on_failure_processor_type", "convert")?;
-                                        event.set("_ingest.on_failure_processor_tag", "convert_finding_indicator_signatures_percent_pages_matched_to_long")?;
-                                        if event
-                                            .remove("_ingest._value.percent_pages_matched")
-                                            .is_none()
-                                        {
-                                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.indicator.signatures", |event| {
+            if event.has_value("_ingest._value.memory_hash_signature.detections") {
+                foreach_array(
+                    event,
+                    "_ingest._value.memory_hash_signature.detections",
+                    |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.percent_pages_matched") {
+                                if let Some(val) = event.get("_ingest._value.percent_pages_matched")
+                                {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
                                                 path: "_ingest._value.percent_pages_matched".into(),
-                                            });
-                                        }
-                                        event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}'Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
+                                                message,
                                             }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
+                                        })?;
+                                    event.set("_ingest._value.percent_pages_matched", converted)?;
                                 }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.memory_hash_signature.detections",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set("_ingest.on_failure_processor_tag", "convert_finding_indicator_signatures_percent_pages_matched_to_long")?;
+                            event.remove("_ingest._value.percent_pages_matched");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
                             }
                         }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.indicator.signatures",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
+                        Ok(())
                     },
                 )?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -2473,14 +1854,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_finding_mute_info_static_mute_apply_time",
             )?;
-            if event
-                .remove("google_scc.finding.mute_info.static_mute.apply_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.mute_info.static_mute.apply_time".into(),
-                });
-            }
+            event.remove("google_scc.finding.mute_info.static_mute.apply_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2508,11 +1882,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("google_scc.finding.mute_info.dynamic_mute_records")
@@ -2616,115 +1985,56 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.binary.size") {
-                            if let Some(val) = event.get("_ingest._value.binary.size") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.binary.size".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.binary.size", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_finding_processes_binary_size_to_long",
-                        )?;
-                        if event.remove("_ingest._value.binary.size").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.binary.size") {
+                    if let Some(val) = event.get("_ingest._value.binary.size") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.binary.size".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.binary.size", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_finding_processes_binary_size_to_long",
                 )?;
+                event.remove("_ingest._value.binary.size");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -2733,115 +2043,56 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.binary.hashed_size") {
-                            if let Some(val) = event.get("_ingest._value.binary.hashed_size") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.binary.hashed_size".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.binary.hashed_size", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_finding_processes_binary_hashed_size_to_long",
-                        )?;
-                        if event.remove("_ingest._value.binary.hashed_size").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.binary.hashed_size") {
+                    if let Some(val) = event.get("_ingest._value.binary.hashed_size") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.binary.hashed_size".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.binary.hashed_size", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_finding_processes_binary_hashed_size_to_long",
                 )?;
+                event.remove("_ingest._value.binary.hashed_size");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -2850,119 +2101,56 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.binary.partially_hashed") {
-                            if let Some(val) = event.get("_ingest._value.binary.partially_hashed") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.binary.partially_hashed".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.binary.partially_hashed", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_finding_processes_binary_partially_hashed_to_boolean",
-                        )?;
-                        if event
-                            .remove("_ingest._value.binary.partially_hashed")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.binary.partially_hashed") {
+                    if let Some(val) = event.get("_ingest._value.binary.partially_hashed") {
+                        let converted = convert_value(val, "boolean").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.binary.partially_hashed".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.binary.partially_hashed", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_finding_processes_binary_partially_hashed_to_boolean",
                 )?;
+                event.remove("_ingest._value.binary.partially_hashed");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -2971,545 +2159,20 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.libraries") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.libraries").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 2 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if event.has_value("_ingest._value.hashed_size") {
-                                            if let Some(val) =
-                                                event.get("_ingest._value.hashed_size")
-                                            {
-                                                let converted = convert_value(val, "long")
-                                                    .map_err(|message| {
-                                                        TransformError::ParseError {
-                                                            path: "_ingest._value.hashed_size"
-                                                                .into(),
-                                                            message,
-                                                        }
-                                                    })?;
-                                                event
-                                                    .set("_ingest._value.hashed_size", converted)?;
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event
-                                            .set("_ingest.on_failure_processor_type", "convert")?;
-                                        event.set("_ingest.on_failure_processor_tag", "convert_finding_processes_libraries_hashed_size_to_long")?;
-                                        if event.remove("_ingest._value.hashed_size").is_none() {
-                                            return Err(TransformError::FieldNotFound {
-                                                path: "_ingest._value.hashed_size".into(),
-                                            });
-                                        }
-                                        event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.libraries",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-
-    let _cond = {
-        event
-            .get("google_scc.finding.processes")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.libraries") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.libraries").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 2 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if event.has_value("_ingest._value.size") {
-                                            if let Some(val) = event.get("_ingest._value.size") {
-                                                let converted = convert_value(val, "long")
-                                                    .map_err(|message| {
-                                                        TransformError::ParseError {
-                                                            path: "_ingest._value.size".into(),
-                                                            message,
-                                                        }
-                                                    })?;
-                                                event.set("_ingest._value.size", converted)?;
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event
-                                            .set("_ingest.on_failure_processor_type", "convert")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "convert_finding_processes_libraries_size_to_long",
-                                        )?;
-                                        if event.remove("_ingest._value.size").is_none() {
-                                            return Err(TransformError::FieldNotFound {
-                                                path: "_ingest._value.size".into(),
-                                            });
-                                        }
-                                        event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.libraries",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-
-    let _cond = {
-        event
-            .get("google_scc.finding.processes")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.libraries") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.libraries").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 2 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if event.has_value("_ingest._value.partially_hashed") {
-                                            if let Some(val) =
-                                                event.get("_ingest._value.partially_hashed")
-                                            {
-                                                let converted = convert_value(val, "boolean")
-                                                    .map_err(|message| {
-                                                        TransformError::ParseError {
-                                                            path: "_ingest._value.partially_hashed"
-                                                                .into(),
-                                                            message,
-                                                        }
-                                                    })?;
-                                                event.set(
-                                                    "_ingest._value.partially_hashed",
-                                                    converted,
-                                                )?;
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event
-                                            .set("_ingest.on_failure_processor_type", "convert")?;
-                                        event.set("_ingest.on_failure_processor_tag", "convert_finding_processes_libraries_partially_hashed_to_boolean")?;
-                                        if event.remove("_ingest._value.partially_hashed").is_none()
-                                        {
-                                            return Err(TransformError::FieldNotFound {
-                                                path: "_ingest._value.partially_hashed".into(),
-                                            });
-                                        }
-                                        event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.libraries",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-
-    let _cond = {
-        event
-            .get("google_scc.finding.processes")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            if event.has_value("_ingest._value.libraries") {
+                foreach_array(event, "_ingest._value.libraries", |event| {
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.script.hashed_size") {
-                            if let Some(val) = event.get("_ingest._value.script.hashed_size") {
+                        if event.has_value("_ingest._value.hashed_size") {
+                            if let Some(val) = event.get("_ingest._value.hashed_size") {
                                 let converted = convert_value(val, "long").map_err(|message| {
                                     TransformError::ParseError {
-                                        path: "_ingest._value.script.hashed_size".into(),
+                                        path: "_ingest._value.hashed_size".into(),
                                         message,
                                     }
                                 })?;
-                                event.set("_ingest._value.script.hashed_size", converted)?;
+                                event.set("_ingest._value.hashed_size", converted)?;
                             }
                         }
                         Ok(())
@@ -3518,13 +2181,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
                             "_ingest.on_failure_processor_tag",
-                            "convert_finding_processes_script_hashed_size_to_long",
+                            "convert_finding_processes_libraries_hashed_size_to_long",
                         )?;
-                        if event.remove("_ingest._value.script.hashed_size").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.script.hashed_size".into(),
-                            });
-                        }
+                        event.remove("_ingest._value.hashed_size");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -3550,39 +2209,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -3591,42 +2222,20 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            if event.has_value("_ingest._value.libraries") {
+                foreach_array(event, "_ingest._value.libraries", |event| {
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.script.size") {
-                            if let Some(val) = event.get("_ingest._value.script.size") {
+                        if event.has_value("_ingest._value.size") {
+                            if let Some(val) = event.get("_ingest._value.size") {
                                 let converted = convert_value(val, "long").map_err(|message| {
                                     TransformError::ParseError {
-                                        path: "_ingest._value.script.size".into(),
+                                        path: "_ingest._value.size".into(),
                                         message,
                                     }
                                 })?;
-                                event.set("_ingest._value.script.size", converted)?;
+                                event.set("_ingest._value.size", converted)?;
                             }
                         }
                         Ok(())
@@ -3635,13 +2244,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
                             "_ingest.on_failure_processor_tag",
-                            "convert_finding_processes_script_size_to_long",
+                            "convert_finding_processes_libraries_size_to_long",
                         )?;
-                        if event.remove("_ingest._value.script.size").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.script.size".into(),
-                            });
-                        }
+                        event.remove("_ingest._value.size");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -3667,39 +2272,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -3708,43 +2285,21 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("google_scc.finding.processes").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            if event.has_value("_ingest._value.libraries") {
+                foreach_array(event, "_ingest._value.libraries", |event| {
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.script.partially_hashed") {
-                            if let Some(val) = event.get("_ingest._value.script.partially_hashed") {
+                        if event.has_value("_ingest._value.partially_hashed") {
+                            if let Some(val) = event.get("_ingest._value.partially_hashed") {
                                 let converted =
                                     convert_value(val, "boolean").map_err(|message| {
                                         TransformError::ParseError {
-                                            path: "_ingest._value.script.partially_hashed".into(),
+                                            path: "_ingest._value.partially_hashed".into(),
                                             message,
                                         }
                                     })?;
-                                event.set("_ingest._value.script.partially_hashed", converted)?;
+                                event.set("_ingest._value.partially_hashed", converted)?;
                             }
                         }
                         Ok(())
@@ -3753,16 +2308,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
                             "_ingest.on_failure_processor_tag",
-                            "convert_finding_processes_script_partially_hashed_to_boolean",
+                            "convert_finding_processes_libraries_partially_hashed_to_boolean",
                         )?;
-                        if event
-                            .remove("_ingest._value.script.partially_hashed")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "_ingest._value.script.partially_hashed".into(),
-                            });
-                        }
+                        event.remove("_ingest._value.partially_hashed");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -3788,39 +2336,185 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "google_scc.finding.processes",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
+    }
+
+    let _cond = {
+        event
+            .get("google_scc.finding.processes")
+            .is_some_and(|v| v.is_array())
+    };
+    if _cond {
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.script.hashed_size") {
+                    if let Some(val) = event.get("_ingest._value.script.hashed_size") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.script.hashed_size".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.script.hashed_size", converted)?;
+                    }
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "convert_finding_processes_script_hashed_size_to_long",
+                )?;
+                event.remove("_ingest._value.script.hashed_size");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+            Ok(())
+        })?;
+    }
+
+    let _cond = {
+        event
+            .get("google_scc.finding.processes")
+            .is_some_and(|v| v.is_array())
+    };
+    if _cond {
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.script.size") {
+                    if let Some(val) = event.get("_ingest._value.script.size") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.script.size".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.script.size", converted)?;
+                    }
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "convert_finding_processes_script_size_to_long",
+                )?;
+                event.remove("_ingest._value.script.size");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+            Ok(())
+        })?;
+    }
+
+    let _cond = {
+        event
+            .get("google_scc.finding.processes")
+            .is_some_and(|v| v.is_array())
+    };
+    if _cond {
+        foreach_array(event, "google_scc.finding.processes", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.script.partially_hashed") {
+                    if let Some(val) = event.get("_ingest._value.script.partially_hashed") {
+                        let converted = convert_value(val, "boolean").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.script.partially_hashed".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.script.partially_hashed", converted)?;
+                    }
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "convert_finding_processes_script_partially_hashed_to_boolean",
+                )?;
+                event.remove("_ingest._value.script.partially_hashed");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -3922,14 +2616,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_finding_vulnerability_cve_cvssv3_base_score_to_float",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.cve.cvssv3.base_score")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.cve.cvssv3.base_score".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.cve.cvssv3.base_score");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3957,6 +2644,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("google_scc.finding.vulnerability.cve.exploit_release_date")
             && event.get_str("google_scc.finding.vulnerability.cve.exploit_release_date")
@@ -3990,14 +2682,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_finding_vulnerability_cve_exploit_release_date",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.cve.exploit_release_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.cve.exploit_release_date".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.cve.exploit_release_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4058,14 +2743,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_finding_vulnerability_cve_first_exploitation_date",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.cve.first_exploitation_date")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.cve.first_exploitation_date".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.cve.first_exploitation_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4123,14 +2801,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_finding_vulnerability_cve_observed_in_the_wild_to_boolean",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.cve.observed_in_the_wild")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.cve.observed_in_the_wild".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.cve.observed_in_the_wild");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4189,14 +2860,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_finding_vulnerability_cve_upstream_fix_available_to_boolean",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.cve.upstream_fix_available")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.cve.upstream_fix_available".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.cve.upstream_fix_available");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4247,14 +2911,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_finding_vulnerability_cve_zero_day_to_boolean",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.cve.zero_day")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.cve.zero_day".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.cve.zero_day");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4324,14 +2981,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_finding_vulnerability_provider_risk_score_to_long",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.provider_risk_score")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.provider_risk_score".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.provider_risk_score");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4382,14 +3032,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_finding_vulnerability_reachable_to_boolean",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.reachable")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.reachable".into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.reachable");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4451,15 +3094,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_finding_vulnerability_security_bulletin_submission_time",
             )?;
-            if event
-                .remove("google_scc.finding.vulnerability.security_bulletin.submission_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "google_scc.finding.vulnerability.security_bulletin.submission_time"
-                        .into(),
-                });
-            }
+            event.remove("google_scc.finding.vulnerability.security_bulletin.submission_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4894,104 +3529,40 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("destination.port").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("destination.port").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value") {
-                            if let Some(val) = event.get("_ingest._value") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_destination_port_to_long",
-                        )?;
-                        if event.remove("_ingest._value").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "destination.port", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value") {
+                    if let Some(val) = event.get("_ingest._value") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value".into(),
-                            });
-                        }
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "destination.port",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_destination_port_to_long",
                 )?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -5034,97 +3605,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("source.port").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("source.port").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value") {
-                            if let Some(val) = event.get("_ingest._value") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_source_port_to_long",
-                        )?;
-                        if event.remove("_ingest._value").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "source.port", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value") {
+                    if let Some(val) = event.get("_ingest._value") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value".into(),
-                            });
-                        }
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "source.port",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_source_port_to_long",
                 )?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -5346,97 +3858,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("file.size").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("file.size").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value") {
-                            if let Some(val) = event.get("_ingest._value") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_file_size_to_long",
-                        )?;
-                        if event.remove("_ingest._value").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "file.size", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value") {
+                    if let Some(val) = event.get("_ingest._value") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value".into(),
-                            });
-                        }
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "file.size",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_file_size_to_long",
                 )?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -5507,97 +3960,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("process.parent.pid").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value") {
-                            if let Some(val) = event.get("_ingest._value") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_process_parent_pid_to_long",
-                        )?;
-                        if event.remove("_ingest._value").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "process.parent.pid", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value") {
+                    if let Some(val) = event.get("_ingest._value") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value".into(),
-                            });
-                        }
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "process.parent.pid",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_process_parent_pid_to_long",
                 )?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -5621,97 +4015,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("process.pid").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("process.pid").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value") {
-                            if let Some(val) = event.get("_ingest._value") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_process_pid_to_long",
-                        )?;
-                        if event.remove("_ingest._value").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "process.pid", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value") {
+                    if let Some(val) = event.get("_ingest._value") {
+                        let converted = convert_value(val, "long").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value".into(),
-                            });
-                        }
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "process.pid",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_process_pid_to_long",
                 )?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {

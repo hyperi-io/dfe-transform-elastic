@@ -210,19 +210,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("event.action") {
-                if let Some(s) = event.get_string("event.action") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("event.action", Value::Array(parts))?;
-                }
+                split_field(event, "event.action", "event.action", false, |s| {
+                    cached_regex!("\\s+").split(s)
+                })?;
             }
             Ok(())
         })() {
@@ -340,11 +330,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_bytes_to_long",
         )?;
-        if event.remove("netskope.transaction.bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.bytes".into(),
-            });
-        }
+        event.remove("netskope.transaction.bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -393,11 +379,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_c_ip_to_ip",
             )?;
-            if event.remove("netskope.transaction.c_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.c_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.c_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -465,11 +447,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_cs_bytes_to_long",
         )?;
-        if event.remove("netskope.transaction.cs_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.cs_bytes".into(),
-            });
-        }
+        event.remove("netskope.transaction.cs_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -532,11 +510,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_x_c_latitude_to_double",
         )?;
-        if event.remove("netskope.transaction.x_c_latitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_c_latitude".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_c_latitude");
         event.append(
             "error.message",
             json!(format!(
@@ -583,11 +557,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_x_c_longitude_to_double",
         )?;
-        if event.remove("netskope.transaction.x_c_longitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_c_longitude".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_c_longitude");
         event.append(
             "error.message",
             json!(format!(
@@ -653,11 +623,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("client.geo.location").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "client.geo.location".into(),
-                });
-            }
+            event.remove("client.geo.location");
             Ok(())
         })();
     }
@@ -714,11 +680,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_rs_status_to_long",
         )?;
-        if event.remove("netskope.transaction.rs_status").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.rs_status".into(),
-            });
-        }
+        event.remove("netskope.transaction.rs_status");
         event.append(
             "error.message",
             json!(format!(
@@ -776,11 +738,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_sc_status_to_long",
         )?;
-        if event.remove("netskope.transaction.sc_status").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.sc_status".into(),
-            });
-        }
+        event.remove("netskope.transaction.sc_status");
         event.append(
             "error.message",
             json!(format!(
@@ -861,11 +819,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_s_ip_to_ip",
             )?;
-            if event.remove("netskope.transaction.s_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.s_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.s_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -933,11 +887,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_sc_bytes_to_long",
         )?;
-        if event.remove("netskope.transaction.sc_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.sc_bytes".into(),
-            });
-        }
+        event.remove("netskope.transaction.sc_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -992,11 +942,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_x_cs_app_cci_to_long",
         )?;
-        if event.remove("netskope.transaction.x_cs_app_cci").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_cs_app_cci".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_cs_app_cci");
         event.append(
             "error.message",
             json!(format!(
@@ -1045,11 +991,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_cs_dst_ip_to_ip",
             )?;
-            if event.remove("netskope.transaction.x_cs_dst_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_cs_dst_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_cs_dst_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1117,11 +1059,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_x_cs_dst_port_to_long",
         )?;
-        if event.remove("netskope.transaction.x_cs_dst_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_cs_dst_port".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_cs_dst_port");
         event.append(
             "error.message",
             json!(format!(
@@ -1192,11 +1130,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_x_s_latitude_to_double",
         )?;
-        if event.remove("netskope.transaction.x_s_latitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_s_latitude".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_s_latitude");
         event.append(
             "error.message",
             json!(format!(
@@ -1243,11 +1177,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_x_s_longitude_to_double",
         )?;
-        if event.remove("netskope.transaction.x_s_longitude").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_s_longitude".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_s_longitude");
         event.append(
             "error.message",
             json!(format!(
@@ -1313,11 +1243,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("destination.geo.location").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "destination.geo.location".into(),
-                });
-            }
+            event.remove("destination.geo.location");
             Ok(())
         })();
     }
@@ -1374,11 +1300,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_cs_uri_port_to_long",
         )?;
-        if event.remove("netskope.transaction.cs_uri_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.cs_uri_port".into(),
-            });
-        }
+        event.remove("netskope.transaction.cs_uri_port");
         event.append(
             "error.message",
             json!(format!(
@@ -1465,14 +1387,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_x_cs_ip_connect_xff_to_ip",
         )?;
-        if event
-            .remove("netskope.transaction.x_cs_ip_connect_xff")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_cs_ip_connect_xff".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_cs_ip_connect_xff");
         event.append(
             "error.message",
             json!(format!(
@@ -1533,11 +1448,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_cs_ip_xff_to_ip",
             )?;
-            if event.remove("netskope.transaction.x_cs_ip_xff").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_cs_ip_xff".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_cs_ip_xff");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1599,11 +1510,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_cs_src_ip_to_ip",
             )?;
-            if event.remove("netskope.transaction.x_cs_src_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_cs_src_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_cs_src_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1673,14 +1580,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_cs_src_ip_egress_to_ip",
             )?;
-            if event
-                .remove("netskope.transaction.x_cs_src_ip_egress")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_cs_src_ip_egress".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_cs_src_ip_egress");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1740,11 +1640,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_x_cs_src_port_to_long",
         )?;
-        if event.remove("netskope.transaction.x_cs_src_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_cs_src_port".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_cs_src_port");
         event.append(
             "error.message",
             json!(format!(
@@ -1801,11 +1697,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_cs_userip_to_ip",
             )?;
-            if event.remove("netskope.transaction.x_cs_userip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_cs_userip".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_cs_userip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1867,11 +1759,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_sr_dst_ip_to_ip",
             )?;
-            if event.remove("netskope.transaction.x_sr_dst_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_sr_dst_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_sr_dst_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1931,11 +1819,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_x_sr_dst_port_to_long",
         )?;
-        if event.remove("netskope.transaction.x_sr_dst_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_sr_dst_port".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_sr_dst_port");
         event.append(
             "error.message",
             json!(format!(
@@ -1984,11 +1868,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_sr_src_ip_to_ip",
             )?;
-            if event.remove("netskope.transaction.x_sr_src_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_sr_src_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_sr_src_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2048,11 +1928,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_netskope_transaction_x_sr_src_port_to_long",
         )?;
-        if event.remove("netskope.transaction.x_sr_src_port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.transaction.x_sr_src_port".into(),
-            });
-        }
+        event.remove("netskope.transaction.x_sr_src_port");
         event.append(
             "error.message",
             json!(format!(
@@ -2101,14 +1977,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_ssl_policy_dst_ip_to_ip",
             )?;
-            if event
-                .remove("netskope.transaction.x_ssl_policy_dst_ip")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_ssl_policy_dst_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_ssl_policy_dst_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2170,14 +2039,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_netskope_transaction_x_ssl_policy_src_ip_to_ip",
             )?;
-            if event
-                .remove("netskope.transaction.x_ssl_policy_src_ip")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_ssl_policy_src_ip".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_ssl_policy_src_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2243,11 +2105,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_netskope_transaction_date",
             )?;
-            if event.remove("netskope.transaction.date").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.date".into(),
-                });
-            }
+            event.remove("netskope.transaction.date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2301,14 +2159,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_netskope_transaction_x_c_local_time",
             )?;
-            if event
-                .remove("netskope.transaction.x_c_local_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_c_local_time".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_c_local_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2362,14 +2213,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_netskope_transaction_x_cs_timestamp",
             )?;
-            if event
-                .remove("netskope.transaction.x_cs_timestamp")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_cs_timestamp".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_cs_timestamp");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2431,14 +2275,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_netskope_transaction_x_r_cert_enddate",
             )?;
-            if event
-                .remove("netskope.transaction.x_r_cert_enddate")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_r_cert_enddate".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_r_cert_enddate");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2500,14 +2337,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_netskope_transaction_x_r_cert_startdate",
             )?;
-            if event
-                .remove("netskope.transaction.x_r_cert_startdate")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_r_cert_startdate".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_r_cert_startdate");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2548,20 +2378,19 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("netskope.transaction.x_cs_app_tags") {
-                if let Some(s) = event.get_string("netskope.transaction.x_cs_app_tags") {
-                    let parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    event.set("netskope.transaction.x_cs_app_tags", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "netskope.transaction.x_cs_app_tags",
+                    "netskope.transaction.x_cs_app_tags",
+                    true,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
             Ok(())
         })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "split")?;
-            if event.remove("netskope.transaction.x_cs_app_tags").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_cs_app_tags".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_cs_app_tags");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2594,26 +2423,19 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("netskope.transaction.x_ssl_policy_categories") {
-                if let Some(s) = event.get_string("netskope.transaction.x_ssl_policy_categories") {
-                    let parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    event.set(
-                        "netskope.transaction.x_ssl_policy_categories",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "netskope.transaction.x_ssl_policy_categories",
+                    "netskope.transaction.x_ssl_policy_categories",
+                    true,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
             Ok(())
         })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "split")?;
-            if event
-                .remove("netskope.transaction.x_ssl_policy_categories")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_ssl_policy_categories".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_ssl_policy_categories");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2646,26 +2468,19 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("netskope.transaction.x_sr_headers_name") {
-                if let Some(s) = event.get_string("netskope.transaction.x_sr_headers_name") {
-                    let parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    event.set(
-                        "netskope.transaction.x_sr_headers_name",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "netskope.transaction.x_sr_headers_name",
+                    "netskope.transaction.x_sr_headers_name",
+                    true,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
             Ok(())
         })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "split")?;
-            if event
-                .remove("netskope.transaction.x_sr_headers_name")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_sr_headers_name".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_sr_headers_name");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2698,26 +2513,19 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("netskope.transaction.x_sr_headers_value") {
-                if let Some(s) = event.get_string("netskope.transaction.x_sr_headers_value") {
-                    let parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    event.set(
-                        "netskope.transaction.x_sr_headers_value",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "netskope.transaction.x_sr_headers_value",
+                    "netskope.transaction.x_sr_headers_value",
+                    true,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
             Ok(())
         })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "split")?;
-            if event
-                .remove("netskope.transaction.x_sr_headers_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.transaction.x_sr_headers_value".into(),
-                });
-            }
+            event.remove("netskope.transaction.x_sr_headers_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2812,11 +2620,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("file.hash.sha256", v)?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("netskope.transaction.x_rs_file_sha256") };
     if _cond {
         event.append_unique(
@@ -3000,6 +2803,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("netskope.transaction.cs_user_agent")
             && event.get_str("netskope.transaction.cs_user_agent") != Some("")
@@ -3011,15 +2819,15 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -3027,7 +2835,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }

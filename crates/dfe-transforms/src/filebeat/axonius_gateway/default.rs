@@ -75,11 +75,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_gateway_default_to_boolean_c2d04259",
                 )?;
-                if event.remove("axonius.gateway.default").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.gateway.default".into(),
-                    });
-                }
+                event.remove("axonius.gateway.default");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -127,14 +123,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_gateway_email_when_connected_to_boolean_26cb764f",
                 )?;
-                if event
-                    .remove("axonius.gateway.email_when_connected")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.gateway.email_when_connected".into(),
-                    });
-                }
+                event.remove("axonius.gateway.email_when_connected");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -182,14 +171,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_gateway_email_when_disconnected_to_boolean_297af2e9",
                 )?;
-                if event
-                    .remove("axonius.gateway.email_when_disconnected")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.gateway.email_when_disconnected".into(),
-                    });
-                }
+                event.remove("axonius.gateway.email_when_disconnected");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -237,14 +219,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_gateway_tunnel_proxy_settings_enabled_to_boolean_1b5ece04",
                 )?;
-                if event
-                    .remove("axonius.gateway.tunnel_proxy_settings.enabled")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.gateway.tunnel_proxy_settings.enabled".into(),
-                    });
-                }
+                event.remove("axonius.gateway.tunnel_proxy_settings.enabled");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -311,11 +286,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_axonius_gateway_dns_server_to_ip_33adc7e4",
                     )?;
-                    if event.remove("axonius.gateway.dns_server").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "axonius.gateway.dns_server".into(),
-                        });
-                    }
+                    event.remove("axonius.gateway.dns_server");
                     event.append(
                         "error.message",
                         json!(format!(

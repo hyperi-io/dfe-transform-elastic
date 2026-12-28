@@ -91,14 +91,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_click_ip_to_ip")?;
-                    if event
-                        .remove("proofpoint_essentials.threat.click_ip")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "proofpoint_essentials.threat.click_ip".into(),
-                        });
-                    }
+                    event.remove("proofpoint_essentials.threat.click_ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -153,14 +146,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_click_time")?;
-                    if event
-                        .remove("proofpoint_essentials.threat.click_time")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "proofpoint_essentials.threat.click_time".into(),
-                        });
-                    }
+                    event.remove("proofpoint_essentials.threat.click_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -209,14 +195,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impostor_score_to_long",
                 )?;
-                if event
-                    .remove("proofpoint_essentials.threat.impostor_score")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "proofpoint_essentials.threat.impostor_score".into(),
-                    });
-                }
+                event.remove("proofpoint_essentials.threat.impostor_score");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -264,14 +243,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_malware_score_to_long",
                 )?;
-                if event
-                    .remove("proofpoint_essentials.threat.malware_score")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "proofpoint_essentials.threat.malware_score".into(),
-                    });
-                }
+                event.remove("proofpoint_essentials.threat.malware_score");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -319,14 +291,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_message_size_to_long",
                 )?;
-                if event
-                    .remove("proofpoint_essentials.threat.message_size")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "proofpoint_essentials.threat.message_size".into(),
-                    });
-                }
+                event.remove("proofpoint_essentials.threat.message_size");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -380,14 +345,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_message_time")?;
-                    if event
-                        .remove("proofpoint_essentials.threat.message_time")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "proofpoint_essentials.threat.message_time".into(),
-                        });
-                    }
+                    event.remove("proofpoint_essentials.threat.message_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -436,14 +394,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_phish_score_to_long",
                 )?;
-                if event
-                    .remove("proofpoint_essentials.threat.phish_score")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "proofpoint_essentials.threat.phish_score".into(),
-                    });
-                }
+                event.remove("proofpoint_essentials.threat.phish_score");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -493,14 +444,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_sender_ip_to_ip",
                     )?;
-                    if event
-                        .remove("proofpoint_essentials.threat.sender_ip")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "proofpoint_essentials.threat.sender_ip".into(),
-                        });
-                    }
+                    event.remove("proofpoint_essentials.threat.sender_ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -549,14 +493,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_spam_score_to_long",
                 )?;
-                if event
-                    .remove("proofpoint_essentials.threat.spam_score")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "proofpoint_essentials.threat.spam_score".into(),
-                    });
-                }
+                event.remove("proofpoint_essentials.threat.spam_score");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -610,14 +547,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_threat_time")?;
-                    if event
-                        .remove("proofpoint_essentials.threat.threat_time")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "proofpoint_essentials.threat.threat_time".into(),
-                        });
-                    }
+                    event.remove("proofpoint_essentials.threat.threat_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -705,11 +635,7 @@ impl Transform for Default {
                                     "_ingest.on_failure_processor_tag",
                                     "date_threats_info_map_threat_time",
                                 )?;
-                                if event.remove("_ingest._value.threat_time").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.threat_time".into(),
-                                    });
-                                }
+                                event.remove("_ingest._value.threat_time");
                                 event.remove("_ingest.on_failure_message");
                                 event.remove("_ingest.on_failure_processor_type");
                                 event.remove("_ingest.on_failure_processor_tag");
@@ -1255,15 +1181,15 @@ impl Transform for Default {
                     if let Ok(ua) = parse_user_agent(&ua_str) {
                         event.remove("user_agent");
                         event.set("user_agent.original", json!(ua_str))?;
-                        if let Some(name) = ua.name {
+                        if let Some(name) = &ua.name {
                             event.set("user_agent.name", json!(name))?;
                         }
-                        if let Some(version) = ua.version {
+                        if let Some(version) = &ua.version {
                             event.set("user_agent.version", json!(version))?;
                         }
-                        if let Some(os_name) = ua.os_name {
+                        if let Some(os_name) = &ua.os_name {
                             event.set("user_agent.os.name", json!(os_name))?;
-                            if let Some(os_version) = ua.os_version {
+                            if let Some(os_version) = &ua.os_version {
                                 event.set("user_agent.os.version", json!(os_version))?;
                                 event.set(
                                     "user_agent.os.full",
@@ -1271,7 +1197,7 @@ impl Transform for Default {
                                 )?;
                             }
                         }
-                        if let Some(device) = ua.device {
+                        if let Some(device) = &ua.device {
                             event.set("user_agent.device.name", json!(device))?;
                         }
                     }

@@ -1,4 +1,4 @@
-# uap-core v0.18.0, changed: one device rule and its comments removed, and a left-to-right mark taken out of a comment.
+# uap-core v0.18.0, changed: one device rule and its comments removed, the Meta Quest and Phantom rules narrowed, and a left-to-right mark taken out of a comment.
 user_agent_parsers:
   #### SPECIAL CASES TOP ####
 
@@ -218,7 +218,7 @@ user_agent_parsers:
     family_replacement: 'Twitter'
 
   # Phantom app
-  - regex: 'Mozilla.{1,200}Mobile.{1,100}(Phantom\/ios|android).(\d+)\.(\d+)\.(\d+)'
+  - regex: 'Mozilla.{1,200}Mobile.{1,100}(Phantom\/(?:ios|android)).(\d+)\.(\d+)\.(\d+)'
     family_replacement: 'Phantom'
 
   # aspiegel.com spider (owned by Huawei, later called PetalBot)
@@ -1158,7 +1158,7 @@ os_parsers:
   ##########
   # Meta Quest
   ##########
-  - regex: 'Quest'
+  - regex: '; Quest(?: Pro| \d\w?|)(?:\)| Build)'
     os_replacement: 'Android'
 
   ##########
@@ -3583,17 +3583,17 @@ device_parsers:
   # Meta
   # @ref: https://www.meta.com
   #########
-  - regex: 'Quest 2'
+  - regex: '; Quest 2(?:\)| Build)'
     device_replacement: 'Quest'
     brand_replacement: 'Meta'
     model_replacement: 'Quest 2'
 
-  - regex: 'Quest Pro'
+  - regex: '; Quest Pro(?:\)| Build)'
     device_replacement: 'Quest'
     brand_replacement: 'Meta'
     model_replacement: 'Quest Pro'
 
-  - regex: 'Quest'
+  - regex: '; Quest(?: \d\w?|)(?:\)| Build)'
     device_replacement: 'Quest'
     brand_replacement: 'Meta'
     model_replacement: 'Quest'

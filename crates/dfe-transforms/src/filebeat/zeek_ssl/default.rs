@@ -173,11 +173,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.ssl.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.ssl.ts".into(),
-                });
-            }
+            event.remove("zeek.ssl.ts");
 
             if event.has_value("zeek.ssl.not_valid_after") {
                 event.rename("zeek.ssl.not_valid_after", "tls.server.not_after")?;
@@ -352,7 +348,7 @@ impl Transform for Default {
             if event.has_value("zeek.ssl.issuer") {
                 if let Some(kv_str) = event.get_string("zeek.ssl.issuer") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -534,7 +530,7 @@ impl Transform for Default {
             if event.has_value("zeek.ssl.subject") {
                 if let Some(kv_str) = event.get_string("zeek.ssl.subject") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -709,7 +705,7 @@ impl Transform for Default {
             if event.has_value("zeek.ssl.client_issuer") {
                 if let Some(kv_str) = event.get_string("zeek.ssl.client_issuer") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -878,7 +874,7 @@ impl Transform for Default {
             if event.has_value("zeek.ssl.client_subject") {
                 if let Some(kv_str) = event.get_string("zeek.ssl.client_subject") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

@@ -145,15 +145,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.viva.engage.device.usage.user.counts.android_phone",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva.engage.device.usage.user.counts.android_phone")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.viva.engage.device.usage.user.counts.android_phone"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.viva.engage.device.usage.user.counts.android_phone");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -219,14 +211,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.viva.engage.device.usage.user.counts.iphone",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva.engage.device.usage.user.counts.iphone")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.viva.engage.device.usage.user.counts.iphone".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.viva.engage.device.usage.user.counts.iphone");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -292,14 +277,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.viva.engage.device.usage.user.counts.ipad",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva.engage.device.usage.user.counts.ipad")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.viva.engage.device.usage.user.counts.ipad".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.viva.engage.device.usage.user.counts.ipad");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -364,15 +342,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.viva.engage.device.usage.user.counts.windows_phone",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva.engage.device.usage.user.counts.windows_phone")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.viva.engage.device.usage.user.counts.windows_phone"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.viva.engage.device.usage.user.counts.windows_phone");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -438,14 +408,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.viva.engage.device.usage.user.counts.web",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva.engage.device.usage.user.counts.web")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.viva.engage.device.usage.user.counts.web".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.viva.engage.device.usage.user.counts.web");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -511,14 +474,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.viva.engage.device.usage.user.counts.other",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva.engage.device.usage.user.counts.other")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.viva.engage.device.usage.user.counts.other".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.viva.engage.device.usage.user.counts.other");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -597,15 +553,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics.viva.engage.device.usage.user.counts.report_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.viva.engage.device.usage.user.counts.report_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.viva.engage.device.usage.user.counts.report_date"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.viva.engage.device.usage.user.counts.report_date");
                     event.append(
                         "error.message",
                         json!(format!(

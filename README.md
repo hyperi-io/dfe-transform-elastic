@@ -1,22 +1,26 @@
 # dfe-transform-elastic
 
-Turns Beats and Elastic Agent events into DFE-normalised events.
+Turns logs and metrics from over 1,000 sources into enriched ECS events, whatever ships them. Elastic's ingest pipelines, compiled to Rust.
 
 [![Build Status](https://github.com/hyperi-io/dfe-transform-elastic/actions/workflows/ci.yml/badge.svg)](https://github.com/hyperi-io/dfe-transform-elastic/actions)
 [![License](https://img.shields.io/badge/license-BUSL--1.1-blue)](LICENSE)
 
+Part of [DFE](https://dfe.docs.hyperi.io), HyperI's data pipeline. A firewall's syslog, a CloudTrail record or a Windows event comes in, and an event with [Elastic Common Schema](https://www.elastic.co/docs/reference/ecs) (ECS) fields goes out, named the way Elastic's ingest pipeline for that product names them. No Elasticsearch involved.
+
 ## What it does
 
-- Applies each source's Elastic ingest-pipeline logic, compiled in as a Rust module, with no interpreter or plugin on the hot path. In a DFE deployment it feeds dfe-loader, so an existing Elastic shipper lands in DFE without changing.
-- Filebeat, Winlogbeat, Metricbeat, Auditbeat, Heartbeat, Packetbeat and Elastic Agent data. `dfe-transform-elastic sources` lists every source a build has, and a config naming one it lacks fails at startup.
-- Events wrapped by Beats, by dfe-receiver or by dfe-fetcher, the wrapper read off each event.
-- Kafka in and out, or a direct gRPC push with no broker.
-- At-least-once for what it can deliver: the offset commit, or the answer to a push, is held until the sink takes the block. `source.acknowledgements.enabled: false` acknowledges at receipt instead.
-- Invalid UTF-8 is decoded with replacements and counted. Non-JSON goes to the DLQ with its reason, or is dropped and counted with the DLQ off. An event that will not transform, or is too large for one Kafka record, is dropped and counted, and the batch carries on. A retryable sink refusal is retried, and with acknowledgements on nothing is committed past the block.
+- Takes syslog, OpenTelemetry, Fluent Bit, Splunk HEC, HTTP and more through [dfe-receiver](https://github.com/hyperi-io/dfe-receiver).
+- Takes cloud and SaaS APIs, S3 and databases through [dfe-fetcher](https://github.com/hyperi-io/dfe-fetcher).
+- Takes Beats and Elastic Agent, with only their output setting changed.
+- Adds GeoIP, user agent and community ID flow hashes where Elastic's pipeline does.
+- Reads and writes Kafka, or gRPC with no broker.
+- Delivers [at least once](docs/delivery.md) by default. A record that fails goes to a dead-letter queue.
 
-Use dfe-transform-vrl instead when the transform has to change without a release.
+One deployment runs one source, or finds each event's source in a mixed syslog topic ([agentless mode](docs/configuration.md#agentless-mode-serves-one-syslog-stream-of-many-device-types)).
 
-Grok, regex, dissect and csv run on [grippo](https://github.com/hyperi-io/grippo-rs), which grew out of this repository's parser work ([what moved](docs/architecture.md#built-on-grippo)).
+About one source in five is metrics or state. Most of those only have data when Metricbeat or Elastic Agent collects it, and so do a few log sources such as NetFlow. The rest take any shipper that keeps the original line or record ([what each has to send](docs/envelopes.md)).
+
+`dfe-transform-elastic sources` lists every source a build has.
 
 ## Quick start
 
@@ -30,7 +34,7 @@ The smallest config names the source and the two Kafka ends:
 
 ```yaml
 source:
-  name: filebeat.okta.default    # one of `sources` above
+  name: filebeat.okta.default    # one of `sources` above, whatever ships it
   brokers: ["kafka:9092"]
   topics: ["raw_events"]
   group_id: dfe-transform-elastic-my-pipeline
@@ -44,20 +48,21 @@ Health and metrics answer on the metrics listener, port 9090 by default: `/livez
 
 ## Configuration
 
-[config.example.yaml](config.example.yaml) is rendered from the deployment contract with illustrative values for the source and sink. Set those for your deployment (`source.name`, `source.topics`, `source.brokers`, `source.group_id` and `sink.topic` on the Kafka transport). A test pins the file against drift. `dfe-transform-elastic emit-config` reprints it. Settings load from an explicit `--config` path, or from scalo's config cascade under the `DFE_TRANSFORM_ELASTIC` prefix. [docs/configuration.md](docs/configuration.md) says which env spelling reaches a `--config` file and which sections that file cannot hold.
+[config.example.yaml](config.example.yaml) is rendered from the deployment contract with illustrative values for the source and sink. Set those for your deployment (`source.name`, `source.topics`, `source.brokers`, `source.group_id` and `sink.topic` on the Kafka transport). A test pins the file against drift. `dfe-transform-elastic emit-config` reprints it. Settings load from an explicit `--config` path, or from scalo's config cascade under the `DFE_TRANSFORM_ELASTIC` prefix. The [env spelling](docs/configuration.md) of a key depends on its section.
 
 Each transformed event goes out as a separate record, because dfe-loader parses one JSON document per message. Keep `sink.max_message_bytes` below the broker's `message.max.bytes`.
 
-`source.envelope` defaults to `auto`, which reads the producer's wrapper (`beats`, `receiver` or `fetcher`) off each event. The producer's field names are stripped once lifted onto ECS, except two markers: the receiver's `_source`, which dfe-loader routes on, and the fetcher's `_source_fetcher`, which dfe-engine's routing rule matches.
-
+`source.envelope` defaults to `auto`, which reads the producer's wrapper (`beats`, `receiver`, `fetcher`, `hyperi_agent` or `edge_integration_macos`) off each event. A producer's field with an ECS home moves to it. `_source` and `_org_id` stay at the top level to give dfe-loader the table and the tenant, and the fetcher's `_source_fetcher` for dfe-engine's routing rule. What becomes of the rest is in [Unwrap envelope](docs/envelopes.md).
 Each side takes a `transport`: `bus` (Kafka, the default) or `direct` (a scalo Push listener in, a gRPC push out).
 
 ## Documentation
 
+To change a transform without a release, use [dfe-transform-vrl](https://github.com/hyperi-io/dfe-transform-vrl). Grok, regex, dissect and csv run on [grippo](https://github.com/hyperi-io/grippo-rs), which grew out of this repository's parser work ([what moved](docs/architecture.md#built-on-grippo)).
+
 - [docs/architecture.md](docs/architecture.md): the parts, how data flows and why. Its Components table links each part's page.
 - [docs/parity.md](docs/parity.md): what the transform does in place of Elastic's ingest pipeline.
 - [docs/compat.md](docs/compat.md) and [docs/compat-policy.md](docs/compat-policy.md): what counts as a difference from Elastic's output, and the known limits.
-- [docs/configuration.md](docs/configuration.md): the cascade, the env spellings and the sections a file cannot hold.
+- [docs/configuration.md](docs/configuration.md): the cascade and the env spellings. Every key is in the [config schema](docs/config-schema.yaml).
 - [docs/enrichment.md](docs/enrichment.md): GeoIP, user agent and community ID.
 - [docs/README.md](docs/README.md): every page, including parsers, performance and testing.
 

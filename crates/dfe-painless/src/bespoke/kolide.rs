@@ -2,13 +2,14 @@
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
 //! `kolide`'s ECS categorisation, which both of its lookup tables fall back
-//! out of rather than leaving a document uncategorised, and the timestamp an
-//! issue is dated by.
+//! out of rather than leaving a document uncategorised, the timestamp an
+//! issue is dated by, and a person's usernames.
 
 use chrono::{DateTime, FixedOffset, SecondsFormat};
 use serde_json::Value;
 
 use super::Entry;
+use crate::helpers::painless_to_string;
 use dfe_core::date_formats::iso8601_is_before;
 use dfe_core::event::Event;
 
@@ -200,8 +201,31 @@ fn audit_categorization(event: &mut Event, params: &Value) {
     let _ = event.set("event.type", Value::Array(vec![Value::from(lifecycle)]));
 }
 
+/// `normalize_usernames_and_set_user_name`: every username as text, and the
+/// first as `user.name`.
+fn usernames(event: &mut Event, _params: &Value) {
+    let Some(names) = event.take_array("json.usernames") else {
+        return;
+    };
+    let names: Vec<String> = names
+        .iter()
+        .filter(|name| !name.is_null())
+        .map(painless_to_string)
+        .collect();
+    if let Some(first) = names.iter().find(|name| !name.is_empty()) {
+        let _ = event.set("user.name", first.clone());
+    }
+    event.update("json.usernames", names);
+}
+
 /// The script equivalents this module registers.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "b363af1ade4021aa0e17d10825db1cda524a2d175e062d2089b9937937f4f37f",
+        source: "kolide",
+        name: "usernames",
+        run: usernames,
+    },
     Entry {
         hash: "46874178d40278e7d579b84db17760e7fb181710715f86f6a6815e21c09c738c",
         source: "kolide",

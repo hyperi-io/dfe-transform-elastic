@@ -6,9 +6,10 @@
 
 use dfe_runtime::Transform;
 use dfe_transforms::filebeat::{
-    checkpoint, cisco_ios, falco_alerts, jamf_compliance_reporter_log, postgresql_log,
-    proofpoint_essentials_threat, proofpoint_tap_clicks_blocked, proofpoint_tap_clicks_permitted,
-    proofpoint_tap_message_blocked, proofpoint_tap_message_delivered, slack_audit, squid_log,
+    checkpoint, cisco_aironet_log, cisco_ios, cisco_nexus, citrix_adc_log, citrix_waf_log,
+    falco_alerts, jamf_compliance_reporter_log, postgresql_log, proofpoint_essentials_threat,
+    proofpoint_tap_clicks_blocked, proofpoint_tap_clicks_permitted, proofpoint_tap_message_blocked,
+    proofpoint_tap_message_delivered, slack_audit, squid_log,
 };
 use serde_json::{Value, json};
 
@@ -98,14 +99,20 @@ fn checkpoint_stamps_the_time_the_firewall_names() {
                 "the earliest across zones",
                 in_zone(
                     "+10:00",
-                    "time:\"2026-01-01T10:00:30\"; time:\"2026-01-01T00:00:10Z\"",
+                    "time:\"2026-01-01T10:00:05\"; time:\"2026-01-01T00:00:10Z\"",
                 ),
                 TIME,
-                json!("2026-01-01T00:00:10.000Z"),
+                json!("2026-01-01T00:00:05.000Z"),
             ),
             (
                 "the earliest of several",
                 line("time:\"1767225660\"; time:\"1767225600\""),
+                TIME,
+                json!("2026-01-01T00:00:00.000Z"),
+            ),
+            (
+                "the earliest first",
+                line("time:\"1767225600\"; time:\"1767225660\""),
                 TIME,
                 json!("2026-01-01T00:00:00.000Z"),
             ),
@@ -120,6 +127,18 @@ fn checkpoint_stamps_the_time_the_firewall_names() {
                 line("time:\"noon\""),
                 "error.message",
                 json!(["fail-checkpoint_time_conversion_script"]),
+            ),
+            (
+                "the header's time then",
+                line("time:\"noon\""),
+                TIME,
+                json!("2026-01-01T09:00:00.000Z"),
+            ),
+            (
+                "and the time as sent",
+                line("time:\"noon\""),
+                "checkpoint.time",
+                json!("noon"),
             ),
         ],
     );
@@ -164,7 +183,8 @@ fn jamf_audit_events_stamp_the_time_in_their_header() {
 fn in_the_zone_the_line_names(
     transform: &dyn Transform,
     line: impl Fn(&str) -> String,
-    zone_free: &str,
+    fraction: &str,
+    (rest, zone_free): (&str, &str),
 ) {
     let plain = |zone: &str| json!({ "message": line(zone) });
     let mapped = |zone: &str| {
@@ -182,13 +202,15 @@ fn in_the_zone_the_line_names(
     };
     let mut shipped = plain("XYZ");
     shipped[TIME] = json!("2026-07-02T00:00:00.000Z");
-    let at = |offset: &str| json!(format!("2026-07-01T10:00:00.500{offset}"));
+    let at = |offset: &str| json!(format!("2026-07-01T10:00:00.{fraction}{offset}"));
     check(
         transform,
         vec![
             ("UTC", plain("UTC"), TIME, at("Z")),
             ("an abbreviation", plain("CEST"), TIME, at("+02:00")),
             ("one with no summer time", plain("SAST"), TIME, at("+02:00")),
+            ("central Africa", plain("CAT"), TIME, at("+02:00")),
+            ("east Africa", plain("EAT"), TIME, at("+03:00")),
             ("standard time in July", plain("CST"), TIME, at("-06:00")),
             ("the Atlantic", plain("AST"), TIME, at("-04:00")),
             ("Newfoundland", plain("NST"), TIME, at("-03:30")),
@@ -242,12 +264,7 @@ fn in_the_zone_the_line_names(
                 "error.message",
                 json!(["unknown time zone [XYZ]"]),
             ),
-            (
-                "the rest of the line",
-                plain("XYZ"),
-                "message",
-                json!(zone_free),
-            ),
+            ("the rest of the line", plain("XYZ"), rest, json!(zone_free)),
         ],
     );
 }
@@ -257,7 +274,8 @@ fn postgresql_reads_its_time_in_the_zone_the_line_names() {
     in_the_zone_the_line_names(
         &postgresql_log::default::Default,
         |zone| format!("2026-07-01 10:00:00.500 {zone} [42] LOG:  ready"),
-        "ready",
+        "500",
+        ("message", "ready"),
     );
     check(
         &postgresql_log::default::Default,
@@ -338,8 +356,41 @@ fn cisco_ios_reads_its_time_in_the_zone_the_line_names() {
     in_the_zone_the_line_names(
         &cisco_ios::default::Default,
         |zone| line(&format!(" {zone}")),
-        "Configured by admin",
+        "500",
+        ("message", "Configured by admin"),
     );
+}
+
+#[test]
+fn cisco_and_citrix_lines_are_dated_in_the_zone_they_name() {
+    in_the_zone_the_line_names(
+        &cisco_aironet_log::default::Default,
+        |zone| {
+            format!(
+                "<189>ap1: *spam: Jul  1 2026 10:00:00.500 {zone}: %SYS-5-CONFIG_I: Configured by admin"
+            )
+        },
+        "500",
+        ("message", "Configured by admin"),
+    );
+    in_the_zone_the_line_names(
+        &cisco_nexus::default::Default,
+        |zone| {
+            format!(
+                "<189>nx-syn-01: 2026 Jul  1 10:00:00.500 {zone}: %SYS-5-CONFIG_I: Configured by admin"
+            )
+        },
+        "500",
+        ("message", "Configured by admin"),
+    );
+    let citrix = |zone: &str| {
+        format!(
+            "<134> 07/01/2026:10:00:00 {zone} ns1 0-PPE-0 : default GUI CMD_EXECUTED 42 0 :  \"ready\""
+        )
+    };
+    let id = ("event.id", "42");
+    in_the_zone_the_line_names(&citrix_adc_log::default::Default, citrix, "000", id);
+    in_the_zone_the_line_names(&citrix_waf_log::default::Default, citrix, "000", id);
 }
 
 #[test]
@@ -477,6 +528,12 @@ fn slack_stamps_the_time_of_the_action() {
                 action(1_767_225_600_345),
                 TIME,
                 json!("2026-01-01T00:00:00.345Z"),
+            ),
+            (
+                "a time past the year 9999, and the record's own then",
+                action(253_402_300_800_000_000),
+                TIME,
+                json!("2026-01-02T00:00:00.000Z"),
             ),
         ],
     );

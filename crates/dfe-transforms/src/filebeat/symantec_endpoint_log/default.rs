@@ -674,14 +674,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     })() {
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
-        if event
-            .remove("symantec_endpoint.log.caller_process_id")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "symantec_endpoint.log.caller_process_id".into(),
-            });
-        }
+        event.remove("symantec_endpoint.log.caller_process_id");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -936,11 +929,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     })() {
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
-        if event.remove("symantec_endpoint.log.infected").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "symantec_endpoint.log.infected".into(),
-            });
-        }
+        event.remove("symantec_endpoint.log.infected");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1053,14 +1042,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
-            if event
-                .remove("symantec_endpoint.log.last_update_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "symantec_endpoint.log.last_update_time".into(),
-                });
-            }
+            event.remove("symantec_endpoint.log.last_update_time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -1100,11 +1082,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get_str("source.mac") == Some("000000000000") };
     if _cond {
-        if event.remove("source.mac").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.mac".into(),
-            });
-        }
+        event.remove("source.mac");
     }
 
     if event.has_value("source.mac") {
@@ -1219,11 +1197,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     })() {
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
-        if event.remove("symantec_endpoint.log.omitted").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "symantec_endpoint.log.omitted".into(),
-            });
-        }
+        event.remove("symantec_endpoint.log.omitted");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1262,11 +1236,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get_str("destination.mac") == Some("000000000000") };
     if _cond {
-        if event.remove("destination.mac").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.mac".into(),
-            });
-        }
+        event.remove("destination.mac");
     }
 
     if event.has_value("destination.mac") {
@@ -1339,11 +1309,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     })() {
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
-        if event.remove("symantec_endpoint.log.sensitivity").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "symantec_endpoint.log.sensitivity".into(),
-            });
-        }
+        event.remove("symantec_endpoint.log.sensitivity");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1388,14 +1354,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
-            if event
-                .remove("symantec_endpoint.log.signing_timestamp")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "symantec_endpoint.log.signing_timestamp".into(),
-                });
-            }
+            event.remove("symantec_endpoint.log.signing_timestamp");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -1498,11 +1457,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     })() {
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
-        if event.remove("symantec_endpoint.log.threats").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "symantec_endpoint.log.threats".into(),
-            });
-        }
+        event.remove("symantec_endpoint.log.threats");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1527,11 +1482,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     })() {
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
-        if event.remove("symantec_endpoint.log.total_files").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "symantec_endpoint.log.total_files".into(),
-            });
-        }
+        event.remove("symantec_endpoint.log.total_files");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -1936,11 +1887,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("destination.geo") };
     if _cond {
         if event.has_value("destination.ip") {
@@ -1977,6 +1923,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("source.ip") {
         if let Some(ip_str) = event.get_string("source.ip") {
             let ip_str = ip_str.to_string();

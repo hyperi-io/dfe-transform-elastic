@@ -1023,18 +1023,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("json.toAddresses") {
-                        if let Some(s) = event.get_string("json.toAddresses") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set(
-                                "abnormal_security.threat.to_addresses",
-                                Value::Array(parts),
-                            )?;
-                        }
+                        split_field(
+                            event,
+                            "json.toAddresses",
+                            "abnormal_security.threat.to_addresses",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {

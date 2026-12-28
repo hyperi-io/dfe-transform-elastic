@@ -1354,15 +1354,15 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Ok(ua) = parse_user_agent(&ua_str) {
                     event.remove("user_agent");
                     event.set("user_agent.original", json!(ua_str))?;
-                    if let Some(name) = ua.name {
+                    if let Some(name) = &ua.name {
                         event.set("user_agent.name", json!(name))?;
                     }
-                    if let Some(version) = ua.version {
+                    if let Some(version) = &ua.version {
                         event.set("user_agent.version", json!(version))?;
                     }
-                    if let Some(os_name) = ua.os_name {
+                    if let Some(os_name) = &ua.os_name {
                         event.set("user_agent.os.name", json!(os_name))?;
-                        if let Some(os_version) = ua.os_version {
+                        if let Some(os_version) = &ua.os_version {
                             event.set("user_agent.os.version", json!(os_version))?;
                             event.set(
                                 "user_agent.os.full",
@@ -1370,7 +1370,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             )?;
                         }
                     }
-                    if let Some(device) = ua.device {
+                    if let Some(device) = &ua.device {
                         event.set("user_agent.device.name", json!(device))?;
                     }
                 }
@@ -1504,7 +1504,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "teleport.audit.access_list.members",
             )?;
         }
-        let _cond = { event.get_str("teleport.audit.event.action") == Some("access_list.review") };
+        let _cond = { event.get_str("event.action") == Some("access_list.review") };
         if _cond {
             if event.has_value("teleport.audit.roles") {
                 event.rename(
@@ -1513,7 +1513,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 )?;
             }
         }
-        let _cond = { event.get_str("teleport.audit.event.action") == Some("access_list.review") };
+        let _cond = { event.get_str("event.action") == Some("access_list.review") };
         if _cond {
             if event.has_value("teleport.audit.traits") {
                 event.rename(
@@ -1522,7 +1522,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 )?;
             }
         }
-        let _cond = { event.get_str("teleport.audit.event.action") == Some("access_list.review") };
+        let _cond = { event.get_str("event.action") == Some("access_list.review") };
         if _cond {
             if event.has_value("teleport.audit.message") {
                 event.rename(
@@ -1730,11 +1730,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.get_bool("teleport.audit.success") == Some(true) };
         if _cond {
-            if event.remove("teleport.audit.success").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "teleport.audit.success".into(),
-                });
-            }
+            event.remove("teleport.audit.success");
         }
         let _cond = { event.get_bool("teleport.audit.success") == Some(false) };
         if _cond {
@@ -1742,11 +1738,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.get_bool("teleport.audit.success") == Some(false) };
         if _cond {
-            if event.remove("teleport.audit.success").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "teleport.audit.success".into(),
-                });
-            }
+            event.remove("teleport.audit.success");
         }
         if event.has_value("teleport.audit.message") {
             event.rename("teleport.audit.message", "message")?;
@@ -1811,11 +1803,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 || event.get_i64("teleport.audit.network.tcp_version") == Some(6)
         };
         if _cond {
-            if event.remove("teleport.audit.network.tcp_version").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "teleport.audit.network.tcp_version".into(),
-                });
-            }
+            event.remove("teleport.audit.network.tcp_version");
         }
         if event.has_value("teleport.audit.network.tcp_version") {
             if let Some(val) = event.get("teleport.audit.network.tcp_version") {
@@ -1840,14 +1828,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         event.remove("teleport.audit.operation");
         let _cond = {
-            !event.has_value("audit.working_directory")
+            !event.has_value("teleport.audit.working_directory")
                 && event.get_i64("teleport.audit.action") == Some(0)
         };
         if _cond {
             event.set("teleport.audit.network.action", json!("observed"))?;
         }
         let _cond = {
-            !event.has_value("audit.working_directory")
+            !event.has_value("teleport.audit.working_directory")
                 && event.get_i64("teleport.audit.action") == Some(1)
         };
         if _cond {
@@ -2268,11 +2256,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 && event.has_value("teleport.audit.sftp.action")
         };
         if _cond {
-            if event.remove("teleport.audit.action").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "teleport.audit.action".into(),
-                });
-            }
+            event.remove("teleport.audit.action");
         }
         let _cond = { event.get_str("event.action") == Some("sftp") };
         if _cond {
@@ -2482,7 +2466,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.remove("teleport.audit.db_aws_region");
         let _cond = {
             event.get_bool("_conf.want_provider_cloud") == Some(true)
-                && event.has_value("teleport.audit.redshift_cluster_id")
+                && event.has_value("teleport.audit.db_aws_redshift_cluster_id")
         };
         if _cond {
             event.set("cloud.provider", json!("aws"))?;

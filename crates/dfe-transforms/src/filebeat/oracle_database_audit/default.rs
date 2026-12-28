@@ -90,7 +90,7 @@ impl Transform for Default {
             if _cond {
                 if let Some(kv_str) = event.get_string("audit") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("\\\n(?=[a-zA-Z])").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("\\\n(?=[a-zA-Z])").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -128,7 +128,7 @@ impl Transform for Default {
             if _cond {
                 if let Some(kv_str) = event.get_string("audit") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split("\" ") {
+                    for pair in bounded_list(kv_str.split("\" "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

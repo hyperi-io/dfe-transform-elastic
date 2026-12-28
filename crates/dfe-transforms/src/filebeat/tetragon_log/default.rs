@@ -72,19 +72,9 @@ impl Transform for Default {
             }
 
             if event.has_value("process.args") {
-                if let Some(s) = event.get_string("process.args") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("process.args", Value::Array(parts))?;
-                }
+                split_field(event, "process.args", "process.args", false, |s| {
+                    cached_regex!("\\s+").split(s)
+                })?;
             }
 
             if event.has_value("_tmp_.process.binary") {
@@ -152,19 +142,13 @@ impl Transform for Default {
             }
 
             if event.has_value("process.parent.args") {
-                if let Some(s) = event.get_string("process.parent.args") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("process.parent.args", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "process.parent.args",
+                    "process.parent.args",
+                    false,
+                    |s| cached_regex!("\\s+").split(s),
+                )?;
             }
 
             if event.has_value("_tmp_.parent.binary") {
@@ -251,11 +235,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("_tmp_").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_tmp_".into(),
-                });
-            }
+            event.remove("_tmp_");
 
             // The pipeline's script, emitted as the runtime's equivalent
             drop_empty(
@@ -315,11 +295,7 @@ impl Transform for Default {
                     )),
                 )?;
                 event.set("event.kind", json!("pipeline_error"))?;
-                if event.remove("_tmp_").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp_".into(),
-                    });
-                }
+                event.remove("_tmp_");
                 event.append_unique("tags", json!("preserve_original_event"))?;
                 event.remove("_ingest.on_failure_message");
             }

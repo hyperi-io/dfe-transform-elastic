@@ -81,14 +81,7 @@ impl Transform for Default {
                 )?;
             }
 
-            if event
-                .remove("ti_strider.indicator.name_secondary_raw")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "ti_strider.indicator.name_secondary_raw".into(),
-                });
-            }
+            event.remove("ti_strider.indicator.name_secondary_raw");
 
             let _cond = {
                 !event.has_value("tags")

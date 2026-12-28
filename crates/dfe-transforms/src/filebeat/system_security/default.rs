@@ -404,19 +404,13 @@ impl Transform for Default {
                 let _cond = { event.has_value("winlog.event_data.MemberName") };
                 if _cond {
                     if event.has_value("winlog.event_data.MemberName") {
-                        if let Some(s) = event.get_string("winlog.event_data.MemberName") {
-                            let mut parts: Vec<Value> = cached_regex!("(?<!\\\\),")
-                                .split(&s)
-                                .into_iter()
-                                .map(|p| json!(p))
-                                .collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("_temp.MemberNameParts", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "winlog.event_data.MemberName",
+                            "_temp.MemberNameParts",
+                            false,
+                            |s| cached_regex!("(?<!\\\\),").split(s),
+                        )?;
                     }
                 }
                 // The pipeline's script, run by the runtime's equivalent
@@ -489,19 +483,13 @@ impl Transform for Default {
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if event.has_value("winlog.event_data.HardwareIds") {
-                            if let Some(s) = event.get_string("winlog.event_data.HardwareIds") {
-                                let mut parts: Vec<Value> = cached_regex!("\\s+")
-                                    .split(&s)
-                                    .into_iter()
-                                    .map(|p| json!(p))
-                                    .collect();
-                                if parts.len() > 1 {
-                                    while parts.last().and_then(Value::as_str) == Some("") {
-                                        parts.pop();
-                                    }
-                                }
-                                event.set("winlog.event_data.HardwareIds", Value::Array(parts))?;
-                            }
+                            split_field(
+                                event,
+                                "winlog.event_data.HardwareIds",
+                                "winlog.event_data.HardwareIds",
+                                false,
+                                |s| cached_regex!("\\s+").split(s),
+                            )?;
                         }
                         Ok(())
                     })() {
@@ -693,20 +681,13 @@ impl Transform for Default {
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if event.has_value("winlog.event_data.PrivilegeList") {
-                            if let Some(s) = event.get_string("winlog.event_data.PrivilegeList") {
-                                let mut parts: Vec<Value> = cached_regex!("\\s+")
-                                    .split(&s)
-                                    .into_iter()
-                                    .map(|p| json!(p))
-                                    .collect();
-                                if parts.len() > 1 {
-                                    while parts.last().and_then(Value::as_str) == Some("") {
-                                        parts.pop();
-                                    }
-                                }
-                                event
-                                    .set("winlog.event_data.PrivilegeList", Value::Array(parts))?;
-                            }
+                            split_field(
+                                event,
+                                "winlog.event_data.PrivilegeList",
+                                "winlog.event_data.PrivilegeList",
+                                false,
+                                |s| cached_regex!("\\s+").split(s),
+                            )?;
                         }
                         Ok(())
                     })() {
@@ -885,11 +866,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_event_idx")?;
-                        if event.remove("winlog.event_data.EventIdx").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.event_data.EventIdx".into(),
-                            });
-                        }
+                        event.remove("winlog.event_data.EventIdx");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -939,11 +916,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "convert_event_count_total",
                         )?;
-                        if event.remove("winlog.event_data.EventCountTotal").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.event_data.EventCountTotal".into(),
-                            });
-                        }
+                        event.remove("winlog.event_data.EventCountTotal");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -990,11 +963,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_options")?;
-                        if event.remove("winlog.event_data.Options").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.event_data.Options".into(),
-                            });
-                        }
+                        event.remove("winlog.event_data.Options");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1041,11 +1010,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_status_code")?;
-                        if event.remove("winlog.event_data.StatusCode").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.event_data.StatusCode".into(),
-                            });
-                        }
+                        event.remove("winlog.event_data.StatusCode");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1092,11 +1057,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_start_usn")?;
-                        if event.remove("winlog.event_data.StartUSN").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.event_data.StartUSN".into(),
-                            });
-                        }
+                        event.remove("winlog.event_data.StartUSN");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1479,11 +1440,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event.remove("winlog.time_created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.time_created".into(),
-                            });
-                        }
+                        event.remove("winlog.time_created");
                         Ok(())
                     })();
                     event.append(

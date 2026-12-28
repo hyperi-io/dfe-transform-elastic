@@ -31,6 +31,9 @@ The `beats` envelopes are under `beats/`, written for this repository from the k
 | `beats` | Beats, Elastic Agent, and anything passed through unaltered | `fileset`, or `data_stream` + `elastic_agent` |
 | `receiver` | dfe-receiver, on any transport | `_source`, `_signal`, `_vector_type`, `sourcetype` |
 | `fetcher` | dfe-fetcher | `_source_fetcher` |
+| `hyperi_agent` | hyperi-agent | `collected`, `id`, `source.type` and an `event` object |
+| `edge_integration_macos` | edge-integration-macos | text at `time`, `host` and `key`, with `event` and `schema_version` or a `key` it writes |
+| `windows_event` | Fluent Bit's `winevtlog` and OpenTelemetry's `windows_event_log` | An event's XML at `System` or `body`, or `EventRecordID` with `ProviderName` and `Channel`, or under `body` alone `record_id` with `channel` and an `event_id` object |
 
 `beats` is the family name the code uses for everything in the Elastic wrapper, agent
 output included -- see `Envelope` in `src/envelope.rs`.

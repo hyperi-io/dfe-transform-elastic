@@ -11,11 +11,17 @@ use dfe_core::date_formats::{iso8601_is_before, iso8601_plus, parse_date};
 use super::Entry;
 
 /// The error pipeline's script: the line's date in the latest year that puts it no
-/// more than a day after it was read.
+/// more than a day after it was read, or a complaint where it can't be read.
 fn error_time(event: &mut Event, _params: &Value) {
-    if let Some(at) = line_time(event) {
-        let _ = event.set("timestamp", at);
-    }
+    let _ = if let Some(at) = line_time(event) {
+        event.set("timestamp", at)
+    } else {
+        let zone = event.get_as_string("event.timezone").unwrap_or_default();
+        event.append(
+            "error.message",
+            format!("can't read the line's time in time zone [{zone}]"),
+        )
+    };
 }
 
 fn line_time(event: &Event) -> Option<String> {

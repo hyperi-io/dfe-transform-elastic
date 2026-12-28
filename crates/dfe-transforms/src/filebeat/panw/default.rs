@@ -2224,15 +2224,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.has_value("panw.panos.url_category_list") };
         if _cond {
-            if let Some(s) = event.get_string("panw.panos.url_category_list") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("panw.panos.url_category_list", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "panw.panos.url_category_list",
+                "panw.panos.url_category_list",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         // End nested pipeline: "threat"
     }
@@ -4031,11 +4029,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_after_to_panw_panos_certificate_not_after_02479cef")?;
-                if event.remove("panw.panos.certificate.not_after").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "panw.panos.certificate.not_after".into(),
-                    });
-                }
+                event.remove("panw.panos.certificate.not_after");
                 event.append(
                     "error.message",
                     json!(
@@ -4079,11 +4073,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_after_to_panw_panos_certificate_not_after_cfa3d515")?;
-                if event.remove("panw.panos.certificate.not_after").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "panw.panos.certificate.not_after".into(),
-                    });
-                }
+                event.remove("panw.panos.certificate.not_after");
                 event.append(
                     "error.message",
                     json!(
@@ -4128,11 +4118,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_before_to_panw_panos_certificate_not_before_fe9abb71")?;
-                if event.remove("panw.panos.certificate.not_before").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "panw.panos.certificate.not_before".into(),
-                    });
-                }
+                event.remove("panw.panos.certificate.not_before");
                 event.append(
                     "error.message",
                     json!(
@@ -4177,11 +4163,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_before_to_panw_panos_certificate_not_before_a788166b")?;
-                if event.remove("panw.panos.certificate.not_before").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "panw.panos.certificate.not_before".into(),
-                    });
-                }
+                event.remove("panw.panos.certificate.not_before");
                 event.append(
                     "error.message",
                     json!(
@@ -4207,7 +4189,10 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             event.set("event.outcome", json!("success"))?;
         }
-        let _cond = { event.get_str("panw.panos.error_message") != Some("") };
+        let _cond = {
+            event.has_value("panw.panos.error_message")
+                && event.get_str("panw.panos.error_message") != Some("")
+        };
         if _cond {
             event.set("event.outcome", json!("failure"))?;
         }
@@ -4841,7 +4826,25 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         event.set("event.kind", json!("event"))?;
         event.append("event.category", json!("authentication"))?;
-        event.set("event.outcome", json!("success"))?;
+        event.set("event.outcome", json!("unknown"))?;
+        let _cond = {
+            event.has_value("panw.panos.event.result")
+                && event
+                    .get_str("panw.panos.event.result")
+                    .is_some_and(|s| s.to_lowercase().contains("success"))
+        };
+        if _cond {
+            event.set("event.outcome", json!("success"))?;
+        }
+        let _cond = {
+            event.has_value("panw.panos.event.result")
+                && event
+                    .get_str("panw.panos.event.result")
+                    .is_some_and(|s| s.to_lowercase().contains("fail"))
+        };
+        if _cond {
+            event.set("event.outcome", json!("failure"))?;
+        }
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(v) = event.get("panw.panos.device_name").cloned() {
@@ -7014,11 +7017,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date__temp__logged_time_to_panw_panos_logged_time_6a2e15d6",
             )?;
-            if event.remove("_temp_.logged_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_temp_.logged_time".into(),
-                });
-            }
+            event.remove("_temp_.logged_time");
             event.append(
                 "error.message",
                 json!(
@@ -7068,11 +7067,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date__temp__logged_time_to_panw_panos_logged_time_31e0a874",
             )?;
-            if event.remove("_temp_.logged_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_temp_.logged_time".into(),
-                });
-            }
+            event.remove("_temp_.logged_time");
             event.append(
                 "error.message",
                 json!(
@@ -7138,11 +7133,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date__temp__high_res_timestamp_to_panw_panos_high_resolution_timestamp_1766e392",
             )?;
-            if event.remove("_temp_.high_res_timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_temp_.high_res_timestamp".into(),
-                });
-            }
+            event.remove("_temp_.high_res_timestamp");
             event.append(
                 "error.message",
                 json!(
@@ -7193,11 +7184,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date__temp__high_res_timestamp_to_panw_panos_high_resolution_timestamp_46b86ff8",
             )?;
-            if event.remove("_temp_.high_res_timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_temp_.high_res_timestamp".into(),
-                });
-            }
+            event.remove("_temp_.high_res_timestamp");
             event.append(
                 "error.message",
                 json!(
@@ -7265,11 +7252,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_event_start_to_event_start_1687c744",
             )?;
-            if event.remove("event.start").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "event.start".into(),
-                });
-            }
+            event.remove("event.start");
             event.append(
                 "error.message",
                 json!(
@@ -7319,11 +7302,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_event_start_to_event_start_047d728e",
             )?;
-            if event.remove("event.start").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "event.start".into(),
-                });
-            }
+            event.remove("event.start");
             event.append(
                 "error.message",
                 json!(
@@ -7373,11 +7352,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_panw_panos_start_time_to_panw_panos_start_time_d03e47cc",
             )?;
-            if event.remove("panw.panos.start_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "panw.panos.start_time".into(),
-                });
-            }
+            event.remove("panw.panos.start_time");
             event.append(
                 "error.message",
                 json!(
@@ -7427,11 +7402,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_panw_panos_start_time_to_panw_panos_start_time_96aa3ce6",
             )?;
-            if event.remove("panw.panos.start_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "panw.panos.start_time".into(),
-                });
-            }
+            event.remove("panw.panos.start_time");
             event.append(
                 "error.message",
                 json!(
@@ -7481,14 +7452,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_panw_panos_parent_session_start_time_to_panw_panos_parent_session_start_time_7f88322d")?;
-            if event
-                .remove("panw.panos.parent_session.start_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "panw.panos.parent_session.start_time".into(),
-                });
-            }
+            event.remove("panw.panos.parent_session.start_time");
             event.append(
                 "error.message",
                 json!(
@@ -7537,14 +7501,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_panw_panos_parent_session_start_time_to_panw_panos_parent_session_start_time_b57b547f")?;
-            if event
-                .remove("panw.panos.parent_session.start_time")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "panw.panos.parent_session.start_time".into(),
-                });
-            }
+            event.remove("panw.panos.parent_session.start_time");
             event.append(
                 "error.message",
                 json!(
@@ -7574,16 +7531,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.get_str("source.nat.port") == Some("0")
     };
     if _cond {
-        if event.remove("source.nat.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.nat.ip".into(),
-            });
-        }
-        if event.remove("source.nat.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.nat.port".into(),
-            });
-        }
+        event.remove("source.nat.ip");
+        event.remove("source.nat.port");
     }
 
     let _cond = {
@@ -7591,16 +7540,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && event.get_str("destination.nat.port") == Some("0")
     };
     if _cond {
-        if event.remove("destination.nat.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.nat.ip".into(),
-            });
-        }
-        if event.remove("destination.nat.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.nat.port".into(),
-            });
-        }
+        event.remove("destination.nat.ip");
+        event.remove("destination.nat.port");
     }
 
     // on_failure: 2 handler(s)
@@ -7623,11 +7564,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_source_ip_66e8d43f",
         )?;
-        if event.remove("source.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.ip".into(),
-            });
-        }
+        event.remove("source.ip");
         event.append(
             "error.message",
             json!(
@@ -7664,11 +7601,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_ip_bc8fdf9f",
         )?;
-        if event.remove("destination.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.ip".into(),
-            });
-        }
+        event.remove("destination.ip");
         event.append(
             "error.message",
             json!(
@@ -7705,11 +7638,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_source_nat_ip_36181efd",
         )?;
-        if event.remove("source.nat.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.nat.ip".into(),
-            });
-        }
+        event.remove("source.nat.ip");
         event.append(
             "error.message",
             json!(
@@ -7746,11 +7675,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_nat_ip_a1755483",
         )?;
-        if event.remove("destination.nat.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.nat.ip".into(),
-            });
-        }
+        event.remove("destination.nat.ip");
         event.append(
             "error.message",
             json!(
@@ -7787,11 +7712,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_host_ip_67e7c965",
         )?;
-        if event.remove("host.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "host.ip".into(),
-            });
-        }
+        event.remove("host.ip");
         event.append(
             "error.message",
             json!(
@@ -7840,11 +7761,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_network_forwarded_ip_8bdee41f",
         )?;
-        if event.remove("network.forwarded_ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "network.forwarded_ip".into(),
-            });
-        }
+        event.remove("network.forwarded_ip");
         event.append(
             "error.message",
             json!(
@@ -7881,11 +7798,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_xff_ip_29a861db",
         )?;
-        if event.remove("panw.panos.xff.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.xff.ip".into(),
-            });
-        }
+        event.remove("panw.panos.xff.ip");
         event.append(
             "error.message",
             json!(
@@ -7922,11 +7835,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_source_ip_ef8be7e7",
         )?;
-        if event.remove("panw.panos.source.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.source.ip".into(),
-            });
-        }
+        event.remove("panw.panos.source.ip");
         event.append(
             "error.message",
             json!(
@@ -7963,11 +7872,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_source_ipv6_ba18a7b3",
         )?;
-        if event.remove("panw.panos.source.ipv6").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.source.ipv6".into(),
-            });
-        }
+        event.remove("panw.panos.source.ipv6");
         event.append(
             "error.message",
             json!(
@@ -8004,11 +7909,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_source_nat_ip_21a2745b",
         )?;
-        if event.remove("panw.panos.source.nat.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.source.nat.ip".into(),
-            });
-        }
+        event.remove("panw.panos.source.nat.ip");
         event.append(
             "error.message",
             json!(
@@ -8045,11 +7946,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_destination_ip_440f1cb3",
         )?;
-        if event.remove("panw.panos.destination.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.destination.ip".into(),
-            });
-        }
+        event.remove("panw.panos.destination.ip");
         event.append(
             "error.message",
             json!(
@@ -8066,11 +7963,6 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("panw.panos.destination.nat.ip") {
@@ -8091,11 +7983,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_destination_nat_ip_c69c8cc5",
         )?;
-        if event.remove("panw.panos.destination.nat.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.destination.nat.ip".into(),
-            });
-        }
+        event.remove("panw.panos.destination.nat.ip");
         event.append(
             "error.message",
             json!(
@@ -8132,11 +8020,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_forwarded_ip_fd1736f5",
         )?;
-        if event.remove("panw.panos.forwarded_ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.forwarded_ip".into(),
-            });
-        }
+        event.remove("panw.panos.forwarded_ip");
         event.append(
             "error.message",
             json!(
@@ -8153,6 +8037,11 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("panw.panos.host.ip") {
@@ -8173,11 +8062,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_host_ip_079468ff",
         )?;
-        if event.remove("panw.panos.host.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.host.ip".into(),
-            });
-        }
+        event.remove("panw.panos.host.ip");
         event.append(
             "error.message",
             json!(
@@ -8214,11 +8099,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_public_ip_e622dfb3",
         )?;
-        if event.remove("panw.panos.public.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.public.ip".into(),
-            });
-        }
+        event.remove("panw.panos.public.ip");
         event.append(
             "error.message",
             json!(
@@ -8255,11 +8136,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_private_ip_70bae4ad",
         )?;
-        if event.remove("panw.panos.private.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.private.ip".into(),
-            });
-        }
+        event.remove("panw.panos.private.ip");
         event.append(
             "error.message",
             json!(
@@ -8296,11 +8173,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_public_ipv6_a4cf5eef",
         )?;
-        if event.remove("panw.panos.public.ipv6").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.public.ipv6".into(),
-            });
-        }
+        event.remove("panw.panos.public.ipv6");
         event.append(
             "error.message",
             json!(
@@ -8337,11 +8210,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_private_ipv6_51ac2039",
         )?;
-        if event.remove("panw.panos.private.ipv6").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.private.ipv6".into(),
-            });
-        }
+        event.remove("panw.panos.private.ipv6");
         event.append(
             "error.message",
             json!(
@@ -8378,11 +8247,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_end_ip_address_7b4803b9",
         )?;
-        if event.remove("panw.panos.end_ip_address").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.end_ip_address".into(),
-            });
-        }
+        event.remove("panw.panos.end_ip_address");
         event.append(
             "error.message",
             json!(
@@ -8419,11 +8284,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_remote_user_ip_538f2d3f",
         )?;
-        if event.remove("panw.panos.remote_user.ip").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.remote_user.ip".into(),
-            });
-        }
+        event.remove("panw.panos.remote_user.ip");
         event.append(
             "error.message",
             json!(
@@ -8460,11 +8321,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_source_bytes_895571fa",
         )?;
-        if event.remove("source.bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.bytes".into(),
-            });
-        }
+        event.remove("source.bytes");
         event.append(
             "error.message",
             json!(
@@ -8501,11 +8358,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_source_packets_d535b112",
         )?;
-        if event.remove("source.packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.packets".into(),
-            });
-        }
+        event.remove("source.packets");
         event.append(
             "error.message",
             json!(
@@ -8542,11 +8395,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_source_port_5c60e782",
         )?;
-        if event.remove("source.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.port".into(),
-            });
-        }
+        event.remove("source.port");
         event.append(
             "error.message",
             json!(
@@ -8583,11 +8432,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_source_port_036f5c12",
         )?;
-        if event.remove("panw.panos.source.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.source.port".into(),
-            });
-        }
+        event.remove("panw.panos.source.port");
         event.append(
             "error.message",
             json!(
@@ -8624,11 +8469,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_source_nat_port_b2b9abd6",
         )?;
-        if event.remove("panw.panos.source.nat.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.source.nat.port".into(),
-            });
-        }
+        event.remove("panw.panos.source.nat.port");
         event.append(
             "error.message",
             json!(
@@ -8665,11 +8506,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_bytes_0a242610",
         )?;
-        if event.remove("destination.bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.bytes".into(),
-            });
-        }
+        event.remove("destination.bytes");
         event.append(
             "error.message",
             json!(
@@ -8706,11 +8543,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_packets_7d192c10",
         )?;
-        if event.remove("destination.packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.packets".into(),
-            });
-        }
+        event.remove("destination.packets");
         event.append(
             "error.message",
             json!(
@@ -8747,11 +8580,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_port_171174d6",
         )?;
-        if event.remove("destination.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.port".into(),
-            });
-        }
+        event.remove("destination.port");
         event.append(
             "error.message",
             json!(
@@ -8788,11 +8617,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_destination_port_aaa32012",
         )?;
-        if event.remove("panw.panos.destination.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.destination.port".into(),
-            });
-        }
+        event.remove("panw.panos.destination.port");
         event.append(
             "error.message",
             json!(
@@ -8829,11 +8654,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_destination_nat_port_f49d8810",
         )?;
-        if event.remove("panw.panos.destination.nat.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.destination.nat.port".into(),
-            });
-        }
+        event.remove("panw.panos.destination.nat.port");
         event.append(
             "error.message",
             json!(
@@ -8870,11 +8691,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_network_bytes_137cfc8c",
         )?;
-        if event.remove("network.bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "network.bytes".into(),
-            });
-        }
+        event.remove("network.bytes");
         event.append(
             "error.message",
             json!(
@@ -8911,11 +8728,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_network_packets_f604bedc",
         )?;
-        if event.remove("network.packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "network.packets".into(),
-            });
-        }
+        event.remove("network.packets");
         event.append(
             "error.message",
             json!(
@@ -8952,11 +8765,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_event_duration_d0a307da",
         )?;
-        if event.remove("event.duration").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "event.duration".into(),
-            });
-        }
+        event.remove("event.duration");
         event.append(
             "error.message",
             json!(
@@ -8993,11 +8802,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert__temp__labels_e07bf37c",
         )?;
-        if event.remove("_temp_.labels").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "_temp_.labels".into(),
-            });
-        }
+        event.remove("_temp_.labels");
         event.append(
             "error.message",
             json!(
@@ -9034,11 +8839,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_source_nat_port_89a5f1c4",
         )?;
-        if event.remove("source.nat.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "source.nat.port".into(),
-            });
-        }
+        event.remove("source.nat.port");
         event.append(
             "error.message",
             json!(
@@ -9075,11 +8876,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_destination_nat_port_2c88a98a",
         )?;
-        if event.remove("destination.nat.port").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "destination.nat.port".into(),
-            });
-        }
+        event.remove("destination.nat.port");
         event.append(
             "error.message",
             json!(
@@ -9116,11 +8913,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_repeat_count_2ee4705a",
         )?;
-        if event.remove("panw.panos.repeat_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.repeat_count".into(),
-            });
-        }
+        event.remove("panw.panos.repeat_count");
         event.append(
             "error.message",
             json!(
@@ -9157,11 +8950,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_sctp_chunks_fb742a1a",
         )?;
-        if event.remove("panw.panos.sctp.chunks").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.sctp.chunks".into(),
-            });
-        }
+        event.remove("panw.panos.sctp.chunks");
         event.append(
             "error.message",
             json!(
@@ -9198,11 +8987,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_sctp_chunks_sent_9407c142",
         )?;
-        if event.remove("panw.panos.sctp.chunks_sent").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.sctp.chunks_sent".into(),
-            });
-        }
+        event.remove("panw.panos.sctp.chunks_sent");
         event.append(
             "error.message",
             json!(
@@ -9239,11 +9024,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_sctp_chunks_received_1072fedc",
         )?;
-        if event.remove("panw.panos.sctp.chunks_received").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.sctp.chunks_received".into(),
-            });
-        }
+        event.remove("panw.panos.sctp.chunks_received");
         event.append(
             "error.message",
             json!(
@@ -9280,11 +9061,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_network_bytes_230bf142",
         )?;
-        if event.remove("panw.panos.network.bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.network.bytes".into(),
-            });
-        }
+        event.remove("panw.panos.network.bytes");
         event.append(
             "error.message",
             json!(
@@ -9321,11 +9098,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_network_packets_e69ffcf6",
         )?;
-        if event.remove("panw.panos.network.packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.network.packets".into(),
-            });
-        }
+        event.remove("panw.panos.network.packets");
         event.append(
             "error.message",
             json!(
@@ -9362,11 +9135,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_bytes_sent_0d384bc0",
         )?;
-        if event.remove("panw.panos.bytes_sent").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.bytes_sent".into(),
-            });
-        }
+        event.remove("panw.panos.bytes_sent");
         event.append(
             "error.message",
             json!(
@@ -9403,11 +9172,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_packets_sent_35a39ad0",
         )?;
-        if event.remove("panw.panos.packets_sent").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.packets_sent".into(),
-            });
-        }
+        event.remove("panw.panos.packets_sent");
         event.append(
             "error.message",
             json!(
@@ -9444,11 +9209,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_bytes_received_c5631a1e",
         )?;
-        if event.remove("panw.panos.bytes_received").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.bytes_received".into(),
-            });
-        }
+        event.remove("panw.panos.bytes_received");
         event.append(
             "error.message",
             json!(
@@ -9485,11 +9246,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_packets_received_36117ab2",
         )?;
-        if event.remove("panw.panos.packets_received").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.packets_received".into(),
-            });
-        }
+        event.remove("panw.panos.packets_received");
         event.append(
             "error.message",
             json!(
@@ -9526,11 +9283,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_elapsed_time_4184f01c",
         )?;
-        if event.remove("panw.panos.elapsed_time").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.elapsed_time".into(),
-            });
-        }
+        event.remove("panw.panos.elapsed_time");
         event.append(
             "error.message",
             json!(
@@ -9568,11 +9321,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_timeout_ee1fbe26",
         )?;
-        if event.remove("panw.panos.timeout").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.timeout".into(),
-            });
-        }
+        event.remove("panw.panos.timeout");
         event.append(
             "error.message",
             json!(
@@ -9610,11 +9359,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_error_code_2df2f9b4",
         )?;
-        if event.remove("panw.panos.error_code").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.error_code".into(),
-            });
-        }
+        event.remove("panw.panos.error_code");
         event.append(
             "error.message",
             json!(
@@ -9652,11 +9397,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_factorno_2e801b20",
         )?;
-        if event.remove("panw.panos.factorno").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.factorno".into(),
-            });
-        }
+        event.remove("panw.panos.factorno");
         event.append(
             "error.message",
             json!(
@@ -9725,11 +9466,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_tls_client_x509_public_key_size_99d5cab1",
         )?;
-        if event.remove("tls.client.x509.public_key_size").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "tls.client.x509.public_key_size".into(),
-            });
-        }
+        event.remove("tls.client.x509.public_key_size");
         event.remove("_ingest.on_failure_message");
         event.remove("_ingest.on_failure_processor_type");
         event.remove("_ingest.on_failure_processor_tag");
@@ -9758,14 +9495,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_issuer_common_name_length_dff31c66",
         )?;
-        if event
-            .remove("panw.panos.issuer_common_name.length")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.issuer_common_name.length".into(),
-            });
-        }
+        event.remove("panw.panos.issuer_common_name.length");
         event.append(
             "error.message",
             json!(
@@ -9802,11 +9532,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_root_common_name_length_22db08f2",
         )?;
-        if event.remove("panw.panos.root_common_name.length").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.root_common_name.length".into(),
-            });
-        }
+        event.remove("panw.panos.root_common_name.length");
         event.append(
             "error.message",
             json!(
@@ -9843,14 +9569,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_subject_common_name_length_d4151838",
         )?;
-        if event
-            .remove("panw.panos.subject_common_name.length")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.subject_common_name.length".into(),
-            });
-        }
+        event.remove("panw.panos.subject_common_name.length");
         event.append(
             "error.message",
             json!(
@@ -9887,14 +9606,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_server_name_indication_length_c2866a8e",
         )?;
-        if event
-            .remove("panw.panos.server_name_indication.length")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.server_name_indication.length".into(),
-            });
-        }
+        event.remove("panw.panos.server_name_indication.length");
         event.append(
             "error.message",
             json!(
@@ -9931,11 +9643,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_link_change_count_af93a36e",
         )?;
-        if event.remove("panw.panos.link.change_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.link.change_count".into(),
-            });
-        }
+        event.remove("panw.panos.link.change_count");
         event.append(
             "error.message",
             json!(
@@ -9972,11 +9680,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_login_duration_210eba48",
         )?;
-        if event.remove("panw.panos.login_duration").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.login_duration".into(),
-            });
-        }
+        event.remove("panw.panos.login_duration");
         event.append(
             "error.message",
             json!(
@@ -10013,11 +9717,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_strict_check_02f0ed04",
         )?;
-        if event.remove("panw.panos.strict_check").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.strict_check".into(),
-            });
-        }
+        event.remove("panw.panos.strict_check");
         event.append(
             "error.message",
             json!(
@@ -10054,11 +9754,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_tunnel_fragment_fdd66972",
         )?;
-        if event.remove("panw.panos.tunnel_fragment").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.tunnel_fragment".into(),
-            });
-        }
+        event.remove("panw.panos.tunnel_fragment");
         event.append(
             "error.message",
             json!(
@@ -10095,11 +9791,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_unknown_protocol_8ce8f526",
         )?;
-        if event.remove("panw.panos.unknown_protocol").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.unknown_protocol".into(),
-            });
-        }
+        event.remove("panw.panos.unknown_protocol");
         event.append(
             "error.message",
             json!(
@@ -10136,11 +9828,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_sessions_closed_eacc3612",
         )?;
-        if event.remove("panw.panos.sessions.closed").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.sessions.closed".into(),
-            });
-        }
+        event.remove("panw.panos.sessions.closed");
         event.append(
             "error.message",
             json!(
@@ -10157,11 +9845,6 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("panw.panos.sessions.created") {
@@ -10182,11 +9865,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_sessions_created_90c7e452",
         )?;
-        if event.remove("panw.panos.sessions.created").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.sessions.created".into(),
-            });
-        }
+        event.remove("panw.panos.sessions.created");
         event.append(
             "error.message",
             json!(
@@ -10223,11 +9902,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_max_encapsulation_98d354ea",
         )?;
-        if event.remove("panw.panos.max_encapsulation").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.max_encapsulation".into(),
-            });
-        }
+        event.remove("panw.panos.max_encapsulation");
         event.append(
             "error.message",
             json!(
@@ -10264,11 +9939,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_application_risk_level_efb5ad08",
         )?;
-        if event.remove("panw.panos.application.risk_level").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.application.risk_level".into(),
-            });
-        }
+        event.remove("panw.panos.application.risk_level");
         event.append(
             "error.message",
             json!(
@@ -10305,11 +9976,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_panw_panos_response_time_4d887d4a",
         )?;
-        if event.remove("panw.panos.response_time").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.response_time".into(),
-            });
-        }
+        event.remove("panw.panos.response_time");
         event.append(
             "error.message",
             json!(
@@ -10420,11 +10087,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get_str("panw.panos.network.pcap_id") == Some("0") };
     if _cond {
-        if event.remove("panw.panos.network.pcap_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "panw.panos.network.pcap_id".into(),
-            });
-        }
+        event.remove("panw.panos.network.pcap_id");
     }
 
     let _cond = { event.has_value("_temp_.labels") && event.get_i64("_temp_.labels") != Some(0) };
@@ -10449,7 +10112,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "b4b59b0a231cc804bc3781c5721462fd7f39b73903bf2dfadb3e3fb644e2586d",
-                r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"NANOS_IN_A_SECOND","rounded":false,"end":{"start":"event.start","target":"event.end"}}},"known":[]}"#
+                r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"NANOS_IN_A_SECOND","end":{"start":"event.start","target":"event.end"}}},"known":[]}"#
             ),
             cached_params!("{\"NANOS_IN_A_SECOND\":1000000000}"),
         )?;
@@ -10476,6 +10139,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("_temp_.srcuser") };
     if _cond {
         if event.has_value("_temp_.srcuser") {
@@ -11077,15 +10745,15 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -11093,7 +10761,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }

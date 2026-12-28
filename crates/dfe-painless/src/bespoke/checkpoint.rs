@@ -9,6 +9,7 @@ use dfe_core::Event;
 use dfe_core::date_formats::{parse_date, parse_date_out};
 
 use super::Entry;
+use crate::helpers::members_for;
 
 /// `script_parse_checkpoint_packets_dropped` in `checkpoint/firewall`: the
 /// `<src,sport,dst,dport,proto;iface>` tuples the device lists for a drop.
@@ -31,8 +32,12 @@ fn packets_dropped_from_packets(event: &mut Event, _params: &Value) {
         text = head;
     }
 
+    let entries = text.split('>');
+    let Some(entries) = members_for(event, "checkpoint.packets_dropped", entries) else {
+        return;
+    };
     let mut parsed = Vec::new();
-    for entry in text.split('>') {
+    for entry in entries {
         let entry = entry.trim();
         if entry.is_empty() {
             continue;
@@ -41,7 +46,7 @@ fn packets_dropped_from_packets(event: &mut Event, _params: &Value) {
         let mut parts = entry.split(';');
         let tuple = parts.next().unwrap_or_default();
         let interface = parts.next();
-        let fields: Vec<&str> = tuple.split(',').collect();
+        let fields: Vec<&str> = tuple.split(',').take(5).collect();
         if fields.len() < 5 {
             continue;
         }
@@ -120,6 +125,8 @@ fn transport_from_iana_number(event: &mut Event, _params: &Value) {
 /// rename to `@timestamp` that follows.
 ///
 /// A line that names several keeps them all, and the earliest is the event's.
+/// One that can't be read stays as sent, and the event takes the time of its
+/// syslog header, else the shipper's.
 fn event_time(event: &mut Event, _params: &Value) {
     let zone = event.get_str("event.timezone");
     let read = |time: &Value| read_time(time.as_str()?, zone);
@@ -133,10 +140,19 @@ fn event_time(event: &mut Event, _params: &Value) {
         None => return,
     };
     let Some((earliest, several)) = times else {
+        let header = event.get("syslog5424_ts").and_then(read);
+        let other = header.or_else(|| event.get_string("event.created"));
+        let sent = event.get("checkpoint.time").cloned();
         let _ = event.append(
             "error.message",
             json!("fail-checkpoint_time_conversion_script"),
         );
+        if let Some(other) = other {
+            let _ = event.set("checkpoint._temp_unixms", other);
+        }
+        if let Some(sent) = sent {
+            let _ = event.set("checkpoint.times", sent);
+        }
         return;
     };
     if let Some(earliest) = earliest {

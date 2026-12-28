@@ -11,6 +11,7 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 use crate::helpers::painless_to_string;
@@ -51,7 +52,7 @@ fn categorize_report_state(event: &mut Event, params: &Value) {
 fn aggregate_related_user(event: &mut Event, _params: &Value) {
     let mut users: Vec<String> = Vec::new();
     if let Some(name) = event.get("user.name").filter(|value| !value.is_null()) {
-        push_unique(&mut users, painless_to_string(name));
+        users.push(painless_to_string(name));
     }
 
     if let Some(relationships) = event.get_object("hackerone.report.relationships").cloned() {
@@ -66,14 +67,10 @@ fn aggregate_related_user(event: &mut Event, _params: &Value) {
     }
     // Rebuilt from the existing LIST, so anything else already sitting at the
     // path is replaced rather than folded into an array beside the names.
-    let mut related: Vec<Value> = event.get_array("related.user").cloned().unwrap_or_default();
-    for user in users {
-        let user = Value::from(user);
-        if !related.contains(&user) {
-            related.push(user);
-        }
-    }
-    let _ = event.set("related.user", Value::Array(related));
+    let related = event.get_array("related.user").cloned();
+    let mut related = Unique::from(related.unwrap_or_default());
+    related.extend(users.into_iter().map(Value::from));
+    let _ = event.set("related.user", related);
 }
 
 /// The assignee, which is only counted where the relationship names a user
@@ -155,14 +152,7 @@ fn push_username(attributes: Option<&Value>, users: &mut Vec<String>) {
     else {
         return;
     };
-    push_unique(users, painless_to_string(username));
-}
-
-/// The `LinkedHashSet` the script collects into: first-seen order, no repeats.
-fn push_unique(users: &mut Vec<String>, user: String) {
-    if !users.contains(&user) {
-        users.push(user);
-    }
+    users.push(painless_to_string(username));
 }
 
 /// Every `hackerone` script this module runs.

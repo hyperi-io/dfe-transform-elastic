@@ -30,11 +30,7 @@ impl Transform for Default {
                 event.set("event.original", v)?;
             }
 
-            if event.remove("message").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "message".into(),
-                });
-            }
+            event.remove("message");
 
             // The pipeline's script, emitted as the runtime's equivalent
             scalar_expression(

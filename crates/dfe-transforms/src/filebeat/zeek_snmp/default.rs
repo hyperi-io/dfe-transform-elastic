@@ -143,11 +143,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.snmp.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.snmp.ts".into(),
-                });
-            }
+            event.remove("zeek.snmp.ts");
 
             let _cond = { event.has_value("zeek.snmp.up_since") };
             if _cond {

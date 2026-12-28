@@ -477,19 +477,13 @@ impl Transform for Default {
                     && event.has_value("ti_socradar_taxii.stix.pattern")
             };
             if _cond {
-                if let Some(s) = event.get_string("ti_socradar_taxii.stix.pattern") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+AND\\s+|\\s+OR\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("ti_socradar_taxii.stix._patterns", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "ti_socradar_taxii.stix.pattern",
+                    "ti_socradar_taxii.stix._patterns",
+                    false,
+                    |s| cached_regex!("\\s+AND\\s+|\\s+OR\\s+").split(s),
+                )?;
             }
 
             let _cond = { event.get_str("threat.indicator.type") == Some("domain-name") };
@@ -1694,9 +1688,8 @@ impl Transform for Default {
                                     let _ = (|| -> Result<()> {
                                         if let Some(kv_str) = event.get_string("_tmp.issuer") {
                                             let mut kv_gap = false;
-                                            for pair in cached_regex!("(?<!\\\\),")
-                                                .split(&kv_str)
-                                                .into_iter()
+                                            for pair in
+                                                cached_regex!("(?<!\\\\),").split(&kv_str)?
                                             {
                                                 if pair.is_empty() {
                                                     kv_gap = true;
@@ -1820,9 +1813,8 @@ impl Transform for Default {
                                     let _ = (|| -> Result<()> {
                                         if let Some(kv_str) = event.get_string("_tmp.subject") {
                                             let mut kv_gap = false;
-                                            for pair in cached_regex!("(?<!\\\\),")
-                                                .split(&kv_str)
-                                                .into_iter()
+                                            for pair in
+                                                cached_regex!("(?<!\\\\),").split(&kv_str)?
                                             {
                                                 if pair.is_empty() {
                                                     kv_gap = true;

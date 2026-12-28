@@ -201,11 +201,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.dhcp.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.dhcp.ts".into(),
-                });
-            }
+            event.remove("zeek.dhcp.ts");
 
             let _cond = { event.has_value("zeek.session_id") };
             if _cond {

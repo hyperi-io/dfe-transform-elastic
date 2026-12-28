@@ -43,8 +43,7 @@ pub struct TransformMetrics {
     /// source whose lines no longer parse, with no error to show it.
     pub events_unparsed_original_restored: Counter,
 
-    /// Input refused as not JSON and dead-lettered: a record no line of which
-    /// parsed, or one line of a record that otherwise did.
+    /// Records refused as not JSON, or too large to read, and dead-lettered.
     pub parse_errors: Counter,
 
     /// Payloads that were not valid UTF-8 and were decoded with U+FFFD
@@ -90,9 +89,26 @@ pub struct TransformMetrics {
     /// The pinned value still wins, so a steady rate means the pin is wrong.
     pub envelope_contradicted: Counter,
 
-    /// Batches detected as an envelope the configured source cannot arrive in.
-    /// Unwrapped as Beats instead, which every source accepts.
-    pub envelope_unaccepted: Counter,
+    /// Records from hyperi-agent or edge-integration-macos emitted as they
+    /// arrived, by why no transform ran. Registered here for the manifest and
+    /// incremented per reason by the loop.
+    pub endpoint_unread: Counter,
+
+    /// Endpoint records emitted with no host name. Registered here for the manifest and
+    /// incremented per source by the loop.
+    pub endpoint_host_missing: Counter,
+
+    /// Values lost where a Windows event names two alike. Registered here for
+    /// the manifest and incremented by the XML reader.
+    pub event_data_repeats: Counter,
+
+    /// Windows events sent as values with no names. Registered here for the
+    /// manifest and incremented by the reader of Fluent Bit's fields.
+    pub event_data_unnamed: Counter,
+
+    /// Fields `NXLog` sent that can't be read for certain. Registered here for
+    /// the manifest and incremented by the reader of its fields.
+    pub event_fields_unread: Counter,
 
     /// Agentless events a marker claimed, by the catalogue label they were
     /// stamped with. Registered here for the manifest and incremented per
@@ -136,11 +152,11 @@ impl TransformMetrics {
             ),
             events_unparsed_original_restored: manager.counter(
                 "events_unparsed_original_restored_total",
-                "Events with unparsed input: the transform wrote only envelope fields, so event.original went back into message",
+                "Events whose line the pipeline did not read, so it went back into message",
             ),
             parse_errors: manager.counter(
                 "parse_errors_total",
-                "Input refused as not JSON and dead-lettered: a whole record, or one bad line of one",
+                "Records refused as not JSON, or too large to read, and dead-lettered",
             ),
             lossy_payloads: manager.counter(
                 "lossy_payloads_total",
@@ -186,9 +202,29 @@ impl TransformMetrics {
                 "envelope_contradicted_total",
                 "Batches whose events did not look like the pinned envelope",
             ),
-            envelope_unaccepted: manager.counter(
-                "envelope_unaccepted_total",
-                "Batches detected as an envelope this source cannot arrive in",
+            endpoint_unread: manager.counter_with_labels(
+                "endpoint_unread_total",
+                "hyperi-agent and edge-integration-macos records emitted untransformed, by reason",
+                &["reason"],
+                "custom",
+            ),
+            endpoint_host_missing: manager.counter_with_labels(
+                "endpoint_host_missing_total",
+                "Windows, Linux and macOS records emitted with no host.name, by catalogue source",
+                &["source"],
+                "custom",
+            ),
+            event_data_repeats: manager.counter(
+                "event_data_repeats_total",
+                "Values dropped from a Windows event's XML because an earlier one has their name",
+            ),
+            event_data_unnamed: manager.counter(
+                "event_data_unnamed_total",
+                "Windows events whose values Fluent Bit sent with no names",
+            ),
+            event_fields_unread: manager.counter(
+                "event_fields_unread_total",
+                "Fields of a Windows event left where NXLog put them, by field and not by event",
             ),
             events_detected: manager.counter_with_labels(
                 "events_detected_total",

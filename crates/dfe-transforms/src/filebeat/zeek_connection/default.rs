@@ -244,11 +244,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.connection.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.connection.ts".into(),
-                });
-            }
+            event.remove("zeek.connection.ts");
 
             let _cond = { event.has_value("zeek.session_id") };
             if _cond {
@@ -264,7 +260,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e9e1cc9e79879d185f2ce47534ba9090a59c791e6bc8ab07ecf931979801ce56",
-                        r#"{"params":{"Scale":{"source":"temp.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"temp.duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"scale\":1000000000}"),
                 )?;

@@ -114,11 +114,7 @@ impl Transform for Default {
                                 event.set("_ingest.on_failure_message", err.to_string())?;
                                 event.set("_ingest.on_failure_processor_type", "date")?;
                                 event.set("_ingest.on_failure_processor_tag", "date__ingest__value_last_fetch_time_into__ingest__value_last_fetch_time_5e9adcb1")?;
-                                if event.remove("_ingest._value.last_fetch_time").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.last_fetch_time".into(),
-                                    });
-                                }
+                                event.remove("_ingest._value.last_fetch_time");
                                 event.remove("_ingest.on_failure_message");
                                 event.remove("_ingest.on_failure_processor_type");
                                 event.remove("_ingest.on_failure_processor_tag");
@@ -220,14 +216,7 @@ impl Transform for Default {
                                 event.set("_ingest.on_failure_message", err.to_string())?;
                                 event.set("_ingest.on_failure_processor_type", "date")?;
                                 event.set("_ingest.on_failure_processor_tag", "date__ingest__value_last_successful_fetch_into__ingest__value_last_successful_fetch_f1eb08fb")?;
-                                if event
-                                    .remove("_ingest._value.last_successful_fetch")
-                                    .is_none()
-                                {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.last_successful_fetch".into(),
-                                    });
-                                }
+                                event.remove("_ingest._value.last_successful_fetch");
                                 event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
                                 event.remove("_ingest.on_failure_message");
                                 event.remove("_ingest.on_failure_processor_type");
@@ -292,14 +281,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_adapter_connections_count_error_count_to_long_d0ce7cc2",
                 )?;
-                if event
-                    .remove("axonius.adapter.connections_count.error_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.adapter.connections_count.error_count".into(),
-                    });
-                }
+                event.remove("axonius.adapter.connections_count.error_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -351,14 +333,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_adapter_connections_count_inactive_count_to_long_2590bc7d",
                 )?;
-                if event
-                    .remove("axonius.adapter.connections_count.inactive_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.adapter.connections_count.inactive_count".into(),
-                    });
-                }
+                event.remove("axonius.adapter.connections_count.inactive_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -407,14 +382,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_adapter_connections_count_success_count_to_long_ab029cdd",
                 )?;
-                if event
-                    .remove("axonius.adapter.connections_count.success_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.adapter.connections_count.success_count".into(),
-                    });
-                }
+                event.remove("axonius.adapter.connections_count.success_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -462,14 +430,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_adapter_connections_count_total_count_to_long_8d13b03e",
                 )?;
-                if event
-                    .remove("axonius.adapter.connections_count.total_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.adapter.connections_count.total_count".into(),
-                    });
-                }
+                event.remove("axonius.adapter.connections_count.total_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -518,14 +479,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_adapter_connections_count_warning_count_to_long_15f6f3d8",
                 )?;
-                if event
-                    .remove("axonius.adapter.connections_count.warning_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.adapter.connections_count.warning_count".into(),
-                    });
-                }
+                event.remove("axonius.adapter.connections_count.warning_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -573,11 +527,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_axonius_adapter_is_master_to_boolean_5189ef0a",
                 )?;
-                if event.remove("axonius.adapter.is_master").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "axonius.adapter.is_master".into(),
-                    });
-                }
+                event.remove("axonius.adapter.is_master");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -610,99 +560,57 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("axonius.adapter.connections").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.active") {
-                                    if let Some(val) = event.get("_ingest._value.active") {
-                                        let converted =
-                                            convert_value(val, "boolean").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.active".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.active", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert__ingest__value_active_to_boolean_bbd0d64d",
-                                )?;
-                                if event.remove("_ingest._value.active").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.active".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                foreach_array(event, "axonius.adapter.connections", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.active") {
+                            if let Some(val) = event.get("_ingest._value.active") {
+                                let converted =
+                                    convert_value(val, "boolean").map_err(|message| {
+                                        TransformError::ParseError {
+                                            path: "_ingest._value.active".into(),
+                                            message,
+                                        }
+                                    })?;
+                                event.set("_ingest._value.active", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "axonius.adapter.connections",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert__ingest__value_active_to_boolean_bbd0d64d",
                         )?;
+                        event.remove("_ingest._value.active");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -711,107 +619,61 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("axonius.adapter.connections").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event
-                                    .has_value("_ingest._value.failed_connections_limit_exceeded")
+                foreach_array(event, "axonius.adapter.connections", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) =
+                        (|| -> Result<()> {
+                            if event.has_value("_ingest._value.failed_connections_limit_exceeded") {
+                                if let Some(val) =
+                                    event.get("_ingest._value.failed_connections_limit_exceeded")
                                 {
-                                    if let Some(val) = event
-                                        .get("_ingest._value.failed_connections_limit_exceeded")
-                                    {
-                                        let converted =
-                                            convert_value(val, "boolean").map_err(|message| {
-                                                TransformError::ParseError {
-                            path: "_ingest._value.failed_connections_limit_exceeded".into(),
-                            message,
-                            }
-                                            })?;
-                                        event.set(
-                                            "_ingest._value.failed_connections_limit_exceeded",
-                                            converted,
-                                        )?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_failed_connections_limit_exceeded_to_boolean_5ae08afa")?;
-                                if event
-                                    .remove("_ingest._value.failed_connections_limit_exceeded")
-                                    .is_none()
-                                {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.failed_connections_limit_exceeded"
-                                            .into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "axonius.adapter.connections",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                                    let converted =
+                                        convert_value(val, "boolean").map_err(|message| {
+                                            TransformError::ParseError {
+                    path: "_ingest._value.failed_connections_limit_exceeded".into(),
+                    message,
                     }
-                }
+                                        })?;
+                                    event.set(
+                                        "_ingest._value.failed_connections_limit_exceeded",
+                                        converted,
+                                    )?;
+                                }
+                            }
+                            Ok(())
+                        })()
+                    {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.set("_ingest.on_failure_processor_tag", "convert__ingest__value_failed_connections_limit_exceeded_to_boolean_5ae08afa")?;
+                        event.remove("_ingest._value.failed_connections_limit_exceeded");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -820,100 +682,57 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("axonius.adapter.connections").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.did_notify_error") {
-                                    if let Some(val) = event.get("_ingest._value.did_notify_error")
-                                    {
-                                        let converted =
-                                            convert_value(val, "boolean").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.did_notify_error".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.did_notify_error", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert__ingest__value_did_notify_error_to_boolean_fb5c941d",
-                                )?;
-                                if event.remove("_ingest._value.did_notify_error").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value.did_notify_error".into(),
-                                    });
-                                }
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                foreach_array(event, "axonius.adapter.connections", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.did_notify_error") {
+                            if let Some(val) = event.get("_ingest._value.did_notify_error") {
+                                let converted =
+                                    convert_value(val, "boolean").map_err(|message| {
+                                        TransformError::ParseError {
+                                            path: "_ingest._value.did_notify_error".into(),
+                                            message,
+                                        }
+                                    })?;
+                                event.set("_ingest._value.did_notify_error", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set(
-                            "axonius.adapter.connections",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert__ingest__value_did_notify_error_to_boolean_fb5c941d",
                         )?;
+                        event.remove("_ingest._value.did_notify_error");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             if let Some(v) = event

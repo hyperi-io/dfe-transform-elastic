@@ -144,15 +144,9 @@ impl Transform for Default {
             }
 
             if event.has_value("eti.pattern") {
-                if let Some(s) = event.get_string("eti.pattern") {
-                    let mut parts: Vec<Value> = s.split(" OR ").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("eti._patterns", Value::Array(parts))?;
-                }
+                split_field(event, "eti.pattern", "eti._patterns", false, |s| {
+                    bounded_list(s.split(" OR ").map(String::from))
+                })?;
             }
 
             {

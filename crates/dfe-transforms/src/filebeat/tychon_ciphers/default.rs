@@ -67,57 +67,33 @@ impl Transform for Default {
             let _cond = { event.get("tychon.host.mac").is_some_and(|v| v.is_string()) };
             if _cond {
                 if event.has_value("tychon.host.mac") {
-                    if let Some(s) = event.get_string("tychon.host.mac") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("tychon.host.mac", Value::Array(parts))?;
-                    }
+                    split_field(event, "tychon.host.mac", "tychon.host.mac", false, |s| {
+                        bounded_list(s.split(",").map(String::from))
+                    })?;
                 }
             }
             let _cond = { event.get("tychon.host.ip").is_some_and(|v| v.is_string()) };
             if _cond {
                 if event.has_value("tychon.host.ip") {
-                    if let Some(s) = event.get_string("tychon.host.ip") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("tychon.host.ip", Value::Array(parts))?;
-                    }
+                    split_field(event, "tychon.host.ip", "tychon.host.ip", false, |s| {
+                        bounded_list(s.split(",").map(String::from))
+                    })?;
                 }
             }
             let _cond = { event.get("tychon.host.ipv4").is_some_and(|v| v.is_string()) };
             if _cond {
                 if event.has_value("tychon.host.ipv4") {
-                    if let Some(s) = event.get_string("tychon.host.ipv4") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("tychon.host.ipv4", Value::Array(parts))?;
-                    }
+                    split_field(event, "tychon.host.ipv4", "tychon.host.ipv4", false, |s| {
+                        bounded_list(s.split(",").map(String::from))
+                    })?;
                 }
             }
             let _cond = { event.get("tychon.host.ipv6").is_some_and(|v| v.is_string()) };
             if _cond {
                 if event.has_value("tychon.host.ipv6") {
-                    if let Some(s) = event.get_string("tychon.host.ipv6") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("tychon.host.ipv6", Value::Array(parts))?;
-                    }
+                    split_field(event, "tychon.host.ipv6", "tychon.host.ipv6", false, |s| {
+                        bounded_list(s.split(",").map(String::from))
+                    })?;
                 }
             }
             if event.has_value("tychon.host.uptime") {
@@ -411,15 +387,13 @@ impl Transform for Default {
                 )?;
             }
             if event.has_value("tychon.tls.client.supported_ciphers") {
-                if let Some(s) = event.get_string("tychon.tls.client.supported_ciphers") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("tychon.tls.client.supported_ciphers", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "tychon.tls.client.supported_ciphers",
+                    "tychon.tls.client.supported_ciphers",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
             event.set("event.category", Value::Array(vec![json!("configuration")]))?;
             let _cond = { event.has_value("tychon.file.hash.md5") };

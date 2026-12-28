@@ -418,14 +418,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_active_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.active.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.active.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.active.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -476,11 +469,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_active_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.active.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.active.value".into(),
-                });
-            }
+            event.remove("servicenow.event.active.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -562,14 +551,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_activity_due_display_value",
             )?;
-            if event
-                .remove("servicenow.event.activity_due.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.activity_due.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.activity_due.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -651,14 +633,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_activity_due_display_value",
             )?;
-            if event
-                .remove("servicenow.event.activity_due.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.activity_due.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.activity_due.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -736,14 +711,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_activity_due_value",
             )?;
-            if event
-                .remove("servicenow.event.activity_due.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.activity_due.value".into(),
-                });
-            }
+            event.remove("servicenow.event.activity_due.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -820,14 +788,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_activity_due_value",
             )?;
-            if event
-                .remove("servicenow.event.activity_due.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.activity_due.value".into(),
-                });
-            }
+            event.remove("servicenow.event.activity_due.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -909,14 +870,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_review_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.last_review_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_review_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_review_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -998,14 +952,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_review_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.last_review_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_review_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_review_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1083,14 +1030,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_review_date_value",
             )?;
-            if event
-                .remove("servicenow.event.last_review_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_review_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_review_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1167,14 +1107,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_review_date_value",
             )?;
-            if event
-                .remove("servicenow.event.last_review_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_review_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_review_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1261,14 +1194,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_assigned_display_value",
             )?;
-            if event
-                .remove("servicenow.event.assigned.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.assigned.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.assigned.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1346,14 +1272,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_assigned_display_value",
             )?;
-            if event
-                .remove("servicenow.event.assigned.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.assigned.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.assigned.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1428,11 +1347,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_assigned_value")?;
-            if event.remove("servicenow.event.assigned.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.assigned.value".into(),
-                });
-            }
+            event.remove("servicenow.event.assigned.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1506,11 +1421,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_assigned_value")?;
-            if event.remove("servicenow.event.assigned.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.assigned.value".into(),
-                });
-            }
+            event.remove("servicenow.event.assigned.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1570,14 +1481,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_attested_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.attested.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.attested.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.attested.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1628,11 +1532,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_attested_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.attested.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.attested.value".into(),
-                });
-            }
+            event.remove("servicenow.event.attested.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1756,14 +1656,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_attested_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.attested_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.attested_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.attested_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1845,14 +1738,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_attested_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.attested_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.attested_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.attested_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1930,14 +1816,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_attested_date_value",
             )?;
-            if event
-                .remove("servicenow.event.attested_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.attested_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.attested_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2014,14 +1893,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_attested_date_value",
             )?;
-            if event
-                .remove("servicenow.event.attested_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.attested_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.attested_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2102,14 +1974,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_business_duration_value",
             )?;
-            if event
-                .remove("servicenow.event.business_duration.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.business_duration.value".into(),
-                });
-            }
+            event.remove("servicenow.event.business_duration.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2189,14 +2054,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_business_duration_value",
             )?;
-            if event
-                .remove("servicenow.event.business_duration.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.business_duration.value".into(),
-                });
-            }
+            event.remove("servicenow.event.business_duration.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2277,14 +2135,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_calendar_duration_value",
             )?;
-            if event
-                .remove("servicenow.event.calendar_duration.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.calendar_duration.value".into(),
-                });
-            }
+            event.remove("servicenow.event.calendar_duration.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2364,14 +2215,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_calendar_duration_value",
             )?;
-            if event
-                .remove("servicenow.event.calendar_duration.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.calendar_duration.value".into(),
-                });
-            }
+            event.remove("servicenow.event.calendar_duration.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2422,14 +2266,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_can_print_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.can_print.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.can_print.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.can_print.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2480,11 +2317,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_can_print_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.can_print.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.can_print.value".into(),
-                });
-            }
+            event.remove("servicenow.event.can_print.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2535,14 +2368,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cd_rom_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.cd_rom.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cd_rom.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.cd_rom.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2593,11 +2419,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cd_rom_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.cd_rom.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cd_rom.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cd_rom.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2648,11 +2470,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cd_speed_value_to_double",
             )?;
-            if event.remove("servicenow.event.cd_speed.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cd_speed.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cd_speed.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2711,11 +2529,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cl_port_value_to_long",
             )?;
-            if event.remove("servicenow.event.cl_port.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cl_port.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cl_port.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2766,14 +2580,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_percent_outage_to_long",
             )?;
-            if event
-                .remove("servicenow.event.percent_outage.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.percent_outage.value".into(),
-                });
-            }
+            event.remove("servicenow.event.percent_outage.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2824,14 +2631,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_total_vulnerable_items_to_long",
             )?;
-            if event
-                .remove("servicenow.event.total_vulnerable_items.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.total_vulnerable_items.value".into(),
-                });
-            }
+            event.remove("servicenow.event.total_vulnerable_items.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2882,14 +2682,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_vulnerability_risk_score_to_long",
             )?;
-            if event
-                .remove("servicenow.event.total_vulnerability_risk_score.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.total_vulnerability_risk_score.value".into(),
-                });
-            }
+            event.remove("servicenow.event.total_vulnerability_risk_score.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2940,11 +2733,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_pid_value_to_long",
             )?;
-            if event.remove("servicenow.event.pid.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.pid.value".into(),
-                });
-            }
+            event.remove("servicenow.event.pid.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2995,14 +2784,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_attestation_score_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.attestation_score.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.attestation_score.value".into(),
-                });
-            }
+            event.remove("servicenow.event.attestation_score.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3053,14 +2835,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cpu_core_count_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.cpu_core_count.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cpu_core_count.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cpu_core_count.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3111,14 +2886,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cpu_core_thread_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.cpu_core_thread.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cpu_core_thread.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cpu_core_thread.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3169,14 +2937,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_os_address_width_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.os_address_width.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.os_address_width.value".into(),
-                });
-            }
+            event.remove("servicenow.event.os_address_width.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3227,14 +2988,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_route_reason_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.route_reason.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.route_reason.value".into(),
-                });
-            }
+            event.remove("servicenow.event.route_reason.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3285,11 +3039,169 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_route_order_value_to_long",
             )?;
-            if event.remove("servicenow.event.order.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.order.value".into(),
-                });
+            event.remove("servicenow.event.order.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
             }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.closed_at.display_value")
+            && event.get_str("servicenow.event.closed_at.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.closed_at.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.closed_at.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_closed_at_display_value",
+            )?;
+            event.remove("servicenow.event.closed_at.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.closed_at.display_value")
+            && event.get_str("servicenow.event.closed_at.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.closed_at.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.closed_at.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_closed_at_display_value",
+            )?;
+            event.remove("servicenow.event.closed_at.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3323,182 +3235,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
 fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
-        event.has_value("servicenow.event.closed_at.display_value")
-            && event.get_str("servicenow.event.closed_at.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.closed_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.closed_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_closed_at_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.closed_at.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.closed_at.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.closed_at.display_value")
-            && event.get_str("servicenow.event.closed_at.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.closed_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.closed_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_closed_at_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.closed_at.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.closed_at.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
         event.has_value("servicenow.event.closed_at.value")
             && event.get_str("servicenow.event.closed_at.value") != Some("")
             && event.get_str("_conf.date_format_preference") == Some("ddMM")
@@ -3545,11 +3281,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_closed_at_value")?;
-            if event.remove("servicenow.event.closed_at.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.closed_at.value".into(),
-                });
-            }
+            event.remove("servicenow.event.closed_at.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3623,11 +3355,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_closed_at_value")?;
-            if event.remove("servicenow.event.closed_at.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.closed_at.value".into(),
-                });
-            }
+            event.remove("servicenow.event.closed_at.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3695,11 +3423,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cost_value_to_double",
             )?;
-            if event.remove("servicenow.event.cost.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cost.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cost.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3758,11 +3482,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cpu_count_value_to_long",
             )?;
-            if event.remove("servicenow.event.cpu_count.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cpu_count.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cpu_count.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3813,11 +3533,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_cpu_speed_value_to_double",
             )?;
-            if event.remove("servicenow.event.cpu_speed.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.cpu_speed.value".into(),
-                });
-            }
+            event.remove("servicenow.event.cpu_speed.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3899,14 +3615,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_delivery_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.delivery_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.delivery_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.delivery_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3988,14 +3697,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_delivery_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.delivery_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.delivery_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.delivery_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4073,14 +3775,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_delivery_date_value",
             )?;
-            if event
-                .remove("servicenow.event.delivery_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.delivery_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.delivery_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4157,14 +3852,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_delivery_date_value",
             )?;
-            if event
-                .remove("servicenow.event.delivery_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.delivery_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.delivery_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4223,11 +3911,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_disk_space_value_to_double",
             )?;
-            if event.remove("servicenow.event.disk_space.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.disk_space.value".into(),
-                });
-            }
+            event.remove("servicenow.event.disk_space.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4334,14 +4018,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_end_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.end_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.end_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.end_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4419,14 +4096,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_end_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.end_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.end_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.end_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4501,11 +4171,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_end_date_value")?;
-            if event.remove("servicenow.event.end_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.end_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.end_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4579,11 +4245,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_end_date_value")?;
-            if event.remove("servicenow.event.end_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.end_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.end_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4645,11 +4307,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_escalation_value_to_long",
             )?;
-            if event.remove("servicenow.event.escalation.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.escalation.value".into(),
-                });
-            }
+            event.remove("servicenow.event.escalation.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4700,11 +4358,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_fault_count_value_to_long",
             )?;
-            if event.remove("servicenow.event.fault_count.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.fault_count.value".into(),
-                });
-            }
+            event.remove("servicenow.event.fault_count.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4786,14 +4440,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_first_discovered_display_value",
             )?;
-            if event
-                .remove("servicenow.event.first_discovered.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.first_discovered.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.first_discovered.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4875,14 +4522,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_first_discovered_display_value",
             )?;
-            if event
-                .remove("servicenow.event.first_discovered.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.first_discovered.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.first_discovered.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4960,14 +4600,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_first_discovered_value",
             )?;
-            if event
-                .remove("servicenow.event.first_discovered.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.first_discovered.value".into(),
-                });
-            }
+            event.remove("servicenow.event.first_discovered.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5044,14 +4677,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_first_discovered_value",
             )?;
-            if event
-                .remove("servicenow.event.first_discovered.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.first_discovered.value".into(),
-                });
-            }
+            event.remove("servicenow.event.first_discovered.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5110,11 +4736,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_impact_value_to_long",
             )?;
-            if event.remove("servicenow.event.impact.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.impact.value".into(),
-                });
-            }
+            event.remove("servicenow.event.impact.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5165,14 +4787,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_install_status_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.install_status.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.install_status.value".into(),
-                });
-            }
+            event.remove("servicenow.event.install_status.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5223,14 +4838,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_internet_facing_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.internet_facing.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.internet_facing.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.internet_facing.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5281,14 +4889,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_internet_facing_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.internet_facing.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.internet_facing.value".into(),
-                });
-            }
+            event.remove("servicenow.event.internet_facing.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5338,14 +4939,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_ip_address_display_value_to_ip",
             )?;
-            if event
-                .remove("servicenow.event.ip_address.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.ip_address.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.ip_address.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5407,11 +5001,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_ip_address_value_to_ip",
             )?;
-            if event.remove("servicenow.event.ip_address.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.ip_address.value".into(),
-                });
-            }
+            event.remove("servicenow.event.ip_address.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5462,14 +5052,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_is_clustered_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.is_clustered.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.is_clustered.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.is_clustered.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5520,14 +5103,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_is_clustered_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.is_clustered.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.is_clustered.value".into(),
-                });
-            }
+            event.remove("servicenow.event.is_clustered.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5578,14 +5154,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_knowledge_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.knowledge.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.knowledge.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.knowledge.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5636,11 +5205,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_knowledge_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.knowledge.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.knowledge.value".into(),
-                });
-            }
+            event.remove("servicenow.event.knowledge.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5722,14 +5287,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_discovered_display_value",
             )?;
-            if event
-                .remove("servicenow.event.last_discovered.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_discovered.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_discovered.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5811,14 +5369,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_discovered_display_value",
             )?;
-            if event
-                .remove("servicenow.event.last_discovered.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_discovered.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_discovered.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5896,14 +5447,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_discovered_value",
             )?;
-            if event
-                .remove("servicenow.event.last_discovered.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_discovered.value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_discovered.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5980,14 +5524,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_last_discovered_value",
             )?;
-            if event
-                .remove("servicenow.event.last_discovered.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.last_discovered.value".into(),
-                });
-            }
+            event.remove("servicenow.event.last_discovered.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6046,14 +5583,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_made_sla_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.made_sla.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.made_sla.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.made_sla.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6090,18 +5620,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("servicenow.event.roles.display_value") {
-                if let Some(s) = event.get_string("servicenow.event.roles.display_value") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "servicenow.event.roles.display_values_list",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "servicenow.event.roles.display_value",
+                    "servicenow.event.roles.display_values_list",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
             Ok(())
         })() {
@@ -6157,11 +5682,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_made_sla_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.made_sla.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.made_sla.value".into(),
-                });
-            }
+            event.remove("servicenow.event.made_sla.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6237,14 +5758,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_monitor_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.monitor.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.monitor.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.monitor.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6295,11 +5809,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_monitor_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.monitor.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.monitor.value".into(),
-                });
-            }
+            event.remove("servicenow.event.monitor.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6350,14 +5860,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_on_hold_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.on_hold.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.on_hold.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.on_hold.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6408,11 +5911,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_on_hold_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.on_hold.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.on_hold.value".into(),
-                });
-            }
+            event.remove("servicenow.event.on_hold.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6493,14 +5992,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_opened_at_display_value",
             )?;
-            if event
-                .remove("servicenow.event.opened_at.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.opened_at.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.opened_at.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6528,11 +6020,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.opened_at.display_value")
             && event.get_str("servicenow.event.opened_at.display_value") != Some("")
@@ -6586,14 +6073,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_opened_at_display_value",
             )?;
-            if event
-                .remove("servicenow.event.opened_at.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.opened_at.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.opened_at.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6668,11 +6148,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_opened_at_value")?;
-            if event.remove("servicenow.event.opened_at.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.opened_at.value".into(),
-                });
-            }
+            event.remove("servicenow.event.opened_at.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6746,11 +6222,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_opened_at_value")?;
-            if event.remove("servicenow.event.opened_at.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.opened_at.value".into(),
-                });
-            }
+            event.remove("servicenow.event.opened_at.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6836,14 +6308,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_work_end_display_value",
             )?;
-            if event
-                .remove("servicenow.event.work_end.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_end.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.work_end.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6921,3360 +6386,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_work_end_display_value",
             )?;
-            if event
-                .remove("servicenow.event.work_end.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_end.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_end.value")
-            && event.get_str("servicenow.event.work_end.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_end.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_end.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
-            if event.remove("servicenow.event.work_end.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_end.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_end.value")
-            && event.get_str("servicenow.event.work_end.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_end.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_end.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
-            if event.remove("servicenow.event.work_end.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_end.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.display_value")
-            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.approval_set.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.approval_set.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.approval_set.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.approval_set.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.display_value")
-            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.approval_set.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.approval_set.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.approval_set.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.approval_set.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.value")
-            && event.get_str("servicenow.event.approval_set.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.approval_set.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_value",
-            )?;
-            if event
-                .remove("servicenow.event.approval_set.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.approval_set.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.value")
-            && event.get_str("servicenow.event.approval_set.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.approval_set.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_value",
-            )?;
-            if event
-                .remove("servicenow.event.approval_set.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.approval_set.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.display_value")
-            && event.get_str("servicenow.event.work_start.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.work_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_work_start_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.work_start.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_start.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.display_value")
-            && event.get_str("servicenow.event.work_start.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.work_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_work_start_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.work_start.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_start.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.value")
-            && event.get_str("servicenow.event.work_start.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
-            if event.remove("servicenow.event.work_start.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_start.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.value")
-            && event.get_str("servicenow.event.work_start.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
-            if event.remove("servicenow.event.work_start.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.work_start.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.display_value")
-            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.follow_up.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_follow_up_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.follow_up.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.follow_up.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.display_value")
-            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.follow_up.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_follow_up_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.follow_up.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.follow_up.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.value")
-            && event.get_str("servicenow.event.follow_up.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.follow_up.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
-            if event.remove("servicenow.event.follow_up.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.follow_up.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.value")
-            && event.get_str("servicenow.event.follow_up.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.follow_up.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
-            if event.remove("servicenow.event.follow_up.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.follow_up.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.expected_start.display_value")
-            && event.get_str("servicenow.event.expected_start.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.expected_start.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.expected_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_expected_start_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.expected_start.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.expected_start.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.expected_start.display_value")
-            && event.get_str("servicenow.event.expected_start.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.expected_start.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.expected_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_expected_start_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.expected_start.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.expected_start.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.expected_start.value")
-            && event.get_str("servicenow.event.expected_start.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.expected_start.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.expected_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
-            if event
-                .remove("servicenow.event.expected_start.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.expected_start.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.expected_start.value")
-            && event.get_str("servicenow.event.expected_start.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.expected_start.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.expected_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
-            if event
-                .remove("servicenow.event.expected_start.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.expected_start.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due_date.display_value")
-            && event.get_str("servicenow.event.due_date.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.display_value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_due_date_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.due_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due_date.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due_date.display_value")
-            && event.get_str("servicenow.event.due_date.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.display_value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_due_date_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.due_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due_date.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due_date.value")
-            && event.get_str("servicenow.event.due_date.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_due_date_value")?;
-            if event.remove("servicenow.event.due_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due_date.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due_date.value")
-            && event.get_str("servicenow.event.due_date.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_due_date_value")?;
-            if event.remove("servicenow.event.due_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due_date.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_out.display_value")
-            && event.get_str("servicenow.event.checked_out.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.checked_out.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_out.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_checked_out_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.checked_out.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_out.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_out.display_value")
-            && event.get_str("servicenow.event.checked_out.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.checked_out.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_out.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_checked_out_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.checked_out.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_out.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_out.value")
-            && event.get_str("servicenow.event.checked_out.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.checked_out.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_out.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_checked_out_value")?;
-            if event.remove("servicenow.event.checked_out.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_out.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_out.value")
-            && event.get_str("servicenow.event.checked_out.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.checked_out.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_out.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_checked_out_value")?;
-            if event.remove("servicenow.event.checked_out.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_out.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_in.display_value")
-            && event.get_str("servicenow.event.checked_in.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_in.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_checked_in_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.checked_in.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_in.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_in.display_value")
-            && event.get_str("servicenow.event.checked_in.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_in.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_checked_in_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.checked_in.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_in.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_in.value")
-            && event.get_str("servicenow.event.checked_in.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_in.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_checked_in_value")?;
-            if event.remove("servicenow.event.checked_in.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_in.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.checked_in.value")
-            && event.get_str("servicenow.event.checked_in.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_in.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_checked_in_value")?;
-            if event.remove("servicenow.event.checked_in.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.checked_in.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due.display_value")
-            && event.get_str("servicenow.event.due.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due.display_value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_due_display_value")?;
-            if event.remove("servicenow.event.due.display_value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due.display_value")
-            && event.get_str("servicenow.event.due.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due.display_value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_due_display_value")?;
-            if event.remove("servicenow.event.due.display_value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due.value")
-            && event.get_str("servicenow.event.due.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_due_value")?;
-            if event.remove("servicenow.event.due.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.due.value")
-            && event.get_str("servicenow.event.due.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.due.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_due_value")?;
-            if event.remove("servicenow.event.due.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.due.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.planned_end_date.display_value")
-            && event.get_str("servicenow.event.planned_end_date.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.planned_end_date.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_end_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_planned_end_date_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.planned_end_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_end_date.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.planned_end_date.display_value")
-            && event.get_str("servicenow.event.planned_end_date.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.planned_end_date.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_end_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_planned_end_date_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.planned_end_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_end_date.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.planned_end_date.value")
-            && event.get_str("servicenow.event.planned_end_date.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.planned_end_date.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.planned_end_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_planned_end_date_value",
-            )?;
-            if event
-                .remove("servicenow.event.planned_end_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_end_date.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.planned_end_date.value")
-            && event.get_str("servicenow.event.planned_end_date.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.planned_end_date.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.planned_end_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_planned_end_date_value",
-            )?;
-            if event
-                .remove("servicenow.event.planned_end_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_end_date.value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.planned_start_date.display_value")
-            && event.get_str("servicenow.event.planned_start_date.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.planned_start_date.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_start_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_start_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_planned_start_date_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.planned_start_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_start_date.display_value".into(),
-                });
-            }
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.planned_start_date.display_value")
-            && event.get_str("servicenow.event.planned_start_date.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.planned_start_date.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_start_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_start_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_planned_start_date_display_value",
-            )?;
-            if event
-                .remove("servicenow.event.planned_start_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_start_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.work_end.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10306,7 +6418,3121 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+    let _cond = {
+        event.has_value("servicenow.event.work_end.value")
+            && event.get_str("servicenow.event.work_end.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.work_end.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.work_end.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
+            event.remove("servicenow.event.work_end.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_end.value")
+            && event.get_str("servicenow.event.work_end.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.work_end.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.work_end.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
+            event.remove("servicenow.event.work_end.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.display_value")
+            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.approval_set.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.approval_set.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.approval_set.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_display_value",
+            )?;
+            event.remove("servicenow.event.approval_set.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.display_value")
+            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.approval_set.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.approval_set.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.approval_set.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_display_value",
+            )?;
+            event.remove("servicenow.event.approval_set.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.value")
+            && event.get_str("servicenow.event.approval_set.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.approval_set.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.approval_set.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_value",
+            )?;
+            event.remove("servicenow.event.approval_set.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.value")
+            && event.get_str("servicenow.event.approval_set.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.approval_set.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.approval_set.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_value",
+            )?;
+            event.remove("servicenow.event.approval_set.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.display_value")
+            && event.get_str("servicenow.event.work_start.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.work_start.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.work_start.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_work_start_display_value",
+            )?;
+            event.remove("servicenow.event.work_start.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.display_value")
+            && event.get_str("servicenow.event.work_start.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.work_start.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.work_start.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_work_start_display_value",
+            )?;
+            event.remove("servicenow.event.work_start.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.value")
+            && event.get_str("servicenow.event.work_start.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.work_start.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.work_start.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
+            event.remove("servicenow.event.work_start.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.value")
+            && event.get_str("servicenow.event.work_start.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.work_start.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.work_start.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
+            event.remove("servicenow.event.work_start.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.display_value")
+            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.follow_up.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.follow_up.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_follow_up_display_value",
+            )?;
+            event.remove("servicenow.event.follow_up.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.display_value")
+            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.follow_up.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.follow_up.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_follow_up_display_value",
+            )?;
+            event.remove("servicenow.event.follow_up.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.value")
+            && event.get_str("servicenow.event.follow_up.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.follow_up.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.follow_up.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
+            event.remove("servicenow.event.follow_up.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.value")
+            && event.get_str("servicenow.event.follow_up.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.follow_up.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.follow_up.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
+            event.remove("servicenow.event.follow_up.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.expected_start.display_value")
+            && event.get_str("servicenow.event.expected_start.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.expected_start.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.expected_start.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.expected_start.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_expected_start_display_value",
+            )?;
+            event.remove("servicenow.event.expected_start.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.expected_start.display_value")
+            && event.get_str("servicenow.event.expected_start.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.expected_start.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.expected_start.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.expected_start.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_expected_start_display_value",
+            )?;
+            event.remove("servicenow.event.expected_start.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.expected_start.value")
+            && event.get_str("servicenow.event.expected_start.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.expected_start.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.expected_start.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.expected_start.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
+            event.remove("servicenow.event.expected_start.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.expected_start.value")
+            && event.get_str("servicenow.event.expected_start.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.expected_start.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.expected_start.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.expected_start.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
+            event.remove("servicenow.event.expected_start.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due_date.display_value")
+            && event.get_str("servicenow.event.due_date.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.display_value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due_date.display_value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due_date.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_due_date_display_value",
+            )?;
+            event.remove("servicenow.event.due_date.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due_date.display_value")
+            && event.get_str("servicenow.event.due_date.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.display_value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due_date.display_value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due_date.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_due_date_display_value",
+            )?;
+            event.remove("servicenow.event.due_date.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due_date.value")
+            && event.get_str("servicenow.event.due_date.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due_date.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due_date.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_due_date_value")?;
+            event.remove("servicenow.event.due_date.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due_date.value")
+            && event.get_str("servicenow.event.due_date.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due_date.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due_date.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due_date.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_due_date_value")?;
+            event.remove("servicenow.event.due_date.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_out.display_value")
+            && event.get_str("servicenow.event.checked_out.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.checked_out.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.checked_out.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_out.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_checked_out_display_value",
+            )?;
+            event.remove("servicenow.event.checked_out.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_out.display_value")
+            && event.get_str("servicenow.event.checked_out.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.checked_out.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.checked_out.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_out.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_checked_out_display_value",
+            )?;
+            event.remove("servicenow.event.checked_out.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_out.value")
+            && event.get_str("servicenow.event.checked_out.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.checked_out.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.checked_out.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_out.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_checked_out_value")?;
+            event.remove("servicenow.event.checked_out.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_out.value")
+            && event.get_str("servicenow.event.checked_out.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.checked_out.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.checked_out.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_out.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_checked_out_value")?;
+            event.remove("servicenow.event.checked_out.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_in.display_value")
+            && event.get_str("servicenow.event.checked_in.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.checked_in.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_in.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_checked_in_display_value",
+            )?;
+            event.remove("servicenow.event.checked_in.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_in.display_value")
+            && event.get_str("servicenow.event.checked_in.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.checked_in.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_in.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_checked_in_display_value",
+            )?;
+            event.remove("servicenow.event.checked_in.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_in.value")
+            && event.get_str("servicenow.event.checked_in.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.checked_in.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_in.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_checked_in_value")?;
+            event.remove("servicenow.event.checked_in.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.checked_in.value")
+            && event.get_str("servicenow.event.checked_in.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.checked_in.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.checked_in.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_checked_in_value")?;
+            event.remove("servicenow.event.checked_in.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due.display_value")
+            && event.get_str("servicenow.event.due.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due.display_value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due.display_value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_due_display_value")?;
+            event.remove("servicenow.event.due.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due.display_value")
+            && event.get_str("servicenow.event.due.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due.display_value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due.display_value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_due_display_value")?;
+            event.remove("servicenow.event.due.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due.value")
+            && event.get_str("servicenow.event.due.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_due_value")?;
+            event.remove("servicenow.event.due.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.due.value")
+            && event.get_str("servicenow.event.due.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.due.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.due.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.due.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_due_value")?;
+            event.remove("servicenow.event.due.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.planned_end_date.display_value")
+            && event.get_str("servicenow.event.planned_end_date.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.planned_end_date.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.planned_end_date.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.planned_end_date.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_planned_end_date_display_value",
+            )?;
+            event.remove("servicenow.event.planned_end_date.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.planned_end_date.display_value")
+            && event.get_str("servicenow.event.planned_end_date.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.planned_end_date.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.planned_end_date.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.planned_end_date.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_planned_end_date_display_value",
+            )?;
+            event.remove("servicenow.event.planned_end_date.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.planned_end_date.value")
+            && event.get_str("servicenow.event.planned_end_date.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.planned_end_date.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.planned_end_date.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.planned_end_date.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_planned_end_date_value",
+            )?;
+            event.remove("servicenow.event.planned_end_date.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.planned_end_date.value")
+            && event.get_str("servicenow.event.planned_end_date.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.planned_end_date.value") {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                ) {
+                    Some(parsed) => event.set("servicenow.event.planned_end_date.value", parsed)?,
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.planned_end_date.value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_planned_end_date_value",
+            )?;
+            event.remove("servicenow.event.planned_end_date.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.planned_start_date.display_value")
+            && event.get_str("servicenow.event.planned_start_date.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.planned_start_date.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.planned_start_date.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.planned_start_date.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_planned_start_date_display_value",
+            )?;
+            event.remove("servicenow.event.planned_start_date.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.planned_start_date.display_value")
+            && event.get_str("servicenow.event.planned_start_date.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.planned_start_date.display_value")
+            {
+                match parse_date_out(
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                ) {
+                    Some(parsed) => {
+                        event.set("servicenow.event.planned_start_date.display_value", parsed)?
+                    }
+                    None => {
+                        return Err(TransformError::ParseError {
+                            path: "servicenow.event.planned_start_date.display_value".into(),
+                            message: format!("unable to parse date [{date_str}]"),
+                        });
+                    }
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_planned_start_date_display_value",
+            )?;
+            event.remove("servicenow.event.planned_start_date.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
     let _cond = {
         event.has_value("servicenow.event.planned_start_date.value")
             && event.get_str("servicenow.event.planned_start_date.value") != Some("")
@@ -10360,14 +9586,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_planned_start_date_date_value",
             )?;
-            if event
-                .remove("servicenow.event.planned_start_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_start_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.planned_start_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10447,14 +9666,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_planned_start_date_date_value",
             )?;
-            if event
-                .remove("servicenow.event.planned_start_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.planned_start_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.planned_start_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10513,14 +9725,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_operational_status_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.operational_status.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.operational_status.value".into(),
-                });
-            }
+            event.remove("servicenow.event.operational_status.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10601,14 +9806,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_order_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.order_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.order_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.order_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10689,14 +9887,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_order_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.order_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.order_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.order_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10771,11 +9962,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_order_date_value")?;
-            if event.remove("servicenow.event.order_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.order_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.order_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10849,11 +10036,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_order_date_value")?;
-            if event.remove("servicenow.event.order_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.order_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.order_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -10927,6 +10110,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("servicenow.event.phone.value", json!("REDACTED"))?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.priority.value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -10950,11 +10138,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_priority_value_to_long",
             )?;
-            if event.remove("servicenow.event.priority.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.priority.value".into(),
-                });
-            }
+            event.remove("servicenow.event.priority.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11036,14 +10220,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_purchase_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.purchase_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.purchase_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.purchase_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11125,14 +10302,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_purchase_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.purchase_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.purchase_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.purchase_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11210,14 +10380,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_purchase_date_value",
             )?;
-            if event
-                .remove("servicenow.event.purchase_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.purchase_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.purchase_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11294,14 +10457,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_purchase_date_value",
             )?;
-            if event
-                .remove("servicenow.event.purchase_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.purchase_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.purchase_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11352,11 +10508,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_quantity_value_to_long",
             )?;
-            if event.remove("servicenow.event.quantity.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.quantity.value".into(),
-                });
-            }
+            event.remove("servicenow.event.quantity.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11407,11 +10559,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_ram_value_to_long",
             )?;
-            if event.remove("servicenow.event.ram.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.ram.value".into(),
-                });
-            }
+            event.remove("servicenow.event.ram.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11462,14 +10610,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_reassignment_count_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.reassignment_count.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.reassignment_count.value".into(),
-                });
-            }
+            event.remove("servicenow.event.reassignment_count.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11520,14 +10661,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_reopen_count_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.reopen_count.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.reopen_count.value".into(),
-                });
-            }
+            event.remove("servicenow.event.reopen_count.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11609,14 +10743,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_resolved_at_display_value",
             )?;
-            if event
-                .remove("servicenow.event.resolved_at.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.resolved_at.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.resolved_at.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11698,14 +10825,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_resolved_at_display_value",
             )?;
-            if event
-                .remove("servicenow.event.resolved_at.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.resolved_at.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.resolved_at.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11780,11 +10900,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_resolved_at_value")?;
-            if event.remove("servicenow.event.resolved_at.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.resolved_at.value".into(),
-                });
-            }
+            event.remove("servicenow.event.resolved_at.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11858,11 +10974,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_resolved_at_value")?;
-            if event.remove("servicenow.event.resolved_at.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.resolved_at.value".into(),
-                });
-            }
+            event.remove("servicenow.event.resolved_at.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11913,14 +11025,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_skip_sync_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.skip_sync.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.skip_sync.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.skip_sync.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -11971,11 +11076,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_skip_sync_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.skip_sync.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.skip_sync.value".into(),
-                });
-            }
+            event.remove("servicenow.event.skip_sync.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12064,14 +11165,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_start_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.start_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.start_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.start_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12152,14 +11246,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_start_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.start_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.start_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.start_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12234,11 +11321,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_start_date_value")?;
-            if event.remove("servicenow.event.start_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.start_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.start_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12312,11 +11395,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_start_date_value")?;
-            if event.remove("servicenow.event.start_date.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.start_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.start_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12398,14 +11477,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_created_on_display_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_created_on.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_created_on.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_created_on.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12487,14 +11559,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_created_on_display_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_created_on.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_created_on.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_created_on.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12572,14 +11637,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_created_on_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_created_on.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_created_on.value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_created_on.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12656,14 +11714,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_created_on_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_created_on.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_created_on.value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_created_on.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12753,14 +11804,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_install_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.install_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.install_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.install_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12842,14 +11886,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_install_date_display_value",
             )?;
-            if event
-                .remove("servicenow.event.install_date.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.install_date.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.install_date.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -12927,14 +11964,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_install_date_value",
             )?;
-            if event
-                .remove("servicenow.event.install_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.install_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.install_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13011,14 +12041,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_install_date_value",
             )?;
-            if event
-                .remove("servicenow.event.install_date.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.install_date.value".into(),
-                });
-            }
+            event.remove("servicenow.event.install_date.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13077,14 +12100,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_sys_mod_count_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.sys_mod_count.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_mod_count.value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_mod_count.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13178,14 +12194,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_updated_on_display_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_updated_on.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_updated_on.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_updated_on.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13267,14 +12276,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_updated_on_display_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_updated_on.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_updated_on.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_updated_on.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13352,14 +12354,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_updated_on_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_updated_on.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_updated_on.value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_updated_on.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13436,14 +12431,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_sys_updated_on_value",
             )?;
-            if event
-                .remove("servicenow.event.sys_updated_on.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.sys_updated_on.value".into(),
-                });
-            }
+            event.remove("servicenow.event.sys_updated_on.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13510,11 +12498,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_port_value_to_long",
             )?;
-            if event.remove("servicenow.event.port.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.port.value".into(),
-                });
-            }
+            event.remove("servicenow.event.port.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13633,11 +12617,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     event.set("url.original", v)?;
                 }
             }
-            if event.remove("_tmp_url").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_tmp_url".into(),
-                });
-            }
+            event.remove("_tmp_url");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -13686,14 +12666,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_unverified_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.unverified.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.unverified.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.unverified.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13744,11 +12717,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_unverified_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.unverified.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.unverified.value".into(),
-                });
-            }
+            event.remove("servicenow.event.unverified.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13776,11 +12745,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.urgency.value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -13804,11 +12768,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_urgency_value_to_long",
             )?;
-            if event.remove("servicenow.event.urgency.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.urgency.value".into(),
-                });
-            }
+            event.remove("servicenow.event.urgency.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13859,14 +12819,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_virtual_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.virtual.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.virtual.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.virtual.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -13917,11 +12870,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_virtual_value_to_boolean",
             )?;
-            if event.remove("servicenow.event.virtual.value").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.virtual.value".into(),
-                });
-            }
+            event.remove("servicenow.event.virtual.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14003,14 +12952,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_warranty_expiration_display_value",
             )?;
-            if event
-                .remove("servicenow.event.warranty_expiration.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.warranty_expiration.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.warranty_expiration.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14092,14 +13034,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_warranty_expiration_display_value",
             )?;
-            if event
-                .remove("servicenow.event.warranty_expiration.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.warranty_expiration.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.warranty_expiration.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14181,14 +13116,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_warranty_expiration_value",
             )?;
-            if event
-                .remove("servicenow.event.warranty_expiration.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.warranty_expiration.value".into(),
-                });
-            }
+            event.remove("servicenow.event.warranty_expiration.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14269,14 +13197,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_warranty_expiration_value",
             )?;
-            if event
-                .remove("servicenow.event.warranty_expiration.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.warranty_expiration.value".into(),
-                });
-            }
+            event.remove("servicenow.event.warranty_expiration.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14327,14 +13248,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_hyper_threading_display_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.hyper_threading.display_value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.hyper_threading.display_value".into(),
-                });
-            }
+            event.remove("servicenow.event.hyper_threading.display_value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14385,14 +13299,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_hyper_threading_value_to_boolean",
             )?;
-            if event
-                .remove("servicenow.event.hyper_threading.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.hyper_threading.value".into(),
-                });
-            }
+            event.remove("servicenow.event.hyper_threading.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14443,14 +13350,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_total_memory_value_to_long",
             )?;
-            if event
-                .remove("servicenow.event.total_memory.value")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "servicenow.event.total_memory.value".into(),
-                });
-            }
+            event.remove("servicenow.event.total_memory.value");
             event.append(
                 "error.message",
                 json!(format!(
@@ -14550,6 +13450,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("servicenow.event.managed_by.display_value") };
     if _cond {
         event.append_unique(
@@ -14714,14 +13619,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_child_incidents_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.child_incidents.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.child_incidents.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.child_incidents.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -14771,14 +13669,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_calendar_stc_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.calendar_stc.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.calendar_stc.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.calendar_stc.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -14859,14 +13750,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_reopened_time_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.reopened_time.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_time.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_time.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -14947,14 +13831,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_reopened_time_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.reopened_time.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_time.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_time.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15034,14 +13911,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_reopened_time_value",
                 )?;
-                if event
-                    .remove("servicenow.event.reopened_time.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_time.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_time.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15120,14 +13990,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_reopened_time_value",
                 )?;
-                if event
-                    .remove("servicenow.event.reopened_time.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_time.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_time.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15177,14 +14040,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_business_stc_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.business_stc.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.business_stc.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.business_stc.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15234,14 +14090,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_incident_state_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.incident_state.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.incident_state.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.incident_state.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15291,11 +14140,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_notify_value_to_long",
                 )?;
-                if event.remove("servicenow.event.notify.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.notify.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.notify.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15345,11 +14190,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_severity_value_to_long",
                 )?;
-                if event.remove("servicenow.event.severity.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.severity.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.severity.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15444,14 +14285,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_direct_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.direct.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.direct.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.direct.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15501,11 +14335,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_direct_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.direct.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.direct.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.direct.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15561,14 +14391,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_disable_commenting_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.disable_commenting.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.disable_commenting.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.disable_commenting.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15618,14 +14441,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_disable_commenting_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.disable_commenting.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.disable_commenting.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.disable_commenting.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15681,14 +14497,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_disable_suggesting_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.disable_suggesting.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.disable_suggesting.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.disable_suggesting.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15738,14 +14547,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_disable_suggesting_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.disable_suggesting.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.disable_suggesting.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.disable_suggesting.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15801,14 +14603,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_display_attachments_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.display_attachments.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.display_attachments.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.display_attachments.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15858,14 +14653,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_display_attachments_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.display_attachments.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.display_attachments.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.display_attachments.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15915,14 +14703,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_flagged_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.flagged.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.flagged.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.flagged.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -15972,11 +14753,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_flagged_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.flagged.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.flagged.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.flagged.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16034,14 +14811,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_generated_with_now_assist_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.generated_with_now_assist.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.generated_with_now_assist.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.generated_with_now_assist.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16096,14 +14866,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_generated_with_now_assist_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.generated_with_now_assist.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.generated_with_now_assist.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.generated_with_now_assist.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16153,14 +14916,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_sys_view_count_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.sys_view_count.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.sys_view_count.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.sys_view_count.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16210,11 +14966,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_use_count_value_to_long",
                 )?;
-                if event.remove("servicenow.event.use_count.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.use_count.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.use_count.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16264,14 +15016,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_view_as_allowed_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.view_as_allowed.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.view_as_allowed.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.view_as_allowed.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16321,14 +15066,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_view_as_allowed_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.view_as_allowed.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.view_as_allowed.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.view_as_allowed.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16409,14 +15147,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_published_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.published.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.published.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.published.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16497,14 +15228,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_published_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.published.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.published.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.published.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16578,11 +15302,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_published_value")?;
-                if event.remove("servicenow.event.published.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.published.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.published.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16655,11 +15375,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_published_value")?;
-                if event.remove("servicenow.event.published.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.published.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.published.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16822,14 +15538,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_exclude_manager_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.exclude_manager.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.exclude_manager.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.exclude_manager.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16879,14 +15588,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_exclude_manager_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.exclude_manager.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.exclude_manager.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.exclude_manager.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16936,14 +15638,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_include_members_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.include_members.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.include_members.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.include_members.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -16993,14 +15688,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_include_members_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.include_members.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.include_members.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.include_members.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17068,14 +15756,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_calendar_integration_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.calendar_integration.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.calendar_integration.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.calendar_integration.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17133,14 +15814,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_enable_multifactor_authn_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.enable_multifactor_authn.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.enable_multifactor_authn.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.enable_multifactor_authn.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17192,14 +15866,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_enable_multifactor_authn_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.enable_multifactor_authn.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.enable_multifactor_authn.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.enable_multifactor_authn.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17249,14 +15916,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_failed_attempts_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.failed_attempts.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.failed_attempts.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.failed_attempts.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17345,14 +16005,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_internal_integration_user_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.internal_integration_user.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.internal_integration_user.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.internal_integration_user.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17407,14 +16060,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_internal_integration_user_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.internal_integration_user.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.internal_integration_user.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.internal_integration_user.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17495,14 +16141,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_last_login_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.last_login.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17583,14 +16222,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_last_login_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.last_login.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17664,11 +16296,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_last_login_value")?;
-                if event.remove("servicenow.event.last_login.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17741,11 +16369,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_last_login_value")?;
-                if event.remove("servicenow.event.last_login.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17826,14 +16450,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_last_login_time_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.last_login_time.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login_time.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login_time.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -17914,14 +16531,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_last_login_time_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.last_login_time.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login_time.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login_time.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18002,14 +16612,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_last_login_time_value",
                 )?;
-                if event
-                    .remove("servicenow.event.last_login_time.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login_time.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login_time.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18089,14 +16692,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_last_login_time_value",
                 )?;
-                if event
-                    .remove("servicenow.event.last_login_time.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.last_login_time.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.last_login_time.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18146,14 +16742,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_locked_out_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.locked_out.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.locked_out.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.locked_out.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18203,11 +16792,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_locked_out_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.locked_out.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.locked_out.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.locked_out.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18288,14 +16873,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_notification_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.notification.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.notification.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.notification.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18351,14 +16929,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_password_needs_reset_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.password_needs_reset.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.password_needs_reset.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.password_needs_reset.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18408,14 +16979,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_password_needs_reset_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.password_needs_reset.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.password_needs_reset.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.password_needs_reset.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18479,11 +17043,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_vip_display_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.vip.display_value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.vip.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.vip.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18533,11 +17093,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_vip_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.vip.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.vip.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.vip.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18594,14 +17150,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_web_service_access_only_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.web_service_access_only.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.web_service_access_only.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.web_service_access_only.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18651,14 +17200,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_web_service_access_only_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.web_service_access_only.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.web_service_access_only.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.web_service_access_only.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18774,14 +17316,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_active_user_count_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.active_user_count.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.active_user_count.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.active_user_count.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18831,14 +17366,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_certified_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.certified.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.certified.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.certified.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18888,11 +17416,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_certified_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.certified.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.certified.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.certified.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -18973,14 +17497,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_contract_end_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.contract_end_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.contract_end_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.contract_end_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19061,14 +17578,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_contract_end_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.contract_end_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.contract_end_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.contract_end_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19149,14 +17659,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_contract_end_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.contract_end_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.contract_end_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.contract_end_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19236,14 +17739,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_contract_end_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.contract_end_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.contract_end_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.contract_end_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19325,14 +17821,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_next_assessment_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.next_assessment_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.next_assessment_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.next_assessment_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19414,14 +17903,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_next_assessment_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.next_assessment_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.next_assessment_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.next_assessment_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19502,14 +17984,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_next_assessment_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.next_assessment_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.next_assessment_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.next_assessment_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19589,14 +18064,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_next_assessment_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.next_assessment_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.next_assessment_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.next_assessment_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19646,14 +18114,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_organization_unit_count_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.organization_unit_count.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.organization_unit_count.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.organization_unit_count.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19728,11 +18189,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_head_count_value_to_long",
                 )?;
-                if event.remove("servicenow.event.head_count.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.head_count.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.head_count.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19793,14 +18250,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_duplicate_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.duplicate.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.duplicate.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.duplicate.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19850,11 +18300,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_duplicate_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.duplicate.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.duplicate.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.duplicate.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19904,14 +18350,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_latitude_display_value_to_double",
                 )?;
-                if event
-                    .remove("servicenow.event.latitude.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.latitude.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.latitude.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -19961,11 +18400,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_latitude_value_to_double",
                 )?;
-                if event.remove("servicenow.event.latitude.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.latitude.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.latitude.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20015,14 +18450,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_longitude_display_value_to_double",
                 )?;
-                if event
-                    .remove("servicenow.event.longitude.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.longitude.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.longitude.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20072,11 +18500,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_longitude_value_to_double",
                 )?;
-                if event.remove("servicenow.event.longitude.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.longitude.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.longitude.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20126,14 +18550,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_stock_room_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.stock_room.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.stock_room.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.stock_room.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20183,11 +18600,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_stock_room_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.stock_room.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.stock_room.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.stock_room.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20271,14 +18684,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_coordinates_retrieved_on_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.coordinates_retrieved_on.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.coordinates_retrieved_on.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.coordinates_retrieved_on.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20362,14 +18768,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_coordinates_retrieved_on_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.coordinates_retrieved_on.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.coordinates_retrieved_on.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.coordinates_retrieved_on.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20450,14 +18849,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_coordinates_retrieved_on_value",
                 )?;
-                if event
-                    .remove("servicenow.event.coordinates_retrieved_on.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.coordinates_retrieved_on.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.coordinates_retrieved_on.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20537,14 +18929,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_coordinates_retrieved_on_value",
                 )?;
-                if event
-                    .remove("servicenow.event.coordinates_retrieved_on.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.coordinates_retrieved_on.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.coordinates_retrieved_on.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20606,14 +18991,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_depreciated_amount_value_to_double",
                 )?;
-                if event
-                    .remove("servicenow.event.depreciated_amount.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.depreciated_amount.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.depreciated_amount.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20694,14 +19072,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_depreciation_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.depreciation_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.depreciation_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.depreciation_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20782,14 +19153,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_depreciation_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.depreciation_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.depreciation_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.depreciation_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20870,14 +19234,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_depreciation_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.depreciation_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.depreciation_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.depreciation_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -20957,14 +19314,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_depreciation_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.depreciation_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.depreciation_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.depreciation_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21045,14 +19395,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_retirement_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.retirement_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.retirement_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.retirement_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21133,14 +19476,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_retirement_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.retirement_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.retirement_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.retirement_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21221,14 +19557,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_retirement_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.retirement_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.retirement_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.retirement_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21308,14 +19637,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_retirement_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.retirement_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.retirement_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.retirement_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21373,14 +19695,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_eligible_for_refresh_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.eligible_for_refresh.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.eligible_for_refresh.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.eligible_for_refresh.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21433,14 +19748,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_eligible_for_refresh_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.eligible_for_refresh.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.eligible_for_refresh.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.eligible_for_refresh.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21509,14 +19817,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_pre_allocated_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.pre_allocated.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.pre_allocated.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.pre_allocated.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21569,14 +19870,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_pre_allocated_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.pre_allocated.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.pre_allocated.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.pre_allocated.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21629,14 +19923,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_resale_price_value_to_double",
                 )?;
-                if event
-                    .remove("servicenow.event.resale_price.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.resale_price.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.resale_price.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21689,11 +19976,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_residual_value_to_double",
                 )?;
-                if event.remove("servicenow.event.residual.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.residual.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.residual.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21774,14 +20057,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_residual_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.residual_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.residual_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.residual_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21862,14 +20138,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_residual_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.residual_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.residual_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.residual_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -21949,14 +20218,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_residual_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.residual_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.residual_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.residual_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22035,14 +20297,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_residual_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.residual_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.residual_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.residual_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22095,14 +20350,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_resold_value_value_to_double",
                 )?;
-                if event
-                    .remove("servicenow.event.resold_value.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.resold_value.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.resold_value.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22155,14 +20403,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_salvage_value_value_to_double",
                 )?;
-                if event
-                    .remove("servicenow.event.salvage_value.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.salvage_value.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.salvage_value.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22229,14 +20470,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_cab_required_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.cab_required.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.cab_required.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.cab_required.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22289,14 +20523,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_cab_required_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.cab_required.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.cab_required.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.cab_required.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22356,14 +20583,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_outside_maintenance_schedule_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.outside_maintenance_schedule.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.outside_maintenance_schedule.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.outside_maintenance_schedule.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22421,14 +20641,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_outside_maintenance_schedule_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.outside_maintenance_schedule.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.outside_maintenance_schedule.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.outside_maintenance_schedule.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22485,14 +20698,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_production_system_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.production_system.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.production_system.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.production_system.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22545,14 +20751,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_production_system_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.production_system.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.production_system.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.production_system.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22640,14 +20839,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_requested_by_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.requested_by_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.requested_by_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.requested_by_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22728,14 +20920,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_requested_by_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.requested_by_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.requested_by_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.requested_by_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22816,14 +21001,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_requested_by_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.requested_by_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.requested_by_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.requested_by_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22903,14 +21081,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_requested_by_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.requested_by_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.requested_by_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.requested_by_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -22991,14 +21162,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_review_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.review_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.review_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.review_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23079,14 +21243,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_review_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.review_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.review_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.review_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23160,11 +21317,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_review_date_value")?;
-                if event.remove("servicenow.event.review_date.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.review_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.review_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23237,11 +21390,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_review_date_value")?;
-                if event.remove("servicenow.event.review_date.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.review_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.review_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23294,11 +21443,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_risk_value_to_long",
                 )?;
-                if event.remove("servicenow.event.risk.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.risk.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.risk.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23351,11 +21496,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_scope_value_to_long",
                 )?;
-                if event.remove("servicenow.event.scope.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.scope.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.scope.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23408,14 +21549,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_unauthorized_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.unauthorized.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.unauthorized.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.unauthorized.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23468,14 +21602,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_unauthorized_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.unauthorized.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.unauthorized.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.unauthorized.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23525,14 +21652,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_review_status_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.review_status.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.review_status.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.review_status.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23613,14 +21733,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_conflict_last_run_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.conflict_last_run.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.conflict_last_run.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.conflict_last_run.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23701,14 +21814,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_conflict_last_run_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.conflict_last_run.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.conflict_last_run.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.conflict_last_run.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23789,14 +21895,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_conflict_last_run_value",
                 )?;
-                if event
-                    .remove("servicenow.event.conflict_last_run.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.conflict_last_run.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.conflict_last_run.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23876,14 +21975,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_conflict_last_run_value",
                 )?;
-                if event
-                    .remove("servicenow.event.conflict_last_run.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.conflict_last_run.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.conflict_last_run.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -23964,14 +22056,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_cab_date_time_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.cab_date_time.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.cab_date_time.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.cab_date_time.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24052,14 +22137,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_cab_date_time_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.cab_date_time.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.cab_date_time.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.cab_date_time.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24139,14 +22217,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_cab_date_time_value",
                 )?;
-                if event
-                    .remove("servicenow.event.cab_date_time.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.cab_date_time.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.cab_date_time.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24225,14 +22296,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_cab_date_time_value",
                 )?;
-                if event
-                    .remove("servicenow.event.cab_date_time.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.cab_date_time.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.cab_date_time.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24327,14 +22391,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_confirmed_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.confirmed_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.confirmed_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.confirmed_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24415,14 +22472,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_confirmed_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.confirmed_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.confirmed_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.confirmed_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24499,14 +22549,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_confirmed_at_value",
                 )?;
-                if event
-                    .remove("servicenow.event.confirmed_at.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.confirmed_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.confirmed_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24582,14 +22625,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_confirmed_at_value",
                 )?;
-                if event
-                    .remove("servicenow.event.confirmed_at.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.confirmed_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.confirmed_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24642,14 +22678,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_known_error_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.known_error.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.known_error.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.known_error.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24702,11 +22731,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_known_error_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.known_error.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.known_error.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.known_error.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24759,14 +22784,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_major_problem_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.major_problem.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.major_problem.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.major_problem.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24819,14 +22837,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_major_problem_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.major_problem.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.major_problem.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.major_problem.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24879,14 +22890,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_problem_state_value_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.problem_state.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.problem_state.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.problem_state.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -24944,14 +22948,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_workaround_applied_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.workaround_applied.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.workaround_applied.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.workaround_applied.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25004,14 +23001,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_workaround_applied_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.workaround_applied.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.workaround_applied.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.workaround_applied.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25091,14 +23081,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_fix_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.fix_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25178,14 +23161,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_fix_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.fix_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25259,11 +23235,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_fix_at_value")?;
-                if event.remove("servicenow.event.fix_at.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25336,11 +23308,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_fix_at_value")?;
-                if event.remove("servicenow.event.fix_at.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25421,14 +23389,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_reopened_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.reopened_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25509,14 +23470,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_reopened_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.reopened_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25590,11 +23544,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_reopened_at_value")?;
-                if event.remove("servicenow.event.reopened_at.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25667,11 +23617,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set("_ingest.on_failure_processor_tag", "date_reopened_at_value")?;
-                if event.remove("servicenow.event.reopened_at.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.reopened_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.reopened_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25721,14 +23667,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_related_incidents_to_long",
                 )?;
-                if event
-                    .remove("servicenow.event.related_incidents.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.related_incidents.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.related_incidents.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25808,14 +23747,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_fix_communicated_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.fix_communicated_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_communicated_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_communicated_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25895,14 +23827,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_fix_communicated_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.fix_communicated_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_communicated_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_communicated_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -25983,14 +23908,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_fix_communicated_at_value",
                 )?;
-                if event
-                    .remove("servicenow.event.fix_communicated_at.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_communicated_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_communicated_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26070,14 +23988,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_fix_communicated_at_value",
                 )?;
-                if event
-                    .remove("servicenow.event.fix_communicated_at.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.fix_communicated_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.fix_communicated_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26161,14 +24072,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_workaround_communicated_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.workaround_communicated_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.workaround_communicated_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.workaround_communicated_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26252,14 +24156,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_workaround_communicated_at_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.workaround_communicated_at.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.workaround_communicated_at.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.workaround_communicated_at.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26339,14 +24236,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_workaround_communicated_at_value",
                 )?;
-                if event
-                    .remove("servicenow.event.workaround_communicated_at.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.workaround_communicated_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.workaround_communicated_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26425,14 +24315,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_workaround_communicated_at_value",
                 )?;
-                if event
-                    .remove("servicenow.event.workaround_communicated_at.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.workaround_communicated_at.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.workaround_communicated_at.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26502,11 +24385,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_price_value_to_double",
                 )?;
-                if event.remove("servicenow.event.price.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.price.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.price.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26556,14 +24435,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_backordered_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.backordered.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.backordered.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.backordered.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26613,11 +24485,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_backordered_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.backordered.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.backordered.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.backordered.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26667,14 +24535,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_recurring_price_value_to_double",
                 )?;
-                if event
-                    .remove("servicenow.event.recurring_price.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.recurring_price.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.recurring_price.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26724,14 +24585,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_billable_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.billable.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.billable.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.billable.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26781,11 +24635,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_billable_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.billable.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.billable.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.billable.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26865,14 +24715,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_estimated_delivery_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.estimated_delivery.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.estimated_delivery.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.estimated_delivery.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -26952,14 +24795,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_estimated_delivery_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.estimated_delivery.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.estimated_delivery.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.estimated_delivery.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27040,14 +24876,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_estimated_delivery_value",
                 )?;
-                if event
-                    .remove("servicenow.event.estimated_delivery.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.estimated_delivery.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.estimated_delivery.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27127,14 +24956,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_estimated_delivery_value",
                 )?;
-                if event
-                    .remove("servicenow.event.estimated_delivery.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.estimated_delivery.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.estimated_delivery.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27193,14 +25015,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_applied_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.applied.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.applied.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.applied.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27250,11 +25065,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_applied_value_to_boolean",
                 )?;
-                if event.remove("servicenow.event.applied.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.applied.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.applied.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27335,14 +25146,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_applied_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.applied_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.applied_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.applied_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27423,14 +25227,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_applied_date_display_value",
                 )?;
-                if event
-                    .remove("servicenow.event.applied_date.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.applied_date.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.applied_date.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27507,14 +25304,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_applied_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.applied_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.applied_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.applied_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27590,14 +25380,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_applied_date_value",
                 )?;
-                if event
-                    .remove("servicenow.event.applied_date.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.applied_date.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.applied_date.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27654,14 +25437,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_manual_proposed_change_display_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.manual_proposed_change.display_value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.manual_proposed_change.display_value".into(),
-                    });
-                }
+                event.remove("servicenow.event.manual_proposed_change.display_value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27711,14 +25487,7 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert_manual_proposed_change_value_to_boolean",
                 )?;
-                if event
-                    .remove("servicenow.event.manual_proposed_change.value")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "servicenow.event.manual_proposed_change.value".into(),
-                    });
-                }
+                event.remove("servicenow.event.manual_proposed_change.value");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -27748,11 +25517,6 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_task_ci"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has("@timestamp")
             && event.has_value("@timestamp")
@@ -27801,11 +25565,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_timestamp")?;
-            if event.remove("@timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "@timestamp".into(),
-                });
-            }
+            event.remove("@timestamp");
             event.append(
                 "error.message",
                 json!(format!(
@@ -27881,11 +25641,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_timestamp")?;
-            if event.remove("@timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "@timestamp".into(),
-                });
-            }
+            event.remove("@timestamp");
             event.append(
                 "error.message",
                 json!(format!(
@@ -27975,6 +25731,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         None,
     );
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // The pipeline's script, run by the runtime's equivalent
     painless_exec_plan(
         event,

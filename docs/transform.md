@@ -283,28 +283,26 @@ flowchart LR
 
 *Figure 3. L4 Detail -- A failed processor.* Up: [L4 Detail -- Transform](transform.md).
 
-With a pipeline `on_failure`, its handlers run and the event is kept. With none the event is dropped and counted.
-
 | Elastic behaviour | Generated Rust |
 |---|---|
 | `if` | The processor runs inside `if _cond { ... }` |
 | `ignore_failure: true` | The processor runs in a closure whose error is discarded |
 | A processor's `on_failure` | Its handlers run with the `_ingest` failure fields set |
 | The pipeline's `on_failure` | Its handlers run, and the event is emitted |
-| No handler at all | The event is dropped and counted |
+| No handler at all | The event's line is dead-lettered |
 | `drop` | The transform returns `TransformResult::Drop` |
 
-The `_ingest` failure fields are `_ingest.on_failure_message`, `_ingest.on_failure_processor_type` and `_ingest.on_failure_processor_tag`, set for the handlers and then cleared. With no handler the error leaves the transform, and `pipeline.rs` drops the event and counts it on `events_errored_total`.
+The `_ingest` failure fields are `_ingest.on_failure_message`, `_ingest.on_failure_processor_type` and `_ingest.on_failure_processor_tag`, set for the handlers and then cleared. With no handler the error leaves the transform. `events_errored_total` counts it, and the event's line goes to the DLQ with the error as the reason.
 
 Most Elastic pipelines declare a pipeline-level `on_failure` that sets `event.kind: pipeline_error`, appends to `error.message` and tags `preserve_original_event`, so the generated transform does the same.
 
 ## Key metrics
 
-Each counter, and what a healthy value looks like.
+All are counters from the pod's start.
 
 | Metric | Healthy when |
 |---|---|
-| `events_errored_total` | Flat. A rise is events no handler kept |
+| `events_errored_total` | Flat. Each is an event that failed, sent to the DLQ |
 | `events_dropped_total` | Matches what the pipeline's `drop` processors mean to drop |
 | `painless_unhandled_total` | Flat. Each is a script that was skipped |
 
