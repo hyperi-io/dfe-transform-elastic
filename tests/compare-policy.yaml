@@ -365,16 +365,6 @@ corrected:
     sources: [sysmon_linux]
     elastic_wrote: ""
     why: The same user.
-  - path: winlog.event_data.ContextInfo
-    sources: [windows]
-    elastic_wrote: ""
-    why: >-
-      Elastic reads a PowerShell event's text by its English labels and then
-      drops it. In another language nothing was read, so we keep the text.
-  - path: winlog.event_data.Payload
-    sources: [windows]
-    elastic_wrote: ""
-    why: The same event's other text.
   - path: process.name
     sources: [sysmon_linux]
     elastic_wrote: sysmon

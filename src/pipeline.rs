@@ -403,10 +403,11 @@ impl Batch {
                 if let Err(e) = late.stamp(&mut event) {
                     return Some(Err(self.failed(transform.name(), did_not_unwrap(&e))));
                 }
-                if let Some(source) = endpoint(route.dataset())
-                    && event.get_str("host.name").is_none_or(str::is_empty)
-                {
-                    *self.envelopes.unnamed.entry(source).or_default() += 1;
+                if let Some(source) = endpoint(route.dataset()) {
+                    dfe_painless::windows::name_process(&mut event);
+                    if event.get_str("host.name").is_none_or(str::is_empty) {
+                        *self.envelopes.unnamed.entry(source).or_default() += 1;
+                    }
                 }
                 let out = self.emitted(transform.name(), event);
                 // Only an event that goes out counts as restored.

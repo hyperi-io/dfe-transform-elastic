@@ -26,6 +26,7 @@ name = "dfe-transform-elastic"
 path = "src/main.rs"
 
 [dependencies]
+dfe-painless = { workspace = true }
 dfe-runtime = { workspace = true }
 dfe-transforms = { workspace = true }
 scalo = { workspace = true }

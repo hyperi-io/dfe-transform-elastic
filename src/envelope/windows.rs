@@ -1356,6 +1356,107 @@ mod tests {
     }
 
     #[test]
+    fn a_security_event_names_its_process_by_number() {
+        let sent = |id: u32| {
+            json!({
+                "EventTime": "2026-01-02 14:04:05", "Hostname": "PC-1", "EventID": id,
+                "SourceName": "Microsoft-Windows-Security-Auditing", "Channel": "Security",
+                "SeverityValue": 2, "Severity": "INFO", "EventType": "AUDIT_SUCCESS",
+                "RecordNumber": 2747, "SourceModuleName": "in",
+                "SourceModuleType": "im_msvistalog",
+            })
+        };
+        for (id, data, want) in [
+            (4703, json!({"ProcessId": "0x1f4"}), Some(500)),
+            (4616, json!({"ProcessId": "0x4"}), Some(4)),
+            (
+                4696,
+                json!({"ProcessId": "0x3e8", "TargetProcessId": "0x1f4"}),
+                Some(1000),
+            ),
+            (
+                4688,
+                json!({"ProcessId": "0x3e8", "NewProcessId": "0x1f4"}),
+                Some(500),
+            ),
+            (4688, json!({"ProcessId": "0x3e8"}), None),
+            (4703, json!({"ProcessId": "-"}), None),
+        ] {
+            let mut event = sent(id);
+            let fields = event.as_object_mut().unwrap();
+            fields.extend(data.as_object().unwrap().clone());
+            let (out, _) = run("filebeat.system_security.default", event);
+            let want = want.map(|pid| json!(pid));
+            assert_eq!(out.get("process.pid"), want.as_ref(), "{id} {data}");
+        }
+    }
+
+    #[test]
+    fn a_process_id_is_read_only_where_it_is_the_events_own() {
+        let security = "Microsoft-Windows-Security-Auditing";
+        let pid = json!({"ProcessId": "0x1f4"});
+        for (provider, code, id, process, data, want) in [
+            (
+                security,
+                json!("5156"),
+                json!("5156"),
+                json!({}),
+                json!({"ProcessID": "1048"}),
+                json!(1048),
+            ),
+            (
+                security,
+                json!("5158"),
+                json!("5158"),
+                json!({}),
+                json!({"ProcessId": 3440}),
+                json!(3440),
+            ),
+            (
+                security,
+                json!("4703"),
+                json!("4703"),
+                json!({"pid": 7}),
+                pid.clone(),
+                json!(7),
+            ),
+            (
+                security,
+                json!(4688),
+                json!("4688"),
+                json!({}),
+                pid.clone(),
+                Value::Null,
+            ),
+            (
+                security,
+                Value::Null,
+                json!(4688),
+                json!({}),
+                pid.clone(),
+                Value::Null,
+            ),
+            (
+                "Microsoft-Windows-Sysmon",
+                json!("1"),
+                json!("1"),
+                json!({}),
+                pid.clone(),
+                Value::Null,
+            ),
+        ] {
+            let mut event = Event::from(json!({
+                "event": {"code": code}, "process": process,
+                "winlog": {"provider_name": provider, "event_id": id, "event_data": data},
+            }));
+            dfe_painless::windows::name_process(&mut event);
+            let got = event.get("process.pid").unwrap_or(&Value::Null);
+            assert_eq!(got, &want, "{provider} {code} {id}");
+            assert_eq!(event.get("winlog.event_data"), Some(&data));
+        }
+    }
+
+    #[test]
     fn a_field_nxlog_was_told_to_add_is_not_the_events_where_it_names_those() {
         let case = windows_cases()
             .find(|case| case.record["event"]["system"]["event_id"] == 4688)
