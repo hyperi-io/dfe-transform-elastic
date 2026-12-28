@@ -1392,6 +1392,71 @@ mod tests {
     }
 
     #[test]
+    fn a_process_id_is_read_only_where_it_is_the_events_own() {
+        let security = "Microsoft-Windows-Security-Auditing";
+        let pid = json!({"ProcessId": "0x1f4"});
+        for (provider, code, id, process, data, want) in [
+            (
+                security,
+                json!("5156"),
+                json!("5156"),
+                json!({}),
+                json!({"ProcessID": "1048"}),
+                json!(1048),
+            ),
+            (
+                security,
+                json!("5158"),
+                json!("5158"),
+                json!({}),
+                json!({"ProcessId": 3440}),
+                json!(3440),
+            ),
+            (
+                security,
+                json!("4703"),
+                json!("4703"),
+                json!({"pid": 7}),
+                pid.clone(),
+                json!(7),
+            ),
+            (
+                security,
+                json!(4688),
+                json!("4688"),
+                json!({}),
+                pid.clone(),
+                Value::Null,
+            ),
+            (
+                security,
+                Value::Null,
+                json!(4688),
+                json!({}),
+                pid.clone(),
+                Value::Null,
+            ),
+            (
+                "Microsoft-Windows-Sysmon",
+                json!("1"),
+                json!("1"),
+                json!({}),
+                pid.clone(),
+                Value::Null,
+            ),
+        ] {
+            let mut event = Event::from(json!({
+                "event": {"code": code}, "process": process,
+                "winlog": {"provider_name": provider, "event_id": id, "event_data": data},
+            }));
+            dfe_painless::windows::name_process(&mut event);
+            let got = event.get("process.pid").unwrap_or(&Value::Null);
+            assert_eq!(got, &want, "{provider} {code} {id}");
+            assert_eq!(event.get("winlog.event_data"), Some(&data));
+        }
+    }
+
+    #[test]
     fn a_field_nxlog_was_told_to_add_is_not_the_events_where_it_names_those() {
         let case = windows_cases()
             .find(|case| case.record["event"]["system"]["event_id"] == 4688)
