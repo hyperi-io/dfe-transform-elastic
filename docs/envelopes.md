@@ -73,9 +73,8 @@ flowchart TB
         beats("<b>Beats</b><br/><span>payload in message</span>")
         receiver("<b>dfe-receiver</b><br/><span>any transport</span>")
         fetcher("<b>dfe-fetcher</b><br/><span>top-level payload</span>")
-        agent("<b>hyperi-agent</b><br/><span>a host's own logs</span>")
-        macos("<b>edge-integration-macos</b><br/><span>a Mac's own audit</span>")
-        beats ~~~ receiver ~~~ fetcher ~~~ agent ~~~ macos
+        agents("<b>Endpoint agents</b><br/><span>hyperi-agent, macOS</span>")
+        beats ~~~ receiver ~~~ fetcher ~~~ agents
     end
 
     subgraph UW["Unwrap envelope"]
@@ -93,7 +92,7 @@ flowchart TB
     FAM --> UW
     UW --> NEXT
   class beats ext
-  class receiver,fetcher,agent,macos ingest
+  class receiver,fetcher,agents ingest
   class resolve,unwrap,transform part
   classDef ext fill:#F4F6F8,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:5 4,color:#0F172A
   classDef ingest fill:#FFFFFF,stroke:#0E8A7D,stroke-width:3px,color:#0F172A
