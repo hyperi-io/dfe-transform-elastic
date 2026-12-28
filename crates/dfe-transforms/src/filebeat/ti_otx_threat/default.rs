@@ -47,9 +47,7 @@ impl Transform for Default {
                 event.rename("otx.results", "results")?;
             }
 
-            if event.remove("otx").is_none() {
-                return Err(TransformError::FieldNotFound { path: "otx".into() });
-            }
+            event.remove("otx");
 
             if event.has_value("results") {
                 event.rename("results", "otx")?;

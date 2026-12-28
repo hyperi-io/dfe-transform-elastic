@@ -613,11 +613,7 @@ impl Transform for Default {
                             .map_or_else(String::new, template_to_string)
                     )),
                 )?;
-                if event.remove("threat.indicator.as.number").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "threat.indicator.as.number".into(),
-                    });
-                }
+                event.remove("threat.indicator.as.number");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");

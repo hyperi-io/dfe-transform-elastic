@@ -7,7 +7,7 @@
 use serde_json::Value;
 
 use super::Entry;
-use crate::indicator_expiry::{CONFIGURED, DEFAULT_DAYS, lifetime};
+use crate::indicator_expiry::{CONFIGURED, configured_lifetime, expire_from};
 use dfe_core::event::Event;
 
 /// `ti_crowdstrike/ioc`, the untagged STIX mapping processor:
@@ -48,30 +48,37 @@ fn ioc_value_by_type(event: &mut Event, params: &Value) {
 
 /// `ti_crowdstrike/intel`, `script-default-deleted_at`: `json.deleted_at`, the
 /// configured lifetime after `json.last_updated`, both in epoch seconds.
-///
-/// A setting that is not a lifetime takes 90 days. Java throws on `xd`, which
-/// loses the date, so that takes 90 days here too.
 fn intel_deleted_at(event: &mut Event, _params: &Value) {
-    let Some(configured) = event.get_str(CONFIGURED) else {
+    let Some((unit, count)) = configured_lifetime(event, CONFIGURED) else {
         return;
     };
-    let (unit, count) = lifetime(configured).unwrap_or(('d', DEFAULT_DAYS));
     let seconds = match unit {
         'd' => 24 * 60 * 60,
         'h' => 60 * 60,
         _ => 60,
     };
     let expiry = event
-        .get("json.last_updated")
-        .and_then(Value::as_i64)
+        .get_as_i64("json.last_updated")
         .and_then(|from| from.checked_add(count.checked_mul(seconds)?));
     if let Some(expiry) = expiry {
         let _ = event.set("json.deleted_at", expiry);
     }
 }
 
+/// `ti_crowdstrike/ioc`, `script-default-deleted_at`: `json.deleted_at`, the
+/// configured lifetime after `json.modified_on`.
+fn ioc_deleted_at(event: &mut Event, _params: &Value) {
+    expire_from(event, "json.modified_on", "json.deleted_at");
+}
+
 /// The script equivalents this module registers.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "a91c16c88d4edef0c9e6ecbdb5f8bf28cb73d35dbaea807396ca2f6e364baa28",
+        source: "ti_crowdstrike",
+        name: "ioc_deleted_at",
+        run: ioc_deleted_at,
+    },
     Entry {
         hash: "605fb98ed9cea0256ae2a57306b745f29b40ce092b84f2c13a4080f5c23ef5e7",
         source: "ti_crowdstrike",

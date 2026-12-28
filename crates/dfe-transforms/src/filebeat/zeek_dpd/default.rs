@@ -127,11 +127,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.dpd.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.dpd.ts".into(),
-                });
-            }
+            event.remove("zeek.dpd.ts");
 
             if event.has_value("source.ip") {
                 if let Some(ip_str) = event.get_string("source.ip") {

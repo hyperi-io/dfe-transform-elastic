@@ -18,6 +18,7 @@ use serde_json::{Map, Value};
 use dfe_core::Event;
 
 use super::Entry;
+use crate::coercion::java_decode;
 use crate::helpers::{java_bucket, java_string_set_order, java_table_size};
 
 /// The subtree every one of these pipelines works over.
@@ -219,26 +220,6 @@ fn java_decode_value(raw: &Value) -> Option<i64> {
         Value::Number(number) => number.as_i64(),
         _ => None,
     }
-}
-
-/// `Long.decode`: an optional sign, then `0x`, `#` or a leading `0` choosing
-/// the radix, and decimal otherwise.
-fn java_decode(text: &str) -> Option<i64> {
-    let (negative, body) = match text.strip_prefix('-') {
-        Some(rest) => (true, rest),
-        None => (false, text.strip_prefix('+').unwrap_or(text)),
-    };
-    let (radix, digits) = if let Some(rest) = body.strip_prefix("0x").or(body.strip_prefix("0X")) {
-        (16, rest)
-    } else if let Some(rest) = body.strip_prefix('#') {
-        (16, rest)
-    } else if body.len() > 1 && body.starts_with('0') {
-        (8, &body[1..])
-    } else {
-        (10, body)
-    };
-    let magnitude = i64::from_str_radix(digits, radix).ok()?;
-    Some(if negative { -magnitude } else { magnitude })
 }
 
 /// `entityanalytics_ad/entity`, the user pipeline's `handle_user_group_details`:

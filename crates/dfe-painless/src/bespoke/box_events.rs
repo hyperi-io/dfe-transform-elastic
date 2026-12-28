@@ -10,7 +10,8 @@
 
 use serde_json::{Map, Value};
 
-use dfe_core::Event;
+use dfe_core::bounds::{Unique, bounded_list};
+use dfe_core::{Event, Result};
 
 use super::Entry;
 use crate::helpers::painless_to_string;
@@ -23,6 +24,9 @@ const ENRICHMENTS: &str = "threat.enrichments";
 
 /// The addresses the builders collect, which the pipeline's own appends extend.
 const RELATED_IP: &str = "related.ip";
+
+/// The most an alert's summary may come to over all its indicators, in bytes.
+const SUMMARY_COPIES_MAX: usize = 1024 * 1024;
 
 /// The first activity time seen, which a later `date` reads.
 const SHIELD_DATE: &str = "shield_date";
@@ -60,30 +64,61 @@ fn suspicious_sessions(event: &mut Event, _params: &Value) {
         return;
     }
 
-    let Some(sessions) = event
+    let activities = event
         .get_array(&format!("{ALERT_SUMMARY}.sessions"))
-        .cloned()
-    else {
-        return;
-    };
-    for session in &sessions {
-        if session.get("session_type").and_then(Value::as_str) != Some("suspicious") {
-            continue;
+        .into_iter()
+        .flatten()
+        .filter(|session| session.get("session_type").and_then(Value::as_str) == Some("suspicious"))
+        .filter_map(|session| session.get("activities")?.as_array())
+        .flatten();
+    let found = indicators(activities, |activity| {
+        activity_found(activity, "user-account")
+    });
+    push_found(event, found);
+}
+
+/// What one activity or address adds to the event.
+struct Found {
+    occurred_at: Option<Value>,
+    indicator: Map<String, Value>,
+    address: Value,
+}
+
+/// What each member adds, or an error where there are more than a list may hold.
+fn indicators<'a>(
+    members: impl IntoIterator<Item = &'a Value>,
+    found: impl FnMut(&Value) -> Found,
+) -> Result<Vec<Found>> {
+    Ok(bounded_list(members)?.into_iter().map(found).collect())
+}
+
+/// Add each indicator, its address and the first time any of them has.
+fn push_found(event: &mut Event, found: Result<Vec<Found>>) {
+    match found {
+        Ok(found) => {
+            for one in found {
+                take_shield_date(event, one.occurred_at);
+                push_indicator(event, one.indicator);
+                let _ = event.append(RELATED_IP, one.address);
+            }
         }
-        let Some(activities) = session.get("activities").and_then(Value::as_array) else {
-            continue;
-        };
-        for activity in activities {
-            take_shield_date(event, activity.get("occurred_at"));
-            let mut indicator = Map::new();
-            indicator.insert("geo".to_owned(), geo_of(activity));
-            indicator.insert("description".to_owned(), Value::from(described(activity)));
-            indicator.insert("provider".to_owned(), member(activity, "service_name"));
-            indicator.insert("type".to_owned(), Value::from("user-account"));
-            let address = ip_of(activity);
-            push_indicator(event, indicator);
-            let _ = event.append(RELATED_IP, address);
+        Err(error) => {
+            let _ = event.append("error.message", format!("field [{ENRICHMENTS}] {error}"));
         }
+    }
+}
+
+/// The indicator both activity builders write.
+fn activity_found(activity: &Value, kind: &str) -> Found {
+    let mut indicator = Map::new();
+    indicator.insert("geo".to_owned(), geo_of(activity));
+    indicator.insert("description".to_owned(), Value::from(described(activity)));
+    indicator.insert("provider".to_owned(), member(activity, "service_name"));
+    indicator.insert("type".to_owned(), Value::from(kind));
+    Found {
+        occurred_at: activity.get("occurred_at").cloned(),
+        indicator,
+        address: ip_of(activity),
     }
 }
 
@@ -100,28 +135,16 @@ fn suspicious_locations(event: &mut Event, _params: &Value) {
         return;
     }
 
-    let Some(activities) = event
-        .get_array(&format!("{ALERT_SUMMARY}.alert_activities"))
-        .cloned()
-    else {
-        return;
-    };
-    for activity in &activities {
-        take_shield_date(event, activity.get("occurred_at"));
-        let address = ip_of(activity);
-        let kind = if painless_to_string(&address).contains(':') {
+    let activities = event.get_array(&format!("{ALERT_SUMMARY}.alert_activities"));
+    let found = indicators(activities.into_iter().flatten(), |activity| {
+        let kind = if painless_to_string(&ip_of(activity)).contains(':') {
             "ipv6-addr"
         } else {
             "ipv4-addr"
         };
-        let mut indicator = Map::new();
-        indicator.insert("geo".to_owned(), geo_of(activity));
-        indicator.insert("description".to_owned(), Value::from(described(activity)));
-        indicator.insert("provider".to_owned(), member(activity, "service_name"));
-        indicator.insert("type".to_owned(), Value::from(kind));
-        push_indicator(event, indicator);
-        let _ = event.append(RELATED_IP, address);
-    }
+        activity_found(activity, kind)
+    });
+    push_found(event, found);
 }
 
 /// `script_anomalous_download` in `box_events/events`: one indicator per
@@ -141,41 +164,43 @@ fn anomalous_download(event: &mut Event, _params: &Value) {
     }
     let range = format!("{ALERT_SUMMARY}.anomaly_period.date_range");
     let start = event.get(&format!("{range}.start_date")).cloned();
-    take_shield_date(event, start.as_ref());
+    take_shield_date(event, start);
 
-    let description = event
-        .get(&format!("{ALERT_SUMMARY}.description"))
-        .cloned()
-        .unwrap_or(Value::Null);
-    let first_seen = start.unwrap_or(Value::Null);
-    let last_seen = event
-        .get(&format!("{range}.end_date"))
-        .cloned()
-        .unwrap_or(Value::Null);
-    let sightings = event
-        .get(&format!(
-            "{ALERT_SUMMARY}.historical_period.downloaded_files_count"
-        ))
-        .cloned()
-        .unwrap_or(Value::Null);
+    let summary: Map<String, Value> = [
+        ("description", format!("{ALERT_SUMMARY}.description")),
+        ("first_seen", format!("{range}.start_date")),
+        ("last_seen", format!("{range}.end_date")),
+        (
+            "sightings",
+            format!("{ALERT_SUMMARY}.historical_period.downloaded_files_count"),
+        ),
+    ]
+    .into_iter()
+    .map(|(name, path)| {
+        let held = event.get(&path).cloned().unwrap_or(Value::Null);
+        (name.to_owned(), held)
+    })
+    .collect();
+    let addresses = event.get_array(&format!("{ALERT_SUMMARY}.download_ips"));
+    let copies = addresses.map_or(0, Vec::len);
+    let size = serde_json::to_vec(&summary).map_or(usize::MAX, |text| text.len());
+    let fits = size.saturating_mul(copies) <= SUMMARY_COPIES_MAX;
 
-    let Some(addresses) = event
-        .get_array(&format!("{ALERT_SUMMARY}.download_ips"))
-        .cloned()
-    else {
-        return;
-    };
-    for entry in &addresses {
+    let found = indicators(addresses.into_iter().flatten(), |entry| {
         let address = member(entry, "ip");
-        let mut indicator = Map::new();
+        let mut indicator = if fits { summary.clone() } else { Map::new() };
         indicator.insert("ip".to_owned(), address.clone());
-        indicator.insert("description".to_owned(), description.clone());
-        indicator.insert("first_seen".to_owned(), first_seen.clone());
-        indicator.insert("last_seen".to_owned(), last_seen.clone());
-        indicator.insert("sightings".to_owned(), sightings.clone());
         indicator.insert("type".to_owned(), Value::from("file"));
-        push_indicator(event, indicator);
-        let _ = event.append(RELATED_IP, address);
+        Found {
+            occurred_at: None,
+            indicator,
+            address,
+        }
+    });
+    push_found(event, found);
+    if !fits {
+        let error = format!("field [{ENRICHMENTS}] leaves out a summary too long to repeat");
+        let _ = event.append("error.message", error);
     }
 }
 
@@ -231,11 +256,11 @@ fn push_indicator(event: &mut Event, indicator: Map<String, Value>) {
 }
 
 /// Keep the FIRST activity time the alert offers.
-fn take_shield_date(event: &mut Event, occurred_at: Option<&Value>) {
+fn take_shield_date(event: &mut Event, occurred_at: Option<Value>) {
     if event.has_value(SHIELD_DATE) {
         return;
     }
-    let _ = event.set(SHIELD_DATE, occurred_at.cloned().unwrap_or(Value::Null));
+    let _ = event.set(SHIELD_DATE, occurred_at.unwrap_or(Value::Null));
 }
 
 /// One member of an activity, null where the vendor sent none.
@@ -293,20 +318,34 @@ fn distinct(event: &mut Event, path: &str, drop_null: bool) {
     let Some(items) = event.take_array(path) else {
         return;
     };
-    let mut kept: Vec<Value> = Vec::with_capacity(items.len());
-    for item in items {
-        if drop_null && item.is_null() {
-            continue;
-        }
-        if !kept.contains(&item) {
-            kept.push(item);
-        }
+    let kept: Unique<Value> = items
+        .into_iter()
+        .filter(|item| !(drop_null && item.is_null()))
+        .collect();
+    let _ = event.update(path, kept);
+}
+
+/// The alert's priority as the indicator's confidence, capitalised as STIX spells it.
+fn confidence_from_priority(event: &mut Event, _params: &Value) {
+    let mut letters = event
+        .get_str("box.additional_details.shield_alert.priority")
+        .unwrap_or_default()
+        .chars();
+    if let Some(first) = letters.next() {
+        let rest = letters.as_str().to_lowercase();
+        let confidence: String = first.to_uppercase().chain(rest.chars()).collect();
+        let _ = event.set("threat.indicator.confidence", confidence);
     }
-    let _ = event.update(path, Value::Array(kept));
 }
 
 /// Every `box_events` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "3bb90a541f126dcbb7e4f5dfc1275472f9ba8c516f57b554ea341216f69966c0",
+        source: "box_events",
+        name: "confidence_from_priority",
+        run: confidence_from_priority,
+    },
     Entry {
         hash: "c1411b921005157654a41044c5887d794969872443acd4b61fb74535a2bbda65",
         source: "box_events",

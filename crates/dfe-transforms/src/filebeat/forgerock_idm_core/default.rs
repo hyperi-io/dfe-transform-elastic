@@ -92,21 +92,9 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("forgerock.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "forgerock.timestamp".into(),
-                    });
-                }
-                if event.remove("forgerock.type").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "forgerock.type".into(),
-                    });
-                }
-                if event.remove("forgerock.source").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "forgerock.source".into(),
-                    });
-                }
+                event.remove("forgerock.timestamp");
+                event.remove("forgerock.type");
+                event.remove("forgerock.source");
                 Ok(())
             })();
 

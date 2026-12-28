@@ -9,6 +9,7 @@ use serde_json::{Map, Value, json};
 use dfe_core::Event;
 
 use super::Entry;
+use crate::helpers::members_for;
 
 /// The vendor's DNS question, as one line of `type: <number> <name>`.
 const DNS_REQUEST: &str = "sentinel_one_cloud_funnel.event.dns.request";
@@ -43,7 +44,10 @@ fn dns_fields_to_ecs(event: &mut Event, params: &Value) {
 
     if let Some(response) = non_empty(event, DNS_RESPONSE) {
         let mut answers: Vec<Value> = Vec::new();
-        for answer in response.split(';') {
+        let Some(lines) = members_for(event, "dns.answers", response.split(';')) else {
+            return;
+        };
+        for answer in lines {
             if answer.is_empty() {
                 continue;
             }
@@ -101,14 +105,15 @@ fn non_empty(event: &Event, path: &str) -> Option<String> {
 ///
 /// Java discards trailing empty fields and keeps the leading one, so this is
 /// the tokens with an empty first field where the text opens on whitespace. No
-/// engine is needed for a pattern this is the whole of.
+/// engine is needed for a pattern this is the whole of. It stops at four, past
+/// the three a caller reads.
 fn java_split_whitespace(text: &str) -> Vec<&str> {
-    let mut parts: Vec<&str> = Vec::new();
-    if text.starts_with(char::is_whitespace) {
-        parts.push("");
-    }
-    parts.extend(text.split_whitespace());
-    parts
+    let leading = text.starts_with(char::is_whitespace).then_some("");
+    leading
+        .into_iter()
+        .chain(text.split_whitespace())
+        .take(4)
+        .collect()
 }
 
 /// The untagged script in `sentinel_one_cloud_funnel/event`'s registry

@@ -95,14 +95,16 @@ flowchart LR
 
 *Figure 1. L4 Detail -- Enrichers.* Up: [L4 Detail -- Transform](transform.md).
 
-GeoIP provisioning, storage, cache, output and failure:
+## GeoIP
 
 - Provisioning: the config's `geoip` section is scalo's `GeoIpConfig` as-is, because provisioning is shared across the fleet, and the lookup and its cache stay in `dfe-runtime`. It defaults to enabled, with auto-download from DB-IP Lite. The transform starts consuming while the download runs and swaps the databases in when they land, so events before that carry geo fields only from a database already on a search path.
-- Settings: `geoip.provider` (default `db_ip_lite`), `geoip.auto_download.data_dir` (default `/var/lib/dfe/geoip`) and `geoip.auto_download.max_age_days` (default 30). `geoip.city_db_path` and `geoip.asn_db_path` name mounted files and download nothing. `geoip.enabled: false` turns enrichment off. For a database nothing names, `GEOIP_CITY_DB`, `GEOIP_ASN_DB` and `GEOIP_DB_DIR` are searched, then `/var/lib/dfe/geoip` and `/usr/share/GeoIP`.
+- Settings: `geoip.provider` (default `db_ip_lite`), `geoip.auto_download.data_dir` (default `/var/lib/dfe/geoip`) and `geoip.auto_download.max_age_days` (default 30). `geoip.city_db_path` and `geoip.asn_db_path` name mounted files and download nothing. `geoip.enabled: false` turns enrichment off. For a database nothing names, `GEOIP_CITY_DB`, `GEOIP_ASN_DB` and `GEOIP_DB_DIR` are searched, then `testdata/geoip` under the working directory and the source tree, `/var/lib/dfe/geoip` and `/usr/share/GeoIP`.
 - Storage: the `maxminddb` crate reads each MMDB whole into memory.
-- Cache: a bounded cache in front of the reader (`geoip_cache.rs`), 100,000 entries by default. When full it evicts the oldest-stored quarter rather than tracking use, so a hit takes the read lock and updates nothing. A transform with several `geoip` processors hits the cache several times an event, counted on `geoip_cache_hits_total` and `geoip_cache_misses_total`.
+- Cache: a cache in front of the reader (`geoip_cache.rs`), bounded at 32 MiB, which is about 20,000 addresses in the city database. A database swap holds the old cache until its last lookup ends. A transform with several `geoip` processors hits the cache several times an event, counted on `geoip_cache_hits_total` and `geoip_cache_misses_total`.
 - Output fields: `continent_name`, `country_name`, `country_iso_code`, `region_name`, `region_iso_code`, `city_name`, `location` (`lat`, `lon`) and `timezone`, plus `asn`, `organization_name` and `network` from an ASN database.
 - Failure: none reaches the event. A generated `geoip` call skips an absent field, and a value that is not an IP, a private address or a lookup miss writes no fields (`geoip_global.rs`).
+
+## User agent and community ID
 
 The user agent parser reads the string with uap-core's rule table (`crates/dfe-runtime/data/uap-core/regexes.yaml`), compiled by grippo on the first string a process reads, and writes `original`, `name`, `version`, `os.name`, `os.version`, `os.full`, `device.name` and, where the processor asks for it, `device.type`. Elasticsearch ships an older release of the same table, so it writes `Other` for some newer clients that this names. The device type is this crate's own reading.
 

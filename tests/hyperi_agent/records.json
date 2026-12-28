@@ -1,0 +1,703 @@
+[
+  {
+    "name": "Sysmon process creation",
+    "source": "filebeat.windows_sysmon_operational.default",
+    "record": {
+      "id": "00000000000000000000000000000001",
+      "time": "2026-01-02T03:04:05.5079249Z",
+      "collected": "2026-01-02T03:04:06.1140806Z",
+      "host": { "id": "11111111-2222-3333-4444-555555555555", "name": "WS01", "os": "windows" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "default" },
+      "stream": "windows_event_log:default:Microsoft-Windows-Sysmon/Operational",
+      "seq": 10,
+      "event": {
+        "event_data": {
+          "CommandLine": "\"C:\\Windows\\system32\\whoami.exe\" /all",
+          "Company": "Microsoft Corporation",
+          "CurrentDirectory": "C:\\Users\\alice\\",
+          "Description": "whoami - displays logged on user information",
+          "FileVersion": "10.0.26100.1 (WinBuild.160101.0800)",
+          "Hashes": "SHA256=88778E33EA3812E736744504B15572E4A1E41053E41287E756B43C25BEBC3B6A",
+          "Image": "C:\\Windows\\System32\\whoami.exe",
+          "IntegrityLevel": "High",
+          "LogonGuid": "{11111111-248c-6b2f-b027-050000000000}",
+          "LogonId": "0x527b0",
+          "OriginalFileName": "whoami.exe",
+          "ParentCommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -File C:/lab/run.ps1",
+          "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "ParentProcessGuid": "{11111111-248d-6b2f-7600-000000000700}",
+          "ParentProcessId": "5584",
+          "ParentUser": "CORP\\alice",
+          "ProcessGuid": "{11111111-24be-6b2f-9800-000000000700}",
+          "ProcessId": "5996",
+          "Product": "Microsoft Windows Operating System",
+          "RuleName": "technique_id=T1033,technique_name=System Owner/User Discovery",
+          "TerminalSessionId": "2",
+          "User": "CORP\\alice",
+          "UtcTime": "2026-01-02 03:04:05.499"
+        },
+        "message": "Process Create:\r\nImage: C:\\Windows\\System32\\whoami.exe\r\nUser: CORP\\alice",
+        "system": {
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "computer": "WS01",
+          "event_id": 1,
+          "keywords": "0x8000000000000000",
+          "level": 4,
+          "level_text": "Information",
+          "opcode": 0,
+          "opcode_text": "Info",
+          "process_id": 6036,
+          "provider": "Microsoft-Windows-Sysmon",
+          "provider_guid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+          "record_id": 28,
+          "task": 1,
+          "task_text": "Process Create (rule: ProcessCreate)",
+          "thread_id": 6072,
+          "time_created": "2026-01-02T03:04:05.5079249Z",
+          "user_id": "S-1-5-18",
+          "version": 5
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.5079249Z",
+      "event": {
+        "action": "Process Create (rule: ProcessCreate)",
+        "code": "1",
+        "created": "2026-01-02T03:04:06.1140806Z",
+        "kind": "event",
+        "provider": "Microsoft-Windows-Sysmon"
+      },
+      "host": { "name": "WS01", "os": { "type": "windows" } },
+      "log": { "level": "information" },
+      "message": "Process Create:\nImage: C:\\Windows\\System32\\whoami.exe\nUser: CORP\\alice",
+      "winlog": {
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer_name": "WS01",
+        "event_data": {
+          "CommandLine": "\"C:\\Windows\\system32\\whoami.exe\" /all",
+          "Company": "Microsoft Corporation",
+          "CurrentDirectory": "C:\\Users\\alice\\",
+          "Description": "whoami - displays logged on user information",
+          "FileVersion": "10.0.26100.1 (WinBuild.160101.0800)",
+          "Hashes": "SHA256=88778E33EA3812E736744504B15572E4A1E41053E41287E756B43C25BEBC3B6A",
+          "Image": "C:\\Windows\\System32\\whoami.exe",
+          "IntegrityLevel": "High",
+          "LogonGuid": "{11111111-248c-6b2f-b027-050000000000}",
+          "LogonId": "0x527b0",
+          "OriginalFileName": "whoami.exe",
+          "ParentCommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -File C:/lab/run.ps1",
+          "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "ParentProcessGuid": "{11111111-248d-6b2f-7600-000000000700}",
+          "ParentProcessId": "5584",
+          "ParentUser": "CORP\\alice",
+          "ProcessGuid": "{11111111-24be-6b2f-9800-000000000700}",
+          "ProcessId": "5996",
+          "Product": "Microsoft Windows Operating System",
+          "RuleName": "technique_id=T1033,technique_name=System Owner/User Discovery",
+          "TerminalSessionId": "2",
+          "User": "CORP\\alice",
+          "UtcTime": "2026-01-02 03:04:05.499"
+        },
+        "event_id": "1",
+        "opcode": "Info",
+        "process": { "pid": 6036, "thread": { "id": 6072 } },
+        "provider_guid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "provider_name": "Microsoft-Windows-Sysmon",
+        "record_id": 28,
+        "task": "Process Create (rule: ProcessCreate)",
+        "time_created": "2026-01-02T03:04:05.5079249Z",
+        "user": { "identifier": "S-1-5-18" },
+        "version": 5
+      }
+    },
+    "expect": {
+      "event.code": "1",
+      "event.type": ["start"],
+      "process.pid": 5996,
+      "process.parent.pid": 5584,
+      "process.name": "whoami.exe",
+      "process.hash.sha256": "88778e33ea3812e736744504b15572e4a1e41053e41287e756b43c25bebc3b6a",
+      "user.name": "alice",
+      "user.domain": "CORP"
+    }
+  },
+  {
+    "name": "Security process creation",
+    "source": "filebeat.system_security.default",
+    "record": {
+      "id": "00000000000000000000000000000002",
+      "time": "2026-01-02T03:04:05.4991529Z",
+      "collected": "2026-01-02T03:04:06.7232653Z",
+      "host": { "id": "11111111-2222-3333-4444-555555555555", "name": "WS01", "os": "windows" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "default" },
+      "stream": "windows_event_log:default:Security",
+      "seq": 8,
+      "event": {
+        "event_data": {
+          "CommandLine": "\"C:\\Windows\\system32\\whoami.exe\" /all",
+          "MandatoryLabel": "S-1-16-12288",
+          "NewProcessId": "0x176c",
+          "NewProcessName": "C:\\Windows\\System32\\whoami.exe",
+          "ParentProcessName": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "ProcessId": "0x15d0",
+          "SubjectDomainName": "CORP",
+          "SubjectLogonId": "0x527b0",
+          "SubjectUserName": "alice",
+          "SubjectUserSid": "S-1-5-21-1000000001-1000000002-1000000003-1001",
+          "TargetDomainName": "-",
+          "TargetLogonId": "0x0",
+          "TargetUserName": "-",
+          "TargetUserSid": "S-1-0-0",
+          "TokenElevationType": "%%1936"
+        },
+        "message": "A new process has been created.\r\n\r\nCreator Subject:\r\n\tAccount Name:\t\talice",
+        "system": {
+          "channel": "Security",
+          "computer": "WS01",
+          "event_id": 4688,
+          "keywords": "0x8020000000000000",
+          "level": 0,
+          "level_text": "Information",
+          "opcode": 0,
+          "opcode_text": "Info",
+          "process_id": 4,
+          "provider": "Microsoft-Windows-Security-Auditing",
+          "provider_guid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "record_id": 5927,
+          "task": 13312,
+          "task_text": "Process Creation",
+          "thread_id": 420,
+          "time_created": "2026-01-02T03:04:05.4991529Z",
+          "version": 2
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.4991529Z",
+      "event": {
+        "action": "Process Creation",
+        "code": "4688",
+        "created": "2026-01-02T03:04:06.7232653Z",
+        "kind": "event",
+        "outcome": "success",
+        "provider": "Microsoft-Windows-Security-Auditing"
+      },
+      "host": { "name": "WS01", "os": { "type": "windows" } },
+      "log": { "level": "information" },
+      "message": "A new process has been created.\n\nCreator Subject:\n\tAccount Name:\t\talice",
+      "winlog": {
+        "channel": "Security",
+        "computer_name": "WS01",
+        "event_data": {
+          "CommandLine": "\"C:\\Windows\\system32\\whoami.exe\" /all",
+          "MandatoryLabel": "S-1-16-12288",
+          "NewProcessId": "0x176c",
+          "NewProcessName": "C:\\Windows\\System32\\whoami.exe",
+          "ParentProcessName": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "ProcessId": "0x15d0",
+          "SubjectDomainName": "CORP",
+          "SubjectLogonId": "0x527b0",
+          "SubjectUserName": "alice",
+          "SubjectUserSid": "S-1-5-21-1000000001-1000000002-1000000003-1001",
+          "TargetDomainName": "-",
+          "TargetLogonId": "0x0",
+          "TargetUserName": "-",
+          "TargetUserSid": "S-1-0-0",
+          "TokenElevationType": "%%1936"
+        },
+        "event_id": "4688",
+        "keywords": ["Audit Success"],
+        "opcode": "Info",
+        "process": { "pid": 4, "thread": { "id": 420 } },
+        "provider_guid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "provider_name": "Microsoft-Windows-Security-Auditing",
+        "record_id": 5927,
+        "task": "Process Creation",
+        "time_created": "2026-01-02T03:04:05.4991529Z",
+        "version": 2
+      }
+    },
+    "expect": {
+      "event.action": "created-process",
+      "event.outcome": "success",
+      "process.pid": 5996,
+      "process.parent.pid": 5584,
+      "user.name": "alice",
+      "winlog.logon.id": "0x527b0"
+    }
+  },
+  {
+    "name": "Security log cleared",
+    "source": "filebeat.system_security.default",
+    "record": {
+      "id": "00000000000000000000000000000003",
+      "time": "2026-01-02T03:04:05.055Z",
+      "collected": "2026-01-02T03:04:06Z",
+      "host": { "name": "WS02.corp.example", "os": "windows", "via": "WEC01" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "forwarded" },
+      "stream": "windows_event_log:forwarded:ForwardedEvents",
+      "seq": 3,
+      "event": {
+        "user_data": {
+          "LogFileCleared": {
+            "@xmlns": "http://manifests.microsoft.com/win/2004/08/windows/eventlog",
+            "SubjectUserSid": "S-1-5-21-1000000001-1000000002-1000000003-500",
+            "SubjectUserName": "Administrator",
+            "SubjectDomainName": "CORP",
+            "SubjectLogonId": "0x50e87"
+          }
+        },
+        "message": "The audit log was cleared.",
+        "system": {
+          "channel": "Security",
+          "computer": "WS02.corp.example",
+          "event_id": 1102,
+          "keywords": "0x4020000000000000",
+          "level": 4,
+          "opcode": 0,
+          "process_id": 1144,
+          "provider": "Microsoft-Windows-Eventlog",
+          "provider_guid": "{fc65ddd8-d6ef-4962-83d5-6e5cfe9ce148}",
+          "record_id": 14224,
+          "task": 104,
+          "thread_id": 1824,
+          "time_created": "2026-01-02T03:04:05.055Z",
+          "version": 0
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.055Z",
+      "event": {
+        "code": "1102",
+        "created": "2026-01-02T03:04:06Z",
+        "kind": "event",
+        "outcome": "success",
+        "provider": "Microsoft-Windows-Eventlog"
+      },
+      "host": { "name": "WS02.corp.example", "os": { "type": "windows" } },
+      "log": { "level": "information" },
+      "message": "The audit log was cleared.",
+      "winlog": {
+        "channel": "Security",
+        "computer_name": "WS02.corp.example",
+        "event_id": "1102",
+        "keywords": ["Audit Success"],
+        "opcode": "Info",
+        "process": { "pid": 1144, "thread": { "id": 1824 } },
+        "provider_guid": "{fc65ddd8-d6ef-4962-83d5-6e5cfe9ce148}",
+        "provider_name": "Microsoft-Windows-Eventlog",
+        "record_id": 14224,
+        "task": "104",
+        "time_created": "2026-01-02T03:04:05.055Z",
+        "user_data": {
+          "xml_name": "LogFileCleared",
+          "SubjectUserSid": "S-1-5-21-1000000001-1000000002-1000000003-500",
+          "SubjectUserName": "Administrator",
+          "SubjectDomainName": "CORP",
+          "SubjectLogonId": "0x50e87"
+        },
+        "version": 0
+      }
+    },
+    "expect": {
+      "agent.name": "WEC01",
+      "event.action": "audit-log-cleared",
+      "host.name": "WS02.corp.example",
+      "user.name": "Administrator"
+    }
+  },
+  {
+    "name": "PowerShell script block",
+    "source": "filebeat.windows_powershell_operational.default",
+    "record": {
+      "id": "00000000000000000000000000000004",
+      "time": "2026-01-02T03:04:05.5704976Z",
+      "collected": "2026-01-02T03:04:05.8429536Z",
+      "host": { "id": "11111111-2222-3333-4444-555555555555", "name": "WS01", "os": "windows" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "default" },
+      "stream": "windows_event_log:default:Microsoft-Windows-PowerShell/Operational",
+      "seq": 1,
+      "event": {
+        "event_data": {
+          "MessageNumber": "1",
+          "MessageTotal": "1",
+          "Path": "",
+          "ScriptBlockId": "c66175f8-d9ac-4cd6-afeb-62e67705dbb0",
+          "ScriptBlockText": "Write-Output 'sample one'\r\nWrite-Output 'sample two'"
+        },
+        "message": "Creating Scriptblock text (1 of 1):\r\nWrite-Output 'sample one'\r\n\r\nPath:",
+        "system": {
+          "activity_id": "{a5e40ced-94e0-0003-df16-e4a5e094dd01}",
+          "channel": "Microsoft-Windows-PowerShell/Operational",
+          "computer": "WS01",
+          "event_id": 4104,
+          "keywords": "0x0",
+          "level": 5,
+          "level_text": "Verbose",
+          "opcode": 15,
+          "opcode_text": "On create calls",
+          "process_id": 4584,
+          "provider": "Microsoft-Windows-PowerShell",
+          "provider_guid": "{a0c1853b-5c40-4b15-8766-3cf1c58f985a}",
+          "record_id": 1116,
+          "task": 2,
+          "task_text": "Execute a Remote Command",
+          "thread_id": 5144,
+          "time_created": "2026-01-02T03:04:05.5704976Z",
+          "user_id": "S-1-5-21-1000000001-1000000002-1000000003-1001",
+          "version": 1
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.5704976Z",
+      "event": {
+        "action": "Execute a Remote Command",
+        "code": "4104",
+        "created": "2026-01-02T03:04:05.8429536Z",
+        "kind": "event",
+        "provider": "Microsoft-Windows-PowerShell"
+      },
+      "host": { "name": "WS01", "os": { "type": "windows" } },
+      "log": { "level": "verbose" },
+      "message": "Creating Scriptblock text (1 of 1):\nWrite-Output 'sample one'\n\nPath:",
+      "winlog": {
+        "activity_id": "{a5e40ced-94e0-0003-df16-e4a5e094dd01}",
+        "channel": "Microsoft-Windows-PowerShell/Operational",
+        "computer_name": "WS01",
+        "event_data": {
+          "MessageNumber": "1",
+          "MessageTotal": "1",
+          "ScriptBlockId": "c66175f8-d9ac-4cd6-afeb-62e67705dbb0",
+          "ScriptBlockText": "Write-Output 'sample one'\nWrite-Output 'sample two'"
+        },
+        "event_id": "4104",
+        "opcode": "On create calls",
+        "process": { "pid": 4584, "thread": { "id": 5144 } },
+        "provider_guid": "{a0c1853b-5c40-4b15-8766-3cf1c58f985a}",
+        "provider_name": "Microsoft-Windows-PowerShell",
+        "record_id": 1116,
+        "task": "Execute a Remote Command",
+        "time_created": "2026-01-02T03:04:05.5704976Z",
+        "user": { "identifier": "S-1-5-21-1000000001-1000000002-1000000003-1001" },
+        "version": 1
+      }
+    },
+    "expect": {
+      "powershell.file.script_block_text": "Write-Output 'sample one'\nWrite-Output 'sample two'",
+      "powershell.sequence": 1,
+      "process.pid": 4584,
+      "user.id": "S-1-5-21-1000000001-1000000002-1000000003-1001"
+    }
+  },
+  {
+    "name": "classic PowerShell provider start",
+    "source": "filebeat.windows_powershell.default",
+    "record": {
+      "id": "00000000000000000000000000000005",
+      "time": "2026-01-02T03:04:05.183Z",
+      "collected": "2026-01-02T03:04:06Z",
+      "host": { "name": "WS01", "os": "windows" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "default" },
+      "event": {
+        "data": [
+          "Certificate",
+          "Started",
+          "\tProviderName=Certificate\r\n\tNewProviderState=Started\r\n\r\n\tSequenceNumber=35\r\n\r\n\tHostName=ConsoleHost\r\n\tHostVersion=5.1.17763.1007\r\n\tEngineVersion=5.1.17763.1007\r\n\tCommandLine="
+        ],
+        "system": {
+          "channel": "Windows PowerShell",
+          "computer": "WS01",
+          "event_id": 600,
+          "keywords": "0x80000000000000",
+          "level": 4,
+          "provider": "PowerShell",
+          "qualifiers": 0,
+          "record_id": 1089,
+          "task": 6,
+          "task_text": "Provider Lifecycle",
+          "time_created": "2026-01-02T03:04:05.183Z"
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.183Z",
+      "event": {
+        "action": "Provider Lifecycle",
+        "code": "600",
+        "created": "2026-01-02T03:04:06Z",
+        "kind": "event",
+        "provider": "PowerShell"
+      },
+      "host": { "name": "WS01", "os": { "type": "windows" } },
+      "log": { "level": "information" },
+      "winlog": {
+        "channel": "Windows PowerShell",
+        "computer_name": "WS01",
+        "event_data": {
+          "param1": "Certificate",
+          "param2": "Started",
+          "param3": "\tProviderName=Certificate\n\tNewProviderState=Started\n\n\tSequenceNumber=35\n\n\tHostName=ConsoleHost\n\tHostVersion=5.1.17763.1007\n\tEngineVersion=5.1.17763.1007\n\tCommandLine="
+        },
+        "event_id": "600",
+        "keywords": ["Classic"],
+        "provider_name": "PowerShell",
+        "qualifiers": 0,
+        "record_id": 1089,
+        "task": "Provider Lifecycle",
+        "time_created": "2026-01-02T03:04:05.183Z"
+      }
+    },
+    "expect": {
+      "event.sequence": 35,
+      "powershell.provider.name": "Certificate",
+      "powershell.provider.new_state": "Started"
+    }
+  },
+  {
+    "name": "Defender malware found",
+    "source": "filebeat.windows_windows_defender.default",
+    "record": {
+      "id": "00000000000000000000000000000006",
+      "time": "2026-01-02T03:04:05.1310609Z",
+      "collected": "2026-01-02T03:04:06Z",
+      "host": { "name": "WS01", "os": "windows" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "default" },
+      "event": {
+        "event_data": {
+          "Action ID": "9",
+          "Action Name": "Not Applicable",
+          "Detection User": "CORP\\alice",
+          "Path": "file:_C:\\Users\\alice\\Desktop\\sample.exe",
+          "Severity Name": "Severe",
+          "Threat ID": "2147519003",
+          "Threat Name": "Virus:DOS/EICAR_Test_File",
+          "Unused": ""
+        },
+        "system": {
+          "channel": "Microsoft-Windows-Windows Defender/Operational",
+          "computer": "WS01",
+          "event_id": 1116,
+          "keywords": "0x8000000000000000",
+          "level": 3,
+          "level_text": "Warning",
+          "opcode": 0,
+          "process_id": 7672,
+          "provider": "Microsoft-Windows-Windows Defender",
+          "provider_guid": "{11cd958a-c507-4ef3-b3f2-5fd9dfbd2c78}",
+          "record_id": 4242,
+          "thread_id": 1220,
+          "time_created": "2026-01-02T03:04:05.1310609Z",
+          "user_id": "S-1-5-18",
+          "version": 0
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.1310609Z",
+      "event": {
+        "code": "1116",
+        "created": "2026-01-02T03:04:06Z",
+        "kind": "event",
+        "provider": "Microsoft-Windows-Windows Defender"
+      },
+      "host": { "name": "WS01", "os": { "type": "windows" } },
+      "log": { "level": "warning" },
+      "winlog": {
+        "channel": "Microsoft-Windows-Windows Defender/Operational",
+        "computer_name": "WS01",
+        "event_data": {
+          "Action ID": "9",
+          "Action Name": "Not Applicable",
+          "Detection User": "CORP\\alice",
+          "Path": "file:_C:\\Users\\alice\\Desktop\\sample.exe",
+          "Severity Name": "Severe",
+          "Threat ID": "2147519003",
+          "Threat Name": "Virus:DOS/EICAR_Test_File"
+        },
+        "event_id": "1116",
+        "opcode": "Info",
+        "process": { "pid": 7672, "thread": { "id": 1220 } },
+        "provider_guid": "{11cd958a-c507-4ef3-b3f2-5fd9dfbd2c78}",
+        "provider_name": "Microsoft-Windows-Windows Defender",
+        "record_id": 4242,
+        "time_created": "2026-01-02T03:04:05.1310609Z",
+        "user": { "identifier": "S-1-5-18" },
+        "version": 0
+      }
+    },
+    "expect": { "event.code": "1116" }
+  },
+  {
+    "name": "AppLocker executable allowed",
+    "source": "filebeat.windows_applocker_exe_and_dll.default",
+    "record": {
+      "id": "00000000000000000000000000000007",
+      "time": "2026-01-02T03:04:05.7067781Z",
+      "collected": "2026-01-02T03:04:06Z",
+      "host": { "name": "WS01", "os": "windows" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "default" },
+      "event": {
+        "user_data": {
+          "RuleAndFileData": {
+            "@xmlns": "http://schemas.microsoft.com/schemas/event/Microsoft.Windows/1.0.0.0",
+            "FileHash": "5A726C2818C02A58E423194F56CEF057819F3B4A80E4BE2B724E69AFA4E7A364",
+            "FilePath": "%PROGRAMFILES%\\EXAMPLE\\APP.EXE",
+            "Fqbn": "O=EXAMPLE PTY LTD, L=SYDNEY, S=NSW, C=AU\\EXAMPLE APP\\APP.EXE\\1.2.0.0",
+            "FullFilePath": "C:\\Program Files\\Example\\app.exe",
+            "PolicyName": "EXE",
+            "RuleId": "{a9e18c21-ff8f-43cf-b9fc-db40eed693ba}",
+            "RuleName": "(Default Rule) All files",
+            "TargetProcessId": "41864",
+            "TargetUser": "S-1-5-21-1000000001-1000000002-1000000003-1001"
+          }
+        },
+        "system": {
+          "channel": "Microsoft-Windows-AppLocker/EXE and DLL",
+          "computer": "WS01",
+          "event_id": 8002,
+          "keywords": "0x4000000000000000",
+          "level": 4,
+          "opcode": 0,
+          "process_id": 1672,
+          "provider": "Microsoft-Windows-AppLocker",
+          "provider_guid": "{cbda4dbf-8d5d-4f69-9578-be14aa540d22}",
+          "record_id": 2986,
+          "thread_id": 8384,
+          "time_created": "2026-01-02T03:04:05.7067781Z",
+          "user_id": "S-1-5-18",
+          "version": 0
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.7067781Z",
+      "event": {
+        "code": "8002",
+        "created": "2026-01-02T03:04:06Z",
+        "kind": "event",
+        "provider": "Microsoft-Windows-AppLocker"
+      },
+      "host": { "name": "WS01", "os": { "type": "windows" } },
+      "log": { "level": "information" },
+      "winlog": {
+        "channel": "Microsoft-Windows-AppLocker/EXE and DLL",
+        "computer_name": "WS01",
+        "event_id": "8002",
+        "opcode": "Info",
+        "process": { "pid": 1672, "thread": { "id": 8384 } },
+        "provider_guid": "{cbda4dbf-8d5d-4f69-9578-be14aa540d22}",
+        "provider_name": "Microsoft-Windows-AppLocker",
+        "record_id": 2986,
+        "time_created": "2026-01-02T03:04:05.7067781Z",
+        "user": { "identifier": "S-1-5-18" },
+        "user_data": {
+          "xml_name": "RuleAndFileData",
+          "FileHash": "5A726C2818C02A58E423194F56CEF057819F3B4A80E4BE2B724E69AFA4E7A364",
+          "FilePath": "%PROGRAMFILES%\\EXAMPLE\\APP.EXE",
+          "Fqbn": "O=EXAMPLE PTY LTD, L=SYDNEY, S=NSW, C=AU\\EXAMPLE APP\\APP.EXE\\1.2.0.0",
+          "FullFilePath": "C:\\Program Files\\Example\\app.exe",
+          "PolicyName": "EXE",
+          "RuleId": "{a9e18c21-ff8f-43cf-b9fc-db40eed693ba}",
+          "RuleName": "(Default Rule) All files",
+          "TargetProcessId": "41864",
+          "TargetUser": "S-1-5-21-1000000001-1000000002-1000000003-1001"
+        },
+        "version": 0
+      }
+    },
+    "expect": { "event.code": "8002" }
+  },
+  {
+    "name": "Application log event with binary data",
+    "source": "filebeat.system_application.default",
+    "record": {
+      "id": "00000000000000000000000000000008",
+      "time": "2026-01-02T03:04:05Z",
+      "collected": "2026-01-02T03:04:06Z",
+      "host": { "name": "unknown-forwarder", "os": "windows", "via": "WEC01" },
+      "agent": { "version": "0.4.0", "id": "11111111-2222-3333-4444-555555555555" },
+      "source": { "type": "windows_event_log", "name": "forwarded" },
+      "event": {
+        "data": ["Example App", "running", ""],
+        "binary": "0A0B",
+        "system": {
+          "channel": "Application",
+          "computer": "WS03.corp.example",
+          "event_id": 100,
+          "keywords": "0x90000000000000",
+          "level": 2,
+          "level_text": "Erreur",
+          "opcode": 17,
+          "provider": "Example App",
+          "record_id": 7,
+          "time_created": "2026-01-02T03:04:05Z"
+        }
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05Z",
+      "event": {
+        "code": "100",
+        "created": "2026-01-02T03:04:06Z",
+        "kind": "event",
+        "outcome": "failure",
+        "provider": "Example App"
+      },
+      "host": { "name": "WS03.corp.example", "os": { "type": "windows" } },
+      "log": { "level": "error" },
+      "winlog": {
+        "channel": "Application",
+        "computer_name": "WS03.corp.example",
+        "event_data": { "param1": "Example App", "param2": "running", "Binary": "0A0B" },
+        "event_id": "100",
+        "keywords": ["Audit Failure", "Classic"],
+        "opcode": "17",
+        "provider_name": "Example App",
+        "record_id": 7,
+        "time_created": "2026-01-02T03:04:05Z"
+      }
+    },
+    "expect": { "event.code": "100", "winlog.event_data.param2": "running" }
+  },
+  {
+    "name": "Linux audit syscall",
+    "source": "filebeat.auditd_log.default",
+    "record": {
+      "id": "00000000000000000000000000000009",
+      "time": "2026-01-02T03:04:05.562Z",
+      "collected": "2026-01-02T03:04:06Z",
+      "host": { "id": "99999999999999999999999999999999", "name": "web01", "os": "linux" },
+      "agent": { "version": "0.4.0", "id": "99999999999999999999999999999999" },
+      "source": { "type": "file", "name": "audit" },
+      "stream": "file:audit:1-3",
+      "seq": 77,
+      "event": {
+        "message": "node=web01.example type=SYSCALL msg=audit(1767323045.562:1006): arch=c000003e syscall=59 success=yes exit=0 a0=7ffe85946010 a1=7ffe859463e8 a2=7ffe85946400 a3=8 items=2 ppid=5501 pid=5502 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=175 comm=\"auditctl\" exe=\"/usr/sbin/auditctl\" subj=unconfined key=54313638352E3030345F6175646974746F6F6C73016175646974746F6F6C73\u001dARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\"",
+        "path": "/var/log/audit/audit.log",
+        "offset": 4096
+      }
+    },
+    "beats": {
+      "@timestamp": "2026-01-02T03:04:05.562Z",
+      "event": { "created": "2026-01-02T03:04:06Z" },
+      "host": { "name": "web01", "os": { "type": "linux" } },
+      "log": { "file": { "path": "/var/log/audit/audit.log" }, "offset": 4096 },
+      "message": "node=web01.example type=SYSCALL msg=audit(1767323045.562:1006): arch=c000003e syscall=59 success=yes exit=0 a0=7ffe85946010 a1=7ffe859463e8 a2=7ffe85946400 a3=8 items=2 ppid=5501 pid=5502 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=175 comm=\"auditctl\" exe=\"/usr/sbin/auditctl\" subj=unconfined key=54313638352E3030345F6175646974746F6F6C73016175646974746F6F6C73\u001dARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\""
+    },
+    "expect": {
+      "auditd.log.key": ["T1685.004_audittools", "audittools"],
+      "process.executable": "/usr/sbin/auditctl",
+      "user.audit.name": "alice"
+    }
+  }
+]

@@ -340,11 +340,7 @@ impl Transform for Default {
 
             event.rename("json.user_id", "miniflux.user_id")?;
 
-            if event.remove("json").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json".into(),
-                });
-            }
+            event.remove("json");
 
             // The pipeline's script, emitted as the runtime's equivalent
             drop_empty(

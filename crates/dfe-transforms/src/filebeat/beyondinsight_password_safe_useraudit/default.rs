@@ -109,7 +109,7 @@ impl Transform for Default {
             event.append("event.type", json!("info"))?;
 
             if let Some(v) = event
-                .get("ctx.beyondinsight_password_safe.useraudit.audit_id")
+                .get("beyondinsight_password_safe.useraudit.audit_id")
                 .filter(|v| !painless_is_empty_value(v))
                 .cloned()
             {
@@ -168,14 +168,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
-                    if event
-                        .remove("beyondinsight_password_safe.useraudit.ip_address")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "beyondinsight_password_safe.useraudit.ip_address".into(),
-                        });
-                    }
+                    event.remove("beyondinsight_password_safe.useraudit.ip_address");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -297,8 +290,10 @@ impl Transform for Default {
                 )?;
             }
 
-            let _cond =
-                { event.get_str("beyondinsight_password_safe.useraudit.user_id") != Some("-1") };
+            let _cond = {
+                event.has_value("beyondinsight_password_safe.useraudit.user_id")
+                    && event.get_str("beyondinsight_password_safe.useraudit.user_id") != Some("-1")
+            };
             if _cond {
                 event.append_unique(
                     "related.user",

@@ -673,7 +673,7 @@ impl Transform for Default {
                 if event.has_value("google_workspace.vault.query_raw") {
                     if let Some(kv_str) = event.get_string("google_workspace.vault.query_raw") {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(", ") {
+                        for pair in bounded_list(kv_str.split(", "))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -749,7 +749,7 @@ impl Transform for Default {
                         event.get_string("google_workspace.vault.additional_details_raw")
                     {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\n").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\n").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;

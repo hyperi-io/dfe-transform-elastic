@@ -111,16 +111,8 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("openai.completions.start_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.completions.start_time".into(),
-                    });
-                }
-                if event.remove("openai.completions.end_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.completions.end_time".into(),
-                    });
-                }
+                event.remove("openai.completions.start_time");
+                event.remove("openai.completions.end_time");
                 Ok(())
             })();
 

@@ -11,22 +11,25 @@ refuse it. It is read off the generated transform sources:
     scripts/gen_conf_keys.py --check    # exit 1 when it is stale
 
 A transform's keys are the first path segment of every `_conf.<key>` it names,
-in code, painless script text or plan JSON. A transform that names none reads
-no `_conf` and has no row.
+in code, painless script text or plan JSON, and of every one named by a runner
+it calls by script hash. A transform that names none reads no `_conf` and has
+no row.
 """
 
 import argparse
 import re
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 REGISTRY = REPO / "src" / "registry.rs"
 TRANSFORMS = REPO / "crates" / "dfe-transforms" / "src" / "filebeat"
+RUNNERS = REPO / "crates" / "dfe-painless" / "src"
 OUTPUT = REPO / "src" / "conf_keys.rs"
 
 # `("filebeat.okta.default", &filebeat::okta::default::Default,`
-ENTRY = re.compile(r'\(\s*"([^"]+)",\s*&filebeat::(\w+)::(\w+)::Default,')
+ENTRY = re.compile(r'\(\s*"([^"]+)",\s*&filebeat::(\w+)::(\w+)::\w+,')
 
 # `_conf.tz_map`, `ctx._conf?.drop_status` and `_conf['tz_map']`. The lookbehind
 # keeps `_temp_conf.x` and `my_conf.x` out.
@@ -34,6 +37,12 @@ KEY = re.compile(
     r"(?<![A-Za-z0-9])_conf"
     r"(?:\??\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*['\"]([A-Za-z_][A-Za-z0-9_]*)['\"])"
 )
+
+HASH = re.compile(r'"([0-9a-f]{64})"')
+RUNNER = re.compile(r'hash:\s*"([0-9a-f]{64})",[^}]*?run:\s*(\w+)')
+ITEM = re.compile(r"^(?:pub(?:\(\w+\))? )?(?:fn|const|static) (\w+)", re.MULTILINE)
+IMPORT = re.compile(r"^use (?:crate|super)::(\w+)::(\w+|\{[^}]*\});", re.MULTILINE)
+NAME = re.compile(r"(?:(\w+)::)?(\w+)")
 
 
 class RegistryError(Exception):
@@ -53,16 +62,58 @@ def keys_in(source: str) -> list[str]:
     return sorted({dotted or bracketed for dotted, bracketed in KEY.findall(source)})
 
 
-def table(*, registry: str, transforms: Path) -> dict[str, list[str]]:
+def runner_keys(root: Path) -> dict[str, set[str]]:
+    """Map each script hash under *root* to the `_conf` keys its runner reads.
+
+    A runner's keys are those in its own text and in every function and constant
+    it names, in its own module or another.
+    """
+    items: dict[tuple[str, str], str] = defaultdict(str)
+    imports: dict[tuple[str, str], str] = {}
+    runners = []
+    for path in sorted(root.rglob("*.rs")):
+        module = path.stem
+        source = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        marks = list(ITEM.finditer(source))
+        ends = [*(mark.start() for mark in marks), len(source)]
+        for mark, end in zip(marks, ends[1:], strict=True):
+            items[module, mark[1]] += source[mark.start() : end]
+        for origin, names in IMPORT.findall(source):
+            imports |= {(module, name): origin for name in re.findall(r"\w+", names)}
+        runners += [(sha, module, name) for sha, name in RUNNER.findall(source)]
+
+    def reached(start: tuple[str, str]) -> set[str]:
+        keys: set[str] = set()
+        seen: set[tuple[str, str]] = set()
+        waiting = [start]
+        while waiting:
+            item = waiting.pop()
+            if item in seen or item not in items:
+                continue
+            seen.add(item)
+            keys.update(keys_in(items[item]))
+            for qualifier, name in NAME.findall(items[item]):
+                here = (item[0], name)
+                waiting.append((qualifier or imports.get(here, item[0]), name))
+        return keys
+
+    return {sha: reached((module, name)) for sha, module, name in runners}
+
+
+def table(
+    *, registry: str, transforms: Path, runners: dict[str, set[str]]
+) -> dict[str, list[str]]:
     """Map each variant that reads any `_conf` key to the keys it reads."""
     rows = {}
     for name, (mod, file) in sorted(registered(registry).items()):
         path = transforms / mod / f"{file}.rs"
         if not path.is_file():
             raise RegistryError(f"{name} names {path}, which does not exist")
-        keys = keys_in(path.read_text(encoding="utf-8"))
+        source = path.read_text(encoding="utf-8")
+        called = (runners.get(sha, set()) for sha in HASH.findall(source))
+        keys = set(keys_in(source)).union(*called)
         if keys:
-            rows[name] = keys
+            rows[name] = sorted(keys)
     return rows
 
 
@@ -97,7 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         registry = REGISTRY.read_text(encoding="utf-8")
-        text = render(table(registry=registry, transforms=TRANSFORMS))
+        runners = runner_keys(RUNNERS)
+        text = render(table(registry=registry, transforms=TRANSFORMS, runners=runners))
     except RegistryError as exc:
         print(f"gen_conf_keys: {exc}", file=sys.stderr)
         return 2

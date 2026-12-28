@@ -404,7 +404,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "c6a89ea71bf98a494d5b0d82d9fc20edb1cf771dca8731d6e327002a0d3bf9c1",
-                        r#"{"params":{"FirstContainedMember":{"subjects":[["host.os.full",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
+                        r#"{"params":{"FirstContainedMember":{"subjects":[["host.os.full",true]],"list":"os_type","target":"host.os.type","tail":[],"renamed":[]}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

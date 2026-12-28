@@ -168,9 +168,8 @@ impl Transform for Default {
                 if _cond {
                     if let Some(kv_str) = event.get_string("auditd.log.kv") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("(?:\\s+|\\x1d)(?=[^\\s\\x1d]+=)")
-                            .split(&kv_str)
-                            .into_iter()
+                        for pair in
+                            cached_regex!("(?:\\s+|\\x1d)(?=[^\\s\\x1d]+=)").split(&kv_str)?
                         {
                             if pair.is_empty() {
                                 kv_gap = true;
@@ -201,7 +200,7 @@ impl Transform for Default {
                 if event.has_value("auditd.log.sub_kv") {
                     if let Some(kv_str) = event.get_string("auditd.log.sub_kv") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\s+(?=[^\\s]+=)").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\s+(?=[^\\s]+=)").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -224,7 +223,7 @@ impl Transform for Default {
                 if event.has_value("auditd.log.sub_kv_enriched") {
                     if let Some(kv_str) = event.get_string("auditd.log.sub_kv_enriched") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\s+(?=[^\\s]+=)").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\s+(?=[^\\s]+=)").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -889,19 +888,9 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if let Some(s) = event.get_string("process.args") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("process.args", Value::Array(parts))?;
-                }
+                split_field(event, "process.args", "process.args", false, |s| {
+                    cached_regex!("\\s+").split(s)
+                })?;
                 Ok(())
             })();
 

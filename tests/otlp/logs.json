@@ -1,0 +1,494 @@
+{
+  "provenance": {
+    "producer": "dfe-receiver 4c67746, OTLP over HTTP, once with otlp.mode hyperdx and once with generic",
+    "shippers": "Fluent Bit 5.1.5 (dummy input, opentelemetry output with logs_body_key_attributes) and OpenTelemetry collector 0.164.0 (filelog receiver, json_parser for the Windows fields)",
+    "note": "Real output for made-up events. A Windows input does not run on Linux, so the Windows records are written from each shipper's source. The receive times are fixed."
+  },
+  "records": [
+    {
+      "name": "Windows fields, from OpenTelemetry",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:05.499152900",
+        "ObservedTimestamp": "2026-01-02 03:04:06.000000000",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "Information",
+        "SeverityNumber": 9,
+        "Body": "{\"message\":\"A new process has been created.\",\"provider\":{\"event_source\":\"\",\"guid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"name\":\"Microsoft-Windows-Security-Auditing\"},\"system_time\":\"2026-01-02T03:04:05.4991529Z\",\"task\":\"Process Creation\",\"version\":2,\"execution\":{\"process_id\":4,\"thread_id\":420},\"computer\":\"WS01\",\"event_id\":{\"id\":4688,\"qualifiers\":0},\"opcode\":\"Info\",\"channel\":\"Security\",\"event_data\":{\"SubjectUserName\":\"alice\"},\"keywords\":[\"Audit Success\"],\"record_id\":5927,\"level\":\"Information\"}",
+        "ServiceName": "",
+        "LogAttributes": {
+          "log.file.name": "parsed.log"
+        },
+        "ResourceAttributes": {
+          "host.name": "WS01"
+        },
+        "ScopeName": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "ScopeVersion": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "2026-01-02T03:04:05.499152900Z",
+        "_observed_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "Information",
+        "severity_number": 9,
+        "body": {
+          "message": "A new process has been created.",
+          "provider": {
+            "event_source": "",
+            "guid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+            "name": "Microsoft-Windows-Security-Auditing"
+          },
+          "system_time": "2026-01-02T03:04:05.4991529Z",
+          "task": "Process Creation",
+          "version": 2,
+          "execution": {
+            "process_id": 4,
+            "thread_id": 420
+          },
+          "computer": "WS01",
+          "event_id": {
+            "id": 4688,
+            "qualifiers": 0
+          },
+          "opcode": "Info",
+          "channel": "Security",
+          "event_data": {
+            "SubjectUserName": "alice"
+          },
+          "keywords": [
+            "Audit Success"
+          ],
+          "record_id": 5927,
+          "level": "Information"
+        },
+        "attributes": {
+          "log.file.name": "parsed.log"
+        },
+        "resource": {
+          "host.name": "WS01"
+        },
+        "scope_name": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "scope_version": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "Windows XML, from OpenTelemetry",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "2026-01-02 03:04:06.000000000",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Security-Auditing' Guid='{54849625-5478-4994-a5ba-3e3b0328c30d}'/><EventID>4688</EventID><Version>2</Version><Level>0</Level><Task>13312</Task><Opcode>0</Opcode><Keywords>0x8020000000000000</Keywords><TimeCreated SystemTime='2026-01-02T03:04:05.4991529Z'/><EventRecordID>5927</EventRecordID><Correlation/><Execution ProcessID='4' ThreadID='420'/><Channel>Security</Channel><Computer>WS01</Computer><Security/></System><EventData><Data Name='SubjectUserName'>alice</Data><Data Name='NewProcessName'>C:\\Windows\\System32\\whoami.exe</Data></EventData></Event>",
+        "ServiceName": "",
+        "LogAttributes": {
+          "log.file.name": "text.log"
+        },
+        "ResourceAttributes": {
+          "host.name": "WS01"
+        },
+        "ScopeName": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "ScopeVersion": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "",
+        "_observed_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Security-Auditing' Guid='{54849625-5478-4994-a5ba-3e3b0328c30d}'/><EventID>4688</EventID><Version>2</Version><Level>0</Level><Task>13312</Task><Opcode>0</Opcode><Keywords>0x8020000000000000</Keywords><TimeCreated SystemTime='2026-01-02T03:04:05.4991529Z'/><EventRecordID>5927</EventRecordID><Correlation/><Execution ProcessID='4' ThreadID='420'/><Channel>Security</Channel><Computer>WS01</Computer><Security/></System><EventData><Data Name='SubjectUserName'>alice</Data><Data Name='NewProcessName'>C:\\Windows\\System32\\whoami.exe</Data></EventData></Event>",
+        "attributes": {
+          "log.file.name": "text.log"
+        },
+        "resource": {
+          "host.name": "WS01"
+        },
+        "scope_name": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "scope_version": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "an audit line, from OpenTelemetry",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "2026-01-02 03:04:06.000000000",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "type=EXECVE msg=audit(1792627060.962:27084): argc=2 a0=\"cat\" a1=\"/etc/shadow\"",
+        "ServiceName": "",
+        "LogAttributes": {
+          "log.file.name": "text.log"
+        },
+        "ResourceAttributes": {
+          "host.name": "WS01"
+        },
+        "ScopeName": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "ScopeVersion": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "",
+        "_observed_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": "type=EXECVE msg=audit(1792627060.962:27084): argc=2 a0=\"cat\" a1=\"/etc/shadow\"",
+        "attributes": {
+          "log.file.name": "text.log"
+        },
+        "resource": {
+          "host.name": "WS01"
+        },
+        "scope_name": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "scope_version": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "Sysmon for Linux, from OpenTelemetry",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "2026-01-02 03:04:06.000000000",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "<Event><System><Provider Name=\"Linux-Sysmon\" Guid=\"{ff032593-a8d3-4f13-b0d6-01fc615a0f97}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-01-02T03:04:05.499152900Z\"/><EventRecordID>7</EventRecordID><Correlation/><Execution ProcessID=\"11\" ThreadID=\"12\"/><Channel>Linux-Sysmon/Operational</Channel><Computer>web1</Computer><Security UserId=\"0\"/></System><EventData><Data Name=\"Image\">/usr/bin/cat</Data></EventData></Event>",
+        "ServiceName": "",
+        "LogAttributes": {
+          "log.file.name": "text.log"
+        },
+        "ResourceAttributes": {
+          "host.name": "WS01"
+        },
+        "ScopeName": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "ScopeVersion": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "",
+        "_observed_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": "<Event><System><Provider Name=\"Linux-Sysmon\" Guid=\"{ff032593-a8d3-4f13-b0d6-01fc615a0f97}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-01-02T03:04:05.499152900Z\"/><EventRecordID>7</EventRecordID><Correlation/><Execution ProcessID=\"11\" ThreadID=\"12\"/><Channel>Linux-Sysmon/Operational</Channel><Computer>web1</Computer><Security UserId=\"0\"/></System><EventData><Data Name=\"Image\">/usr/bin/cat</Data></EventData></Event>",
+        "attributes": {
+          "log.file.name": "text.log"
+        },
+        "resource": {
+          "host.name": "WS01"
+        },
+        "scope_name": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "scope_version": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "a line of JSON, from OpenTelemetry",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "2026-01-02 03:04:06.000000000",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "{\"eventType\":\"user.session.start\",\"count\":3}",
+        "ServiceName": "",
+        "LogAttributes": {
+          "log.file.name": "text.log"
+        },
+        "ResourceAttributes": {
+          "host.name": "WS01"
+        },
+        "ScopeName": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "ScopeVersion": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "",
+        "_observed_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": "{\"eventType\":\"user.session.start\",\"count\":3}",
+        "attributes": {
+          "log.file.name": "text.log"
+        },
+        "resource": {
+          "host.name": "WS01"
+        },
+        "scope_name": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+        "scope_version": "0.164.0",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "Windows XML, from Fluent Bit",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "{\"hostname\":\"WS01\",\"System\":\"<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Security-Auditing' Guid='{54849625-5478-4994-a5ba-3e3b0328c30d}'/><EventID>4688</EventID><Version>2</Version><Level>0</Level><Task>13312</Task><Opcode>0</Opcode><Keywords>0x8020000000000000</Keywords><TimeCreated SystemTime='2026-01-02T03:04:05.4991529Z'/><EventRecordID>5927</EventRecordID><Correlation/><Execution ProcessID='4' ThreadID='420'/><Channel>Security</Channel><Computer>WS01</Computer><Security/></System><EventData><Data Name='SubjectUserName'>alice</Data><Data Name='NewProcessName'>C:\\\\Windows\\\\System32\\\\whoami.exe</Data></EventData></Event>\",\"Message\":\"A new process has been created.\\r\\n\",\"StringInserts\":[\"alice\"]}",
+        "ServiceName": "",
+        "LogAttributes": {},
+        "ResourceAttributes": {},
+        "ScopeName": "",
+        "ScopeVersion": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "_observed_timestamp": "",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": {
+          "hostname": "WS01",
+          "System": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Security-Auditing' Guid='{54849625-5478-4994-a5ba-3e3b0328c30d}'/><EventID>4688</EventID><Version>2</Version><Level>0</Level><Task>13312</Task><Opcode>0</Opcode><Keywords>0x8020000000000000</Keywords><TimeCreated SystemTime='2026-01-02T03:04:05.4991529Z'/><EventRecordID>5927</EventRecordID><Correlation/><Execution ProcessID='4' ThreadID='420'/><Channel>Security</Channel><Computer>WS01</Computer><Security/></System><EventData><Data Name='SubjectUserName'>alice</Data><Data Name='NewProcessName'>C:\\Windows\\System32\\whoami.exe</Data></EventData></Event>",
+          "Message": "A new process has been created.\r\n",
+          "StringInserts": [
+            "alice"
+          ]
+        },
+        "attributes": {},
+        "resource": {},
+        "scope_name": "",
+        "scope_version": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "an audit line, from Fluent Bit",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "type=EXECVE msg=audit(1792627060.962:27084): argc=2 a0=\"cat\" a1=\"/etc/shadow\"",
+        "ServiceName": "",
+        "LogAttributes": {
+          "hostname": "web1"
+        },
+        "ResourceAttributes": {},
+        "ScopeName": "",
+        "ScopeVersion": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "_observed_timestamp": "",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": "type=EXECVE msg=audit(1792627060.962:27084): argc=2 a0=\"cat\" a1=\"/etc/shadow\"",
+        "attributes": {
+          "hostname": "web1"
+        },
+        "resource": {},
+        "scope_name": "",
+        "scope_version": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "a line of JSON, from Fluent Bit",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "{\"eventType\":\"user.session.start\",\"count\":3}",
+        "ServiceName": "",
+        "LogAttributes": {
+          "hostname": "web1"
+        },
+        "ResourceAttributes": {},
+        "ScopeName": "",
+        "ScopeVersion": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "_observed_timestamp": "",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": "{\"eventType\":\"user.session.start\",\"count\":3}",
+        "attributes": {
+          "hostname": "web1"
+        },
+        "resource": {},
+        "scope_name": "",
+        "scope_version": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "Sysmon for Linux, from Fluent Bit",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "<Event><System><Provider Name=\"Linux-Sysmon\" Guid=\"{ff032593-a8d3-4f13-b0d6-01fc615a0f97}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-01-02T03:04:05.499152900Z\"/><EventRecordID>7</EventRecordID><Correlation/><Execution ProcessID=\"11\" ThreadID=\"12\"/><Channel>Linux-Sysmon/Operational</Channel><Computer>web1</Computer><Security UserId=\"0\"/></System><EventData><Data Name=\"Image\">/usr/bin/cat</Data></EventData></Event>",
+        "ServiceName": "",
+        "LogAttributes": {
+          "hostname": "web1"
+        },
+        "ResourceAttributes": {},
+        "ScopeName": "",
+        "ScopeVersion": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "_observed_timestamp": "",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": "<Event><System><Provider Name=\"Linux-Sysmon\" Guid=\"{ff032593-a8d3-4f13-b0d6-01fc615a0f97}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-01-02T03:04:05.499152900Z\"/><EventRecordID>7</EventRecordID><Correlation/><Execution ProcessID=\"11\" ThreadID=\"12\"/><Channel>Linux-Sysmon/Operational</Channel><Computer>web1</Computer><Security UserId=\"0\"/></System><EventData><Data Name=\"Image\">/usr/bin/cat</Data></EventData></Event>",
+        "attributes": {
+          "hostname": "web1"
+        },
+        "resource": {},
+        "scope_name": "",
+        "scope_version": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    },
+    {
+      "name": "Windows fields, from Fluent Bit",
+      "row": {
+        "Timestamp": "2026-01-02 03:04:06.000000000",
+        "ObservedTimestamp": "",
+        "TraceId": "",
+        "SpanId": "",
+        "SeverityText": "",
+        "SeverityNumber": 0,
+        "Body": "{\"hostname\":\"WS01\",\"ProviderName\":\"Microsoft-Windows-Security-Auditing\",\"ProviderGuid\":\"{54849625-5478-4994-A5BA-3E3B0328C30D}\",\"Qualifiers\":null,\"EventID\":4688,\"Version\":2,\"Level\":0,\"Task\":13312,\"Opcode\":0,\"Keywords\":\"0x8020000000000000\",\"TimeCreated\":\"2026-01-02 14:04:05 +1100\",\"EventRecordID\":5927,\"ActivityID\":null,\"RelatedActivityID\":null,\"ProcessID\":4,\"ThreadID\":420,\"Channel\":\"Security\",\"Computer\":\"WS01\",\"UserID\":null,\"Message\":\"A new process has been created.\\r\\n\",\"StringInserts\":[\"S-1-5-18\",5996,true,\"alice\"]}",
+        "ServiceName": "",
+        "LogAttributes": {},
+        "ResourceAttributes": {},
+        "ScopeName": "",
+        "ScopeVersion": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      },
+      "generic": {
+        "_signal": "log",
+        "_timestamp": "2026-01-02T03:04:06.000000000Z",
+        "_observed_timestamp": "",
+        "trace_id": "",
+        "span_id": "",
+        "severity_text": "",
+        "severity_number": 0,
+        "body": {
+          "hostname": "WS01",
+          "ProviderName": "Microsoft-Windows-Security-Auditing",
+          "ProviderGuid": "{54849625-5478-4994-A5BA-3E3B0328C30D}",
+          "Qualifiers": null,
+          "EventID": 4688,
+          "Version": 2,
+          "Level": 0,
+          "Task": 13312,
+          "Opcode": 0,
+          "Keywords": "0x8020000000000000",
+          "TimeCreated": "2026-01-02 14:04:05 +1100",
+          "EventRecordID": 5927,
+          "ActivityID": null,
+          "RelatedActivityID": null,
+          "ProcessID": 4,
+          "ThreadID": 420,
+          "Channel": "Security",
+          "Computer": "WS01",
+          "UserID": null,
+          "Message": "A new process has been created.\r\n",
+          "StringInserts": [
+            "S-1-5-18",
+            5996,
+            true,
+            "alice"
+          ]
+        },
+        "attributes": {},
+        "resource": {},
+        "scope_name": "",
+        "scope_version": "",
+        "_timestamp_received": 1767323046500,
+        "_source": "main",
+        "_org_id": "default"
+      }
+    }
+  ]
+}

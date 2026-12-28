@@ -954,18 +954,13 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if let Some(s) = event.get_string("lastpass.event_report.data.original") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set(
-                            "lastpass.event_report.data.deleted_site",
-                            Value::Array(parts),
-                        )?;
-                    }
+                    split_field(
+                        event,
+                        "lastpass.event_report.data.original",
+                        "lastpass.event_report.data.deleted_site",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                     Ok(())
                 })();
             }
@@ -995,15 +990,13 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if let Some(s) = event.get_string("lastpass.event_report.data.original") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("lastpass.event_report.data.user_email", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "lastpass.event_report.data.original",
+                        "lastpass.event_report.data.user_email",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                     Ok(())
                 })();
             }

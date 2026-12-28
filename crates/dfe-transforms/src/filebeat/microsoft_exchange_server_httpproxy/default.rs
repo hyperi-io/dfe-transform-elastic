@@ -466,15 +466,13 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if event.has_value("microsoft.exchange.clientipaddress") {
-                    if let Some(s) = event.get_string("microsoft.exchange.clientipaddress") {
-                        let mut parts: Vec<Value> = s.split("  ").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("microsoft.exchange.clientipaddress", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "microsoft.exchange.clientipaddress",
+                        "microsoft.exchange.clientipaddress",
+                        false,
+                        |s| bounded_list(s.split("  ").map(String::from)),
+                    )?;
                 }
                 Ok(())
             })();

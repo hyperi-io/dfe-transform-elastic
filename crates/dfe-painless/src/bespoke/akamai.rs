@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 use dfe_core::Event;
 
 use super::Entry;
-use crate::helpers::painless_to_string;
+use crate::helpers::{members_for, painless_to_string};
 
 /// Where the rule columns live.
 const ATTACK_DATA: &str = "json.attackData";
@@ -202,11 +202,10 @@ fn parse_user_risk_general(event: &mut Event, _params: &Value) {
         return;
     }
 
-    let mut fields: Vec<&str> = text.split('|').collect();
-    // Java's `Pattern.split` drops the trailing empties and keeps the rest.
-    while fields.last() == Some(&"") {
-        fields.pop();
-    }
+    let target = "akamai.siem.user_risk.general";
+    let Some(fields) = members_for(event, target, text.split('|')) else {
+        return;
+    };
     let mut general = Map::new();
     for field in fields {
         if field.is_empty() {
@@ -224,7 +223,7 @@ fn parse_user_risk_general(event: &mut Event, _params: &Value) {
     if general.is_empty() {
         return;
     }
-    let _ = event.set("akamai.siem.user_risk.general", Value::Object(general));
+    let _ = event.set(target, Value::Object(general));
 }
 
 /// Every akamai script this module runs.

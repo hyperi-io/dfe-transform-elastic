@@ -4,9 +4,12 @@
 //! `sublime_security`'s audit categorisation, and the scripts that lift a
 //! message's links, attachments and header hops onto ECS.
 
+use std::slice;
+
 use serde_json::{Map, Value};
 
 use super::Entry;
+use crate::helpers::painless_to_string;
 use dfe_core::event::Event;
 
 /// `sublime_security/audit`, processor `painless_ecs_categorization`:
@@ -119,6 +122,52 @@ fn set_url(event: &mut Event, _params: &Value) {
         })
         .collect();
     let _ = event.set("url", Value::Array(urls));
+}
+
+/// `sublime_security/audit`, processor `painless_set_url_query`: the request's
+/// parameters as one query string.
+fn url_query(event: &mut Event, _params: &Value) {
+    let Some(parameters) = event.get_object("sublime_security.audit.data.request.query") else {
+        return;
+    };
+    let mut query = String::new();
+    for (name, value) in parameters {
+        for value in value
+            .as_array()
+            .map_or(slice::from_ref(value), Vec::as_slice)
+        {
+            if value.is_null() {
+                continue;
+            }
+            if !query.is_empty() {
+                query.push('&');
+            }
+            push_escaped(&mut query, name);
+            query.push('=');
+            match value {
+                Value::String(text) => push_escaped(&mut query, text),
+                other => push_escaped(&mut query, &painless_to_string(other)),
+            }
+        }
+    }
+    if !query.is_empty() {
+        let _ = event.set("url.query", query);
+    }
+}
+
+/// Add text to a query string, escaping what would end the parameter or read
+/// as an escape of its own.
+fn push_escaped(query: &mut String, text: &str) {
+    for letter in text.chars() {
+        match letter {
+            '%' => query.push_str("%25"),
+            '&' => query.push_str("%26"),
+            '=' => query.push_str("%3D"),
+            '+' => query.push_str("%2B"),
+            '#' => query.push_str("%23"),
+            other => query.push(other),
+        }
+    }
 }
 
 /// `sublime_security/email_message`, processor
@@ -251,5 +300,11 @@ pub const ENTRIES: &[Entry] = &[
         source: "sublime_security",
         name: "name_hop_fields",
         run: name_hop_fields,
+    },
+    Entry {
+        hash: "5e76a186ff93681eee6e71f34bc8a1886efa6faddb149cde3d78109663b7c013",
+        source: "sublime_security",
+        name: "url_query",
+        run: url_query,
     },
 ];

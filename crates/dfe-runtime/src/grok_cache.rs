@@ -7,7 +7,7 @@
 //! is how Elasticsearch's joni reads it: `^` and `$` anchor to lines, `(?m)`
 //! lets `.` cross a newline, `\<` is the bracket itself and a `$` holds before
 //! a final line terminator. grippo's stock library holds the pattern names, and
-//! `ALIASES` holds the few a pipeline defines for itself.
+//! `ALIASES` holds a name whose capture the pipeline reads as a number.
 //!
 //! The pattern set is FIXED at compile time -- every caller passes a string
 //! literal -- so the map fills during the first batch and is read-only after
@@ -19,14 +19,17 @@
 //! than panicking. A malformed pattern is a defect in one processor; taking the
 //! pod down over it stalls a partition.
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::{LazyLock, RwLock};
 
+use regex_automata::nfa::thompson::NFA;
+use regex_automata::util::syntax::Config as Syntax;
 use scalo::grippo::Hint;
 use scalo::grippo::grok::{Dialect, Grok, GrokBuildError, Library};
-use scalo::grippo::parse::{FieldValue, Fields};
+use scalo::grippo::parse::{FieldSink, FieldValue, Fields, SinkMark};
 
 // The regex dispatch moved to `dfe-core` so the Painless matchers could reach a
 // cached regex without depending on grok compilation. Re-exported at the
@@ -143,6 +146,21 @@ pub struct CompiledGrok {
     grok: Option<Grok>,
 }
 
+impl CompiledGrok {
+    /// `pattern` compiled, to match nothing where it weighs more than `limit`.
+    fn new(pattern: &str, extra: &[(&str, &str)], limit: usize) -> Self {
+        Self {
+            pattern: pattern.into(),
+            renames: extra
+                .iter()
+                // grippo reports `INT:a:int` as `a`.
+                .map(|(capture, path)| (Destination::read(capture).path, Destination::read(path)))
+                .collect(),
+            grok: build(&[pattern]).filter(|grok| within_limit(pattern, grok, limit)),
+        }
+    }
+}
+
 static GROK: RwLock<Option<HashMap<String, &'static CompiledGrok>>> = RwLock::new(None);
 
 /// The compiled form of a grok `pattern`, built once per distinct pattern.
@@ -168,15 +186,8 @@ pub fn grok_mapped(pattern: &str, extra: &[(&str, &str)]) -> &'static CompiledGr
         return hit;
     }
 
-    let compiled: &'static CompiledGrok = Box::leak(Box::new(CompiledGrok {
-        pattern: pattern.into(),
-        renames: extra
-            .iter()
-            // grippo reports `INT:a:int` as `a`.
-            .map(|(capture, path)| (Destination::read(capture).path, Destination::read(path)))
-            .collect(),
-        grok: build(&[pattern]),
-    }));
+    let compiled: &'static CompiledGrok =
+        Box::leak(Box::new(CompiledGrok::new(pattern, extra, MAX_WEIGHT)));
 
     if let Ok(mut guard) = GROK.write() {
         // Another thread may have inserted the same pattern first. Keep the
@@ -187,6 +198,42 @@ pub fn grok_mapped(pattern: &str, extra: &[(&str, &str)]) -> &'static CompiledGr
             .or_insert(compiled);
     }
     compiled
+}
+
+/// The most a pattern's compiled form may weigh, in bytes.
+pub const MAX_WEIGHT: usize = 32 << 20;
+
+/// What a pattern weighs against [`MAX_WEIGHT`], read off the regex grippo
+/// expands it to. `None` where the linear engine doesn't take it.
+fn weight(grok: &Grok) -> Option<usize> {
+    let explained = grok.explain();
+    let regex = explained.split_once('\n')?.1;
+    let regex = regex.strip_prefix("   ")?.trim_end_matches('\n');
+    let nfa = NFA::compiler()
+        .configure(NFA::config().utf8(false))
+        .syntax(Syntax::new().utf8(false))
+        .build(regex)
+        .ok()?;
+    Some(nfa.states().len() * nfa.group_info().slot_len() * 16)
+}
+
+/// Whether `pattern` weighs `limit` at most, logging one that doesn't.
+fn within_limit(pattern: &str, grok: &Grok, limit: usize) -> bool {
+    let over = weight(grok).is_some_and(|weight| weight > limit);
+    if over {
+        tracing::error!(
+            pattern,
+            "grok pattern is over the limit; it will match nothing"
+        );
+    }
+    !over
+}
+
+/// The weight of `pattern`'s compiled form, for the test that holds every
+/// source's patterns to their limit.
+#[must_use]
+pub fn pattern_weight(pattern: &str) -> Option<usize> {
+    weight(&try_build(&[pattern]).ok()?)
 }
 
 /// The pattern and its mapping, as one cache key. A NUL separates the parts
@@ -338,11 +385,88 @@ fn typed(value: &FieldValue<'_>, kind: Option<CaptureType>) -> serde_json::Value
     }
 }
 
-/// One grok parser over a list's patterns that compile, and each one's place
-/// in the list as written.
+/// One parser for each pattern of a list that compiles, and each one's place in
+/// the list as written. They are searched one at a time.
 struct List {
-    grok: Grok,
-    places: Vec<usize>,
+    groks: Box<[Grok]>,
+    places: Box<[usize]>,
+}
+
+impl List {
+    /// The pattern that wins `input`, by its place in the list as written, with
+    /// its captures in `fields`.
+    fn parse<'a>(&self, input: &'a str, fields: &mut Fields<'a>) -> Option<usize> {
+        let (at, won) = earliest(&self.groks, input.as_bytes())?;
+        *fields = won;
+        self.places.get(at).copied()
+    }
+}
+
+/// The parser whose match starts first, the earlier one on a tie, and its
+/// captures. None wins a line that takes one past its budget, because that one
+/// might have.
+fn earliest<'a>(groks: &[Grok], line: &'a [u8]) -> Option<(usize, Fields<'a>)> {
+    let mut best: Option<(usize, Located<'a>)> = None;
+    for (at, grok) in groks.iter().enumerate() {
+        let mut found = Located {
+            line,
+            start: line.len(),
+            fields: Fields::new(),
+        };
+        if grok.parse_indexed(line, &mut found).ok()?.is_none() {
+            continue;
+        }
+        let first = found.start == 0;
+        if best.as_ref().is_none_or(|(_, b)| found.start < b.start) {
+            best = Some((at, found));
+        }
+        if first {
+            break;
+        }
+    }
+    best.map(|(at, found)| (at, found.fields))
+}
+
+/// The name [`whole`] captures a match under.
+const WHOLE: &str = "_whole_match";
+
+/// `pattern` with its whole match captured too, which says where it starts.
+fn whole(pattern: &str) -> String {
+    format!("(?<{WHOLE}>{pattern})")
+}
+
+/// A match's captures, and where in `line` it starts.
+struct Located<'a> {
+    line: &'a [u8],
+    start: usize,
+    fields: Fields<'a>,
+}
+
+impl<'a> FieldSink<'a> for Located<'a> {
+    fn field(&mut self, name: &str, value: FieldValue<'a>) {
+        if name != WHOLE {
+            self.fields.field(name, value);
+        } else if let Cow::Borrowed(whole) = value.bytes {
+            // A capture is a slice of the line.
+            self.start = whole.as_ptr().addr() - self.line.as_ptr().addr();
+        }
+    }
+
+    fn push_prefix(&mut self, prefix: &str) {
+        self.fields.push_prefix(prefix);
+    }
+
+    fn pop_prefix(&mut self) {
+        self.fields.pop_prefix();
+    }
+
+    fn mark(&self) -> SinkMark {
+        self.fields.mark()
+    }
+
+    fn rollback(&mut self, mark: SinkMark) {
+        self.fields.rollback(mark);
+    }
 }
 
 /// One [`List`] per distinct list of patterns, shared by every thread.
@@ -366,20 +490,19 @@ fn address(pattern: &CompiledGrok) -> usize {
 /// A list's parser over the patterns in it that compile, so one broken
 /// pattern matches nothing and leaves the rest of its list working.
 fn build_list(patterns: &[&'static CompiledGrok]) -> Option<List> {
-    let places: Vec<usize> = (0..patterns.len())
-        .filter(|&i| patterns[i].grok.is_some())
-        .collect();
-    let texts: Vec<&str> = places.iter().map(|&i| &*patterns[i].pattern).collect();
-    if texts.is_empty() {
-        return None;
-    }
-    Some(List {
-        grok: build(&texts)?,
-        places,
+    let (places, groks): (Vec<usize>, Vec<Grok>) = patterns
+        .iter()
+        .enumerate()
+        .filter(|(_, pattern)| pattern.grok.is_some())
+        .filter_map(|(at, pattern)| Some((at, build(&[&whole(&pattern.pattern)])?)))
+        .unzip();
+    (!groks.is_empty()).then(|| List {
+        groks: groks.into(),
+        places: places.into(),
     })
 }
 
-/// The grok parser for `patterns` as one list, built once.
+/// The parsers for `patterns` as one list, built once.
 fn list(patterns: &[&'static CompiledGrok]) -> Option<&'static List> {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     for pattern in patterns {
@@ -435,15 +558,7 @@ fn first_match<'a>(
             .parse_indexed(input.as_bytes(), fields)
             .ok()
             .flatten(),
-        _ => {
-            let list = list(patterns)?;
-            let won = list
-                .grok
-                .parse_indexed(input.as_bytes(), fields)
-                .ok()
-                .flatten()?;
-            list.places.get(won).copied()
-        }
+        _ => list(patterns)?.parse(input, fields),
     }
 }
 
@@ -852,6 +967,74 @@ mod tests {
         assert!(extract_first_match(&[a, b], "b 7", &mut event).expect("extraction"));
         assert_eq!(event.get_i64("p.q"), Some(7));
         assert!(!event.has("x.y"));
+    }
+
+    /// A list gives each line the pattern and the captures the joined pattern
+    /// gives it.
+    #[test]
+    fn a_list_answers_as_the_joined_pattern_does() {
+        let list = [
+            grok("%{TIMESTAMP_ISO8601:ts} %{NOTSPACE:name}"),
+            grok_mapped("^(?P<a_b>\\w+) \\[(?<rest>[^\\]]*)\\]$", &[("a_b", "a.b")]),
+            grok("%{IPORHOST:host} (?:-|%{NUMBER:n:long})(?<! 7)( %{DATA:tail})?$"),
+            grok("%{WORD:kind} %{TIMESTAMP_ISO8601:ts} %{NOTSPACE:name}"),
+        ];
+        let texts: Vec<&str> = list.iter().map(|pattern| &*pattern.pattern).collect();
+        let joined = build(&texts).expect("the joined pattern builds");
+        for line in [
+            "http 2018-07-02T22:23:00Z app/one",
+            "2018-07-02T22:23:00Z app/one",
+            "abc [def]",
+            "h.example 12 tail",
+            "h.example 7",
+            "http 2018-07-02T22:23:00Z caf\u{e9}",
+            "2018-07-02T22:23:00Z caf\u{e9}",
+            "abc [caf\u{e9}]",
+            "\u{e9} h.example 12 tail",
+            "\u{e9} h.example 7",
+            "\u{e9}",
+            "",
+        ] {
+            let (mut one, mut other) = (Fields::new(), Fields::new());
+            let place = joined.parse_indexed(line.as_bytes(), &mut one);
+            let place = place.expect("within budget");
+            assert_eq!(first_match(&list, line, &mut other), place, "{line}");
+            let held = |fields: &Fields<'_>| format!("{:?}", fields.iter().collect::<Vec<_>>());
+            if place.is_some() {
+                assert_eq!(held(&other), held(&one), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_pattern_is_held_to_its_limit_and_a_list_goes_on_without_one() {
+        let pattern = "%{WORD:kind}";
+        let weight = pattern_weight(pattern).expect("the linear engine takes it");
+        assert!(CompiledGrok::new(pattern, &[], weight).grok.is_some());
+        let refused = CompiledGrok::new(pattern, &[], weight - 1);
+        assert!(refused.grok.is_none());
+        let refused: &'static CompiledGrok = Box::leak(Box::new(refused));
+        let mut fields = Fields::new();
+        let list = [refused, grok("%{NOTSPACE:rest}")];
+        assert_eq!(first_match(&list, "alpha", &mut fields), Some(1));
+    }
+
+    /// A line that takes a pattern past its budget is no later pattern's either, because the
+    /// one that gave up might have won it.
+    #[test]
+    fn a_list_ends_at_a_pattern_past_its_budget() {
+        let slow = grok(r"^(?:(?:a|a)*)*(?=b)%{NOTSPACE:kind}$");
+        let line = "a".repeat(64);
+        let mut fields = Fields::new();
+        let list = [slow, grok("%{NOTSPACE:rest}")];
+        assert_eq!(
+            first_match(&list, "ab", &mut fields),
+            Some(0),
+            "it can match"
+        );
+        assert_eq!(first_match(&list, &line, &mut Fields::new()), None);
+        let list = [grok("%{NOTSPACE:rest}"), slow];
+        assert_eq!(first_match(&list, &line, &mut Fields::new()), Some(0));
     }
 
     /// `TIMESTAMP_ISO8601`'s seconds are OPTIONAL, and SECOND's fraction takes

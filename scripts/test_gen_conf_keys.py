@@ -13,17 +13,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_conf_keys as gen
 
 REGISTRY = """
-static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Intake, &str)] = &[
+static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Framing, &str)] = &[
     (
         "filebeat.1password_audit_events.default",
         &filebeat::_1password_audit_events::default::Default,
-        fetched(),
+        Framing::Body,
         "1password.audit_events",
     ),
     (
         "filebeat.cisco_nexus.default",
         &filebeat::cisco_nexus::default::Default,
-        pushed(Framing::Line),
+        Framing::Line,
         "cisco_nexus.log",
     ),
 ];
@@ -72,8 +72,14 @@ class TableTest(unittest.TestCase):
                 "cisco_nexus/default.rs": 'event.has_value("_conf.tz_map")',
             }
         )
-        rows = gen.table(registry=REGISTRY, transforms=root)
+        rows = gen.table(registry=REGISTRY, transforms=root, runners={})
         self.assertEqual(rows, {"filebeat.cisco_nexus.default": ["tz_map"]})
+
+    def test_a_type_of_its_own_has_its_row(self) -> None:
+        entry = '("filebeat.panw.traffic", &filebeat::panw::traffic::Traffic,'
+        root = self._tree({"panw/traffic.rs": '"_conf.external_zones"'})
+        rows = gen.table(registry=entry, transforms=root, runners={})
+        self.assertEqual(rows, {"filebeat.panw.traffic": ["external_zones"]})
 
     def test_a_registry_name_differs_from_its_module_path(self) -> None:
         root = self._tree(
@@ -82,15 +88,53 @@ class TableTest(unittest.TestCase):
                 "cisco_nexus/default.rs": "",
             }
         )
-        rows = gen.table(registry=REGISTRY, transforms=root)
+        rows = gen.table(registry=REGISTRY, transforms=root, runners={})
         self.assertEqual(
             rows, {"filebeat.1password_audit_events.default": ["tz_offset"]}
+        )
+
+    def test_a_runner_adds_the_keys_it_and_its_helpers_read(self) -> None:
+        sha, other = "a" * 64, "b" * 64
+        runners = gen.runner_keys(
+            self._tree(
+                {
+                    "bespoke/zones.rs": f"""
+use super::shared::{{first, second}};
+const TABLE: &str = "_conf.table";
+fn unused() {{ "_conf.unused"; }}
+fn local() {{ TABLE; second(); }}
+fn run(event: &mut Event) {{ first(); local(); direct::read(); run(); }}
+fn plain() {{}}
+pub const ENTRIES: &[Entry] = &[
+    Entry {{ hash: "{sha}", source: "s", name: "n", run: run }},
+    Entry {{ hash: "{other}", source: "s", name: "n", run: plain }},
+];
+""",
+                    "shared.rs": 'pub(crate) fn first() { "_conf.first"; }\n'
+                    'pub fn second() { "_conf.second"; }\n',
+                    "direct.rs": 'pub fn read() { "_conf.direct"; }\n'
+                    '#[cfg(test)]\nmod tests { fn x() { "_conf.tested"; } }\n',
+                }
+            )
+        )
+        reads = {"table", "first", "second", "direct"}
+        self.assertEqual(runners, {sha: reads, other: set()})
+
+        root = self._tree(
+            {
+                "_1password_audit_events/default.rs": f'run("{other}")',
+                "cisco_nexus/default.rs": f'run("{sha}"); "_conf.own"',
+            }
+        )
+        rows = gen.table(registry=REGISTRY, transforms=root, runners=runners)
+        self.assertEqual(
+            rows, {"filebeat.cisco_nexus.default": sorted(reads | {"own"})}
         )
 
     def test_a_missing_transform_file_is_refused(self) -> None:
         root = self._tree({"cisco_nexus/default.rs": ""})
         with self.assertRaises(gen.RegistryError):
-            gen.table(registry=REGISTRY, transforms=root)
+            gen.table(registry=REGISTRY, transforms=root, runners={})
 
     def test_a_registry_with_no_entries_is_refused(self) -> None:
         with self.assertRaises(gen.RegistryError):

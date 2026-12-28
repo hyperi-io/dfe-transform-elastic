@@ -28,6 +28,7 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use crate::params::{clean_path, is_ctx_path};
 
@@ -184,37 +185,19 @@ fn reads_as_empty(held: &Value) -> bool {
     }
 }
 
-/// `LinkedHashSet::add` -- appended only where the value is not already there.
-///
-/// A linear scan rather than a hash set: `serde_json::Value` implements neither
-/// `Hash` nor `Ord`, so there is no set to put it in without wrapping every
-/// element first.
-fn add_unique(into: &mut Vec<Value>, value: &Value) {
-    if !into.contains(value) {
-        into.push(value.clone());
-    }
-}
-
 /// `new LinkedHashSet(held)`, then `addAll` or `add`.
 ///
 /// The set is built from the HELD list first, so a duplicate already there is
 /// dropped -- which the script only does once the two sides differ.
 fn union_in_place(items: &mut Vec<Value>, arriving: &Value) {
-    let mut combined: Vec<Value> = Vec::with_capacity(items.len() + 1);
-    for item in items.iter() {
-        add_unique(&mut combined, item);
-    }
+    let mut combined: Unique<Value> = std::mem::take(items).into_iter().collect();
     match arriving {
-        Value::Array(more) => {
-            for item in more {
-                add_unique(&mut combined, item);
-            }
-        }
+        Value::Array(more) => combined.extend(more.iter().cloned()),
         // `combined.add(...)` sits under the script's own `!= null`.
         Value::Null => {}
-        one => add_unique(&mut combined, one),
+        one => combined.extend([one.clone()]),
     }
-    *items = combined;
+    *items = combined.into_vec();
 }
 
 /// The vendor's merge, key by key.

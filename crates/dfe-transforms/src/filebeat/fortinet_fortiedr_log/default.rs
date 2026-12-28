@@ -63,7 +63,7 @@ impl Transform for Default {
                 if event.has_value("_temp_.full_message") {
                     if let Some(kv_str) = event.get_string("_temp_.full_message") {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(";") {
+                        for pair in bounded_list(kv_str.split(";"))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -346,11 +346,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("_temp_").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_temp_".into(),
-                    });
-                }
+                event.remove("_temp_");
                 Ok(())
             })();
 

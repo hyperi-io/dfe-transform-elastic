@@ -91,22 +91,8 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event
-                    .remove("openai.code_interpreter_sessions.start_time")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.code_interpreter_sessions.start_time".into(),
-                    });
-                }
-                if event
-                    .remove("openai.code_interpreter_sessions.end_time")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "openai.code_interpreter_sessions.end_time".into(),
-                    });
-                }
+                event.remove("openai.code_interpreter_sessions.start_time");
+                event.remove("openai.code_interpreter_sessions.end_time");
                 Ok(())
             })();
 

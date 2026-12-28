@@ -520,7 +520,7 @@ impl Transform for Events {
                         kv_target_prefix.push('.');
                     }
                     let mut kv_gap = false;
-                    for pair in cached_regex!("[ \t]{1,}").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("[ \t]{1,}").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -554,7 +554,7 @@ impl Transform for Events {
             if _cond {
                 if let Some(kv_str) = event.get_string("_temp.rest") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("[ \t]{1,}").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("[ \t]{1,}").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -778,15 +778,7 @@ impl Transform for Events {
 
             let _cond = { event.has_value("server.ip") };
             if _cond {
-                if event
-                    .remove("cisco_meraki.multiple_dhcp_servers_detected.original_server_ip")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "cisco_meraki.multiple_dhcp_servers_detected.original_server_ip"
-                            .into(),
-                    });
-                }
+                event.remove("cisco_meraki.multiple_dhcp_servers_detected.original_server_ip");
             }
 
             let _cond = {
@@ -1099,7 +1091,7 @@ impl Transform for Events {
             if _cond {
                 if let Some(kv_str) = event.get_string("_temp.martian_vlan") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split("' ") {
+                    for pair in bounded_list(kv_str.split("' "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

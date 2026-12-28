@@ -206,15 +206,9 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if let Some(s) = event.get_string("file.path") {
-                        let mut parts: Vec<Value> = s.split("/").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("file.name", Value::Array(parts))?;
-                    }
+                    split_field(event, "file.path", "file.name", false, |s| {
+                        bounded_list(s.split("/").map(String::from))
+                    })?;
                     Ok(())
                 })();
             }

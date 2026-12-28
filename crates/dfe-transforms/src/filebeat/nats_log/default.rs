@@ -141,11 +141,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("nats.log.info").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "nats.log.info".into(),
-                });
-            }
+            event.remove("nats.log.info");
 
             event.remove("nats.log.msg.info");
 
@@ -211,11 +207,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("nats.log.timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "nats.log.timestamp".into(),
-                });
-            }
+            event.remove("nats.log.timestamp");
 
             event.set("event.kind", json!("event"))?;
 

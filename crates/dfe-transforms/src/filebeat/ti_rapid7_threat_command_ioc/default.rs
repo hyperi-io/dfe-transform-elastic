@@ -89,11 +89,7 @@ impl Transform for Default {
                                 .map_or_else(String::new, template_to_string)
                         ),
                     )?;
-                    if event.remove("json.last_update_date").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.last_update_date".into(),
-                        });
-                    }
+                    event.remove("json.last_update_date");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -251,16 +247,8 @@ impl Transform for Default {
                             .map_or_else(String::new, template_to_string)
                     ),
                 )?;
-                if event.remove("threat.indicator.ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "threat.indicator.ip".into(),
-                    });
-                }
-                if event.remove("json.value").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.value".into(),
-                    });
-                }
+                event.remove("threat.indicator.ip");
+                event.remove("json.value");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -471,11 +459,7 @@ impl Transform for Default {
                             .map_or_else(String::new, template_to_string)
                     ),
                 )?;
-                if event.remove("json.score").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.score".into(),
-                    });
-                }
+                event.remove("json.score");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -509,11 +493,7 @@ impl Transform for Default {
                             .map_or_else(String::new, template_to_string)
                     ),
                 )?;
-                if event.remove("json.whitelisted").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.whitelisted".into(),
-                    });
-                }
+                event.remove("json.whitelisted");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -549,11 +529,7 @@ impl Transform for Default {
                                 .map_or_else(String::new, template_to_string)
                         ),
                     )?;
-                    if event.remove("json.last_seen").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.last_seen".into(),
-                        });
-                    }
+                    event.remove("json.last_seen");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");
@@ -590,11 +566,7 @@ impl Transform for Default {
                                 .map_or_else(String::new, template_to_string)
                         ),
                     )?;
-                    if event.remove("json.first_seen").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.first_seen".into(),
-                        });
-                    }
+                    event.remove("json.first_seen");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");

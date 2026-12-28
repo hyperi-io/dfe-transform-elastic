@@ -89,7 +89,7 @@ flowchart LR
 
 *Figure 1. L4 Detail -- Floors and scanners. tests/fixtures, Generated transforms and ratchets.json are committed data.* Up: [L3 Components -- dfe-transform-elastic](architecture.md).
 
-The floors are `integration.rs`, `untested_sources.rs` and `unencumbered.rs`. The scanners are `painless_binding.rs`, `bespoke_registry.rs`, `grok_pattern_coverage.rs` and `skipped_processors.rs`, and `tests/ratchets.json` holds the counts they ratchet, such as `dead_branch_sites` and `skipped_processors`. `tests/compare-policy.yaml` is read through `dfe_runtime::testutil::policy` by the parity comparison.
+The floors are `integration.rs`, `untested_sources.rs` and `unencumbered.rs`. The scanners are `painless_binding.rs`, `bespoke_registry.rs`, `grok_pattern_coverage.rs` and `skipped_processors.rs`, and `tests/ratchets.json` holds the counts they ratchet, such as `dead_branch_sites`, `unbound_scripts` and `skipped_processors`. `tests/compare-policy.yaml` is read through `dfe_runtime::testutil::policy` by the parity comparison.
 
 ## The fixtures
 
@@ -109,6 +109,8 @@ cargo test -p dfe-runtime --all-features --lib --test date_repro
 cargo test --no-default-features --test envelope --test envelope_detection
 ```
 
+`tests/detect_corpus.rs` and one test in each of `tests/receiver_split.rs` and `tests/fetched_rows.rs` read a corpus this repository doesn't hold, from the directory `DFE_COMPAT_CORPUS` names. Unset, they measure nothing and pass. Set, they fail where nothing loads.
+
 `crates/dfe-transforms/tests/unencumbered.rs` fails when `tests/fixtures/` holds anything but `unencumbered/`, `synthetic/` and the provenance, or when any file there contains one of its `MARKERS` strings.
 
 The test diff helper's `MatchMode` is defined in `crates/dfe-runtime/src/testutil/diff.rs`:
@@ -116,19 +118,19 @@ The test diff helper's `MatchMode` is defined in `crates/dfe-runtime/src/testuti
 | Mode | Use | Behaviour |
 |---|---|---|
 | `Exact` | Strict comparison | Field-for-field JSON match |
-| `Semantic` | Against Elastic's output | Like `Exact`, skipping paths the compare policy excludes |
+| `Semantic` | Against Elastic's output | Like `Exact`, with the compare policy's exceptions |
 | `Subset` | Fields the Beats runtime sets | Expected is a subset of actual, extra fields allowed |
+
+`tests/compare-policy.yaml` excuses a path, or one value of it, and names the arrays whose order doesn't count.
 
 `tests/unicode.rs` runs every registered transform against seventeen samples: scripts, right-to-left text, combining marks, emoji and degenerate inputs such as a byte-order mark mid-string.
 
 ## Core and the shared broker
 
-Core is every test, and it runs on every push that triggers CI: the unit tests, the floors and scanners above, `tests/broker.rs` and `tests/kafka_tls.rs` against a broker, and the memory tests (`tests/ndjson_fanout.rs`, `tests/asa_teardown.rs`) held to the deployment contract. No test here is `#[ignore]`d.
+Core is every test, and it runs on every push that triggers CI: the unit tests, the floors and scanners above, `tests/broker.rs` and `tests/kafka_tls.rs` against a broker, and the memory tests (`tests/block_memory.rs`, `tests/asa_teardown.rs`) held to the deployment contract. No test here is `#[ignore]`d. The standard these follow is hyperi-ai's `standards/universal/testing.md`.
 
 Nextest is required (`test.rust.nextest` in `.hyperi-ci.yaml`): the memory tests read the process's peak resident set and `tests/config_cascade.rs` reads scalo's process-wide cascade, so each needs a process to itself.
 
-The Kafka tests share one broker per run, on the image scalo pins as `test_support::KAFKA_IMAGE`. The first test process starts it through scalo's `shared_kafka`, the rest join it by name, and it is removed when the run's nextest process exits, locally and in CI alike. The two tests that stop the broker or raise its record ceiling start one alone (`start_alone`), and `tests/kafka_tls.rs` starts scalo's `TlsBroker`. Each is removed when its test ends. The TLS test sets `OPENSSL_CONF` for its own clients and the service, as the image does, since scalo refuses a Kafka TLS client without that floor file.
+The Kafka tests share one broker per run, on the image scalo pins as `test_support::KAFKA_IMAGE`. The first test process starts it through scalo's `shared_kafka`, the rest join it by name, and it is removed when the run's nextest process exits, locally and in CI alike. A test that stops the broker, or tests a record ceiling, starts one alone (`start_alone`), and `tests/kafka_tls.rs` starts scalo's `TlsBroker`. Each is removed when its test ends. The TLS test sets `OPENSSL_CONF` for its own clients and the service, as the image does, since scalo rejects a Kafka TLS client without that floor file.
 
-A broker listed in `KAFKA_BROKERS` is used instead where one answers. Without Docker the tests skip locally and fail in CI.
-
-The standard these follow is hyperi-ai's `standards/universal/testing.md`.
+A broker listed in `KAFKA_BROKERS` replaces the shared one where one answers. The tests that start their own don't read it. Without Docker the tests skip locally and fail in CI.

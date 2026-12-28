@@ -130,11 +130,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("threat.indicator.last_seen") };
             if _cond {
-                if event.remove("abusech.url.last_online").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "abusech.url.last_online".into(),
-                    });
-                }
+                event.remove("abusech.url.last_online");
             }
 
             if let Some(v) = event.get("abusech.url.url").cloned() {

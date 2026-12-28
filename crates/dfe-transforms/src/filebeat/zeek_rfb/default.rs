@@ -163,11 +163,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.rfb.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.rfb.ts".into(),
-                });
-            }
+            event.remove("zeek.rfb.ts");
 
             let _cond = { event.has_value("source.ip") };
             if _cond {

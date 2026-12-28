@@ -88,14 +88,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_entity__created_on_into_jupiter_one_asset_entity__created_on_53197dce")?;
-                    if event
-                        .remove("jupiter_one.asset.entity._created_on")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.entity._created_on".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.entity._created_on");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -149,11 +142,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_entity__end_on_into_jupiter_one_asset_entity__end_on_51f5d600")?;
-                    if event.remove("jupiter_one.asset.entity._end_on").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.entity._end_on".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.entity._end_on");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -208,11 +197,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_entity__begin_on_into_jupiter_one_asset_entity__begin_on_c4ed2adc")?;
-                    if event.remove("jupiter_one.asset.entity._begin_on").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.entity._begin_on".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.entity._begin_on");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -267,14 +252,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_properties_created_on_into_jupiter_one_asset_properties_created_on_1c9e1b12")?;
-                    if event
-                        .remove("jupiter_one.asset.properties.created_on")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.created_on".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.created_on");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -329,14 +307,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_properties_updated_on_into_jupiter_one_asset_properties_updated_on_b6181b48")?;
-                    if event
-                        .remove("jupiter_one.asset.properties.updated_on")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.updated_on".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.updated_on");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -385,11 +356,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_jupiter_one_asset_entity__deleted_to_boolean_25c54b2e",
                 )?;
-                if event.remove("jupiter_one.asset.entity._deleted").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "jupiter_one.asset.entity._deleted".into(),
-                    });
-                }
+                event.remove("jupiter_one.asset.entity._deleted");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -437,14 +404,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_jupiter_one_asset_properties_active_to_boolean_5564b08c",
                 )?;
-                if event
-                    .remove("jupiter_one.asset.properties.active")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "jupiter_one.asset.properties.active".into(),
-                    });
-                }
+                event.remove("jupiter_one.asset.properties.active");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -492,14 +452,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_jupiter_one_asset_properties_public_to_boolean_18047c63",
                 )?;
-                if event
-                    .remove("jupiter_one.asset.properties.public")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "jupiter_one.asset.properties.public".into(),
-                    });
-                }
+                event.remove("jupiter_one.asset.properties.public");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -547,14 +500,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_jupiter_one_asset_properties_validated_to_boolean_b2fb2a7a",
                 )?;
-                if event
-                    .remove("jupiter_one.asset.properties.validated")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "jupiter_one.asset.properties.validated".into(),
-                    });
-                }
+                event.remove("jupiter_one.asset.properties.validated");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -692,11 +638,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "uri_parts")?;
-                if event.remove("url.original").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "url.original".into(),
-                    });
-                }
+                event.remove("url.original");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -811,14 +753,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_properties_approved_on_into_jupiter_one_asset_properties_approved_on_6c305ad2")?;
-                        if event
-                            .remove("jupiter_one.asset.properties.approved_on")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "jupiter_one.asset.properties.approved_on".into(),
-                            });
-                        }
+                        event.remove("jupiter_one.asset.properties.approved_on");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -872,14 +807,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_properties_reported_on_into_jupiter_one_asset_properties_reported_on_cc7dfab6")?;
-                        if event
-                            .remove("jupiter_one.asset.properties.reported_on")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "jupiter_one.asset.properties.reported_on".into(),
-                            });
-                        }
+                        event.remove("jupiter_one.asset.properties.reported_on");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -933,14 +861,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_properties_detected_on_into_jupiter_one_asset_properties_detected_on_2b57c1b8")?;
-                        if event
-                            .remove("jupiter_one.asset.properties.detected_on")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "jupiter_one.asset.properties.detected_on".into(),
-                            });
-                        }
+                        event.remove("jupiter_one.asset.properties.detected_on");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -993,14 +914,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_jupiter_one_asset_properties_published_on_into_jupiter_one_asset_properties_published_on_1d9721a2")?;
-                        if event
-                            .remove("jupiter_one.asset.properties.published_on")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "jupiter_one.asset.properties.published_on".into(),
-                            });
-                        }
+                        event.remove("jupiter_one.asset.properties.published_on");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1052,15 +966,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_jupiter_one_asset_properties_total_number_of_affected_entities_to_long_cf15bf27")?;
-                    if event
-                        .remove("jupiter_one.asset.properties.total_number_of_affected_entities")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.total_number_of_affected_entities"
-                                .into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.total_number_of_affected_entities");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1110,14 +1016,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_numeric_severity_to_long_5fa6bfd5",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.numeric_severity")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.numeric_severity".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.numeric_severity");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1165,14 +1064,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_remediation_sla_to_long_231e4476",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.remediation_sla")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.remediation_sla".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.remediation_sla");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1220,14 +1112,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_exploit_status_to_long_155fdf22",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.exploit_status")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.exploit_status".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.exploit_status");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1275,14 +1160,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_exploitability_to_double_f4e14120",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.exploitability")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.exploitability".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.exploitability");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1329,14 +1207,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_impact_to_double_2d857527",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.impact")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.impact".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.impact");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1383,11 +1254,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_score_to_double_4eba43d9",
                     )?;
-                    if event.remove("jupiter_one.asset.properties.score").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.score".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.score");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1434,11 +1301,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_open_to_boolean_1597bca6",
                     )?;
-                    if event.remove("jupiter_one.asset.properties.open").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.open".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.open");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1485,14 +1348,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_approved_to_boolean_154e80e1",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.approved")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.approved".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.approved");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1539,14 +1395,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_exception_to_boolean_7c919b89",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.exception")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.exception".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.exception");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1593,14 +1442,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_production_to_boolean_65f41341",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.production")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.production".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.production");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1647,14 +1489,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_jupiter_one_asset_properties_blocks_production_to_boolean_b3238d5c")?;
-                    if event
-                        .remove("jupiter_one.asset.properties.blocks_production")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.blocks_production".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.blocks_production");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1702,14 +1537,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_tag_production_to_boolean_b22c5127",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.tag.production")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.tag.production".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.tag.production");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1756,14 +1584,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_jupiter_one_asset_properties_blocking_to_boolean_ac1cebd9",
                     )?;
-                    if event
-                        .remove("jupiter_one.asset.properties.blocking")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "jupiter_one.asset.properties.blocking".into(),
-                        });
-                    }
+                    event.remove("jupiter_one.asset.properties.blocking");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1818,14 +1639,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "convert_jupiter_one_asset_properties_device_local_ip_to_ip_3375672f",
                         )?;
-                        if event
-                            .remove("jupiter_one.asset.properties.device_local_ip")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "jupiter_one.asset.properties.device_local_ip".into(),
-                            });
-                        }
+                        event.remove("jupiter_one.asset.properties.device_local_ip");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1880,14 +1694,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "convert")?;
                         event.set("_ingest.on_failure_processor_tag", "convert_jupiter_one_asset_properties_device_external_ip_to_ip_b86c1d0b")?;
-                        if event
-                            .remove("jupiter_one.asset.properties.device_external_ip")
-                            .is_none()
-                        {
-                            return Err(TransformError::FieldNotFound {
-                                path: "jupiter_one.asset.properties.device_external_ip".into(),
-                            });
-                        }
+                        event.remove("jupiter_one.asset.properties.device_external_ip");
                         event.append(
                             "error.message",
                             json!(format!(

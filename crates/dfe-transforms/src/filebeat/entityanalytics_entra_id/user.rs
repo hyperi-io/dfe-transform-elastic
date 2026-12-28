@@ -59,14 +59,7 @@ impl Transform for User {
                     "_ingest.on_failure_processor_tag",
                     "convert_accountEnabled_to_boolean",
                 )?;
-                if event
-                    .remove("entityanalytics_entra_id.user.account_enabled")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "entityanalytics_entra_id.user.account_enabled".into(),
-                    });
-                }
+                event.remove("entityanalytics_entra_id.user.account_enabled");
                 event.append(
                     "error.message",
                     json!(format!(

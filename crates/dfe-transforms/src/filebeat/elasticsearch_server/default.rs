@@ -192,11 +192,7 @@ impl Transform for Default {
             event.remove("elasticsearch.server.gc.observation_duration.time");
             event.remove("elasticsearch.server.gc.observation_duration.unit");
 
-            if event.remove("first_char").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "first_char".into(),
-                });
-            }
+            event.remove("first_char");
 
             Ok(TransformResult::Continue)
         })(event);

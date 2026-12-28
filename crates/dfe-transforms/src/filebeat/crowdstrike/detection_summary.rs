@@ -121,15 +121,13 @@ impl Transform for DetectionSummary {
             }
 
             if event.has_value("crowdstrike.event.HostGroups") {
-                if let Some(s) = event.get_string("crowdstrike.event.HostGroups") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("crowdstrike.event.HostGroups", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "crowdstrike.event.HostGroups",
+                    "crowdstrike.event.HostGroups",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             if event.has_value("crowdstrike.event.ParentProcessId") {

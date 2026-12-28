@@ -1230,14 +1230,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event
-                    .remove("google_workspace.admin.EMAIL_LOG_SEARCH_SMTP_RECIPIENT_IP")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.admin.EMAIL_LOG_SEARCH_SMTP_RECIPIENT_IP".into(),
-                    });
-                }
+                event.remove("google_workspace.admin.EMAIL_LOG_SEARCH_SMTP_RECIPIENT_IP");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -1276,14 +1269,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event
-                    .remove("google_workspace.admin.EMAIL_LOG_SEARCH_SMTP_SENDER_IP")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.admin.EMAIL_LOG_SEARCH_SMTP_SENDER_IP".into(),
-                    });
-                }
+                event.remove("google_workspace.admin.EMAIL_LOG_SEARCH_SMTP_SENDER_IP");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -1409,19 +1395,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("google_workspace.admin.RELATED_ALERT_ID") {
-                        if let Some(s) = event.get_string("google_workspace.admin.RELATED_ALERT_ID")
-                        {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set(
-                                "google_workspace.admin.alert.related_id",
-                                Value::Array(parts),
-                            )?;
-                        }
+                        split_field(
+                            event,
+                            "google_workspace.admin.RELATED_ALERT_ID",
+                            "google_workspace.admin.alert.related_id",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -2067,18 +2047,13 @@ impl Transform for Default {
             }
 
             if event.has_value("google_workspace.admin.WHITELISTED_GROUPS") {
-                if let Some(s) = event.get_string("google_workspace.admin.WHITELISTED_GROUPS") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "google_workspace.admin.group.allowed_list",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "google_workspace.admin.WHITELISTED_GROUPS",
+                    "google_workspace.admin.group.allowed_list",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = { event.has_value("source.ip") };

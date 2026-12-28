@@ -116,11 +116,11 @@ pub struct Config {
     /// [`default_geoip`], whose `auto_download.data_dir` is the image's writable
     /// volume rather than scalo's `/var/lib/geoip`.
     #[serde(default = "default_geoip", deserialize_with = "deserialize_geoip")]
-    #[schemars(with = "scalo::geoip_download::GeoIpConfig")]
+    #[schemars(schema_with = "geoip_schema")]
     pub geoip: scalo::geoip_download::GeoIpConfig,
 
-    /// Where a record goes that no retry can deliver: input that is not JSON,
-    /// and an event the sink transport would refuse.
+    /// Where what no retry can deliver goes: the line of every event that fails,
+    /// and a record the sink refuses for good.
     ///
     /// scalo's type verbatim. With a broker in the deployment the default writes to
     /// the `dfe_transform_dlq` topic and falls back to NDJSON files under
@@ -129,7 +129,7 @@ pub struct Config {
     /// block leaves out keeps this default. With `enabled: false` such a record
     /// is dropped and counted on `pipeline_dead_letters_dropped_total`.
     #[serde(default = "default_dlq", deserialize_with = "deserialize_dlq")]
-    #[schemars(with = "scalo::dlq::DlqConfig")]
+    #[schemars(schema_with = "dlq_schema")]
     pub dlq: scalo::dlq::DlqConfig,
 
     /// The Kafka client settings the file may carry. Absent, the TLS settings
@@ -182,9 +182,19 @@ fn deserialize_dlq<'de, D>(deserializer: D) -> Result<scalo::dlq::DlqConfig, D::
 where
     D: serde::Deserializer<'de>,
 {
+    read_over(&default_dlq(), deserializer)
+}
+
+/// Read a section over `defaults`, so a key it leaves out keeps theirs. An empty
+/// one is all defaults.
+fn read_over<'de, T, D>(defaults: &T, deserializer: D) -> Result<T, D::Error>
+where
+    T: Serialize + serde::de::DeserializeOwned,
+    D: serde::Deserializer<'de>,
+{
     use serde::de::{DeserializeSeed as _, Error as _};
 
-    let mut merged = serde_json::to_value(default_dlq()).map_err(D::Error::custom)?;
+    let mut merged = serde_json::to_value(defaults).map_err(D::Error::custom)?;
     Overlay(&mut merged).deserialize(deserializer)?;
     serde_json::from_value(merged).map_err(D::Error::custom)
 }
@@ -212,7 +222,7 @@ impl<'de> serde::de::Visitor<'de> for Overlay<'_> {
     type Value = ();
 
     fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("a dlq section")
+        formatter.write_str("a section of keys")
     }
 
     // An empty block keeps the defaults.
@@ -248,45 +258,69 @@ pub const GEOIP_DATA_DIR: &str = "/var/lib/dfe/geoip";
 /// scalo's geoip defaults, with the downloader pointed at [`GEOIP_DATA_DIR`].
 #[must_use]
 pub fn default_geoip() -> scalo::geoip_download::GeoIpConfig {
-    scalo::geoip_download::GeoIpConfig {
-        auto_download: scalo::geoip_download::AutoDownloadConfig {
-            data_dir: GEOIP_DATA_DIR.into(),
-            ..Default::default()
-        },
-        ..Default::default()
-    }
+    // Set once a process. A later call finds this directory there.
+    let _ = scalo::geoip_download::AutoDownloadConfig::set_default_data_dir(GEOIP_DATA_DIR);
+    scalo::geoip_download::GeoIpConfig::default()
 }
 
-/// Read the `geoip` section over [`default_geoip`], key by key, so a section
-/// that sets only `enabled` still downloads to [`GEOIP_DATA_DIR`].
+/// Read the `geoip` section over [`default_geoip`].
 fn deserialize_geoip<'de, D>(
     deserializer: D,
 ) -> Result<scalo::geoip_download::GeoIpConfig, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    use serde::de::Error as _;
+    read_over(&default_geoip(), deserializer)
+}
 
-    fn overlay(base: &mut serde_json::Value, over: serde_json::Value) {
-        match (base, over) {
-            (serde_json::Value::Object(base), serde_json::Value::Object(over)) => {
-                for (key, value) in over {
-                    match base.get_mut(&key) {
-                        Some(slot) => overlay(slot, value),
-                        None => {
-                            base.insert(key, value);
-                        }
-                    }
-                }
+/// The schema of a scalo section, each field at any depth showing the default in
+/// `defaults` rather than scalo's own.
+fn schema_with_defaults<T: JsonSchema>(
+    generator: &mut schemars::SchemaGenerator,
+    defaults: &impl Serialize,
+) -> schemars::Schema {
+    let schema = generator.subschema_for::<T>();
+    let defaults = serde_json::to_value(defaults).unwrap_or_default();
+    let mut sections = vec![(schema.get("$ref").cloned(), defaults)];
+    while let Some((reference, defaults)) = sections.pop() {
+        let fields = reference
+            .as_ref()
+            .and_then(serde_json::Value::as_str)
+            .and_then(|reference| reference.rsplit('/').next())
+            .and_then(|name| generator.definitions_mut().get_mut(name))
+            .and_then(|section| section.get_mut("properties"))
+            .and_then(serde_json::Value::as_object_mut);
+        for (name, field) in fields.into_iter().flatten() {
+            if let (Some(field), Some(default)) = (field.as_object_mut(), defaults.get(name)) {
+                field.insert("default".into(), default.clone());
+                sections.push((field.get("$ref").cloned(), default.clone()));
             }
-            (slot, over) => *slot = over,
         }
     }
+    schema
+}
 
-    let supplied = serde_json::Value::deserialize(deserializer)?;
-    let mut merged = serde_json::to_value(default_geoip()).map_err(D::Error::custom)?;
-    overlay(&mut merged, supplied);
-    serde_json::from_value(merged).map_err(D::Error::custom)
+fn geoip_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schema_with_defaults::<scalo::geoip_download::GeoIpConfig>(generator, &default_geoip())
+}
+
+fn dlq_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schema_with_defaults::<scalo::dlq::DlqConfig>(generator, &default_dlq())
+}
+
+/// scalo's schema, whose example puts the section under `kafka` where this service
+/// reads it under `source`.
+fn acknowledgements_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    let schema = generator.subschema_for::<scalo::transport::AcknowledgementsConfig>();
+    for section in generator.definitions_mut().values_mut() {
+        if let Some(serde_json::Value::String(text)) = section.get_mut("description") {
+            *text = text.replace(
+                "kafka:\n  acknowledgements:",
+                "source:\n  acknowledgements:",
+            );
+        }
+    }
+    schema
 }
 
 /// Whether one named transform serves the source, or each event picks its own.
@@ -307,11 +341,12 @@ pub enum Mode {
 pub enum Unmatched {
     /// Emit the event unwrapped to the Beats layout with no transform and no
     /// `_source`, so dfe-loader lands it under the sink topic's default table.
+    /// A record dfe-fetcher pulled goes out untouched, `_source` included.
     #[default]
     Passthrough,
     /// Run `detect.fallback`'s transform and stamp its label.
     Fallback,
-    /// Stop the service with the block unreleased, so a restart reads it again.
+    /// Send the event to the DLQ and carry on with the others.
     Stop,
 }
 
@@ -337,7 +372,7 @@ pub struct DetectConfig {
 /// Inbound configuration.
 #[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]
 pub struct SourceConfig {
-    /// Beats or Agent source whose transform to apply, e.g. `filebeat.okta`.
+    /// Beats or Agent source whose transform to apply, e.g. `filebeat.okta.default`.
     /// Left empty in agentless mode, which picks the source per event.
     #[serde(default)]
     pub name: String,
@@ -381,8 +416,7 @@ pub struct SourceConfig {
     /// of them; only the unwrapping differs.
     ///
     /// Defaults to `auto`, which reads it off each event. Naming a family
-    /// instead pins it, and validation then rejects one the source cannot
-    /// actually arrive in.
+    /// instead pins it. Agentless mode takes `auto` or `receiver`.
     #[serde(default)]
     pub envelope: crate::envelope::EnvelopeSetting,
 
@@ -418,21 +452,22 @@ pub struct SourceConfig {
     /// the bus, the answer to a push on direct.
     ///
     /// `enabled: true`, the default, holds it until every event built from a
-    /// record is delivered, or dropped and counted, so a crash or a sink outage
+    /// record is delivered or dead-lettered, so a crash or a sink outage
     /// redelivers rather than loses. `enabled: false` releases it at receipt,
     /// before the transform runs, and loses what was in flight.
     #[serde(default)]
+    #[schemars(schema_with = "acknowledgements_schema")]
     pub acknowledgements: scalo::transport::AcknowledgementsConfig,
 
     /// Settings the integration's pipeline reads, set as `_conf` on every event
     /// before the transform runs. Elastic Agent sets the same map from the
     /// integration's settings, such as `cisco_nexus`'s `tz_map`, which turns a
-    /// zone abbreviation like `AEST` into `Australia/Sydney`:
+    /// zone abbreviation like `IST` into `Asia/Kolkata`:
     ///
     /// ```yaml
     /// conf:
     ///   tz_map:
-    ///     - {tz_short: AEST, tz_long: Australia/Sydney}
+    ///     - {tz_short: IST, tz_long: Asia/Kolkata}
     /// ```
     ///
     /// Empty by default, and an empty map costs nothing per event. Startup

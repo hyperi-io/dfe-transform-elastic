@@ -23,6 +23,7 @@ use serde_json::Value;
 
 use crate::params::clean_path;
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 /// Where each classification lands.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -222,14 +223,11 @@ fn is_email(text: &str) -> bool {
 }
 
 /// The list at `path`, as the strings already in it.
-fn existing(event: &Event, path: &str) -> Vec<String> {
-    match event.get(path) {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(|item| item.as_str().map(str::to_string))
-            .collect(),
-        _ => Vec::new(),
-    }
+fn existing(event: &Event, path: &str) -> Unique<String> {
+    let items = event.get_array(path).into_iter().flatten();
+    items
+        .filter_map(|item| item.as_str().map(str::to_string))
+        .collect()
 }
 
 /// Append `added` to the list at `path`, writing nothing where it is empty.
@@ -270,16 +268,14 @@ pub fn run_threat_artifacts(event: &mut Event, pattern: &ThreatArtifacts) -> boo
 
         if value.len() == 64 {
             let lowered = value.to_lowercase();
-            if is_sha256(&lowered) && !hashes.contains(&lowered) {
-                hashes.push(lowered.clone());
+            if is_sha256(&lowered) && hashes.push(lowered.clone()) {
                 new_hashes.push(lowered);
             }
         }
 
-        if is_email(&value) && !users.contains(&value) {
+        if is_email(&value) && users.push(value.clone()) {
             addresses.push(value.clone());
             types.push("email-addr".to_string());
-            users.push(value.clone());
             new_users.push(value.clone());
         }
 

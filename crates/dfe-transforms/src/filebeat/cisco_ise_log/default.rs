@@ -271,11 +271,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.has_value("host.ip") };
     if _cond {
-        if event.remove("host.hostname").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "host.hostname".into(),
-            });
-        }
+        event.remove("host.hostname");
     }
 
     let _cond = { event.has_value("host.ip") };
@@ -560,7 +556,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -960,7 +956,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -1327,7 +1323,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -1793,7 +1789,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -2066,7 +2062,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -2272,7 +2268,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -2475,7 +2471,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -3751,7 +3747,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -3785,7 +3781,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("_tmp.response") {
                 let mut kv_gap = false;
-                for pair in kv_str.split("; ") {
+                for pair in bounded_list(kv_str.split("; "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -3842,7 +3838,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             if let Err(err) = (|| -> Result<()> {
                                 if let Some(kv_str) = event.get_string("_ingest._value") {
                                     let mut kv_gap = false;
-                                    for pair in kv_str.split(", ") {
+                                    for pair in bounded_list(kv_str.split(", "))? {
                                         if pair.is_empty() {
                                             kv_gap = true;
                                             continue;
@@ -3931,7 +3927,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("cisco_ise.log.log_details.acme-av-pair") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(", ") {
+                    for pair in bounded_list(kv_str.split(", "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -4336,11 +4332,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "remove")?;
-            if event.remove("NAS-IP-Address").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "NAS-IP-Address".into(),
-                });
-            }
+            event.remove("NAS-IP-Address");
             event.append(
                 "error.message",
                 json!(
@@ -5600,7 +5592,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -5632,7 +5624,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("_tmp.response") {
                 let mut kv_gap = false;
-                for pair in kv_str.split("; ") {
+                for pair in bounded_list(kv_str.split("; "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -5763,14 +5755,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 ),
             )?;
-            if event
-                .remove("cisco_ise.log.cisco_av_pair.coa-push")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "cisco_ise.log.cisco_av_pair.coa-push".into(),
-                });
-            }
+            event.remove("cisco_ise.log.cisco_av_pair.coa-push");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -6995,7 +6980,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -7027,7 +7012,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("_tmp.response") {
                 let mut kv_gap = false;
-                for pair in kv_str.split("; ") {
+                for pair in bounded_list(kv_str.split("; "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -7705,7 +7690,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -8136,7 +8121,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -8168,7 +8153,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("_tmp.response") {
                 let mut kv_gap = false;
-                for pair in kv_str.split("; ") {
+                for pair in bounded_list(kv_str.split("; "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -8615,7 +8600,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 )?;
                 if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                    for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -8649,7 +8634,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!("(?<!\\\\), ").split(&kv_str).into_iter() {
+                for pair in cached_regex!("(?<!\\\\), ").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -8771,7 +8756,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(kv_str) = event.get_string("cisco_ise.log.log_details.log_description")
                 {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(", ") {
+                    for pair in bounded_list(kv_str.split(", "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -8838,7 +8823,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _ = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("_tmp.ConfigChangeData") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(", ") {
+                    for pair in bounded_list(kv_str.split(", "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -8873,7 +8858,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _ = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                    for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -8907,7 +8892,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     event.get_string("cisco_ise.log.log_details.OperationMessageText")
                 {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(", ") {
+                    for pair in bounded_list(kv_str.split(", "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -8937,15 +8922,13 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if let Some(s) = event.get_string("cisco_ise.log.log_details.AssignedTargets") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("cisco_ise.log.assigned_targets", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "cisco_ise.log.log_details.AssignedTargets",
+                    "cisco_ise.log.assigned_targets",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
                 Ok(())
             })();
         }
@@ -10002,7 +9985,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _ = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("_tmp.SysStatsAcsProcessHealth") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split("; ") {
+                    for pair in bounded_list(kv_str.split("; "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -10036,7 +10019,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _ = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                    for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -10070,7 +10053,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.get_string("cisco_ise.log.log_details.OperationCounters")
                     {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(", ") {
+                        for pair in bounded_list(kv_str.split(", "))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -10121,7 +10104,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if event.has_value("_tmp.Counter") {
                     if let Some(kv_str) = event.get_string("_tmp.Counter") {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(",") {
+                        for pair in bounded_list(kv_str.split(","))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -10884,7 +10867,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -10941,7 +10924,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             if let Err(err) = (|| -> Result<()> {
                                 if let Some(kv_str) = event.get_string("_ingest._value") {
                                     let mut kv_gap = false;
-                                    for pair in kv_str.split(", ") {
+                                    for pair in bounded_list(kv_str.split(", "))? {
                                         if pair.is_empty() {
                                             kv_gap = true;
                                             continue;
@@ -11035,7 +11018,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.get_string("cisco_ise.log.log_details.cisco-av-pair")
                     {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(", ") {
+                        for pair in bounded_list(kv_str.split(", "))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -11378,11 +11361,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             .map_or_else(String::new, template_to_string)
                     ),
                 )?;
-                if event.remove("cisco_ise.log.avpair.start_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "cisco_ise.log.avpair.start_time".into(),
-                    });
-                }
+                event.remove("cisco_ise.log.avpair.start_time");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -11556,11 +11535,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         .map_or_else(String::new, template_to_string)
                 ),
             )?;
-            if event.remove("cisco_ise.log.avpair.elapsed_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "cisco_ise.log.avpair.elapsed_time".into(),
-                });
-            }
+            event.remove("cisco_ise.log.avpair.elapsed_time");
             event.remove("_ingest.on_failure_message");
             event.remove("_ingest.on_failure_processor_type");
             event.remove("_ingest.on_failure_processor_tag");
@@ -11599,11 +11574,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             .map_or_else(String::new, template_to_string)
                     ),
                 )?;
-                if event.remove("cisco_ise.log.avpair.stop_time").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "cisco_ise.log.avpair.stop_time".into(),
-                    });
-                }
+                event.remove("cisco_ise.log.avpair.stop_time");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -11745,18 +11716,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })();
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("cisco_ise.log.log_details.Response").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "cisco_ise.log.log_details.Response".into(),
-                });
-            }
+            event.remove("cisco_ise.log.log_details.Response");
             Ok(())
         })();
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("_tmp.response") {
                 let mut kv_gap = false;
-                for pair in kv_str.split("; ") {
+                for pair in bounded_list(kv_str.split("; "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -12034,7 +12001,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("cisco_ise.log.log_details_raw") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(", (?=[^,=]+=)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -12066,7 +12033,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("_tmp.response") {
                 let mut kv_gap = false;
-                for pair in kv_str.split("; ") {
+                for pair in bounded_list(kv_str.split("; "))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -12333,7 +12300,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _ = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("message") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split("; ") {
+                    for pair in bounded_list(kv_str.split("; "))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

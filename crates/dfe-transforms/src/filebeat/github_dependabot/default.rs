@@ -370,7 +370,7 @@ impl Transform for Default {
                     event.get_string("github.dependabot.security_advisory.cvss.vector_string")
                 {
                     let mut kv_gap = false;
-                    for pair in kv_str.split("/") {
+                    for pair in bounded_list(kv_str.split("/"))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

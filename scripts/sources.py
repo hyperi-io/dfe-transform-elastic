@@ -23,8 +23,17 @@ except ImportError:  # pragma: no cover - environment probe
 
 DECLARATION = Path(__file__).resolve().parent.parent / "sources.yaml"
 
-# Every wrapper `src/envelope.rs` can unwrap.
-KNOWN_INTAKES = {"beats", "receiver", "fetcher"}
+# Every wrapper `src/envelope.rs` can unwrap around a payload an Elastic pipeline reads.
+KNOWN_INTAKES = {"beats", "receiver", "fetcher", "hyperi_agent", "windows_event"}
+
+# Every wrapper around a record it lays out itself.
+LAID_OUT_INTAKES = {
+    "beats",
+    "edge_integration_linux",
+    "edge_integration_macos",
+    "hyperi_agent",
+    "receiver",
+}
 
 # Every `Framing` in `src/registry.rs`, as its name in lower case.
 FRAMINGS = ("line", "rfc5424", "mixed", "bsd5424", "body", "priority")
@@ -40,8 +49,8 @@ class Source:
         data_stream: Data stream directory name within the package.
         pipelines: Directory under the vendored pipelines tree holding the copy.
         fixture_dir: Fixture directory in dfe-transform-elastic-dev's fixture tree.
-        intakes: Every way this source's payload can reach the service.
-        framing: a ``FRAMINGS`` value for a syslog intake, else None.
+        intakes: How the integration gets its data. The service takes every wrapper whatever is listed.
+        framing: a ``FRAMINGS`` value, or None for the message body.
         transforms: Generated transforms wired into the registry.
         beats_module: Beats module holding the same source, if any.
         beats_fileset: Beats fileset within that module.
@@ -90,10 +99,8 @@ def _source(name: str, entry: dict[str, object]) -> Source:
     framing = entry.get("framing")
     # Framing decides what goes in `message`, and getting it wrong is silent:
     # a header handed to a body pipeline corrupts its first field.
-    if "receiver" in intakes and framing not in FRAMINGS:
-        raise SystemExit(f"{DECLARATION}: receiver source {name} needs framing {'/'.join(FRAMINGS)}")
-    if "receiver" not in intakes and framing is not None:
-        raise SystemExit(f"{DECLARATION}: {name} takes no receiver and cannot have framing")
+    if framing is not None and framing not in FRAMINGS:
+        raise SystemExit(f"{DECLARATION}: {name} declares a framing that is not {'/'.join(FRAMINGS)}")
 
     beats = entry.get("beats") or {}
     return Source(
@@ -134,7 +141,31 @@ def load(path: Path | None = None) -> dict[str, Source]:
     return {name: _source(name, entry) for name, entry in entries.items()}
 
 
+def load_laid_out(path: Path | None = None) -> dict[str, tuple[str, ...]]:
+    """Read the sources no Elastic integration reads, which the envelope lays out itself.
+
+    Args:
+        path: Override for the declaration file.
+
+    Returns:
+        Each one's intakes, keyed by registry name.
+
+    Raises:
+        SystemExit: If an entry declares no intake, or one that is not known.
+    """
+    declaration = path or DECLARATION
+    document = yaml.safe_load(declaration.read_text(encoding="utf-8")) or {}
+    found = {}
+    for name, entry in (document.get("laid_out") or {}).items():
+        intakes = tuple(entry.get("intakes") or ())
+        if not intakes or set(intakes) - LAID_OUT_INTAKES:
+            raise SystemExit(f"{declaration}: {name} declares intakes {sorted(intakes)}")
+        found[f"filebeat.{name}.default"] = intakes
+    return found
+
+
 SOURCES: dict[str, Source] = load()
+LAID_OUT: dict[str, tuple[str, ...]] = load_laid_out()
 
 
 def main() -> int:
@@ -150,6 +181,9 @@ def main() -> int:
     widths = [max(len(row[i]) for row in rows) for i in range(3)]
     for row in rows:
         print(f"{row[0]:<{widths[0]}}  {row[1]:<{widths[1]}}  {row[2]:<{widths[2]}}  {row[3]}")
+
+    for name, intakes in LAID_OUT.items():
+        print(f"{name}  {'+'.join(sorted(intakes))}  laid out by the envelope")
 
     entries = sum(len(s.transforms) for s in SOURCES.values())
     print(f"\n{len(SOURCES)} sources, {entries} registry entries")

@@ -133,11 +133,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.senderIP").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.senderIP".into(),
-                    });
-                }
+                event.remove("json.senderIP");
                 event.append(
                     "error.message",
                     json!(
@@ -578,11 +574,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.impostorScore").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.impostorScore".into(),
-                    });
-                }
+                event.remove("json.impostorScore");
                 event.append(
                     "error.message",
                     json!(
@@ -616,11 +608,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.malwareScore").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.malwareScore".into(),
-                    });
-                }
+                event.remove("json.malwareScore");
                 event.append(
                     "error.message",
                     json!(
@@ -734,11 +722,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.messageSize").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.messageSize".into(),
-                    });
-                }
+                event.remove("json.messageSize");
                 event.append(
                     "error.message",
                     json!(
@@ -779,11 +763,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.phishScore").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.phishScore".into(),
-                    });
-                }
+                event.remove("json.phishScore");
                 event.append(
                     "error.message",
                     json!(
@@ -842,11 +822,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.spamScore").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.spamScore".into(),
-                    });
-                }
+                event.remove("json.spamScore");
                 event.append(
                     "error.message",
                     json!(

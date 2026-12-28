@@ -1089,15 +1089,13 @@ impl Transform for Threat {
 
             let _cond = { event.has_value("panw.panos.url_category_list") };
             if _cond {
-                if let Some(s) = event.get_string("panw.panos.url_category_list") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("panw.panos.url_category_list", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "panw.panos.url_category_list",
+                    "panw.panos.url_category_list",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             Ok(TransformResult::Continue)

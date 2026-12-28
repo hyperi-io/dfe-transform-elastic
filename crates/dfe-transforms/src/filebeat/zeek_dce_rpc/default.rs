@@ -129,11 +129,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.dce_rpc.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.dce_rpc.ts".into(),
-                });
-            }
+            event.remove("zeek.dce_rpc.ts");
 
             let _cond = { event.has_value("source.ip") };
             if _cond {

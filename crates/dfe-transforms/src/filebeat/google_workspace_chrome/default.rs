@@ -374,14 +374,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set("_ingest.on_failure_processor_tag", "convert_is_encrypted")?;
-                if event
-                    .remove("google_workspace.chrome.is_encrypted")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.chrome.is_encrypted".into(),
-                    });
-                }
+                event.remove("google_workspace.chrome.is_encrypted");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -411,15 +404,13 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("google_workspace.chrome.local_ip") {
-                    if let Some(s) = event.get_string("google_workspace.chrome.local_ip") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("google_workspace.chrome.local_ip", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "google_workspace.chrome.local_ip",
+                        "google_workspace.chrome.local_ip",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 Ok(())
             })() {
@@ -518,15 +509,13 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("google_workspace.chrome.remote_ip") {
-                    if let Some(s) = event.get_string("google_workspace.chrome.remote_ip") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("google_workspace.chrome.remote_ip", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "google_workspace.chrome.remote_ip",
+                        "google_workspace.chrome.remote_ip",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 Ok(())
             })() {
@@ -786,14 +775,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_is_federated")?;
-                    if event
-                        .remove("google_workspace.chrome.is_federated")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "google_workspace.chrome.is_federated".into(),
-                        });
-                    }
+                    event.remove("google_workspace.chrome.is_federated");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -841,14 +823,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_content_size")?;
-                    if event
-                        .remove("google_workspace.chrome.content_size")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "google_workspace.chrome.content_size".into(),
-                        });
-                    }
+                    event.remove("google_workspace.chrome.content_size");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -902,11 +877,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_timestamp")?;
-                    if event.remove("google_workspace.chrome.timestamp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "google_workspace.chrome.timestamp".into(),
-                        });
-                    }
+                    event.remove("google_workspace.chrome.timestamp");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1163,15 +1134,15 @@ impl Transform for Default {
                     if let Ok(ua) = parse_user_agent(&ua_str) {
                         event.remove("user_agent");
                         event.set("user_agent.original", json!(ua_str))?;
-                        if let Some(name) = ua.name {
+                        if let Some(name) = &ua.name {
                             event.set("user_agent.name", json!(name))?;
                         }
-                        if let Some(version) = ua.version {
+                        if let Some(version) = &ua.version {
                             event.set("user_agent.version", json!(version))?;
                         }
-                        if let Some(os_name) = ua.os_name {
+                        if let Some(os_name) = &ua.os_name {
                             event.set("user_agent.os.name", json!(os_name))?;
-                            if let Some(os_version) = ua.os_version {
+                            if let Some(os_version) = &ua.os_version {
                                 event.set("user_agent.os.version", json!(os_version))?;
                                 event.set(
                                     "user_agent.os.full",
@@ -1179,7 +1150,7 @@ impl Transform for Default {
                                 )?;
                             }
                         }
-                        if let Some(device) = ua.device {
+                        if let Some(device) = &ua.device {
                             event.set("user_agent.device.name", json!(device))?;
                         }
                     }
@@ -1279,19 +1250,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("event.action") {
-                        if let Some(s) = event.get_string("event.action") {
-                            let mut parts: Vec<Value> = cached_regex!("\\s+")
-                                .split(&s)
-                                .into_iter()
-                                .map(|p| json!(p))
-                                .collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("event.action", Value::Array(parts))?;
-                        }
+                        split_field(event, "event.action", "event.action", false, |s| {
+                            cached_regex!("\\s+").split(s)
+                        })?;
                     }
                     Ok(())
                 })() {

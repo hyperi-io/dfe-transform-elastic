@@ -15,7 +15,11 @@ use std::sync::LazyLock;
 
 use serde_json::{Map, Value, json};
 
+use dfe_core::bounds::MAX_LIST_ITEMS;
 use dfe_core::event::Event;
+
+use crate::coercion::java_decode;
+use crate::helpers::members_for;
 
 // ---------------------------------------------------------------------------
 // commandLineToArgv
@@ -108,12 +112,12 @@ fn local_binding(script: &str, local: &str) -> Option<String> {
 
 /// Split a command line the way Windows does -- the Go implementation the
 /// pipelines transliterated, "Prior to 2008" double-double-quote rule and
-/// all.
+/// all. It stops at the first argument past [`MAX_LIST_ITEMS`].
 fn command_line_to_argv(cmd: &str, skip_empty: bool) -> Vec<String> {
     let chars: Vec<char> = cmd.chars().collect();
     let mut args = Vec::new();
     let mut i = 0;
-    while i < chars.len() {
+    while i < chars.len() && args.len() <= MAX_LIST_ITEMS {
         if chars[i] == ' ' || chars[i] == '\t' {
             i += 1;
             continue;
@@ -183,7 +187,11 @@ pub(crate) fn run_argv_script(event: &mut Event, script: &ArgvScript) -> bool {
         if cmd.is_empty() {
             continue;
         }
+        let target = format!("{}.args", site.base);
         let args = command_line_to_argv(&cmd, script.skip_empty);
+        let Some(args) = members_for(event, &target, args) else {
+            continue;
+        };
         if site.count {
             let _ = event.set(
                 &format!("{}.args_count", site.base),
@@ -195,10 +203,7 @@ pub(crate) fn run_argv_script(event: &mut Event, script: &ArgvScript) -> bool {
         {
             let _ = event.set(&format!("{}.executable", site.base), json!(first));
         }
-        let _ = event.set(
-            &format!("{}.args", site.base),
-            Value::Array(args.into_iter().map(Value::String).collect()),
-        );
+        let _ = event.set(&target, args);
     }
     true
 }
@@ -207,20 +212,30 @@ pub(crate) fn run_argv_script(event: &mut Event, script: &ArgvScript) -> bool {
 // File info: name, directory and extension off one path field
 // ---------------------------------------------------------------------------
 
-/// Split `<source>` at its last backslash into `file.name` and
-/// `file.directory`, with `file.extension` from the last dot of the WHOLE
-/// path -- which is the script's own reading, dotted directories included.
+/// Split `<source>` at its last separator into `file.name` and
+/// `file.directory`, with `file.extension` from the name's last dot.
+///
+/// The script reads the extension off the whole path, dotted directories
+/// included, and knows no `/`, which Sysmon for Linux sends. A Linux file name
+/// may hold a backslash.
 pub(crate) fn run_file_info(event: &mut Event, source: &str) -> bool {
     let Some(path) = event.get_str(source).map(str::to_string) else {
         return true;
     };
-    let Some(idx) = path.rfind('\\') else {
+    let linux = path.starts_with('/');
+    let split = if linux {
+        path.rsplit_once('/')
+    } else {
+        path.rsplit_once('\\').or_else(|| path.rsplit_once('/'))
+    };
+    let Some((directory, name)) = split else {
         return true;
     };
-    let _ = event.set("file.name", json!(&path[idx + 1..]));
-    let _ = event.set("file.directory", json!(&path[..idx]));
-    if let Some(ext_idx) = path.rfind('.') {
-        let _ = event.set("file.extension", json!(&path[ext_idx + 1..]));
+    let root = linux && directory.is_empty();
+    let _ = event.set("file.name", name);
+    let _ = event.set("file.directory", if root { "/" } else { directory });
+    if let Some((_, extension)) = name.rsplit_once('.') {
+        let _ = event.set("file.extension", extension);
     }
     true
 }
@@ -301,19 +316,17 @@ pub(crate) fn run_registry(event: &mut Event, params: &Map<String, Value>) -> bo
     let mut registry = Map::new();
     registry.insert("path".into(), Value::String(path.clone()));
 
-    let tokens: Vec<&str> = path.split('\\').collect();
-    if let Some(hive) = tokens
-        .first()
-        .and_then(|root| params.get(*root))
-        .and_then(Value::as_str)
-    {
+    let (root, key) = path
+        .split_once('\\')
+        .map_or((&*path, None), |(root, key)| (root, Some(key)));
+    if let Some(hive) = params.get(root).and_then(Value::as_str) {
         registry.insert("hive".into(), Value::String(hive.to_string()));
-        if tokens.len() > 1 {
-            registry.insert("key".into(), Value::String(tokens[1..].join("\\")));
+        if let Some(key) = key {
+            registry.insert("key".into(), Value::String(key.to_string()));
         }
     }
-    if let Some(value) = tokens.last() {
-        registry.insert("value".into(), Value::String((*value).to_string()));
+    if let Some(value) = path.rsplit('\\').next() {
+        registry.insert("value".into(), Value::String(value.to_string()));
     }
 
     if let Some(data) = event
@@ -376,16 +389,7 @@ pub(crate) fn run_message_table(event: &mut Event, params: &Map<String, Value>) 
 
     // AuditPolicyChanges: a comma-separated string or an array, each code
     // described where the table can.
-    if let Some(value) = event.get("winlog.event_data.AuditPolicyChanges").cloned() {
-        let elems: Vec<String> = match &value {
-            Value::String(s) => s.split(',').map(str::to_string).collect(),
-            Value::Array(items) => items
-                .iter()
-                .filter_map(Value::as_str)
-                .map(str::to_string)
-                .collect(),
-            _ => Vec::new(),
-        };
+    if let Some(elems) = elements(event, "winlog.event_data.AuditPolicyChanges", |c| c == ',') {
         let results: Vec<Value> = elems
             .iter()
             .map(|elem| {
@@ -403,8 +407,7 @@ pub(crate) fn run_message_table(event: &mut Event, params: &Map<String, Value>) 
 
     // AccessList: the field is REWRITTEN to the cleaned codes, and the
     // descriptions land beside it.
-    if let Some(value) = event.get("winlog.event_data.AccessList").cloned() {
-        let elems = whitespace_or_array(&value);
+    if let Some(elems) = elements(event, "winlog.event_data.AccessList", char::is_whitespace) {
         let mut codes: Vec<Value> = Vec::new();
         let mut results: Vec<Value> = Vec::new();
         for elem in &elems {
@@ -447,8 +450,7 @@ pub(crate) fn run_message_table(event: &mut Event, params: &Map<String, Value>) 
     // AccessMask: each element described or kept, the numeric codes OR-ed
     // into one mask, and every set bit fanned out through the hex-keyed
     // AccessMaskDescriptions table.
-    if let Some(value) = event.get("winlog.event_data.AccessMask").cloned() {
-        let elems = whitespace_or_array(&value);
+    if let Some(elems) = elements(event, "winlog.event_data.AccessMask", char::is_whitespace) {
         let reversed = params
             .get("reversed_descriptions")
             .and_then(Value::as_object);
@@ -472,7 +474,7 @@ pub(crate) fn run_message_table(event: &mut Event, params: &Map<String, Value>) 
                     code = mapped.to_string();
                 }
             }
-            if let Some(number) = java_long_decode(&code) {
+            if let Some(number) = java_decode(&code) {
                 mask |= number;
             }
         }
@@ -505,36 +507,28 @@ pub(crate) fn run_message_table(event: &mut Event, params: &Map<String, Value>) 
     true
 }
 
-/// A whitespace-split string, or the array's string members -- the two
-/// patterns the script's own `split` helper accepts.
-fn whitespace_or_array(value: &Value) -> Vec<String> {
-    match value {
-        Value::String(s) => s.split_whitespace().map(str::to_string).collect(),
+/// The members of the field at `path`, its text cut at `separator` or its
+/// list's own strings, or `None` where it is absent or holds too many.
+///
+/// White space is the script's own `split` helper, which drops the empty ones.
+fn elements(event: &mut Event, path: &str, separator: fn(char) -> bool) -> Option<Vec<String>> {
+    let most = MAX_LIST_ITEMS + 1;
+    let members: Vec<String> = match event.get(path)? {
+        Value::String(text) => text
+            .split(separator)
+            .filter(|member| !member.is_empty() || !separator(' '))
+            .map(str::to_owned)
+            .take(most)
+            .collect(),
         Value::Array(items) => items
             .iter()
             .filter_map(Value::as_str)
-            .map(str::to_string)
+            .map(str::to_owned)
+            .take(most)
             .collect(),
         _ => Vec::new(),
-    }
-}
-
-/// `Long.decode`: `0x`/`0X`/`#` hex, leading-`0` octal, else decimal.
-fn java_long_decode(text: &str) -> Option<i64> {
-    let (negative, rest) = match text.strip_prefix('-') {
-        Some(rest) => (true, rest),
-        None => (false, text),
     };
-    let value = if let Some(hex) = rest.strip_prefix("0x").or_else(|| rest.strip_prefix("0X")) {
-        i64::from_str_radix(hex, 16).ok()?
-    } else if let Some(hex) = rest.strip_prefix('#') {
-        i64::from_str_radix(hex, 16).ok()?
-    } else if rest.len() > 1 && rest.starts_with('0') {
-        i64::from_str_radix(&rest[1..], 8).ok()?
-    } else {
-        rest.parse::<i64>().ok()?
-    };
-    Some(if negative { -value } else { value })
+    members_for(event, path, members)
 }
 
 /// Split a command line the way event 4688's own script does.
@@ -543,24 +537,34 @@ fn java_long_decode(text: &str) -> Option<i64> {
 /// kept in the argument, and a run of whitespace outside quotes yields an
 /// empty argument for each gap -- both are what the vendor's index arithmetic
 /// produces, and `"wevtutil.exe" cl Security` keeps its quotes because of it.
-fn split_command_line(command: &str) -> Vec<String> {
-    let chars: Vec<char> = command.chars().collect();
-    let mut args = Vec::new();
-    let (mut start, mut in_quote) = (0, false);
-
-    for (i, c) in chars.iter().enumerate() {
-        if *c == '"' {
+fn split_command_line(command: &str) -> impl Iterator<Item = &str> {
+    let mut in_quote = false;
+    command.split(move |c: char| {
+        if c == '"' {
             in_quote = !in_quote;
         }
-        if c.is_whitespace() && !in_quote {
-            args.push(chars[start..i].iter().collect());
-            start = i + 1;
-        }
-        if i + 1 == chars.len() {
-            args.push(chars[start..=i].iter().collect());
-        }
+        // Java's `isWhitespace` leaves the non-breaking spaces out.
+        !in_quote
+            && c.is_whitespace()
+            && !matches!(c, '\u{85}' | '\u{a0}' | '\u{2007}' | '\u{202f}')
+    })
+}
+
+/// Move a member of `winlog.event_data` to `target` as `read` gives it.
+///
+/// It stays where it is when `read` gives nothing or `target` can't be written.
+fn move_field(
+    event: &mut Event,
+    member: &str,
+    target: &str,
+    read: impl Fn(&Value) -> Option<Value>,
+) {
+    let source = format!("winlog.event_data.{member}");
+    if let Some(value) = event.get(&source).and_then(read)
+        && event.set(target, value).is_ok()
+    {
+        event.remove(&source);
     }
-    args
 }
 
 /// The last `\`-separated segment of a windows path.
@@ -578,27 +582,16 @@ pub(crate) fn run_process_created(event: &mut Event, codes: &[String]) -> bool {
         return true;
     }
 
-    if let Some(pid) = event
-        .get("winlog.event_data.NewProcessId")
-        .and_then(decoded_long)
-    {
-        let _ = event.set("process.pid", json!(pid));
-        event.remove("winlog.event_data.NewProcessId");
-    }
-    if let Some(executable) = event
-        .get_str("winlog.event_data.NewProcessName")
-        .map(str::to_string)
-    {
-        let _ = event.set("process.executable", json!(executable));
-        event.remove("winlog.event_data.NewProcessName");
-    }
-    if let Some(executable) = event
-        .get_str("winlog.event_data.ParentProcessName")
-        .map(str::to_string)
-    {
-        let _ = event.set("process.parent.executable", json!(executable));
-        event.remove("winlog.event_data.ParentProcessName");
-    }
+    let text = |held: &Value| held.as_str().map(Value::from);
+    let pid = |held: &Value| decoded_long(held).map(Value::from);
+    move_field(event, "NewProcessId", "process.pid", pid);
+    move_field(event, "NewProcessName", "process.executable", text);
+    move_field(
+        event,
+        "ParentProcessName",
+        "process.parent.executable",
+        text,
+    );
 
     for (executable, name) in [
         ("process.executable", "process.name"),
@@ -623,10 +616,14 @@ pub(crate) fn run_process_created(event: &mut Event, codes: &[String]) -> bool {
         .get_str("winlog.event_data.CommandLine")
         .map(str::to_string)
     {
-        let args = split_command_line(&command);
-        let _ = event.set("process.args_count", json!(args.len()));
-        let _ = event.set("process.args", json!(args));
-        let _ = event.set("process.command_line", json!(command));
+        let args = split_command_line(&command)
+            .filter(|_| !command.is_empty())
+            .map(Value::from);
+        if let Some(args) = members_for(event, "process.args", args) {
+            let _ = event.set("process.args_count", args.len());
+            let _ = event.set("process.args", args);
+        }
+        let _ = event.set("process.command_line", command);
     }
 
     if let Some(name) = event
@@ -642,36 +639,36 @@ pub(crate) fn run_process_created(event: &mut Event, codes: &[String]) -> bool {
 /// The first CN of a distinguished name, with RFC 4514 escapes resolved.
 ///
 /// `\,` is a comma IN the name rather than the separator, and `\2C` is the same
-/// comma written as hex -- `CN=Smith\, John,OU=Users` is one person.
+/// comma written as hex -- `CN=Smith\, John,OU=Users` is one person. A run of
+/// hex pairs is the UTF-8 of one or more characters.
 fn directory_common_name(dn: &str) -> Option<String> {
-    let start = dn.to_lowercase().find("cn=")? + 3;
-    let chars: Vec<char> = dn.chars().collect();
-    let mut name = String::new();
-    let mut i = start;
+    let start = dn
+        .as_bytes()
+        .windows(3)
+        .position(|window| window.eq_ignore_ascii_case(b"cn="))?
+        + 3;
+    let hex = |byte: Option<&u8>| byte.and_then(|byte| char::from(*byte).to_digit(16));
+    let mut rest = dn.as_bytes()[start..].iter();
+    let mut name = Vec::new();
 
-    while i < chars.len() {
-        let c = chars[i];
-        if c == '\\' && i + 1 < chars.len() {
-            i += 1;
-            let escaped = chars[i];
-            let high = escaped.to_digit(16);
-            let low = chars.get(i + 1).and_then(|c| c.to_digit(16));
-            match (high, low) {
-                (Some(high), Some(low)) => {
-                    name.push(char::from_u32(high * 16 + low)?);
-                    i += 1;
-                }
-                _ => name.push(escaped),
-            }
-        } else if c == ',' {
+    while let Some(&byte) = rest.next() {
+        if byte == b',' {
             break;
-        } else {
-            name.push(c);
         }
-        i += 1;
+        if byte != b'\\' {
+            name.push(byte);
+            continue;
+        }
+        let ahead = rest.as_slice();
+        if let (Some(high), Some(low)) = (hex(ahead.first()), hex(ahead.get(1))) {
+            name.extend(u8::try_from(high * 16 + low));
+            rest.nth(1);
+        } else {
+            name.push(rest.next().copied().unwrap_or(b'\\'));
+        }
     }
 
-    let name = name.trim().to_string();
+    let name = String::from_utf8_lossy(&name).trim().to_string();
     (!name.is_empty()).then_some(name)
 }
 
@@ -752,7 +749,7 @@ pub(crate) fn run_share_file_path(event: &mut Event, codes: &[String]) -> bool {
 fn decoded_long(held: &Value) -> Option<i64> {
     match held {
         Value::Number(n) => n.as_i64(),
-        Value::String(text) => java_long_decode(text),
+        Value::String(text) => java_decode(text),
         _ => None,
     }
 }
@@ -1006,60 +1003,27 @@ pub(crate) fn run_rename_common_auth(event: &mut Event, codes: &[String]) -> boo
         return true;
     }
 
-    if let Some(pid) = event.get("winlog.event_data.ProcessId").cloned() {
-        let converted = match &pid {
-            Value::String(text) => java_long_decode(text).map(Value::from),
-            other => Some(other.clone()),
-        };
-        if let Some(converted) = converted {
-            let _ = event.set("process.pid", converted);
-            event.remove("winlog.event_data.ProcessId");
+    let text = |held: &Value| held.as_str().map(Value::from);
+    move_field(event, "ProcessId", "process.pid", |held| match held {
+        Value::String(text) => java_decode(text).map(Value::from),
+        other => Some(other.clone()),
+    });
+    move_field(event, "ProcessName", "process.executable", text);
+    move_field(event, "IpAddress", "source.ip", |held| {
+        text(held).filter(|ip| ip != "-")
+    });
+    move_field(event, "IpPort", "source.port", |held| {
+        held.as_str().and_then(java_decode).map(Value::from)
+    });
+    move_field(event, "WorkstationName", "source.domain", text);
+    // The script PUTS a scalar, replacing whatever list sat there.
+    move_field(event, "ClientAddress", "related.ip", |held| {
+        match held.as_str()? {
+            "-" | "Unknown" => None,
+            "LOCAL" => Some("127.0.0.1".into()),
+            client => Some(client.into()),
         }
-    }
-    if let Some(name) = event
-        .get_str("winlog.event_data.ProcessName")
-        .map(str::to_string)
-    {
-        let _ = event.set("process.executable", json!(name));
-        event.remove("winlog.event_data.ProcessName");
-    }
-    if let Some(ip) = event
-        .get_str("winlog.event_data.IpAddress")
-        .filter(|v| *v != "-")
-        .map(str::to_string)
-    {
-        let _ = event.set("source.ip", json!(ip));
-        event.remove("winlog.event_data.IpAddress");
-    }
-    if let Some(port) = event
-        .get_str("winlog.event_data.IpPort")
-        .filter(|v| *v != "-")
-        .and_then(java_long_decode)
-    {
-        let _ = event.set("source.port", json!(port));
-        event.remove("winlog.event_data.IpPort");
-    }
-    if let Some(workstation) = event
-        .get_str("winlog.event_data.WorkstationName")
-        .map(str::to_string)
-    {
-        let _ = event.set("source.domain", json!(workstation));
-        event.remove("winlog.event_data.WorkstationName");
-    }
-    if let Some(client) = event
-        .get_str("winlog.event_data.ClientAddress")
-        .filter(|v| *v != "-" && *v != "Unknown")
-        .map(str::to_string)
-    {
-        let client = if client == "LOCAL" {
-            "127.0.0.1".to_string()
-        } else {
-            client
-        };
-        // The script PUTS a scalar, replacing whatever list sat there.
-        let _ = event.set("related.ip", json!(client));
-        event.remove("winlog.event_data.ClientAddress");
-    }
+    });
     if !event.has_value("process.name")
         && let Some(executable) = event.get_str("process.executable").map(str::to_string)
     {

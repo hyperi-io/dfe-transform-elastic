@@ -1,0 +1,33 @@
+{
+  "provenance": {
+    "file": "An Endpoint Security event from edge-integration-macos, with a made-up key",
+    "producer": "edge-integration-macos, https output",
+    "note": "One line of the ndjson body, or one element of the events body once it is split."
+  },
+  "shape": {
+    "family": "edge_integration_macos",
+    "variant": "audit"
+  },
+  "detect": {
+    "family": "edge_integration_macos",
+    "variant": "audit"
+  },
+  "event": {
+    "time": "2026-01-02T03:04:05.507123Z",
+    "host": "mac01",
+    "key": "example_key_1",
+    "event": "exec",
+    "Image": "/usr/bin/true",
+    "CommandLine": "/usr/bin/true",
+    "ParentImage": "/bin/zsh",
+    "uid": 501,
+    "ruid": 501,
+    "pid": 1699,
+    "ppid": 1584,
+    "signing_id": "com.apple.true",
+    "seq": 101,
+    "schema_version": 1,
+    "_source": "default",
+    "_timestamp_received": 1767323046000
+  }
+}

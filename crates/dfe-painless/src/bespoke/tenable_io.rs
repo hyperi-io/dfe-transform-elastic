@@ -12,8 +12,10 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::{charge, object_bytes};
 
 use super::Entry;
+use crate::helpers::members_for;
 
 /// Where the scanner's printed evidence sits.
 const OUTPUT: &str = "tenable_io.vulnerability.output";
@@ -44,7 +46,10 @@ fn extract_package_fields(event: &mut Event, _params: &Value) {
     let mut paths: Vec<Value> = Vec::new();
     let mut nested: Vec<Value> = Vec::new();
 
-    for block in results.split(";;") {
+    let Some(blocks) = members_for(event, NESTED, results.split(";;")) else {
+        return;
+    };
+    for block in blocks {
         let mut entry = Map::new();
         for line in block.split("||") {
             if line.is_empty() {
@@ -52,9 +57,13 @@ fn extract_package_fields(event: &mut Event, _params: &Value) {
             }
             // Exactly two parts, so a value carrying a colon of its own is
             // passed over rather than truncated.
-            let parts: Vec<&str> = line.split(':').collect();
+            let parts: Vec<&str> = line.split(':').take(3).collect();
             if parts.len() != 2 {
                 continue;
+            }
+            // Its two members of the entry and of the flat lists.
+            if charge(2 * object_bytes(2)).is_err() {
+                return;
             }
             let key = parts[0].trim();
             let value = parts[1].trim();
@@ -157,12 +166,11 @@ fn replace_breaks(text: &str, min: usize, separator: &str) -> String {
 
 /// The package name a path spells: its last non-empty segment.
 fn name_from_path(path: &str) -> &str {
-    let segments: Vec<&str> = path.split('/').collect();
-    let last = segments.len() - 1;
-    if last > 0 && !segments[last].is_empty() {
-        return segments[last];
+    let mut segments = path.rsplit('/');
+    match (segments.next(), segments.next()) {
+        (Some(""), Some(before)) => before,
+        (last, _) => last.unwrap_or(path),
     }
-    segments[last.saturating_sub(1)]
 }
 
 /// `^([a-zA-Z-_]+)-(\d.*)`: the name and version an RPM-style string carries.

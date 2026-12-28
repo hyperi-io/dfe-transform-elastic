@@ -48,7 +48,7 @@ Every `source` and `sink` key may be left out. `source.name`, `source.topics`, `
 
 Without them the listener speaks plaintext gRPC with no authentication, and an `http://` endpoint is unencrypted. Both then belong behind the mesh route dfe-infra provisions, never on an interface reachable from outside the cluster.
 
-In production (`APP_ENV`, `ENVIRONMENT` or `ENV` set to `production` or `prod`) a listener off loopback with no `source.listen_tls` stops startup unless `source.allow_insecure_transport` is `true` (default `false`, flat env `DFE_TRANSFORM_ELASTIC_SOURCE_ALLOW_INSECURE_TRANSPORT`). On the bus, a `plaintext` or `sasl_plaintext` Kafka protocol stops startup unless `kafka.allow_insecure_transport` is `true` (default `false`, flat env `DFE_TRANSFORM_ELASTIC_KAFKA_ALLOW_INSECURE_TRANSPORT`). Set either only for in-cluster traffic a mesh already encrypts. SASL PLAIN needs TLS in every environment.
+In production (`APP_ENV`, `ENVIRONMENT` or `ENV`, else the file's `app_env`, set to `production` or `prod`) a listener off loopback with no `source.listen_tls` stops startup unless `source.allow_insecure_transport` is `true` (default `false`, flat env `DFE_TRANSFORM_ELASTIC_SOURCE_ALLOW_INSECURE_TRANSPORT`). On the bus, a `plaintext` or `sasl_plaintext` Kafka protocol stops startup unless `kafka.allow_insecure_transport` is `true` (default `false`, flat env `DFE_TRANSFORM_ELASTIC_KAFKA_ALLOW_INSECURE_TRANSPORT`). Set either only for in-cluster traffic a mesh already encrypts. SASL PLAIN needs TLS in every environment.
 
 ## `kafka.tls` sets the Kafka clients' TLS from the file
 
@@ -64,7 +64,7 @@ The broker list, the wire protocol and the SASL credentials come from the enviro
 `source.mode: agentless` reads the source off each event instead of from `source.name`, so one pod can consume a dfe-receiver syslog topic with firewalls, switches and proxies on it together. Each event is matched against a table of markers (literals, key sets and CEF `Device Vendor` and `Device Product` pairs), the winner's transform runs, and the output is stamped `_source` with that source's dfe-schemas catalogue label, which dfe-loader routes on. The markers are each source's `catalogue.detect` block in dfe-schemas, compiled into `src/detect/markers.rs` from the release `scripts/dfe-schemas.toml` pins. `source.name` must stay empty, and `source.envelope` must be `auto` or `receiver`.
 
 - `source.mode`: `agent` (default) or `agentless`.
-- `source.detect.unmatched`: what an event no marker claims gets. `passthrough` (default) unwraps it to the Beats layout, runs no transform and leaves `_source` off, so the loader lands it under `sink.topic`'s default table. `fallback` runs `source.detect.fallback`'s transform and stamps its label. `stop` ends the service with the block unreleased, so a restart reads it again.
+- `source.detect.unmatched`: what an event no marker claims gets. `passthrough` (default) unwraps it to the Beats layout, runs no transform and leaves `_source` off, so the loader lands it under `sink.topic`'s default table. `fallback` runs `source.detect.fallback`'s transform and stamps its label. `stop` sends that record to the DLQ, and the service carries on.
 - `source.detect.fallback`: a registered source, required when `unmatched` is `fallback` and rejected otherwise.
 - `source.detect.candidates`: the sources the detector may pick. Empty means all of them, and an unknown name fails startup. Narrowing it hands shared lines to the source left in: ASA-format lines go to ASA, and to the IOS catch-all once ASA is out. Citrix CEF goes to the ADC source unless it is excluded, and then to WAF.
 
@@ -73,7 +73,7 @@ The broker list, the wire protocol and the SASL credentials come from the enviro
     DFE_TRANSFORM_ELASTIC_SOURCE_DETECT_FALLBACK=filebeat.cisco_ios.default
     DFE_TRANSFORM_ELASTIC_SOURCE_DETECT_CANDIDATES=filebeat.cisco_asa.default,filebeat.cisco_ftd.default
 
-Fetcher events hold the provider's payload, so they count as unmatched. Three counters report the split: `events_detected_total{source}`, `events_unmatched_total` and `events_fallback_total`.
+Fetcher events hold the provider's payload, so they count as unmatched. A hyperi-agent record goes to one of these, whatever `candidates` holds: the source of its Windows channel, or `filebeat.windows_forwarded.default` where the channel has none, auditd, `filebeat.linux_endpoint.default` for Sysmon, and `filebeat.macos_audit.default` or `filebeat.macos_log.default` for a macOS record. One that no source reads passes through under `passthrough` and `fallback` alike. Three counters report the split: `events_detected_total{source}`, `events_unmatched_total` and `events_fallback_total`.
 
 Run it on the receiver's `_raw` capture where you can. The receiver splits each line into syslog fields, and a marker that straddled the split (`Pleasant Password Server:`, an `amp:` tag) is gone from the parsed fields.
 
@@ -84,22 +84,23 @@ Run it on the receiver's `_raw` capture where you can. The receiver splits each 
 
 ## `source.conf` sets the settings an integration's pipeline reads
 
-Elastic Agent sets an integration's settings on every event as `_conf`, and the pipelines read them there. cisco_nexus maps a zone abbreviation through `_conf.tz_map`, and most sources read `_conf.tz_offset`. Nothing sets `_conf` here unless `source.conf` does, so a nexus line stamped `AEST` has no zone to resolve to. With the map below `event.timezone` is `Australia/Sydney`.
+Elastic Agent sets an integration's settings on every event as `_conf`, and the pipelines read them there. cisco_nexus maps a zone abbreviation through `_conf.tz_map`, and most sources read `_conf.tz_offset`. Nothing sets `_conf` here unless `source.conf` does, so a nexus line stamped `IST`, which names more than one zone, has none to resolve to. With the map below `event.timezone` is `Asia/Kolkata`.
 
     source:
       name: filebeat.cisco_nexus.default
       conf:
         tz_map:
-          - {tz_short: AEST, tz_long: Australia/Sydney}
+          - {tz_short: IST, tz_long: Asia/Kolkata}
 
-- The map is set as `_conf` on each event after the envelope unwraps and before the transform runs. A pipeline drops `_conf` itself when it finishes.
+- fortinet reads the same rows, and takes its own names for the keys too: `tz_match_value` and `tz_replace_value`.
+- The map is set as `_conf` on each event after the envelope unwraps and before the transform runs. The service removes `_conf` after the transform.
 - It is empty by default, and an empty map costs nothing per event. A non-empty one is cloned onto each event.
 - A `_conf` an event already carries keeps the keys `source.conf` doesn't name. Where both name a key, `source.conf` wins.
-- Startup rejects a top-level key the selected transform never reads, and names the keys it does read. `src/conf_keys.rs` holds the table, which `scripts/gen_conf_keys.py` reads off the generated transforms, and `tests/scripts_suite.rs` runs it with `--check`. A transform that reads no `_conf` refuses every key.
+- Startup rejects a top-level key the selected transform never reads, and names the keys it does read. `src/conf_keys.rs` holds the table, which `scripts/gen_conf_keys.py` reads off the generated transforms, and `tests/scripts_suite.rs` runs it with `--check`. With a transform that reads no `_conf` it rejects every key.
 - In agentless mode every detected source gets the map and ignores the keys it doesn't read. Startup rejects a key that none of the candidates and the fallback read.
 - A key named `secret`, `password`, `token`, `api_key` or `client_secret` is rejected when it holds a plain value or sits below the top level, in any case. The map is written into the deployment's config in plain text, and there is no machine-readable list of which keys the integrations mark secret.
 - A top-level key of those names holds a secret reference instead: `file:PATH` (a mounted Secret) or `env:NAME`. scalo reads it once at start, so a rotated secret takes a restart, and a trailing newline is dropped. A reference that doesn't resolve, or resolves to nothing, stops the start. The value reaches `_conf` and nowhere else: `Debug` leaves it out, and a rejected value is never quoted. `vault:` and `aws:` references are rejected, because this build compiles only scalo's `secrets` feature.
-- cisco_meraki's events source reads `secret` and drops an alert whose `sharedSecret` differs. The secret's own field isn't stored, and `event.original` and `message` hold `XXXXXXXX` in its place. A raw copy that may still hold the secret is dropped. An alert that repeats the secret in another field keeps it there. It takes the shared secret this way:
+- cisco_meraki's events source reads `secret` and drops an alert whose `sharedSecret` differs. The secret's own field isn't stored, and `event.original` and `message` hold `XXXXXXXX` in its place. A raw copy that may still hold the secret is dropped. An alert that repeats the secret in another field keeps it there. Set the shared secret like this:
 
       source:
         name: filebeat.cisco_meraki_events.default
@@ -109,33 +110,35 @@ Elastic Agent sets an integration's settings on every event as `_conf`, and the 
 
 ## `source.acknowledgements` holds the source until delivery
 
-`source.acknowledgements.enabled` (default `true`) holds the source's acknowledgement, the Kafka offset commit on the bus or the answer to a push on direct, until every event built from a record is delivered, or dropped and counted. A sink outage is then waited out, and a crash redelivers rather than loses. `false` acknowledges at receipt, before the transform runs, and a crash loses what was in flight. The flat env form is `DFE_TRANSFORM_ELASTIC_SOURCE_ACKNOWLEDGEMENTS_ENABLED`.
+`source.acknowledgements.enabled` (default `true`) holds the source's acknowledgement, the Kafka offset commit on the bus or the answer to a push on direct, until every event built from a record is delivered or dead-lettered. A sink outage is then waited out, and a crash redelivers rather than loses. `false` acknowledges at receipt, before the transform runs, and a crash loses what was in flight. The flat env form is `DFE_TRANSFORM_ELASTIC_SOURCE_ACKNOWLEDGEMENTS_ENABLED`.
 
 On a direct source a push is held at most 18 s, so every send it waits on gives up at 15 s: a direct sink's gRPC deadline, and a bus sink's `message.timeout.ms` (librdkafka's default is 300 s).
 
 ## `sink.max_message_bytes` caps one outbound record
 
-The default is the DFE record cap, 8,000,000 bytes: a DFE deployment caps dfe-receiver's request body at it, and every broker DFE deploys takes a record that size (Confluent Basic's 8,388,608 limit leaves room for the framing). The producer this service builds allows 16 MiB, so a deployment with larger brokers can raise the budget up to that. An event that serialises larger is logged, counted on `events_oversize_total` and sent to the DLQ with its size and the budget as the reason. The DLQ cuts the body to `dlq.max_payload_bytes`, keeping `original_bytes` and a truncated head.
+The default is the DFE record cap, 8,000,000 bytes: a DFE deployment caps dfe-receiver's request body at it, and every broker DFE deploys takes a record that size (Confluent Basic's 8,388,608 limit leaves room for the framing). The producer this service builds allows 16 MiB, so a deployment with larger brokers can raise the budget up to that. An event that serialises larger is counted on `events_oversize_total`, and its record goes to the DLQ with its size and the budget as the reason. The DLQ cuts a record longer than `dlq.max_payload_bytes`, keeping its head and its length in `original_bytes`.
 
 Against a broker or topic with a lower `message.max.bytes` (a stock Kafka broker takes about 1 MB), set `sink.max_message_bytes` below that limit. Left at the default, the broker rejects the events between the two: each is dead-lettered by the sink transport, counted on `send_filtered_dlq_total`, and the partition moves on. Validation rejects a value under 4096 or over 16,777,216.
 
     DFE_TRANSFORM_ELASTIC_SINK_MAX_MESSAGE_BYTES=900000
 
-## A record that will not parse goes to the DLQ, one that will not transform is counted
+## A record that fails goes to the DLQ as it came
 
-A record that is not JSON, and an event the sink transport would reject, go to the DLQ `dlq` configures. With a transport on `bus` that is the `dfe_transform_dlq` topic on the sink's brokers, or the source's where only the source is on the bus. A write the topic rejects, or doesn't acknowledge in time, goes to NDJSON files under `/var/spool/scalo/dlq`, on the `dlq` volume the chart mounts at 1Gi. With both transports `direct` there is no Kafka client and the files are the only place.
+Every failed record goes to the DLQ `dlq` configures: one that isn't JSON, won't unwrap, transform or serialise, or is too large for the sink. The dead letter holds the record it came in up to `dlq.max_payload_bytes` (512 KiB), with the error as the reason. A record the sink rejects after the send goes as it was sent.
 
-The source is acknowledged once the DLQ holds them, so a full or broken DLQ holds the block rather than losing it. `dlq` is scalo's `DlqConfig`, so `mode`, `file.rotation` and `file.max_age_days` are set there. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total`.
+With a transport on `bus` the DLQ is the `dfe_transform_dlq` topic on the sink's brokers, or the source's where only the source is on the bus. A write the topic rejects, or doesn't acknowledge in time, goes to NDJSON files under `/var/spool/scalo/dlq`, on the `dlq` volume the chart mounts at 1Gi. With both transports `direct` there is no Kafka client and the files are the only place, so startup rejects `mode: kafka_only`.
 
-`dlq.kafka.common_topic` names another topic, and `dlq.kafka.routing: per_table` writes each record to its topic name plus `dlq.kafka.topic_suffix` instead. A field a `dlq:` block leaves out keeps the default here. The flat env form of a `dlq` field is `DFE_TRANSFORM_ELASTIC_DLQ_` and the rest of its path, dots as underscores, such as `DFE_TRANSFORM_ELASTIC_DLQ_FILE_PATH`. `DFE_TRANSFORM_ELASTIC_DLQ_TOPIC` also sets the routing to `common` and outranks `_DLQ_KAFKA_COMMON_TOPIC`.
+The source is acknowledged once the DLQ holds its dead letters, so a full or broken DLQ holds the block rather than losing it. `dlq` is scalo's `DlqConfig`, so `mode`, `file.rotation` and `file.max_age_days` are set there. With `dlq.enabled: false` they are dropped and counted on `pipeline_dead_letters_dropped_total`.
 
-Invalid UTF-8 is decoded with U+FFFD replacements, as Beats does for a file it can't decode, and counted on `lossy_payloads_total`. Input that is not JSON is counted on `parse_errors_total`. An event that fails to transform, or will not serialise, is dropped and counted on `events_errored_total`, and its source is acknowledged, so it is not redelivered. Each `Backpressured` answer from the sink counts on `send_backpressure_total`.
+`dlq.kafka.common_topic` names another topic, and `dlq.kafka.routing: per_table` writes every dead letter to `sink.topic` plus `dlq.kafka.topic_suffix` instead. A field a `dlq:` block leaves out keeps the default here. The flat env form of a `dlq` field is `DFE_TRANSFORM_ELASTIC_DLQ_` and the rest of its path, dots as underscores, such as `DFE_TRANSFORM_ELASTIC_DLQ_FILE_PATH`. `file.compress_rotated`, `file.file_mode` and `file.dir_mode` have none. `DFE_TRANSFORM_ELASTIC_DLQ_TOPIC` also sets the routing to `common` and outranks `_DLQ_KAFKA_COMMON_TOPIC`.
+
+Input that is not JSON is counted on `parse_errors_total`. An event that won't unwrap, transform or serialise is counted on `events_errored_total`. Each `Backpressured` answer from the sink counts on `send_backpressure_total`.
 
 ## scalo's sections are set in the same file
 
 The `--config` file is a layer of scalo's cascade, so `scaling`, `self_regulation`, `logger` and the other sections scalo reads for itself apply when written in it. The double-underscore env form overrides them, for example `DFE_TRANSFORM_ELASTIC_SCALING__MEMORY_GATE_THRESHOLD`. The effective scaling values are logged once at startup, with whether they came from the cascade or the default.
 
-scalo logs every key in the file that no `Config` field takes: a nested key at WARN, because a misspelt one does nothing, and a top-level key at INFO, because a scalo section may read it. `batch_processing` does nothing here: it sizes scalo's batch engine, which the service loop doesn't run. The loop takes its record cap from `source.batch_size` and its byte cap from `source.max_batch_bytes`, though scalo still fails to start on a `batch_processing` section that doesn't parse. `geoip` is a `Config` field, because the service declares that section and hands it to scalo.
+scalo logs every key in the file that no `Config` field takes: a nested key at WARN, because a misspelt one does nothing, and a top-level key at INFO, because a scalo section may read it. `batch_processing` does nothing here: the service sizes scalo's batch engine from `source.batch_size` and `source.max_batch_bytes` instead, though scalo still fails to start on a `batch_processing` section that doesn't parse. `geoip` is a `Config` field, because the service declares that section and hands it to scalo.
 
 KEDA replica scaling is set by the chart's `keda.*` values and the `scaling_pressure` gauge, not this file. The contract's ScaledObject scales on CPU alone (80%, 1 to 10 replicas). In a DFE deployment, dfe-infra's values set the CPU target to 70% in every profile, and the single, scale and mesh profiles add the scaling-pressure trigger (target 70, read through dfe-keda-shim). The engine's docs list [the KEDA triggers for every app](https://github.com/hyperi-io/dfe-engine/blob/main/docs/deployment/keda-scaling.md).
 

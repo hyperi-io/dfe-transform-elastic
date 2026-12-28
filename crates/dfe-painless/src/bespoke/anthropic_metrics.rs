@@ -6,6 +6,7 @@
 use serde_json::Value;
 
 use super::Entry;
+use crate::params::pointer_mut;
 use dfe_core::event::Event;
 
 /// `anthropic_metrics/usage`, processor `sum_cache_creation_tokens`: add the
@@ -33,20 +34,8 @@ fn default_workspace_id(event: &mut Event, _params: &Value) {
     if event.has("json.workspace_id") && !event.has_value("json.workspace_id") {
         event.update("json.workspace_id", "Default");
     }
-    let Some(Value::Object(members)) = event.get("json") else {
-        return;
-    };
-    let nulls: Vec<String> = members
-        .iter()
-        .filter(|(_, value)| value.is_null())
-        .map(|(key, _)| key.clone())
-        .collect();
-    let mut path = String::from("json.");
-    let mark = path.len();
-    for key in nulls {
-        path.truncate(mark);
-        path.push_str(&key);
-        event.remove(&path);
+    if let Some(Value::Object(members)) = pointer_mut(event, "json") {
+        members.retain(|_, value| !value.is_null());
     }
 }
 

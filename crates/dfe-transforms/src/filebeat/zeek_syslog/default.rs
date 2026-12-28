@@ -149,11 +149,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.syslog.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.syslog.ts".into(),
-                });
-            }
+            event.remove("zeek.syslog.ts");
 
             if event.has_value("destination.ip") {
                 if let Some(ip_str) = event.get_string("destination.ip") {

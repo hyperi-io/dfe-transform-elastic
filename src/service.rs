@@ -15,46 +15,49 @@
 //! outage is waited out rather than crashed on. Only a refusal no retry can fix
 //! stops the loop, with the block unreleased so a restart reads it again.
 //!
-//! Duplicates are the accepted cost. A block goes out as several Kafka records
-//! or RPCs, and a retry re-sends the ones that already landed. The consumer
-//! downstream must be idempotent, which is the contract every DFE stage carries.
+//! A block is transformed and sent in pieces of about `sink.max_message_bytes`
+//! of output, so its output is never held whole. Duplicates are the accepted
+//! cost: a piece goes out as several Kafka records or RPCs, and a retry re-sends
+//! the ones that already landed. The consumer downstream must be idempotent,
+//! which is the contract every DFE stage carries.
 //!
-//! An event that cannot be delivered is dropped and counted, never counted
-//! delivered: one that will not transform or serialise, and one the sink
-//! transport would refuse, which the pipeline screens out before the send. An
-//! event over `sink.max_message_bytes` and input that is not JSON are dead
-//! letters. Dead letters, the screened records among them, go to the DLQ `dlq`
-//! configures (the `dfe_transform_dlq` topic where there is a broker, else
-//! files), and the source is released only once the DLQ holds them. With
+//! One record is one event. One that can't be delivered is a dead letter
+//! holding the record as it came, with why as the reason: input that is not
+//! JSON, and an event that won't unwrap, transform or serialise, is over
+//! `sink.max_message_bytes`, or that the sink transport would refuse. A record
+//! the sink refuses once sent goes as it was sent. Dead letters go to the DLQ
+//! `dlq` configures (the `dfe_transform_dlq` topic where there is a broker,
+//! else files), and the source is released only once the DLQ holds them. With
 //! `dlq.enabled: false` they are dropped and counted in
 //! `pipeline_dead_letters_dropped_total`.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dfe_runtime::Event;
+use bytes::Bytes;
+use dfe_runtime::{Budget, Event};
 use scalo::cli::ServiceRuntime;
-use scalo::transport::filter::FilteredDlqEntry;
+use scalo::grippo::tokio::off_worker;
 #[cfg(feature = "grpc")]
 use scalo::transport::grpc::{GrpcConfig, GrpcTransport};
 #[cfg(feature = "kafka")]
 use scalo::transport::kafka::{KafkaConfig, total_consumer_lag};
 use scalo::transport::{
-    AcknowledgementsConfig, AnyReceiver, AnySender, AnyToken, DeliveryStatus, PayloadFormat,
-    PieceFinalizer, Record, RecordMeta, SendResult, TransportConfig, TransportError,
-    TransportSender, TransportType, WorkBatch,
+    AcknowledgementsConfig, AnyReceiver, AnySender, AnyToken, PayloadFormat, Record, RecordMeta,
+    SendResult, TransportConfig, TransportError, TransportSender, TransportType, WorkBatch,
 };
 use scalo::worker::engine::{BlockPieces, Refusals};
 use scalo::worker::{BatchEngine, BatchProcessingConfig, EngineError};
 use tokio_util::sync::CancellationToken;
 
-use crate::agentless::{Agentless, Stopped};
+use crate::agentless::Agentless;
 use crate::conf::SourceConf;
 use crate::config::{Config, Transport};
 use crate::metrics::TransformMetrics;
 use crate::pipeline::{
-    BatchOutcome, EnvelopeOutcome, NOT_JSON, SerialiseOutcome, message_budget, oversize_reason,
-    parse_each, serialise_events_with_oversize, transform_batch_resolved,
+    Batch, BatchOutcome, EnvelopeOutcome, Read, Unreadable, Unsendable, read_record,
+    serialise_event,
 };
 
 /// The longest the loop goes without pushing scaling signals.
@@ -145,10 +148,6 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
         }
     }
 
-    // Beside the loop, so a slow download delays enrichment and never consumption.
-    let geoip = config.geoip.clone();
-    let provisioning = tokio::spawn(async move { provision_geoip(&geoip).await });
-
     // Its own token, so the drain outlives the loop's and takes the dead
     // letters of the blocks drained at shutdown.
     #[cfg(feature = "kafka")]
@@ -166,6 +165,11 @@ pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
     let consumer =
         build_receiver(&config, runtime.governor.as_ref(), &runtime.memory_guard).await?;
     let producer = build_sender(&config).await?;
+
+    // Beside the loop, so a slow download delays enrichment and never consumption.
+    // Started once nothing above can fail and leave it running.
+    let geoip = config.geoip.clone();
+    let provisioning = tokio::spawn(async move { provision_geoip(&geoip).await });
 
     let metrics = TransformMetrics::register(
         &runtime.metrics,
@@ -268,9 +272,8 @@ pub fn bound_intake(
 
 /// Route the engine's dead letters through scalo's DLQ path, with no backend.
 ///
-/// What `dlq.enabled: false` gives, and what the tests drive: a dead letter --
-/// input that is not JSON, or a record the sink would refuse -- is dropped,
-/// counted in `pipeline_dead_letters_dropped_total{reason}` and
+/// What `dlq.enabled: false` gives, and what the tests drive: a dead letter is
+/// dropped, counted in `pipeline_dead_letters_dropped_total{reason}` and
 /// `dlq_dropped_total`, and its block released `Dropped`. Without a DLQ scalo's
 /// default policy stops the loop on the first dead letter.
 #[must_use]
@@ -558,20 +561,18 @@ pub async fn run_loop<S: TransportSender>(
         if let Some(agentless) = Agentless::new(&config.source, &conf, metrics)? {
             (Work::Agentless(Box::new(agentless)), "agentless")
         } else {
-            let transform = crate::registry::lookup(&config.source.name)
-                .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
-            let intake = crate::registry::intake(&config.source.name)
-                .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
-            let dataset = crate::registry::dataset(&config.source.name)
-                .ok_or_else(|| crate::Error::UnknownSource(config.source.name.clone()))?;
-            let resolver = crate::envelope::Resolver::new(config.source.envelope, intake, dataset);
+            let source = crate::registry::source(&config.source.name)?;
             (
                 Work::One {
-                    transform,
-                    resolver,
+                    transform: source.transform,
+                    resolver: crate::envelope::Resolver::new(
+                        config.source.envelope,
+                        source.framing,
+                        source.dataset,
+                    ),
                     conf,
                 },
-                transform.name(),
+                source.transform.name(),
             )
         };
 
@@ -584,7 +585,7 @@ pub async fn run_loop<S: TransportSender>(
         consumer,
         state: parking_lot::Mutex::new(LoopState::new()),
     };
-    let budget = message_budget(config.sink.max_message_bytes);
+    let stage = &stage;
 
     metrics.dfe.pipeline_ready(true);
 
@@ -602,8 +603,8 @@ pub async fn run_loop<S: TransportSender>(
 
     push_scaling_signals(scaling, consumer, 0.0);
 
-    // 14 of the source pipelines carry a geoip processor, so a deployment
-    // that mounted no database gets empty geo fields rather than an error.
+    // Many source pipelines carry a geoip processor, so a deployment that
+    // mounted no database gets empty geo fields rather than an error.
     // Provisioning runs beside the loop, so a fresh pod starts without one.
     if dfe_runtime::enrichment::geoip_global::enabled() {
         tracing::info!("GeoIP enrichment active");
@@ -618,30 +619,19 @@ pub async fn run_loop<S: TransportSender>(
     let result = engine
         .pipeline(consumer)
         .shutdown(shutdown.clone())
-        .sender(producer)
+        // The loop holds the block as it came in, so `fill` screens what goes out.
+        .sink_confirms(producer.confirms_delivery())
         .ticker(SCALING_SIGNAL_INTERVAL, || {
             stage.signal_if_idle();
             std::future::ready(Ok(()))
         })
         .run_with_pieces(
-            |mut block: WorkBatch<AnyToken>, _scope| {
-                let (records, dead) = stage.transform(&block.records).map_err(|stopped| {
-                    tracing::error!(error = %stopped, "stopping on an unmatched event");
-                    EngineError::Sink(stopped.to_string())
-                })?;
-                block.records = records;
-                block.dlq_entries.extend(dead);
+            |block: WorkBatch<AnyToken>, _scope| {
+                stage.begin(&block.records);
                 Ok(block)
             },
-            |out: &WorkBatch<AnyToken>, pieces: &BlockPieces<'_>| {
-                send_blocks(
-                    producer,
-                    metrics,
-                    out.records.clone(),
-                    budget,
-                    pieces.piece(),
-                    pieces.refusals(),
-                )
+            |_block: &WorkBatch<AnyToken>, pieces: &BlockPieces<'_>| {
+                stage.deliver(producer, pieces.refusals())
             },
         )
         .await;
@@ -664,25 +654,21 @@ pub async fn run_loop<S: TransportSender>(
 
 /// What the loop carries from one block to the next.
 struct LoopState {
-    /// `painless_stats` counts cumulatively for the process; the metrics want
-    /// per-block deltas.
-    painless_seen: (u64, u64),
-    /// The `GeoIP` cache's cumulative hits and misses, for the same reason.
-    geoip_seen: (u64, u64),
     /// The shape last reported, so a steady stream logs once rather than per
     /// block and a producer change is still visible the block it happens.
     last_envelope: Option<crate::envelope::Detected>,
     /// When the scaling signals were last pushed.
     last_signal: Instant,
+    /// The block in hand, between one attempt at it and the next.
+    block: Option<Block>,
 }
 
 impl LoopState {
     fn new() -> Self {
         Self {
-            painless_seen: (0, 0),
-            geoip_seen: (0, 0),
             last_envelope: None,
             last_signal: Instant::now(),
+            block: None,
         }
     }
 }
@@ -700,38 +686,49 @@ enum Work {
     Agentless(Box<Agentless>),
 }
 
-/// One block on its way through [`Stage::transform`].
-///
-/// One record's NDJSON lines are bounded by its bytes alone: an 8 MB record of
-/// 17-byte lines is 470,588 events, and holding them all peaked at 1.3 GiB
-/// against a 512 MiB pod limit. So parsed events go through in groups of at
-/// most `cap`, and only their outbound records stay.
-struct Block {
-    cap: usize,
-    pending: Vec<Event>,
-    out: Vec<Record>,
-    parsed: usize,
-    outcome: BatchOutcome,
-    envelopes: EnvelopeOutcome,
-    serialised: SerialiseOutcome,
-    /// Events over the per-message budget, held for the DLQ.
-    oversize: Vec<FilteredDlqEntry>,
-}
-
-impl Block {
-    fn new(cap: usize, records: usize) -> Self {
-        let cap = cap.max(1);
-        Self {
-            cap,
-            pending: Vec::with_capacity(records.min(cap)),
-            out: Vec::with_capacity(records),
-            parsed: 0,
-            outcome: BatchOutcome::default(),
-            envelopes: EnvelopeOutcome::default(),
-            serialised: SerialiseOutcome::default(),
-            oversize: Vec::new(),
+impl Work {
+    /// Transform one event, counted in `batch`.
+    fn run(
+        &self,
+        batch: &mut Batch,
+        event: Event,
+        text: &mut String,
+    ) -> Option<Result<Event, String>> {
+        match self {
+            Self::One {
+                transform,
+                resolver,
+                conf,
+            } => batch.transform(*transform, resolver, conf, event),
+            Self::Agentless(agentless) => agentless.transform(batch, event, text),
         }
     }
+}
+
+/// One block on its way through [`Stage::deliver`], a send at a time, so its
+/// output is never held whole.
+struct Block {
+    records: Vec<Record>,
+    /// The next record to transform.
+    next: usize,
+    /// The send in hand, which a retry sends again.
+    out: Vec<Record>,
+    /// The records that failed, each as it came. The pipeline takes these and
+    /// `refused` once every send has landed.
+    failed: Vec<DeadLetter>,
+    /// The records the sink refused for good.
+    refused: Vec<DeadLetter>,
+}
+
+/// What the DLQ is owed, and why.
+type DeadLetter = (Record, Cow<'static, str>);
+
+/// The records a [`Stage::fill`] could not read as events.
+#[derive(Default)]
+struct Unread {
+    records: u64,
+    /// Why the first of them wasn't, for the one log line.
+    first: Option<Unreadable>,
 }
 
 /// Everything the transform half of the loop needs, shared with the ticker.
@@ -748,89 +745,16 @@ struct Stage<'a> {
 }
 
 impl Stage<'_> {
-    /// Parse, transform and serialise one block, returning a record per event
-    /// that survived and a dead letter per input refused as not JSON or event
-    /// over the per-message budget.
-    ///
-    /// At most `source.batch_size` parsed events are held at once, however many
-    /// NDJSON lines the block's records carry.
+    /// Take up a block the source returned.
     // Block and byte counts are bounded far below 2^53, so the f64 casts are exact.
     #[allow(clippy::cast_precision_loss)]
-    fn transform(
-        &self,
-        records: &[Record],
-    ) -> Result<(Vec<Record>, Vec<FilteredDlqEntry>), Stopped> {
-        if records.is_empty() {
-            return Ok((Vec::new(), Vec::new()));
-        }
-        let metrics = self.metrics;
-
+    fn begin(&self, records: &[Record]) {
         let received_bytes: usize = records.iter().map(|r| r.payload.len()).sum();
-        metrics.app.bytes_received.increment(received_bytes as u64);
-        metrics.batch_events.record(records.len() as f64);
-
-        let started = Instant::now();
-        let mut block = Block::new(self.config.source.batch_size, records.len());
-        let mut dead = Vec::new();
-        for record in records {
-            let parse_outcome = parse_each(&record.payload, |event| self.take(&mut block, event))?;
-            if !parse_outcome.refused.is_empty() {
-                let refused = parse_outcome.refused.len() as u64;
-                metrics.parse_errors.increment(refused);
-                metrics.app.records_error.increment(refused);
-                dead.extend(
-                    parse_outcome
-                        .refused
-                        .into_iter()
-                        .map(|payload| FilteredDlqEntry {
-                            payload,
-                            key: Some(Arc::clone(&self.topic)),
-                            reason: NOT_JSON.to_string(),
-                        }),
-                );
-            }
-            if parse_outcome.lossy {
-                metrics.lossy_payloads.increment(1);
-            }
-        }
-        self.flush(&mut block)?;
-        let Block {
-            out,
-            parsed,
-            outcome,
-            envelopes,
-            serialised,
-            oversize,
-            ..
-        } = block;
-        dead.extend(oversize);
-
-        // One series, counted once. The source transport counts its own wire
-        // records in `transport_received_*`; these are the events parsed out.
-        metrics.dfe.records_received(parsed as u64);
-
-        {
-            let mut state = self.state.lock();
-            let state = &mut *state;
-            report_envelope(&envelopes, &mut state.last_envelope, metrics);
-            record_batch(
-                metrics,
-                outcome,
-                &mut state.painless_seen,
-                &mut state.geoip_seen,
-            );
-            state.last_signal = Instant::now();
-        }
-        metrics
-            .batch_duration
-            .record(started.elapsed().as_secs_f64());
-
-        tracing::debug!(
-            emitted = outcome.emitted,
-            dropped = outcome.dropped,
-            errored = outcome.errored,
-            "batch transformed"
-        );
+        self.metrics
+            .app
+            .bytes_received
+            .increment(received_bytes as u64);
+        self.metrics.batch_events.record(records.len() as f64);
 
         // Batch saturation: how full the latest pull came back, which scalo's engine
         // records on the budget. A consistently full batch means the transform is
@@ -838,72 +762,160 @@ impl Stage<'_> {
         let saturation = self.scaling.map_or(0.0, |s| s.budget.saturation());
         push_scaling_signals(self.scaling, self.consumer, saturation);
 
-        if serialised.oversize > 0 {
-            metrics
-                .events_oversize
-                .increment(serialised.oversize as u64);
-        }
-        if serialised.failed > 0 {
-            metrics.events_errored.increment(serialised.failed as u64);
-            metrics
-                .app
-                .records_error
-                .increment(serialised.failed as u64);
-        }
-
-        Ok((out, dead))
+        let mut state = self.state.lock();
+        state.last_signal = Instant::now();
+        state.block = Some(Block {
+            records: records.to_vec(),
+            next: 0,
+            out: Vec::new(),
+            failed: Vec::new(),
+            refused: Vec::new(),
+        });
     }
 
-    /// Hold one parsed event, flushing the block's pending events once they
-    /// reach its cap.
-    fn take(&self, block: &mut Block, event: Event) -> Result<(), Stopped> {
-        block.pending.push(event);
-        block.parsed += 1;
-        if block.pending.len() >= block.cap {
-            self.flush(block)?;
-        }
-        Ok(())
-    }
-
-    /// Transform and serialise the block's pending events, keeping only the
-    /// outbound records.
-    fn flush(&self, block: &mut Block) -> Result<(), Stopped> {
-        if block.pending.is_empty() {
+    /// Transform and send the block in hand, a send at a time, so what is held
+    /// is one send's output and not the block's.
+    ///
+    /// A failed send is retried by the pipeline, which calls this again. The
+    /// block is kept for that, so the retry starts at the send that failed.
+    async fn deliver<S: TransportSender>(
+        &self,
+        producer: &S,
+        refusals: Refusals,
+    ) -> Result<(), EngineError> {
+        let Some(mut block) = self.state.lock().block.take() else {
             return Ok(());
-        }
-        let events = std::mem::take(&mut block.pending);
-        let (transformed, outcome, envelopes) = match &self.work {
-            Work::One {
-                transform,
-                resolver,
-                conf,
-            } => transform_batch_resolved(*transform, resolver, conf, events),
-            Work::Agentless(agentless) => agentless.transform(events)?,
         };
-        let max_bytes = self.config.sink.max_message_bytes;
-        let budget = message_budget(max_bytes);
-        let serialised = serialise_events_with_oversize(&transformed, max_bytes);
-        drop(transformed);
-        block.out.extend(
-            serialised
-                .payloads
-                .into_iter()
-                .map(|payload| outbound_record(payload, &self.topic)),
-        );
-        block.oversize.extend(
-            serialised
-                .oversize
-                .into_iter()
-                .map(|payload| FilteredDlqEntry {
-                    reason: oversize_reason(payload.len(), budget),
-                    payload,
-                    key: Some(Arc::clone(&self.topic)),
-                }),
-        );
-        block.outcome.absorb(outcome);
-        block.envelopes.absorb(envelopes);
-        block.serialised.absorb(serialised.outcome);
+        if let Err(e) = self.send_all(producer, &mut block).await {
+            self.state.lock().block = Some(block);
+            return Err(e);
+        }
+        for (record, reason) in block.failed.into_iter().chain(block.refused) {
+            refusals.dead_letter(&record, reason);
+        }
         Ok(())
+    }
+
+    async fn send_all<S: TransportSender>(
+        &self,
+        producer: &S,
+        block: &mut Block,
+    ) -> Result<(), EngineError> {
+        let budget = self.config.sink.max_message_bytes;
+        loop {
+            if block.out.is_empty() {
+                off_worker(|| self.fill(producer, block));
+            }
+            if block.out.is_empty() {
+                return Ok(());
+            }
+            let refused = &mut block.refused;
+            send_each(producer, self.metrics, &block.out, budget, refused).await?;
+            block.out.clear();
+        }
+    }
+
+    /// Transform the block's next records into `out` until they fill a send or
+    /// the block ends, and put every one that fails in `failed` as it came.
+    fn fill<S: TransportSender>(&self, producer: &S, block: &mut Block) {
+        let started = Instant::now();
+        let metrics = self.metrics;
+        let budget = self.config.sink.max_message_bytes;
+        let mut batch = Batch::default();
+        let mut unread = Unread::default();
+        let (mut scratch, mut text) = (Vec::with_capacity(1024), String::new());
+        let mut filled = 0;
+        while filled < budget
+            && let Some(record) = block.records.get(block.next)
+        {
+            block.next += 1;
+            // The event and all that is decoded out of it, held one at a time.
+            let _memory = Budget::start();
+            let Some(Read { event, lossy }) = read_record(&record.payload) else {
+                continue;
+            };
+            metrics.lossy_payloads.increment(u64::from(lossy));
+            let sendable = match event {
+                Ok(event) => {
+                    let Some(result) = self.work.run(&mut batch, event, &mut text) else {
+                        continue;
+                    };
+                    result
+                        .and_then(|event| self.serialise(&event, budget, &mut scratch))
+                        .and_then(|sent| match producer.dead_letter_reason(&sent) {
+                            None => Ok(sent),
+                            Some(reason) => Err(reason.to_string()),
+                        })
+                }
+                Err(e) => {
+                    let reason = e.to_string();
+                    unread.records += 1;
+                    unread.first.get_or_insert(e);
+                    Err(reason)
+                }
+            };
+            match sendable {
+                Ok(sent) => {
+                    filled += sent.payload.len();
+                    block.out.push(sent);
+                }
+                Err(reason) => {
+                    let came = outbound_record(record.payload.clone(), &self.topic);
+                    block.failed.push((came, reason.into()));
+                }
+            }
+        }
+        self.report(&batch, &unread, started);
+    }
+
+    /// Count and log what a [`Stage::fill`] came to.
+    fn report(&self, batch: &Batch, unread: &Unread, started: Instant) {
+        let metrics = self.metrics;
+        if let Unread {
+            records,
+            first: Some(sample),
+        } = unread
+        {
+            metrics.parse_errors.increment(*records);
+            metrics.app.records_error.increment(*records);
+            tracing::warn!(records, ?sample, "input can't be read; dead-lettered");
+        }
+        if batch.outcome.total() == 0 {
+            return;
+        }
+        // One series, counted once. The source transport counts its own wire
+        // records in `transport_received_*`.
+        metrics.dfe.records_received(batch.outcome.total() as u64);
+        batch.log_failures();
+        report_envelope(
+            &batch.envelopes,
+            &mut self.state.lock().last_envelope,
+            metrics,
+        );
+        record_batch(metrics, batch.outcome);
+        metrics
+            .batch_duration
+            .record(started.elapsed().as_secs_f64());
+    }
+
+    /// The outbound record of a transformed event, or why it can't go out.
+    fn serialise(
+        &self,
+        event: &Event,
+        budget: usize,
+        scratch: &mut Vec<u8>,
+    ) -> Result<Record, String> {
+        match serialise_event(event, budget, scratch) {
+            Ok(payload) => Ok(outbound_record(payload, &self.topic)),
+            Err(e) => {
+                match e {
+                    Unsendable::Oversize { .. } => self.metrics.events_oversize.increment(1),
+                    Unsendable::Unserialisable(_) => self.metrics.events_errored.increment(1),
+                }
+                self.metrics.app.records_error.increment(1);
+                Err(e.to_string())
+            }
+        }
     }
 
     /// Push a zero saturation when no block has pushed the signals for
@@ -925,17 +937,12 @@ impl Stage<'_> {
 
 /// One event's payload, addressed at the sink topic.
 ///
-/// ONE record per event: dfe-loader parses exactly one JSON document per
-/// message and has no NDJSON path, so a batch concatenated into a single
-/// payload was dead-lettered whole rather than loaded
-/// (hyperi-io/dfe-transform-elastic#67).
-///
 /// `key` is the DESTINATION rather than a partition key: Kafka's `send_batch`
 /// produces each record to the topic its `key` names.
-fn outbound_record(payload: Vec<u8>, topic: &Arc<str>) -> Record {
+fn outbound_record(payload: impl Into<Bytes>, topic: &Arc<str>) -> Record {
     Record {
         // Refcounted, so each retry re-sends the same buffer.
-        payload: bytes::Bytes::from(payload),
+        payload: payload.into(),
         key: Some(Arc::clone(topic)),
         headers: Vec::new(),
         metadata: RecordMeta {
@@ -973,12 +980,13 @@ fn blocks(records: &[Record], max_bytes: usize) -> Vec<&[Record]> {
     blocks
 }
 
-/// Produce one transformed block, in sends of at most `budget` bytes.
+/// Produce `records`, in sends of at most `budget` bytes, counted once every
+/// one of them is answered.
 ///
 /// A refusal the sink may lift -- backpressure, a broker outage, a timeout -- is
 /// returned as a transient error, which the pipeline retries for as long as it
-/// lasts; the retry re-sends every send in the block, including any that
-/// already landed. A refusal no retry can fix is returned as a permanent error,
+/// lasts. The retry sends all of `records` again, so a failed attempt counts
+/// none of them. A refusal no retry can fix is returned as a permanent error,
 /// which stops the loop with the block unreleased.
 ///
 /// [`TransportSender::send_batch`] is NOT atomic on Kafka: a failed send may
@@ -988,63 +996,43 @@ fn blocks(records: &[Record], max_bytes: usize) -> Vec<&[Record]> {
 ///
 /// A send answered `FilteredDlq` sent every record it could and dead-lettered
 /// at least one, without saying which. Its records are sent again one at a
-/// time, and the one answered `FilteredDlq` goes back to the pipeline through
-/// `refusals`, which writes it to the DLQ before the source is released. The
+/// time, and the one answered `FilteredDlq` goes on `dead`, for the DLQ. The
 /// records already sent go out a second time: a duplicate, never a loss.
-///
-/// `piece` reports `Delivered`, the floor of the merge, and leaves the block's
-/// status to the loop's own piece.
-async fn send_blocks<S: TransportSender>(
-    producer: &S,
-    metrics: &TransformMetrics,
-    records: Vec<Record>,
-    budget: usize,
-    piece: PieceFinalizer,
-    refusals: Refusals,
-) -> Result<(), EngineError> {
-    let result = send_each(producer, metrics, &records, budget, &refusals).await;
-    piece.report(DeliveryStatus::Delivered);
-    result
-}
-
-/// The sends behind [`send_blocks`], counted once every one of them is answered.
-///
-/// A failed attempt counts no record, because its retry sends them all again.
 async fn send_each<S: TransportSender>(
     producer: &S,
     metrics: &TransformMetrics,
     records: &[Record],
     budget: usize,
-    refusals: &Refusals,
+    dead: &mut Vec<DeadLetter>,
 ) -> Result<(), EngineError> {
     let mut sent: Vec<&[Record]> = Vec::new();
-    let mut dead: Vec<(&Record, SendResult)> = Vec::new();
+    let mut refused: Vec<(&Record, SendResult)> = Vec::new();
     for block in blocks(records, budget) {
         match producer.send_batch(block).await {
             SendResult::Ok => sent.push(block),
             // A block of one names its record: it is the dead letter.
             answer @ (SendResult::FilteredDlq | SendResult::Reject(_)) if block.len() == 1 => {
-                dead.push((&block[0], answer));
+                refused.push((&block[0], answer));
             }
             SendResult::FilteredDlq | SendResult::Reject(_) => {
                 for record in block {
                     match producer.send_batch(std::slice::from_ref(record)).await {
                         SendResult::Ok => sent.push(std::slice::from_ref(record)),
                         answer @ (SendResult::FilteredDlq | SendResult::Reject(_)) => {
-                            dead.push((record, answer));
+                            refused.push((record, answer));
                         }
-                        refused => return Err(refusal(metrics, refused)),
+                        answer => return Err(refusal(metrics, answer)),
                     }
                 }
             }
-            refused => return Err(refusal(metrics, refused)),
+            answer => return Err(refusal(metrics, answer)),
         }
     }
     for block in sent {
         delivered(metrics, block);
     }
-    for (record, answer) in &dead {
-        dead_letter(metrics, record, refusals, answer);
+    for (record, answer) in refused {
+        dead.push((record.clone(), dead_letter(metrics, &answer)));
     }
     Ok(())
 }
@@ -1057,27 +1045,20 @@ fn delivered(metrics: &TransformMetrics, block: &[Record]) {
     metrics.dfe.records_delivered(block.len() as u64);
 }
 
-/// Hand one record the sink transport dead-lettered, or the sink refused for
-/// good with `Reject`, back to the pipeline, and count it filtered rather than
-/// delivered.
-fn dead_letter(
-    metrics: &TransformMetrics,
-    record: &Record,
-    refusals: &Refusals,
-    answer: &SendResult,
-) {
+/// Count one record the sink transport dead-lettered, or the sink refused for
+/// good with `Reject`, as filtered rather than delivered, and say why.
+fn dead_letter(metrics: &TransformMetrics, answer: &SendResult) -> Cow<'static, str> {
     metrics.dfe.records_filtered(1);
     if let SendResult::Reject(e) = answer {
-        refusals.dead_letter(record, format!("the sink refused the record for good: {e}"));
         metrics.send_failures.increment(1);
         tracing::warn!(error = %e, "the sink refused a record for good; it goes to the DLQ");
-        return;
+        return format!("the sink refused the record for good: {e}").into();
     }
-    refusals.dead_letter(record, "the sink transport dead-lettered the record");
     metrics.send_filtered_dlq.increment(1);
     tracing::warn!(
         "the sink transport dead-lettered a record the screen let through; it goes to the DLQ"
     );
+    "the sink transport dead-lettered the record".into()
 }
 
 /// The error for a send that was neither taken nor dead-lettered.
@@ -1313,16 +1294,10 @@ fn cap_delivery_timeout(mut producer: KafkaConfig, holds: bool) -> KafkaConfig {
 /// Record what a transformed batch produced.
 ///
 /// `painless_stats` and the `GeoIP` cache count cumulatively for the process,
-/// so the two `seen` pairs carry the previous reading and the metrics take the
-/// delta.
-// Batch counts are bounded far below 2^53, so the f64 cast is exact.
+/// so their counters take the total.
+// The cache's size is bounded far below 2^53, so the f64 cast is exact.
 #[allow(clippy::cast_precision_loss)]
-fn record_batch(
-    metrics: &TransformMetrics,
-    outcome: crate::pipeline::BatchOutcome,
-    painless_seen: &mut (u64, u64),
-    geoip_seen: &mut (u64, u64),
-) {
+fn record_batch(metrics: &TransformMetrics, outcome: BatchOutcome) {
     metrics.events_transformed.increment(outcome.emitted as u64);
     metrics.events_dropped.increment(outcome.dropped as u64);
     metrics.events_errored.increment(outcome.errored as u64);
@@ -1336,27 +1311,17 @@ fn record_batch(
         .increment(outcome.emitted as u64);
     metrics.app.records_error.increment(outcome.errored as u64);
 
-    let painless_now = (
-        dfe_runtime::painless_stats::handled(),
-        dfe_runtime::painless_stats::unhandled(),
-    );
     metrics
         .painless_handled
-        .increment(painless_now.0.saturating_sub(painless_seen.0));
+        .absolute(dfe_runtime::painless_stats::handled());
     metrics
         .painless_unhandled
-        .increment(painless_now.1.saturating_sub(painless_seen.1));
-    *painless_seen = painless_now;
+        .absolute(dfe_runtime::painless_stats::unhandled());
 
     let geoip = dfe_runtime::enrichment::geoip_global::cache_stats();
-    metrics
-        .geoip_cache_hits
-        .increment(geoip.hits.saturating_sub(geoip_seen.0));
-    metrics
-        .geoip_cache_misses
-        .increment(geoip.misses.saturating_sub(geoip_seen.1));
+    metrics.geoip_cache_hits.absolute(geoip.hits);
+    metrics.geoip_cache_misses.absolute(geoip.misses);
     metrics.geoip_cache_size.set(geoip.size as f64);
-    *geoip_seen = (geoip.hits, geoip.misses);
 }
 
 /// Log the batch's envelope when it changes, and count what was wrong with it.
@@ -1374,8 +1339,12 @@ fn report_envelope(
     if envelopes.contradicted {
         metrics.envelope_contradicted.increment(1);
     }
-    if envelopes.unaccepted {
-        metrics.envelope_unaccepted.increment(1);
+    for (reason, count) in envelopes.unread.seen() {
+        metrics::counter!("endpoint_unread_total", "reason" => reason.label())
+            .increment(count as u64);
+    }
+    for (&source, &count) in &envelopes.unnamed {
+        metrics::counter!("endpoint_host_missing_total", "source" => source).increment(count);
     }
 
     let Some(resolution) = envelopes.first.as_ref() else {
@@ -1395,12 +1364,6 @@ fn report_envelope(
             detected = ?detected.family,
             variant = %detected.variant,
             "events do not look like the configured envelope; unwrapping as configured"
-        );
-    } else if envelopes.unaccepted {
-        tracing::warn!(
-            detected = ?detected.family,
-            variant = %detected.variant,
-            "this source cannot arrive over the detected envelope; unwrapping as beats"
         );
     } else {
         tracing::info!(
@@ -1842,7 +1805,6 @@ mod tests {
     /// reach in production are reachable here.
     #[derive(Clone, Copy)]
     enum Answer {
-        Ok,
         Backpressured,
         Fatal,
         Timeout,
@@ -1856,6 +1818,9 @@ mod tests {
         /// The first send is taken, the second is backpressured, and every
         /// later one is taken.
         TakenThenBackpressured,
+        /// The first send is dead-lettered on every attempt, and the second is
+        /// backpressured once.
+        DeadThenBackpressured,
     }
 
     struct Scripted {
@@ -1880,9 +1845,17 @@ mod tests {
                 .attempts
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             match self.answer {
-                Answer::TakenThenBackpressured if earlier == 1 => SendResult::Backpressured,
+                Answer::TakenThenBackpressured | Answer::DeadThenBackpressured if earlier == 1 => {
+                    SendResult::Backpressured
+                }
+                // The retry starts at the third send.
+                Answer::DeadThenBackpressured if earlier == 0 || earlier == 2 => {
+                    SendResult::FilteredDlq
+                }
                 // `PartlySent` answers through `send_batch` alone.
-                Answer::Ok | Answer::PartlySent | Answer::TakenThenBackpressured => SendResult::Ok,
+                Answer::PartlySent
+                | Answer::TakenThenBackpressured
+                | Answer::DeadThenBackpressured => SendResult::Ok,
                 Answer::Backpressured => SendResult::Backpressured,
                 Answer::Fatal => {
                     SendResult::Fatal(TransportError::Connection("broker gone".into()))
@@ -1976,53 +1949,19 @@ mod tests {
         matches!(error, EngineError::Transport(e) if e.is_recoverable())
     }
 
-    /// The piece a sink call reports into, sealed as the loop seals it, and
-    /// the status the block is released with.
-    fn one_piece() -> (PieceFinalizer, std::sync::mpsc::Receiver<DeliveryStatus>) {
-        let (released, merged) = std::sync::mpsc::channel();
-        let block = scalo::transport::BatchFinalizer::new(move |status| {
-            let _ = released.send(status);
-        });
-        let piece = block.piece();
-        block.seal();
-        (piece, merged)
-    }
-
-    /// `send_blocks` with a piece nothing reads, and the records it handed back
-    /// as dead letters.
+    /// `send_each`, and how many records it left for the DLQ.
     async fn send_counting(
         sink: &Scripted,
         records: Vec<Record>,
         budget: usize,
     ) -> (Result<(), EngineError>, usize) {
-        let refusals = Refusals::default();
-        let result = send_blocks(
-            sink,
-            &test_metrics(),
-            records,
-            budget,
-            one_piece().0,
-            refusals.clone(),
-        )
-        .await;
-        (result, handed_back(&refusals))
+        let mut dead = Vec::new();
+        let result = send_each(sink, &test_metrics(), &records, budget, &mut dead).await;
+        (result, dead.len())
     }
 
-    /// `send_blocks` with a piece nothing reads.
     async fn send(sink: &Scripted, records: Vec<Record>, budget: usize) -> Result<(), EngineError> {
         send_counting(sink, records, budget).await.0
-    }
-
-    /// How many records `refusals` holds: its `Debug` is the only reader.
-    fn handed_back(refusals: &Refusals) -> usize {
-        let shown = format!("{refusals:?}");
-        let (_, count) = shown
-            .split_once("records: ")
-            .expect("Refusals shows its count");
-        count
-            .trim_end_matches(" }")
-            .parse()
-            .expect("the count is a number")
     }
 
     /// Backpressure is the NORMAL answer from a slow or unreachable sink, so it
@@ -2090,37 +2029,6 @@ mod tests {
         assert_eq!(dead_letters, 1);
     }
 
-    /// A block with a dead letter still releases its source, as delivered: the
-    /// dead letter went to the DLQ through the refusals, and the rest was sent.
-    #[tokio::test]
-    async fn a_block_with_a_dead_letter_is_released_delivered() {
-        let released = |answer| async move {
-            let (piece, merged) = one_piece();
-            let verdict = send_blocks(
-                &Scripted::new(answer),
-                &test_metrics(),
-                records(3),
-                1_000_000,
-                piece,
-                Refusals::default(),
-            )
-            .await;
-            (verdict, merged.try_recv().expect("the piece reported"))
-        };
-
-        for answer in [
-            Answer::FilteredDlq,
-            Answer::PartlySent,
-            Answer::Ok,
-            Answer::Backpressured,
-            Answer::Timeout,
-            Answer::Fatal,
-        ] {
-            let (_, status) = released(answer).await;
-            assert_eq!(status, DeliveryStatus::Delivered);
-        }
-    }
-
     /// The first failed send stops the block, so no later send is counted
     /// delivered while an earlier one is still unconfirmed.
     #[tokio::test]
@@ -2152,6 +2060,22 @@ mod tests {
         assert_eq!(sink.attempts(), 5, "two sends, then all three again");
         let delivered = counted("records_delivered_total") - before;
         assert!((delivered - 3.0).abs() < f64::EPSILON, "{delivered}");
+    }
+
+    /// A dead letter is handed back by the attempt that lands the block, so a
+    /// retried block writes it to the DLQ once.
+    #[tokio::test]
+    async fn a_retried_block_hands_back_its_dead_letter_once() {
+        let sink = Scripted::new(Answer::DeadThenBackpressured);
+        let payload = records(1)[0].payload.len();
+
+        let (first, early) = send_counting(&sink, records(3), payload).await;
+        first.expect_err("the second send is refused");
+        let (retry, dead_letters) = send_counting(&sink, records(3), payload).await;
+        retry.expect("the retry lands");
+
+        assert_eq!((early, dead_letters), (0, 1));
+        assert_eq!(sink.attempts(), 5, "two sends, then all three again");
     }
 
     /// The ladder has a rung at this stage's depth, and its next hop is given
@@ -2608,7 +2532,7 @@ mod tests {
             .build(Arc::clone(&guard))
             .expect("self-regulation is on by default");
         let mut engine = with_dead_letters(BatchEngine::new(engine_config(&config)));
-        engine.set_byte_budget(governor.budget());
+        let budget = bound_intake(&mut engine, &config, Some(&governor));
 
         let pressure = Arc::new(scalo::ScalingPressure::new(
             scalo::ScalingPressureConfig::default(),
@@ -2617,7 +2541,7 @@ mod tests {
         let scaling = ScalingSignals {
             pressure: Arc::clone(&pressure),
             memory: guard,
-            budget: governor.budget(),
+            budget,
         };
         let consumer = memory_source(vec![okta_event("governed", 0); queued]).await;
         let sink = Sampling::new(Arc::clone(&pressure));
@@ -2752,6 +2676,144 @@ mod tests {
         }
     }
 
+    /// A stage for `config`'s source, with nothing behind it.
+    fn stage<'a>(
+        config: &'a Config,
+        consumer: &'a AnyReceiver,
+        metrics: &'a TransformMetrics,
+    ) -> Stage<'a> {
+        let source = crate::registry::source(&config.source.name).unwrap();
+        let resolver =
+            crate::envelope::Resolver::new(config.source.envelope, source.framing, source.dataset);
+        Stage {
+            config,
+            work: Work::One {
+                transform: source.transform,
+                resolver,
+                conf: SourceConf::default(),
+            },
+            topic: Arc::from("out"),
+            metrics,
+            scaling: None,
+            consumer,
+            state: parking_lot::Mutex::new(LoopState::new()),
+        }
+    }
+
+    /// A block's output goes out as it fills a send, with none of its records
+    /// left behind, and a retry starts at the send that failed: a record that
+    /// landed is not sent again.
+    #[tokio::test]
+    async fn a_block_goes_out_in_pieces_and_a_retry_carries_on() {
+        const RECORDS: usize = 30;
+        let mut config = config();
+        config.sink.max_message_bytes = okta_event("0", 0).len() * 3;
+        let (consumer, metrics) = (memory_source(Vec::new()).await, test_metrics());
+        let stage = stage(&config, &consumer, &metrics);
+        let records: Vec<Record> = (0..RECORDS)
+            .map(|n| outbound_record(okta_event(&n.to_string(), 0), &stage.topic))
+            .collect();
+
+        stage.begin(&records);
+        let sink = Flaky::new(1, usize::MAX);
+        assert!(stage.deliver(&sink, Refusals::default()).await.is_err());
+        let held = stage.state.lock().block.as_ref().unwrap().out.len();
+        assert!((1..RECORDS / 2).contains(&held), "{held} records in a send");
+
+        stage.deliver(&sink, Refusals::default()).await.unwrap();
+        let sent: Vec<String> = sink
+            .delivered()
+            .iter()
+            .map(|payload| {
+                let event: serde_json::Value = serde_json::from_slice(payload).unwrap();
+                event["event"]["id"].as_str().unwrap().to_owned()
+            })
+            .collect();
+        let want: Vec<String> = (0..RECORDS).map(|n| n.to_string()).collect();
+        assert_eq!(sent, want);
+        assert!(stage.state.lock().block.is_none());
+    }
+
+    /// Every record that fails is a dead letter as it came, with why, whichever
+    /// step it failed at. The events beside it still go.
+    #[tokio::test]
+    async fn a_failed_record_is_dead_lettered_as_it_came() {
+        const CEILING: usize = 16 * 1024;
+        const BUDGET: usize = 32 * 1024;
+        let good = okta_event("good", 0);
+        let okta = "filebeat.okta.default";
+        let list = format!("{{\"uuid\":\"u\",\"a\":[{}0]}}", "0,".repeat(1 << 19));
+        for (name, source, record, reason) in [
+            (
+                "a message over the record's budget",
+                okta,
+                serde_json::to_vec(&serde_json::json!({ "message": list })).unwrap(),
+                "bytes of memory",
+            ),
+            (
+                "not JSON",
+                okta,
+                b"{not json}".to_vec(),
+                "payload is not JSON",
+            ),
+            (
+                "two documents",
+                okta,
+                [good.as_slice(), &good].join(&b'\n'),
+                "payload holds more than one JSON object",
+            ),
+            (
+                "an envelope that won't unwrap",
+                // Okta's never fails: a source that takes syslog has to.
+                "filebeat.cisco_ios.default",
+                br#"{"_source":"syslog","message":"m","hostname":"h","data_stream":"x"}"#.to_vec(),
+                "did not unwrap",
+            ),
+            (
+                "a Mac's record cut short, with its tag",
+                "filebeat.macos_audit.default",
+                br#"{"_source":"syslog","message":"{\"time\":\"t\",\"host\":\"h\",\"key\":\"syslog\",\"event\":\"su","hostname":"h","_tags":{"hyperi":{"dataset":"macos.audit"}}}"#.to_vec(),
+                "did not unwrap",
+            ),
+            (
+                "a transform that fails",
+                okta,
+                br#"{"message":"not json","event":"x"}"#.to_vec(),
+                "did not transform",
+            ),
+            (
+                "over sink.max_message_bytes",
+                okta,
+                okta_event("over", BUDGET),
+                "sink.max_message_bytes",
+            ),
+            (
+                "over the transport's ceiling",
+                okta,
+                okta_event("big", CEILING),
+                "ceiling",
+            ),
+        ] {
+            let mut config = config();
+            config.source.name = source.into();
+            config.sink.max_message_bytes = BUDGET;
+            let (consumer, metrics) = (memory_source(Vec::new()).await, test_metrics());
+            let stage = stage(&config, &consumer, &metrics);
+            let block = [&good, &record, &good]
+                .map(|payload| outbound_record(payload.clone(), &stage.topic));
+            stage.begin(&block);
+
+            let mut block = stage.state.lock().block.take().unwrap();
+            stage.fill(&Flaky::new(0, CEILING), &mut block);
+            assert_eq!(block.out.len(), 2, "{name}: the events beside it");
+            let [(letter, why)] = block.failed.as_slice() else {
+                panic!("{name}: {} dead letters", block.failed.len());
+            };
+            assert_eq!(letter.payload, record, "{name}");
+            assert!(why.contains(reason), "{name}: {why}");
+        }
+    }
+
     /// A dfe-receiver syslog record, as it arrives on the source topic.
     fn syslog_record(body: &str) -> Vec<u8> {
         serde_json::to_vec(&serde_json::json!({
@@ -2815,22 +2877,31 @@ mod tests {
         assert_eq!(labels, want);
     }
 
-    /// `stop` ends the loop with an error instead of delivering a block that
-    /// holds an unmatched record.
+    /// `stop` holds back the unmatched record alone: the loop runs on and the
+    /// record after it is delivered.
     #[tokio::test(start_paused = true)]
-    async fn agentless_stop_ends_the_loop_on_an_unmatched_record() {
+    async fn agentless_stop_holds_back_the_unmatched_record_alone() {
         let config = agentless_config(crate::config::Unmatched::Stop);
         let engine = with_dead_letters(BatchEngine::new(engine_config(&config)));
-        let consumer = memory_source(vec![syslog_record("nothing here names a device")]).await;
+        let consumer = memory_source(vec![
+            syslog_record("nothing here names a device"),
+            syslog_record("%SYS-5-CONFIG_I: Configured from console by admin on vty0"),
+        ])
+        .await;
         let sink = Flaky::new(0, usize::MAX);
         let shutdown = CancellationToken::new();
         let metrics = test_metrics();
 
-        let result = run_loop(
+        let run = run_loop(
             &config, &engine, &consumer, &sink, &shutdown, &metrics, None,
-        )
-        .await;
-        assert!(result.is_err(), "the loop must stop: {result:?}");
-        assert_eq!(sink.delivered().len(), 0);
+        );
+        tokio::pin!(run);
+        tokio::select! {
+            result = &mut run => panic!("the loop stopped: {result:?}"),
+            () = sink.wait_for(1) => {}
+        }
+        shutdown.cancel();
+        run.await.expect("the loop stops cleanly on shutdown");
+        assert_eq!(sink.delivered().len(), 1);
     }
 }

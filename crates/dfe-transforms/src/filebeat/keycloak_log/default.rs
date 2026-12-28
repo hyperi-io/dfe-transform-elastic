@@ -45,11 +45,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("json") };
             if _cond {
-                if event.remove("_tmp.tz_offset").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp.tz_offset".into(),
-                    });
-                }
+                event.remove("_tmp.tz_offset");
             }
 
             let _cond = {
@@ -152,7 +148,7 @@ impl Transform for Default {
                 if event.has_value("message") {
                     if let Some(kv_str) = event.get_string("message") {
                         let mut kv_gap = false;
-                        for pair in kv_str.split(", ") {
+                        for pair in bounded_list(kv_str.split(", "))? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;

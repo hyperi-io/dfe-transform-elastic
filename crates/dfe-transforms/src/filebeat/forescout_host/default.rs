@@ -78,11 +78,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_forescout_host_timestamp_into_forescout_host_timestamp_2227c7a3",
                     )?;
-                    if event.remove("forescout.host.timestamp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forescout.host.timestamp".into(),
-                        });
-                    }
+                    event.remove("forescout.host.timestamp");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -133,11 +129,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_forescout_host_access_ip_to_ip_81caf7ca",
                     )?;
-                    if event.remove("forescout.host.access_ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forescout.host.access_ip".into(),
-                        });
-                    }
+                    event.remove("forescout.host.access_ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -188,11 +180,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_forescout_host_ip_to_ip_6aa9d628",
                     )?;
-                    if event.remove("forescout.host.ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forescout.host.ip".into(),
-                        });
-                    }
+                    event.remove("forescout.host.ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -243,14 +231,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_forescout_host_nested_device_parent_ip_to_ip_0ed74c96",
                     )?;
-                    if event
-                        .remove("forescout.host.nested_device_parent_ip")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "forescout.host.nested_device_parent_ip".into(),
-                        });
-                    }
+                    event.remove("forescout.host.nested_device_parent_ip");
                     event.append(
                         "error.message",
                         json!(format!(

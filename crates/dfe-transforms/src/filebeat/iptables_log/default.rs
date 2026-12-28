@@ -55,11 +55,7 @@ impl Transform for Default {
                     })
             };
             if _cond {
-                if event.remove("syslog").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "syslog".into(),
-                    });
-                }
+                event.remove("syslog");
             }
 
             // on_failure: 1 handler(s)
@@ -710,35 +706,23 @@ impl Transform for Default {
             }
 
             if event.has_value("iptables.tcp.flags") {
-                if let Some(s) = event.get_string("iptables.tcp.flags") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("iptables.tcp.flags", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "iptables.tcp.flags",
+                    "iptables.tcp.flags",
+                    false,
+                    |s| cached_regex!("\\s+").split(s),
+                )?;
             }
 
             if event.has_value("iptables.fragment_flags") {
-                if let Some(s) = event.get_string("iptables.fragment_flags") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("iptables.fragment_flags", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "iptables.fragment_flags",
+                    "iptables.fragment_flags",
+                    false,
+                    |s| cached_regex!("\\s+").split(s),
+                )?;
             }
 
             let _cond = { event.has_value("iptables.ubiquiti.output_zone") };
@@ -824,11 +808,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("_tmp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp".into(),
-                    });
-                }
+                event.remove("_tmp");
                 Ok(())
             })();
 
@@ -847,11 +827,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("_tmp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_tmp".into(),
-                        });
-                    }
+                    event.remove("_tmp");
                     Ok(())
                 })();
                 event.set("event.kind", json!("pipeline_error"))?;

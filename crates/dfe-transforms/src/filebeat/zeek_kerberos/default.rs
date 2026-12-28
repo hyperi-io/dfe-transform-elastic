@@ -275,11 +275,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.kerberos.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.kerberos.ts".into(),
-                });
-            }
+            event.remove("zeek.kerberos.ts");
 
             let _cond = {
                 event.has_value("zeek.kerberos.valid.from")
@@ -508,7 +504,7 @@ impl Transform for Default {
             if event.has_value("zeek.kerberos.cert.client.subject") {
                 if let Some(kv_str) = event.get_string("zeek.kerberos.cert.client.subject") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -643,7 +639,7 @@ impl Transform for Default {
             if event.has_value("zeek.kerberos.cert.server.subject") {
                 if let Some(kv_str) = event.get_string("zeek.kerberos.cert.server.subject") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;

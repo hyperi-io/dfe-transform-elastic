@@ -175,11 +175,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.ntlm.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.ntlm.ts".into(),
-                });
-            }
+            event.remove("zeek.ntlm.ts");
 
             let _cond = { event.has_value("source.ip") };
             if _cond {

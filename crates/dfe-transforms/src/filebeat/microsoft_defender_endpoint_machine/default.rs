@@ -920,7 +920,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "7de5e9442832c2d26ad318bb7c773796d10940884f62cfa1a0969d837ec1af88",
-                        r#"{"params":{"FirstContainedMember":{"subjects":[["microsoft_defender_endpoint.machine.os_platform",true]],"list":"os_type","target":"host.os.type","tail":[[["centos","ubuntu"],"linux"]]}},"known":[]}"#
+                        r#"{"params":{"FirstContainedMember":{"subjects":[["microsoft_defender_endpoint.machine.os_platform",true]],"list":"os_type","target":"host.os.type","tail":[[["centos","ubuntu"],"linux"]],"renamed":[]}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

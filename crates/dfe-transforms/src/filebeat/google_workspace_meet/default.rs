@@ -1164,7 +1164,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "2e74ca12e6a3c795fad30fcfc3ea1bc4986222e244420928ca88045b94200689",
-                r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
+                r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"S_TO_NS","end":null}},"known":[]}"#
             ),
             cached_params!("{\"S_TO_NS\":1000000000}"),
         )?;
@@ -2552,7 +2552,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "8da080c4ea96c432845b9c5f103aaa7a7dc69c93222289821cc9e7f329d6d34c",
-                r#"{"params":{"Scale":{"source":"google_workspace.meet.endpoint.start_timestamp_seconds","target":"event.start","factor":"S_TO_MS","rounded":false,"end":null}},"known":[]}"#
+                r#"{"params":{"Scale":{"source":"google_workspace.meet.endpoint.start_timestamp_seconds","target":"event.start","factor":"S_TO_MS","end":null}},"known":[]}"#
             ),
             cached_params!("{\"S_TO_MS\":1000}"),
         )?;
@@ -3333,22 +3333,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("google_workspace.meet.target_display_names") {
-                if let Some(s) = event.get_string("google_workspace.meet.target_display_names") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "google_workspace.meet.target.display_names",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "google_workspace.meet.target_display_names",
+                    "google_workspace.meet.target.display_names",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
             Ok(())
         })() {

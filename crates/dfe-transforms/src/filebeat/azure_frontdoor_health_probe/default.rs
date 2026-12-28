@@ -460,11 +460,7 @@ impl Transform for Default {
                                 .map_or_else(String::new, template_to_string)
                         )),
                     )?;
-                    if event.remove("destination.ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "destination.ip".into(),
-                        });
-                    }
+                    event.remove("destination.ip");
                     event.remove("_ingest.on_failure_message");
                     event.remove("_ingest.on_failure_processor_type");
                     event.remove("_ingest.on_failure_processor_tag");

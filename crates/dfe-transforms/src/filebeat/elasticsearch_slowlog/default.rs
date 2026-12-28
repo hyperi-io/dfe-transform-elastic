@@ -72,11 +72,7 @@ impl Transform for Default {
                 }
                 let _cond = { !event.has_value("elasticsearch.slowlog.id") };
                 if _cond {
-                    if event.remove("elasticsearch.slowlog.id").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "elasticsearch.slowlog.id".into(),
-                        });
-                    }
+                    event.remove("elasticsearch.slowlog.id");
                 }
                 if let Some(input) = event.get_string("elasticsearch.slowlog.message") {
                     // Grok pattern: (\\[(?P<elasticsearch_index_name>(?:[a-zA-Z0-9_.-]*))\\]\\[%{NUMBER:elasticsearch.shard.id}\\])?(%{SPACE})(\\[(?P<elasticsearch_index_name>(?:[a-zA-Z0-9_.-]*))\\/%{DATA:elasticsearch.index.id}\\])?(%{SPACE})%{SPACE}(took\\[%{DATA:elasticsearch.slowlog.took}\\],)?%{SPACE}(took_millis\\[%{NUMBER:elasticsearch.slowlog.duration:long}\\],)?%{SPACE}(type\\[%{DATA:elasticsearch.slowlog.type}\\],)?%{SPACE}(id\\[%{DATA:elasticsearch.slowlog.id}\\],)?%{SPACE}(routing\\[%{DATA:elasticsearch.slowlog.routing}\\],)?%{SPACE}(total_hits\\[%{NUMBER:elasticsearch.slowlog.total_hits:int}\\],)?%{SPACE}(types\\[%{DATA:elasticsearch.slowlog.types}\\],)?%{SPACE}(stats\\[%{DATA:elasticsearch.slowlog.stats}\\],)?%{SPACE}(search_type\\[%{DATA:elasticsearch.slowlog.search_type}\\],)?%{SPACE}(total_shards\\[%{NUMBER:elasticsearch.slowlog.total_shards:int}\\],)?%{SPACE}(source\\[(?P<elasticsearch_slowlog_source_query>(?:(.|\n)*))\\])?,?%{SPACE}(extra_source\\[%{DATA:elasticsearch.slowlog.extra_source}\\])?,?
@@ -113,11 +109,7 @@ impl Transform for Default {
                 if !painless_is_empty_value(&v) {
                     event.set("message", v)?;
                 }
-                if event.remove("elasticsearch.slowlog.message").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "elasticsearch.slowlog.message".into(),
-                    });
-                }
+                event.remove("elasticsearch.slowlog.message");
                 event.set("service.type", json!("elasticsearch"))?;
                 // End nested pipeline: "pipeline-json"
             }
@@ -136,7 +128,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "e9de2e3a8095c10f5ced4bb1e625326239781a383f52f967e3ea358e157f3955",
-                        r#"{"params":{"Scale":{"source":"elasticsearch.slowlog.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"elasticsearch.slowlog.duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"scale\":1000000}"),
                 )?;
@@ -175,11 +167,7 @@ impl Transform for Default {
                 event.set("host.id", v)?;
             }
 
-            if event.remove("first_char").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "first_char".into(),
-                });
-            }
+            event.remove("first_char");
 
             Ok(TransformResult::Continue)
         })(event);

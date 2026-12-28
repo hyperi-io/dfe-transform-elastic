@@ -1185,7 +1185,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "7a5a72cb1b86a4619745d5f0bea43839a4ec3015a165070603bbff674aa0d9ce",
-                        r#"{"params":{"FirstContainedMember":{"subjects":[["host.os.family",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
+                        r#"{"params":{"FirstContainedMember":{"subjects":[["host.os.family",true]],"list":"os_type","target":"host.os.type","tail":[],"renamed":[]}},"known":[]}"#
                     ),
                     cached_params!(
                         "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

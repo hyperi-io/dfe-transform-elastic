@@ -31,16 +31,19 @@ fn rows() -> Vec<Row> {
     let version = r#"{"params":null,"known":[{"VersionSplit":{"source":"v","folded":true,"protocol":"name","version":"number","pads_minor":true}}]}"#;
     let severity = r#"{"params":null,"known":[{"CaseInsensitiveLadder":{"subject":"level","arms":[{"literals":["low","info"],"target":"severity","value":21}],"passthrough":"severity"}}]}"#;
     let join = r#"{"params":null,"known":[{"JoinOptional":{"first":"a","second":"b","target":"out","joined":["First",{"Literal":" ("},"Second",{"Literal":")"}]}}]}"#;
-    let contained = r#"{"params":{"FirstContainedMember":{"subjects":[["absent",false],["os",true]],"list":"names","target":"type","tail":[[["centos","rhel"],"linux"]]}},"known":[]}"#;
+    let contained = r#"{"params":{"FirstContainedMember":{"subjects":[["absent",false],["os",true]],"list":"names","target":"type","tail":[[["centos","rhel"],"linux"]],"renamed":[["mac","macos"]]}},"known":[]}"#;
     let reversible = r#"{"params":{"ReversibleLookup":{"source":"t","forward":"number","reverse":[["number",true],["t",false]]}},"known":[]}"#;
     let row_columns = r#"{"params":{"RowColumns":{"key":"act","columns":[["event.kind","kind"],["event.type","type"]],"tail":{"statements":[],"whole":false},"removes":["act"]}},"known":[]}"#;
-    let scale = r#"{"params":{"Scale":{"source":"took","target":"event.duration","factor":"ns","rounded":false,"end":{"start":"start","target":"end"}}},"known":[]}"#;
-    let rounded = r#"{"params":{"Scale":{"source":"took","target":"took","factor":"ns","rounded":true,"end":null}},"known":[]}"#;
+    let scale = r#"{"params":{"Scale":{"source":"took","target":"event.duration","factor":"ns","end":{"start":"start","target":"end"}}},"known":[]}"#;
+    let rounded = r#"{"params":{"Scale":{"source":"took","target":"took","factor":"ns","end":null}},"known":[]}"#;
     let merge = r#"{"params":{"LookupMerge":{"literals":{"statements":[],"whole":false},"keys":[["code","None"],["result","Lower"]],"fallback":null,"target":"event","routes":[["name",{"At":"rule.name"}],["group",{"Under":"user"}],["type",{"Collect":{"seed":["info"],"target":"event.type"}}]],"absent":[["event.outcome","unknown"]]}},"known":[]}"#;
     let columns = r#"{"params":{"LookupColumns":{"table":"map","key":["sub","None"],"columns":[{"column":"action","target":"event.action","appends":false},{"column":"type","target":"event.type","appends":true}],"fallback":"event.action"}},"known":[]}"#;
     let flow = r#"{"params":null,"known":[{"FlowDuration":{"source":"took","arms":{"Test":{"guard":[[{"Compare":{"path":"start","wanted":"Null","negated":false,"lowered":false}}]],"holds":{"Writes":[["event.duration","Nanos"],["event.end","Anchor"],["event.start","Before"]]},"fails":{"Writes":[["event.end","After"]]}}}}}]}"#;
     let row_lookup = r#"{"params":null,"known":[{"RowLookupWithFallback":{"table":"zones","key":"abbr","subject":"tz","value_col":"offset","target":"zone","fallbacks":[{"path":"tz","present":true,"target":"zone","value":{"Field":"tz"}}],"default":{"target":"zone","literal":"UTC","guards":["tz"]}}}]}"#;
     let concat = r#"{"params":null,"known":[{"ConcatMessage":{"target":"message","fallback":"nothing","locals":{"who":["user","host"],"what":["action"]},"parts":[{"Local":"who"},{"Literal":" did "},{"Local":"what"}]}}]}"#;
+    let decide = r#"{"params":null,"known":[{"FlattenedDuplicates":"Decide"}]}"#;
+    let rendered = r#"{"params":null,"known":[{"FlattenedDuplicates":{"Copy":[{"source":"raw","target":"t.x","flattened":"t.flattened.x"}]}}]}"#;
+    let framework = r#"{"params":{"FrameworkPreference":[{"path":"ids","prefixes":[["TA","mitre"]],"lists":[["known","falcon"]]}]},"known":[]}"#;
     vec![
         (
             "guarded copy falls back to its one copy",
@@ -92,11 +95,11 @@ fn rows() -> Vec<Row> {
             Some(json!({"n": 0})),
         ),
         (
-            "indexed lookup declines an index that is not a number",
+            "indexed lookup names an index that is not a number",
             lookup,
             json!({"levels": ["low", "high"]}),
             json!({"n": "two"}),
-            None,
+            Some(json!({"n": "two", "error": {"message": ["field [n] is not a number"]}})),
         ),
         (
             "marker replaced from the params entry",
@@ -148,6 +151,13 @@ fn rows() -> Vec<Row> {
             Some(json!({"p": {"policies": []}, "category": "Policy"})),
         ),
         (
+            "category with no policies in it",
+            category,
+            Value::Null,
+            json!({"p": {"category": null, "policies": null}}),
+            Some(json!({"p": {"category": null, "policies": null}, "category": "Other"})),
+        ),
+        (
             "category from the default",
             category,
             Value::Null,
@@ -193,9 +203,9 @@ fn rows() -> Vec<Row> {
             "dns answers off the named field",
             r#"{"params":null,"known":[{"DnsRdataAnswers":"rdata"}]}"#,
             Value::Null,
-            json!({"rdata": "a.example.\t300\tIN\ta\t192.0.2.1"}),
+            json!({"rdata": "a.example.\t300\tIN\ta\t192.0.2.1\textra\n\n"}),
             Some(json!({
-                "rdata": "a.example.\t300\tIN\ta\t192.0.2.1",
+                "rdata": "a.example.\t300\tIN\ta\t192.0.2.1\textra\n\n",
                 "dns": {"answers": [
                     {"name": "a.example", "ttl": 300, "class": "IN", "type": "A", "data": "192.0.2.1"}
                 ]}
@@ -277,23 +287,49 @@ fn rows() -> Vec<Row> {
         ),
         (
             "members sorted by the first test they meet",
-            r#"{"params":null,"known":[{"ClassifyMembers":[{"source":"ids","arms":[[[[{"StartsWith":"svc:"}],[{"Contains":"@"},{"Not":{"Contains":"bot"}}]],"named"],[[["Never"]],"never"]],"otherwise":"rest"}]}]}"#,
+            r#"{"params":null,"known":[{"ClassifyMembers":[{"source":"ids","arms":[[[[{"StartsWith":"svc:"}],[{"Contains":"@"},{"Not":{"Contains":"bot"}}]],"named"],[[["Never"]],"never"],[[[{"Contains":"@"}]],"later"]],"otherwise":"rest"}]}]}"#,
             Value::Null,
-            json!({"ids": ["svc:a", "u@h", "bot@h", 7]}),
-            Some(
-                json!({"ids": ["svc:a", "u@h", "bot@h", 7], "named": ["svc:a", "u@h"], "rest": ["bot@h"]}),
-            ),
+            json!({"ids": ["svc:a", "u@h", "bot@h", "x", 7]}),
+            Some(json!({
+                "ids": ["svc:a", "u@h", "bot@h", "x", 7],
+                "named": ["svc:a", "u@h"], "later": ["bot@h"], "rest": ["x"]
+            })),
         ),
         (
             "the keep flag comes off the deployment's setting",
-            r#"{"params":null,"known":[{"FlattenedDuplicates":"Decide"}]}"#,
+            decide,
             Value::Null,
             json!({"_conf": {"retain": "none"}}),
             Some(json!({"_conf": {"retain": "none", "keep_flattened_duplicates": false}})),
         ),
         (
+            "the keep flag where the setting asks for the flattened copy",
+            decide,
+            Value::Null,
+            json!({"_conf": {"retain": "flattened"}}),
+            Some(json!({"_conf": {"retain": "flattened", "keep_flattened_duplicates": true}})),
+        ),
+        (
+            "the keep flag with no setting",
+            decide,
+            Value::Null,
+            json!({"_conf": {}}),
+            Some(json!({"_conf": {"keep_flattened_duplicates": true}})),
+        ),
+        (
+            "an object rendered alone where the flag is not set",
+            rendered,
+            Value::Null,
+            json!({"_conf": {"keep_flattened_duplicates": false}, "raw": {"k": 1}}),
+            Some(json!({
+                "_conf": {"keep_flattened_duplicates": false},
+                "raw": {"k": 1},
+                "t": {"x": "{k=1}"}
+            })),
+        ),
+        (
             "an object rendered, and kept whole where the flag is set",
-            r#"{"params":null,"known":[{"FlattenedDuplicates":{"Copy":[{"source":"raw","target":"t.x","flattened":"t.flattened.x"}]}}]}"#,
+            rendered,
             Value::Null,
             json!({"_conf": {"keep_flattened_duplicates": true}, "raw": {"k": 1}}),
             Some(json!({
@@ -333,6 +369,13 @@ fn rows() -> Vec<Row> {
             Some(json!({"os": "CentOS 9", "type": "linux"})),
         ),
         (
+            "a member the script writes under another name",
+            contained,
+            json!({"names": ["linux", "mac"]}),
+            json!({"os": "Mac OS X"}),
+            Some(json!({"os": "Mac OS X", "type": "macos"})),
+        ),
+        (
             "a table read by key",
             reversible,
             json!({"tcp": 6}),
@@ -369,10 +412,17 @@ fn rows() -> Vec<Row> {
         ),
         (
             "the preferred framework of the two found",
-            r#"{"params":{"FrameworkPreference":[{"path":"ids","prefixes":[["TA","mitre"]],"lists":[["known","falcon"]]}]},"known":[]}"#,
+            framework,
             json!({"framework_preference": ["B", "A"], "mitre": "A", "falcon": "B", "known": ["malware"]}),
             json!({"ids": ["TA01", "Malware"]}),
             Some(json!({"ids": ["TA01", "Malware"], "threat": {"framework": "B"}})),
+        ),
+        (
+            "the preferred framework, found first",
+            framework,
+            json!({"framework_preference": ["A", "B"], "mitre": "A", "falcon": "B", "known": ["malware"]}),
+            json!({"ids": ["TA01", "Malware"]}),
+            Some(json!({"ids": ["TA01", "Malware"], "threat": {"framework": "A"}})),
         ),
         (
             "a message fanned out, and its id voted on",
@@ -406,6 +456,20 @@ fn rows() -> Vec<Row> {
             json!({"ns": 1}),
             json!({"took": -2.5}),
             Some(json!({"took": -2})),
+        ),
+        (
+            "a product just short of a whole number is that number",
+            rounded,
+            json!({"ns": 1_000_000_000}),
+            json!({"took": 1.001}),
+            Some(json!({"took": 1_001_000_000})),
+        ),
+        (
+            "text that is no number goes, and is named",
+            rounded,
+            json!({"ns": 1}),
+            json!({"took": "soon"}),
+            Some(json!({"error": {"message": ["field [took] is not a number"]}})),
         ),
         (
             "a scale without its factor declines",
@@ -469,10 +533,10 @@ fn rows() -> Vec<Row> {
             "a duration counted on where the start is known",
             flow,
             Value::Null,
-            json!({"took": "1:07", "@timestamp": "2026-01-01T00:02:00Z", "start": 1}),
+            json!({"took": "1:07.25", "@timestamp": "2026-01-01T00:02:00Z", "start": 1}),
             Some(json!({
-                "took": "1:07", "@timestamp": "2026-01-01T00:02:00Z", "start": 1,
-                "event": {"end": "2026-01-01T00:03:07.000Z"}
+                "took": "1:07.25", "@timestamp": "2026-01-01T00:02:00Z", "start": 1,
+                "event": {"end": "2026-01-01T00:03:07.250Z"}
             })),
         ),
         (

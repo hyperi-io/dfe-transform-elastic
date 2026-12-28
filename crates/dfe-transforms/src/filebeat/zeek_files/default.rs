@@ -96,11 +96,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.files.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.files.ts".into(),
-                });
-            }
+            event.remove("zeek.files.ts");
 
             let _cond = { event.has_value("zeek.files.session_ids") };
             if _cond {

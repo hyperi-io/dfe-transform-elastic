@@ -3,16 +3,17 @@
 
 //! `canva`'s audit-log normalising, as the runtime runs them.
 //!
-//! Two jobs, both reading the action the audit event names. One turns the
-//! vendor's upper-case action name into an ECS `event.type`; the other walks
-//! the list of changes and reads the permission flags the API sends as the
-//! strings `"true"` and `"false"` back into real booleans.
+//! Three jobs, all reading the action the audit event names. One turns the
+//! vendor's upper-case action name into an ECS `event.type`. The others walk
+//! the list of changes, one for the people it names and one to read the
+//! permission flags the API sends as `"true"` and `"false"` back into booleans.
 
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
 
 use super::Entry;
+use crate::helpers::keyword;
 
 /// The list of changes the audit event carries.
 const CHANGES: &str = "json.action.changes";
@@ -117,8 +118,35 @@ fn convert_flags(map: &Map<String, Value>) -> Map<String, Value> {
     converted
 }
 
+/// Everyone the changes name, in `related.user`.
+fn related_users(event: &mut Event, _params: &Value) {
+    const PEOPLE: [&str; 5] = [
+        "/user/display_name",
+        "/user/email",
+        "/user/id",
+        "/new_owner/email",
+        "/recipient",
+    ];
+    let users: Vec<Value> = event.get_array(CHANGES).map_or_default(|changes| {
+        changes
+            .iter()
+            .flat_map(|change| PEOPLE.iter().filter_map(|person| change.pointer(person)))
+            .filter_map(keyword)
+            .collect()
+    });
+    for user in users {
+        let _ = event.append_unique("related.user", user);
+    }
+}
+
 /// Every `canva` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "66388100224f741938d672786c66d2e6c47fd5ecf4ad97e4777872644cdf3570",
+        source: "canva",
+        name: "related_users",
+        run: related_users,
+    },
     Entry {
         hash: "9954eadc3ec2efedefd9a363d83da39acbc246f6ddeb64bc4e943fa5a86242bd",
         source: "canva",

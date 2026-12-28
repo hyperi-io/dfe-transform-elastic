@@ -100,14 +100,7 @@ impl Transform for Device {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_device_created")?;
-                    if event
-                        .remove("activedirectory.device.when_created")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "activedirectory.device.when_created".into(),
-                        });
-                    }
+                    event.remove("activedirectory.device.when_created");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -160,14 +153,7 @@ impl Transform for Device {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_device_changed")?;
-                    if event
-                        .remove("activedirectory.device.when_changed")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "activedirectory.device.when_changed".into(),
-                        });
-                    }
+                    event.remove("activedirectory.device.when_changed");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -225,14 +211,7 @@ impl Transform for Device {
                         "_ingest.on_failure_processor_tag",
                         "date_user_password_changed",
                     )?;
-                    if event
-                        .remove("activedirectory.device.pwd_last_set")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "activedirectory.device.pwd_last_set".into(),
-                        });
-                    }
+                    event.remove("activedirectory.device.pwd_last_set");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -290,14 +269,7 @@ impl Transform for Device {
                         "_ingest.on_failure_processor_tag",
                         "date_device_last_logon_timestamp",
                     )?;
-                    if event
-                        .remove("activedirectory.device.last_logon_timestamp")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "activedirectory.device.last_logon_timestamp".into(),
-                        });
-                    }
+                    event.remove("activedirectory.device.last_logon_timestamp");
                     event.append(
                         "error.message",
                         json!(format!(

@@ -155,11 +155,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.ssh.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.ssh.ts".into(),
-                });
-            }
+            event.remove("zeek.ssh.ts");
 
             if event.has_value("destination.ip") {
                 if let Some(ip_str) = event.get_string("destination.ip") {

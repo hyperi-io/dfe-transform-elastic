@@ -68,11 +68,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.eventTime").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.eventTime".into(),
-                        });
-                    }
+                    event.remove("json.eventTime");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -118,11 +114,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.flagged").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.flagged".into(),
-                    });
-                }
+                event.remove("json.flagged");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -172,11 +164,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.clientIp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.clientIp".into(),
-                    });
-                }
+                event.remove("json.clientIp");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -315,11 +303,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.verbose").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.verbose".into(),
-                    });
-                }
+                event.remove("json.verbose");
                 event.append(
                     "error.message",
                     json!(format!(

@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 
 use super::Entry;
 use crate::helpers::painless_to_string;
+use dfe_core::bounds::Unique;
 use dfe_core::event::Event;
 
 /// `splunk/alert`, processor `normalize_network_transport_and_iana_number`:
@@ -79,11 +80,9 @@ fn merge_into(target: &mut Map<String, Value>, source: &Map<String, Value>) {
         match (value, target.get_mut(key)) {
             (Value::Object(nested), Some(Value::Object(held))) => merge_into(held, nested),
             (Value::Array(items), Some(Value::Array(held))) => {
-                for item in items {
-                    if !held.contains(item) {
-                        held.push(item.clone());
-                    }
-                }
+                let mut merged = Unique::from(std::mem::take(held));
+                merged.extend(items.iter().cloned());
+                *held = merged.into_vec();
             }
             _ => {}
         }

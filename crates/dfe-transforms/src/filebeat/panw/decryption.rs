@@ -560,11 +560,7 @@ impl Transform for Decryption {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_after_to_panw_panos_certificate_not_after_02479cef")?;
-                    if event.remove("panw.panos.certificate.not_after").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "panw.panos.certificate.not_after".into(),
-                        });
-                    }
+                    event.remove("panw.panos.certificate.not_after");
                     event.append(
                         "error.message",
                         json!(
@@ -613,11 +609,7 @@ impl Transform for Decryption {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_after_to_panw_panos_certificate_not_after_cfa3d515")?;
-                    if event.remove("panw.panos.certificate.not_after").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "panw.panos.certificate.not_after".into(),
-                        });
-                    }
+                    event.remove("panw.panos.certificate.not_after");
                     event.append(
                         "error.message",
                         json!(
@@ -666,11 +658,7 @@ impl Transform for Decryption {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_before_to_panw_panos_certificate_not_before_fe9abb71")?;
-                    if event.remove("panw.panos.certificate.not_before").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "panw.panos.certificate.not_before".into(),
-                        });
-                    }
+                    event.remove("panw.panos.certificate.not_before");
                     event.append(
                         "error.message",
                         json!(
@@ -719,11 +707,7 @@ impl Transform for Decryption {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_panw_panos_certificate_not_before_to_panw_panos_certificate_not_before_a788166b")?;
-                    if event.remove("panw.panos.certificate.not_before").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "panw.panos.certificate.not_before".into(),
-                        });
-                    }
+                    event.remove("panw.panos.certificate.not_before");
                     event.append(
                         "error.message",
                         json!(
@@ -753,7 +737,10 @@ impl Transform for Decryption {
                 event.set("event.outcome", json!("success"))?;
             }
 
-            let _cond = { event.get_str("panw.panos.error_message") != Some("") };
+            let _cond = {
+                event.has_value("panw.panos.error_message")
+                    && event.get_str("panw.panos.error_message") != Some("")
+            };
             if _cond {
                 event.set("event.outcome", json!("failure"))?;
             }

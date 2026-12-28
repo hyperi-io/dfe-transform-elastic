@@ -8,7 +8,7 @@
 
 [package]
 name = "dfe-transform-elastic"
-description = "Turns Beats and Elastic Agent events into DFE-normalised events."
+description = "Turns logs and metrics from over 1,000 sources into enriched ECS events, whatever ships them."
 version.workspace = true
 edition.workspace = true
 repository.workspace = true
@@ -43,6 +43,8 @@ schemars = { workspace = true }
 chrono = { workspace = true }
 tikv-jemallocator = { workspace = true, optional = true }
 parking_lot = { workspace = true }
+quick-xml = { workspace = true }
+syscalls = { workspace = true }
 
 [dev-dependencies]
 # `tests/unicode.rs` needs `testutil`, which a package-alone build leaves off.
@@ -210,6 +212,8 @@ scalo = { version = ">=2.14.84, <3", features = [
     "grippo-backtracking",
     "grippo-grok",
     "grippo-time",
+    # `off_worker`: the transform off the async workers.
+    "grippo-tokio",
     "grippo-ua",
     "grippo-uri",
     "http-server",
@@ -239,47 +243,58 @@ schemars = { version = ">=1.2.3, <2", default-features = false, features = [
     "preserve_order",
 ] }
 
-tokio = { version = ">=1.54.2", features = ["full"] }
+tokio = { version = ">=1.54.2, <2", features = ["full"] }
 tokio-util = ">=0.7.20, <0.8"
 
 bytes = ">=1.12.2, <2"
 
 tikv-jemallocator = ">=0.8.0, <0.9"
 
-clap = { version = ">=4.6.10", features = ["derive"] }
+clap = { version = ">=4.6.10, <5", features = ["derive"] }
 
-# Dev-dependency of dfe-runtime's json_parse bench: docs/architecture.md#event-model.
+# Dev-dependency of dfe-runtime's json_parse bench: docs/transform.md#interfaces.
 simd-json = { version = ">=0.19.0, <0.20", features = ["known-key"] }
-serde = { version = ">=1.0.229", features = ["derive"] }
+serde = { version = ">=1.0.229, <2", features = ["derive"] }
 # preserve_order keeps Elasticsearch's document key order. float_roundtrip parses floats as Java does.
-serde_json = { version = ">=1.0.157", features = ["preserve_order", "float_roundtrip"] }
+serde_json = { version = ">=1.0.157, <2", features = ["preserve_order", "float_roundtrip"] }
 
-memchr = ">=2.8.4"
+memchr = ">=2.8.4, <3"
 
 # Test only: what dfe-receiver's syslog parser is built on.
 syslog_loose = ">=0.24.0, <0.25"
 jiff = ">=1.1.1, <2"
 
-# std's RwLock poisons and is slower uncontended, and the GeoIP cache takes this per event.
+# std's Mutex poisons, so every lock would have a second failure to handle.
 parking_lot = ">=0.13.0, <0.14"
 
-regex = ">=1.13.2"
+regex = ">=1.13.2, <2"
+
+# Windows event XML. Bounded because 0.x minors break, and to the one plist resolves.
+quick-xml = { version = ">=0.42.0, <0.43", default-features = false }
+
+# The names of the system calls an audit record numbers. Bounded because 0.x minors break.
+syscalls = { version = ">=0.8.1, <0.9", default-features = false, features = [
+    "aarch64",
+    "x86",
+    "x86_64",
+] }
 
 # chrono-tz has the IANA database chrono lacks, for a zone's offset at the event.
 chrono = { version = ">=0.4.46, <0.5", features = ["serde"] }
 chrono-tz = { version = ">=0.10.4, <0.11" }
 
-# The User-Agent answers, bounded by bytes. Bounded because 0.x minors break.
+# The User-Agent and GeoIP answers, bounded by bytes. Bounded because 0.x minors break.
 quick_cache = ">=0.8.0, <0.9"
 
 # Bounded because 0.x minors break.
-maxminddb = { version = ">=0.33.0, <0.34", features = ["mmap"] }
+maxminddb = ">=0.33.0, <0.34"
 
-thiserror = ">=2.0.21"
+thiserror = ">=2.0.21, <3"
 
 tracing = ">=0.1.44, <0.2"
 
 # Bounded because 0.x minors break.
+murmur3 = ">=0.6.1, <0.7"
 sha1 = ">=0.11.0, <0.12"
 sha2 = ">=0.11.3, <0.12"
 base64 = ">=0.23.1, <0.24"

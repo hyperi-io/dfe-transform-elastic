@@ -28,22 +28,20 @@ fn rewrite_hyphenated_keys(event: &mut Event, _params: &Value) {
 /// The keys are snapshotted before the walk, the way the script's own
 /// `keySet().toArray(...)` does, so a key it writes is not visited again.
 fn handle_map(map: &mut Map<String, Value>) {
-    let keys: Vec<String> = map.keys().cloned().collect();
-    for key in keys {
+    let mut renamed = Vec::new();
+    map.retain(|key, value| {
         // A LIST of maps is not descended into -- the script tests the value
         // itself, and `auditd.data` is flat.
-        if let Some(Value::Object(child)) = map.get_mut(&key) {
+        if let Value::Object(child) = value {
             handle_map(child);
         }
-        if !key.contains('-') {
-            continue;
+        let dashed = key.contains('-');
+        if dashed {
+            renamed.push((key.replace('-', "_"), value.take()));
         }
-        // `shift_remove`, never `remove`: under `preserve_order` the plain one
-        // drops the last key into the freed slot.
-        if let Some(value) = map.shift_remove(&key) {
-            map.insert(key.replace('-', "_"), value);
-        }
-    }
+        !dashed
+    });
+    map.extend(renamed);
 }
 
 /// Every `auditd_manager` script this module runs.

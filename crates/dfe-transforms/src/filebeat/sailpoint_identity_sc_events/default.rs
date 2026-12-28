@@ -132,7 +132,7 @@ impl Transform for Default {
             }
 
             if let Some(v) = event
-                .get("ctx.sailpoint_identity_sc.events.id")
+                .get("sailpoint_identity_sc.events.id")
                 .filter(|v| !painless_is_empty_value(v))
                 .cloned()
             {

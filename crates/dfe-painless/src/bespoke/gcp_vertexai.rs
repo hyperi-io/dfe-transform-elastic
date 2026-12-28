@@ -13,10 +13,7 @@ use crate::helpers::SnakeRule;
 
 /// Every key of the request and the response in snake case.
 fn prompt_and_response_keys(event: &mut Event, _params: &Value) {
-    let Some(logs) = event
-        .as_value_mut()
-        .pointer_mut("/gcp/vertexai/prompt_response_logs")
-    else {
+    let Some(logs) = event.get_mut("gcp.vertexai.prompt_response_logs") else {
         return;
     };
     for member in ["full_request", "full_response"] {

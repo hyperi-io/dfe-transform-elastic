@@ -8,6 +8,7 @@
 //! A member of a type its script can't read stays as it came, where
 //! Elasticsearch drops the rest of the pipeline.
 
+use std::ops::Range;
 use std::{mem, slice};
 
 use serde_json::{Map, Value, json};
@@ -15,6 +16,8 @@ use serde_json::{Map, Value, json};
 use dfe_core::Event;
 
 use super::Entry;
+use crate::helpers::{members_for, names};
+use crate::json_text::tokens;
 
 const PLATFORM: &str = "o365audit.Platform";
 const ACTIONS: &str = "o365audit.Actions";
@@ -110,37 +113,54 @@ fn split_actions(event: &mut Event, _params: &Value) {
     }
 }
 
-/// The JSON text without each `QueryTime` in AM/PM form.
-///
-/// The record holds the same member in ISO 8601, and a JSON object keeps one of the two.
-/// A `QueryTime` on its own stays.
+/// The JSON text without each `QueryTime` in AM/PM form that has an ISO 8601 one
+/// beside it, because a JSON object keeps one of the two.
 fn without_local_query_time(text: &str) -> String {
-    const MEMBER: &str = "\"QueryTime\":\"";
-    if text.matches(MEMBER).count() < 2 {
+    const KEY: &str = "\"QueryTime\"";
+    if text.matches(KEY).count() < 2 {
         return text.to_owned();
     }
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some((before, value)) = rest.split_once(MEMBER) {
-        out.push_str(before);
-        match value.split_once('"') {
-            Some((time, after))
-                if is_local_time(time) && (out.ends_with(',') || after.starts_with(',')) =>
-            {
-                rest = if out.ends_with(',') {
-                    out.pop();
-                    after
-                } else {
-                    after.strip_prefix(',').unwrap_or(after)
-                };
+    let tokens: Vec<(usize, &str)> = tokens(text).collect();
+    // Each open object's times: where the member is, and whether it's in AM/PM form.
+    let mut open: Vec<Vec<(Range<usize>, bool)>> = Vec::new();
+    let mut cut: Vec<Range<usize>> = Vec::new();
+    for (at, (start, token)) in tokens.iter().enumerate() {
+        match *token {
+            "{" => open.push(Vec::new()),
+            "}" => {
+                let times = open.pop().unwrap_or_default();
+                if times.iter().any(|(_, is_local)| !is_local) {
+                    cut.extend(times.into_iter().filter(|time| time.1).map(|time| time.0));
+                }
             }
-            _ => {
-                out.push_str(MEMBER);
-                rest = value;
+            KEY => {
+                if let Some([(_, ":"), (value_at, value), (next_at, next)]) =
+                    tokens.get(at + 1..at + 4)
+                    && let Some(times) = open.last_mut()
+                {
+                    let end = if *next == "," {
+                        next_at + 1
+                    } else {
+                        value_at + value.len()
+                    };
+                    times.push((*start..end, is_local_time(value.trim_matches('"'))));
+                }
             }
+            _ => {}
         }
     }
-    out.push_str(rest);
+    cut.sort_by_key(|member| member.start);
+    let mut out = String::with_capacity(text.len());
+    let mut kept = 0;
+    for member in cut {
+        out.push_str(&text[kept..member.start]);
+        kept = member.end;
+        // The last member's comma is the one before it.
+        if text[kept..].trim_start().starts_with('}') && out.trim_end().ends_with(',') {
+            out.truncate(out.trim_end().len() - 1);
+        }
+    }
+    out.push_str(&text[kept..]);
     out
 }
 
@@ -231,10 +251,10 @@ fn modified_properties(event: &mut Event, _params: &Value) {
     let Value::Array(rows) = held else {
         return;
     };
-    let read = rows
-        .iter()
-        .filter_map(Value::as_object)
-        .all(|row| is_named(row, &["OldValue", "NewValue"]));
+    let read = rows.iter().all(|row| match row {
+        Value::Object(row) => is_named(row, &["OldValue", "NewValue"]),
+        row => row.is_null(),
+    });
     if !read {
         unread(event, KEY);
         return;
@@ -306,14 +326,17 @@ fn host_os_type(event: &mut Event, _params: &Value) {
     }
 }
 
-/// `script_39009c18`: the address of each alert link.
+/// `script_39009c18`: the address of each alert link, which may be sent as the link itself.
 fn alert_links(event: &mut Event, _params: &Value) {
     let Some(links) = event.take_array(ALERT_LINKS) else {
         return;
     };
     let addresses: Vec<Value> = links
         .into_iter()
-        .filter_map(|mut link| link.get_mut("AlertLinkHref").map(Value::take))
+        .map(|mut link| match link.get_mut("AlertLinkHref") {
+            Some(address) => address.take(),
+            None => link,
+        })
         .filter(Value::is_string)
         .collect();
     if addresses.is_empty() {
@@ -467,11 +490,13 @@ fn team_members(event: &mut Event, _params: &Value) {
 ///
 /// Elasticsearch leaves out a file whose name has no extension.
 fn item_attachments(event: &mut Event, _params: &Value) {
-    let Some(attachments) = event.get_str("o365audit.Item.Attachments") else {
+    let Some(attachments) = event.get_string("o365audit.Item.Attachments") else {
         return;
     };
-    let files: Vec<Value> = attachments.split(';').filter_map(attachment).collect();
-    let _ = event.set("email.attachments", files);
+    let files = attachments.split(';').filter_map(attachment);
+    if let Some(files) = members_for(event, "email.attachments", files) {
+        let _ = event.set("email.attachments", files);
+    }
 }
 
 /// One `name (598b)` entry as a file record.
@@ -491,11 +516,8 @@ fn attachment(entry: &str) -> Option<Value> {
 
 /// `script_known_Data`: the members of an alert's data that have a mapped field of their own.
 fn known_data(event: &mut Event, params: &Value) {
-    let Some(data) = event
-        .as_value_mut()
-        .pointer_mut("/o365audit/Data")
-        .and_then(Value::as_object_mut)
-    else {
+    let data = event.get_mut("o365audit.Data");
+    let Some(data) = data.and_then(Value::as_object_mut) else {
         return;
     };
     let Some(flattened) = data.get("flattened") else {
@@ -539,16 +561,6 @@ fn detection_methods(event: &mut Event, _params: &Value) {
         }
     }
     let _ = event.set("o365audit.ThreatDetectionMethods", methods);
-}
-
-/// The names a script's `params` lists under `key`.
-fn names<'a>(params: &'a Value, key: &str) -> impl Iterator<Item = &'a str> + use<'a> {
-    params
-        .get(key)
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
 }
 
 /// The script equivalents this module registers.

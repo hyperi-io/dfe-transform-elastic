@@ -134,6 +134,23 @@ impl Transform for Default {
                 event.set("log.level", json!("debug"))?;
             }
 
+            let _cond = {
+                event.has_value("_temp_.raw_date_timezone") && !event.has_value("_conf.tz_offset")
+            };
+            if _cond {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "a7b55ce8a818068d4185ac0d7e9fb0b8cd57d139bf299b3c329fdccc24287e47",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"zone\":\"_temp_.raw_date_timezone\",\"into\":\"_temp_.raw_date_timezone\",\"times\":[\"_temp_.raw_date_time\"]}"
+                    ),
+                )?;
+            }
+
             let _cond = { event.has_value("_temp_.raw_date_timezone") };
             if _cond {
                 if !event.has("_conf.tz_offset") {

@@ -532,11 +532,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set("_ingest.on_failure_processor_tag", "convert_score_to_long")?;
-                if event.remove("trend_micro_vision_one.alert.score").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.score".into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.score");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -590,14 +586,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impact_scope_desktop_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.impact_scope.desktop_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.impact_scope.desktop_count".into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.impact_scope.desktop_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -651,14 +640,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impact_scope_server_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.impact_scope.server_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.impact_scope.server_count".into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.impact_scope.server_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -712,14 +694,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impact_scope_account_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.impact_scope.account_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.impact_scope.account_count".into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.impact_scope.account_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -775,15 +750,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impact_scope_cloud_identity_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.impact_scope.cloud_identity_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.impact_scope.cloud_identity_count"
-                            .into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.impact_scope.cloud_identity_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -839,15 +806,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impact_scope_cloud_workload_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.impact_scope.cloud_workload_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.impact_scope.cloud_workload_count"
-                            .into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.impact_scope.cloud_workload_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -901,14 +860,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impact_scope_container_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.impact_scope.container_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.impact_scope.container_count".into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.impact_scope.container_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -964,15 +916,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_impact_scope_email_address_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.impact_scope.email_address_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.impact_scope.email_address_count"
-                            .into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.impact_scope.email_address_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1025,14 +969,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_total_indicator_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.total_indicator_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.total_indicator_count".into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.total_indicator_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1085,14 +1022,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_matched_indicator_count_to_long",
                 )?;
-                if event
-                    .remove("trend_micro_vision_one.alert.matched_indicator_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "trend_micro_vision_one.alert.matched_indicator_count".into(),
-                    });
-                }
+                event.remove("trend_micro_vision_one.alert.matched_indicator_count");
                 event.append(
                     "error.message",
                     json!(format!(

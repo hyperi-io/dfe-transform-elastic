@@ -66,8 +66,8 @@ properties:
         max_database_bytes: 536870912
   dlq:
     description: |-
-      Where a record goes that no retry can deliver: input that is not JSON,
-      and an event the sink transport would refuse.
+      Where what no retry can deliver goes: the line of every event that fails,
+      and a record the sink refuses for good.
 
       scalo's type verbatim. With a broker in the deployment the default writes to
       the `dfe_transform_dlq` topic and falls back to NDJSON files under
@@ -117,7 +117,7 @@ $defs:
     properties:
       name:
         description: |-
-          Beats or Agent source whose transform to apply, e.g. `filebeat.okta`.
+          Beats or Agent source whose transform to apply, e.g. `filebeat.okta.default`.
           Left empty in agentless mode, which picks the source per event.
         type: string
         default: ""
@@ -170,8 +170,7 @@ $defs:
           of them; only the unwrapping differs.
 
           Defaults to `auto`, which reads it off each event. Naming a family
-          instead pins it, and validation then rejects one the source cannot
-          actually arrive in.
+          instead pins it. Agentless mode takes `auto` or `receiver`.
         $ref: "#/$defs/EnvelopeSetting"
         default: auto
       topics:
@@ -217,7 +216,7 @@ $defs:
           the bus, the answer to a push on direct.
 
           `enabled: true`, the default, holds it until every event built from a
-          record is delivered, or dropped and counted, so a crash or a sink outage
+          record is delivered or dead-lettered, so a crash or a sink outage
           redelivers rather than loses. `enabled: false` releases it at receipt,
           before the transform runs, and loses what was in flight.
         $ref: "#/$defs/AcknowledgementsConfig"
@@ -228,12 +227,12 @@ $defs:
           Settings the integration's pipeline reads, set as `_conf` on every event
           before the transform runs. Elastic Agent sets the same map from the
           integration's settings, such as `cisco_nexus`'s `tz_map`, which turns a
-          zone abbreviation like `AEST` into `Australia/Sydney`:
+          zone abbreviation like `IST` into `Asia/Kolkata`:
 
           ```yaml
           conf:
             tz_map:
-              - {tz_short: AEST, tz_long: Australia/Sydney}
+              - {tz_short: IST, tz_long: Asia/Kolkata}
           ```
 
           Empty by default, and an empty map costs nothing per event. Startup
@@ -290,12 +289,13 @@ $defs:
     - description: |-
         Emit the event unwrapped to the Beats layout with no transform and no
         `_source`, so dfe-loader lands it under the sink topic's default table.
+        A record dfe-fetcher pulled goes out untouched, `_source` included.
       type: string
       const: passthrough
     - description: Run `detect.fallback`'s transform and stamp its label.
       type: string
       const: fallback
-    - description: Stop the service with the block unreleased, so a restart reads it again.
+    - description: Send the event to the DLQ and carry on with the others.
       type: string
       const: stop
   Transport:
@@ -552,7 +552,7 @@ $defs:
       is processed: a crash or a failed delivery loses what was acknowledged.
 
       ```yaml
-      kafka:
+      source:
         acknowledgements:
           enabled: true
       ```
@@ -773,7 +773,7 @@ $defs:
         $ref: "#/$defs/AutoDownloadConfig"
         default:
           enabled: true
-          data_dir: /var/lib/geoip
+          data_dir: /var/lib/dfe/geoip
           maxmind_account_id: null
           maxmind_license_key: null
           ipinfo_token: null
@@ -835,7 +835,7 @@ $defs:
           `/var/lib/geoip`, or to the directory
           [`set_default_data_dir`](Self::set_default_data_dir) set.
         type: string
-        default: /var/lib/geoip
+        default: /var/lib/dfe/geoip
       maxmind_account_id:
         description: |-
           MaxMind account id, required by
@@ -949,9 +949,9 @@ $defs:
         $ref: "#/$defs/KafkaDlqConfig"
         default:
           enabled: true
-          routing: per_table
+          routing: common
           topic_suffix: .dlq
-          common_topic: null
+          common_topic: dfe_transform_dlq
           send_timeout_ms: 5000
   DlqMode:
     description: How backends are used when multiple are enabled.
@@ -1120,7 +1120,7 @@ $defs:
       routing:
         description: Topic routing strategy.
         $ref: "#/$defs/DlqRouting"
-        default: per_table
+        default: common
       topic_suffix:
         description: Suffix appended to destination for per-table routing.
         type: string
@@ -1134,7 +1134,7 @@ $defs:
         type:
         - string
         - "null"
-        default: null
+        default: dfe_transform_dlq
       send_timeout_ms:
         description: |-
           How long a `flush` or the shutdown waits for the broker to ack the

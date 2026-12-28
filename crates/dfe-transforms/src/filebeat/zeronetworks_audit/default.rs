@@ -104,7 +104,7 @@ impl Transform for Default {
 
             if event.has_value("json.destinationEntitiesList") {
                 foreach_array(event, "json.destinationEntitiesList", |event| {
-                    event.set(
+                    event.append(
                         "zeronetworks.audit.destinationEntitiesList.name",
                         json!(
                             event
@@ -118,7 +118,7 @@ impl Transform for Default {
 
             if event.has_value("json.destinationEntitiesList") {
                 foreach_array(event, "json.destinationEntitiesList", |event| {
-                    event.set(
+                    event.append(
                         "zeronetworks.audit.destinationEntitiesList.id",
                         json!(
                             event
@@ -147,7 +147,7 @@ impl Transform for Default {
                 )?;
             }
 
-            let _cond = { event.has_value("user.id") };
+            let _cond = { event.has_value("user.full_name") };
             if _cond {
                 event.append_unique(
                     "related.user",

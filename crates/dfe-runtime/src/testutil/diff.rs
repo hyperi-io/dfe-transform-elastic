@@ -140,8 +140,8 @@ fn compare_flat(
 
     let policy = super::policy::policy();
     let skipped = |key: &str| mode == MatchMode::Semantic && policy.skips(source, key);
-    let excused = |key: &str, elastic: Option<&Value>, ours: &Value| {
-        mode == MatchMode::Semantic && policy.excuses(source, key, elastic, Some(ours))
+    let excused = |key: &str, elastic: Option<&Value>, ours: Option<&Value>| {
+        mode == MatchMode::Semantic && policy.excuses(source, key, elastic, ours)
     };
 
     for (key, expected_val) in expected {
@@ -151,16 +151,18 @@ fn compare_flat(
 
         match actual.get(key) {
             None => {
-                diffs.push(FieldDiff {
-                    path: key.clone(),
-                    kind: DiffKind::Missing {
-                        expected: expected_val.clone(),
-                    },
-                });
+                if !excused(key, Some(expected_val), None) {
+                    diffs.push(FieldDiff {
+                        path: key.clone(),
+                        kind: DiffKind::Missing {
+                            expected: expected_val.clone(),
+                        },
+                    });
+                }
             }
             Some(actual_val) => {
                 if !values_equal(key, expected_val, actual_val, mode)
-                    && !excused(key, Some(expected_val), actual_val)
+                    && !excused(key, Some(expected_val), Some(actual_val))
                 {
                     diffs.push(FieldDiff {
                         path: key.clone(),
@@ -179,7 +181,7 @@ fn compare_flat(
             if skipped(key) {
                 continue;
             }
-            if !expected.contains_key(key) && !excused(key, None, actual_val) {
+            if !expected.contains_key(key) && !excused(key, None, Some(actual_val)) {
                 diffs.push(FieldDiff {
                     path: key.clone(),
                     kind: DiffKind::Extra {

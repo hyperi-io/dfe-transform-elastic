@@ -6,7 +6,7 @@
 // License:   BUSL-1.1
 // Copyright: (c) 2026 HYPERI PTY LIMITED
 
-//! W1 is a Beats NDJSON batch of Cisco IOS syslog events, taken through the service one stage
+//! W1 is a batch of Beats records holding Cisco IOS syslog events, taken through the service one stage
 //! further an arm. Gungraun counts each arm's N iterations in perf direct mode, and bench-harness
 //! keeps setup and teardown outside the count. W2 reads a batch of User-Agent strings, seen
 //! before and not:

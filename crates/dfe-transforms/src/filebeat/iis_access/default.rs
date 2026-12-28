@@ -153,11 +153,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("iis.access.time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "iis.access.time".into(),
-                });
-            }
+            event.remove("iis.access.time");
 
             let _cond = { event.has_value("_temp_.duration") };
             if _cond {
@@ -166,7 +162,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "6aec0efe06c46ccbbc6b8f28f37c629e385b4a6166c357e10a2a9d9736a3690a",
-                        r#"{"params":{"Scale":{"source":"_temp_.duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"_temp_.duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"scale\":1000000}"),
                 )?;
@@ -195,15 +191,15 @@ impl Transform for Default {
                     if let Ok(ua) = parse_user_agent(&ua_str) {
                         event.remove("user_agent");
                         event.set("user_agent.original", json!(ua_str))?;
-                        if let Some(name) = ua.name {
+                        if let Some(name) = &ua.name {
                             event.set("user_agent.name", json!(name))?;
                         }
-                        if let Some(version) = ua.version {
+                        if let Some(version) = &ua.version {
                             event.set("user_agent.version", json!(version))?;
                         }
-                        if let Some(os_name) = ua.os_name {
+                        if let Some(os_name) = &ua.os_name {
                             event.set("user_agent.os.name", json!(os_name))?;
-                            if let Some(os_version) = ua.os_version {
+                            if let Some(os_version) = &ua.os_version {
                                 event.set("user_agent.os.version", json!(os_version))?;
                                 event.set(
                                     "user_agent.os.full",
@@ -211,7 +207,7 @@ impl Transform for Default {
                                 )?;
                             }
                         }
-                        if let Some(device) = ua.device {
+                        if let Some(device) = &ua.device {
                             event.set("user_agent.device.name", json!(device))?;
                         }
                     }

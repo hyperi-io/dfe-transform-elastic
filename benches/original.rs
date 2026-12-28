@@ -19,7 +19,7 @@ use std::path::Path;
 
 use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 use dfe_runtime::Event;
-use dfe_runtime::transform::{Original, settle_original};
+use dfe_runtime::transform::{Original, Sent, settle_original};
 use dfe_transform_elastic::registry;
 use serde_json::json;
 
@@ -120,7 +120,10 @@ fn parts(c: &mut Criterion) {
 fn settle(c: &mut Criterion) {
     let events = parsed_events();
     for event in &events {
-        assert_eq!(settle_original(&mut event.clone()), Original::Removed);
+        assert_eq!(
+            settle_original(&mut event.clone(), &Sent::default(), ""),
+            Original::Removed
+        );
     }
     let mut next = 0;
     // The same loop with nothing timed inside it, so the settle cost is the
@@ -143,7 +146,7 @@ fn settle(c: &mut Criterion) {
                 events[next].clone()
             },
             |mut event| {
-                black_box(settle_original(black_box(&mut event)));
+                black_box(settle_original(black_box(&mut event), &Sent::default(), ""));
                 event
             },
             BatchSize::SmallInput,

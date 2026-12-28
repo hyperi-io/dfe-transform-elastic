@@ -148,11 +148,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.modbus.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.modbus.ts".into(),
-                });
-            }
+            event.remove("zeek.modbus.ts");
 
             let _cond = { event.has_value("source.ip") };
             if _cond {

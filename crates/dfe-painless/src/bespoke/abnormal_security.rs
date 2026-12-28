@@ -101,13 +101,8 @@ fn set_email_attachments(event: &mut Event, _params: &Value) {
             file.insert("name".to_owned(), name.clone());
             // A name with no dot in it keeps no extension, and the last token
             // wins where there are several.
-            if let Some(text) = name.as_str() {
-                let tokens: Vec<&str> = text.split('.').collect();
-                if tokens.len() > 1
-                    && let Some(last) = tokens.last()
-                {
-                    file.insert("extension".to_owned(), Value::from(*last));
-                }
+            if let Some((_, last)) = name.as_str().and_then(|text| text.rsplit_once('.')) {
+                file.insert("extension".to_owned(), Value::from(last));
             }
             let mut attachment = Map::new();
             attachment.insert("file".to_owned(), Value::Object(file));

@@ -1671,11 +1671,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("temp_tags_obj").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "temp_tags_obj".into(),
-                    });
-                }
+                event.remove("temp_tags_obj");
                 Ok(())
             })();
 
@@ -1699,11 +1695,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("temp_cost_category_obj").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "temp_cost_category_obj".into(),
-                    });
-                }
+                event.remove("temp_cost_category_obj");
                 Ok(())
             })();
 

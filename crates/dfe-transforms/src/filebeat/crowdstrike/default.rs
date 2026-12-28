@@ -1332,14 +1332,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_ContentPatterns_ConfidenceLevel_to_long",
             )?;
-            if event
-                .remove("crowdstrike.event.ContentPatterns.ConfidenceLevel")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.ContentPatterns.ConfidenceLevel".into(),
-                });
-            }
+            event.remove("crowdstrike.event.ContentPatterns.ConfidenceLevel");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1386,14 +1379,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_ContentPatterns_MatchCount_to_long",
             )?;
-            if event
-                .remove("crowdstrike.event.ContentPatterns.MatchCount")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.ContentPatterns.MatchCount".into(),
-                });
-            }
+            event.remove("crowdstrike.event.ContentPatterns.MatchCount");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1440,14 +1426,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_FilesEgressedCount_to_long",
             )?;
-            if event
-                .remove("crowdstrike.event.FilesEgressedCount")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.FilesEgressedCount".into(),
-                });
-            }
+            event.remove("crowdstrike.event.FilesEgressedCount");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1494,11 +1473,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_UserNotified_to_boolean",
             )?;
-            if event.remove("crowdstrike.event.UserNotified").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.UserNotified".into(),
-                });
-            }
+            event.remove("crowdstrike.event.UserNotified");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1545,11 +1520,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_UserMapped_to_boolean",
             )?;
-            if event.remove("crowdstrike.event.UserMapped").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.UserMapped".into(),
-                });
-            }
+            event.remove("crowdstrike.event.UserMapped");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1596,11 +1567,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_IsClipboard_to_boolean",
             )?;
-            if event.remove("crowdstrike.event.IsClipboard").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.IsClipboard".into(),
-                });
-            }
+            event.remove("crowdstrike.event.IsClipboard");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2102,15 +2069,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.rename("crowdstrike.event.ProcessId", "process.pid")?;
         }
         if event.has_value("crowdstrike.event.HostGroups") {
-            if let Some(s) = event.get_string("crowdstrike.event.HostGroups") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("crowdstrike.event.HostGroups", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.HostGroups",
+                "crowdstrike.event.HostGroups",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         if event.has_value("crowdstrike.event.ParentProcessId") {
             event.rename("crowdstrike.event.ParentProcessId", "process.parent.pid")?;
@@ -2356,11 +2321,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 )?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("crowdstrike.event.LocalIPv6").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "crowdstrike.event.LocalIPv6".into(),
-                        });
-                    }
+                    event.remove("crowdstrike.event.LocalIPv6");
                     Ok(())
                 })();
                 event.append(
@@ -2451,11 +2412,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 )?;
                                 // ignore_failure: true
                                 let _ = (|| -> Result<()> {
-                                    if event.remove("_ingest._value.Timestamp").is_none() {
-                                        return Err(TransformError::FieldNotFound {
-                                            path: "_ingest._value.Timestamp".into(),
-                                        });
-                                    }
+                                    event.remove("_ingest._value.Timestamp");
                                     Ok(())
                                 })();
                                 event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
@@ -2564,11 +2521,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 )?;
                                 // ignore_failure: true
                                 let _ = (|| -> Result<()> {
-                                    if event.remove("_ingest._value.Timestamp").is_none() {
-                                        return Err(TransformError::FieldNotFound {
-                                            path: "_ingest._value.Timestamp".into(),
-                                        });
-                                    }
+                                    event.remove("_ingest._value.Timestamp");
                                     Ok(())
                                 })();
                                 event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
@@ -2711,15 +2664,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.rename("crowdstrike.event.ProcessId", "process.pid")?;
         }
         if event.has_value("crowdstrike.event.HostGroups") {
-            if let Some(s) = event.get_string("crowdstrike.event.HostGroups") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("crowdstrike.event.HostGroups", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.HostGroups",
+                "crowdstrike.event.HostGroups",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         if event.has_value("crowdstrike.event.ParentProcessId") {
             event.rename("crowdstrike.event.ParentProcessId", "process.parent.pid")?;
@@ -3272,15 +3223,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.DataDomains") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("crowdstrike.event.DataDomains", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.DataDomains",
+                "crowdstrike.event.DataDomains",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.EmailAddresses")
@@ -3293,15 +3242,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.EmailAddresses") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("crowdstrike.event.EmailAddresses", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.EmailAddresses",
+                "crowdstrike.event.EmailAddresses",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.IPV4Addresses")
@@ -3314,15 +3261,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.IPV4Addresses") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("related.ip", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.IPV4Addresses",
+                "related.ip",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.IPV4Addresses")
@@ -3355,15 +3300,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.IPV6Addresses") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("related.ip", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.IPV6Addresses",
+                "related.ip",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.IPV6Addresses")
@@ -3396,15 +3339,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.HostNames") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("related.hosts", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.HostNames",
+                "related.hosts",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.HostNames")
@@ -3437,15 +3378,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.DomainNames") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("related.hosts", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.DomainNames",
+                "related.hosts",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.DomainNames")
@@ -3478,15 +3417,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.SHA256Hashes") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("related.hash", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.SHA256Hashes",
+                "related.hash",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.SHA256Hashes")
@@ -3519,15 +3456,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.MD5Hashes") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("related.hash", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.MD5Hashes",
+                "related.hash",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.MD5Hashes")
@@ -3560,15 +3495,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     })
         };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.Users") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("related.user", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.Users",
+                "related.user",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = {
             event.has_value("crowdstrike.event.Users")
@@ -3738,51 +3671,43 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.has_value("crowdstrike.event.Techniques") };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.Techniques") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("threat.technique.name", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.Techniques",
+                "threat.technique.name",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = { event.has_value("crowdstrike.event.TechniqueIds") };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.TechniqueIds") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("threat.technique.id", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.TechniqueIds",
+                "threat.technique.id",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = { event.has_value("crowdstrike.event.Tactics") };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.Tactics") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("threat.tactic.name", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.Tactics",
+                "threat.tactic.name",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         let _cond = { event.has_value("crowdstrike.event.TacticIds") };
         if _cond {
-            if let Some(s) = event.get_string("crowdstrike.event.TacticIds") {
-                let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("threat.tactic.id", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "crowdstrike.event.TacticIds",
+                "threat.tactic.id",
+                false,
+                |s| bounded_list(s.split(",").map(String::from)),
+            )?;
         }
         // End nested pipeline: "xdr_detection_summary"
     }
@@ -3850,14 +3775,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.has_value("crowdstrike.event.SourceEndpointIpAddress") };
         if _cond {
-            if event
-                .remove("crowdstrike.event.SourceEndpointIpAddress")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.SourceEndpointIpAddress".into(),
-                });
-            }
+            event.remove("crowdstrike.event.SourceEndpointIpAddress");
         }
         let _cond = { event.has_value("crowdstrike.event.Technique") };
         if _cond {
@@ -4400,11 +4318,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "recon_notification_summary"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.get_str("crowdstrike.metadata.eventType") == Some("IdentityProtectionEvent") };
     if _cond {
@@ -4466,11 +4379,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.has_value("crowdstrike.event.EndpointIp") };
         if _cond {
-            if event.remove("crowdstrike.event.EndpointIp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "crowdstrike.event.EndpointIp".into(),
-                });
-            }
+            event.remove("crowdstrike.event.EndpointIp");
         }
         let _cond = { event.has_value("crowdstrike.event.StartTime") };
         if _cond {
@@ -4615,6 +4524,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "identity_protection_incident"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         ["CSPMIOAStreamingEvent", "CSPMSearchStreamingEvent"].contains(
             &event
@@ -5918,116 +5832,56 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("crowdstrike.event.MitreAttack").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.PatternID") {
-                            if let Some(val) = event.get("_ingest._value.PatternID") {
-                                let converted =
-                                    convert_value(val, "string").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.PatternID".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.PatternID", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_mitre_attack_pattern_id_to_string",
-                        )?;
-                        if event.remove("_ingest._value.PatternID").is_none() {
-                            return Err(TransformError::FieldNotFound {
+        foreach_array(event, "crowdstrike.event.MitreAttack", |event| {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if event.has_value("_ingest._value.PatternID") {
+                    if let Some(val) = event.get("_ingest._value.PatternID") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
                                 path: "_ingest._value.PatternID".into(),
-                            });
-                        }
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
+                                message,
                             }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
+                        })?;
+                        event.set("_ingest._value.PatternID", converted)?;
                     }
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set(
-                    "crowdstrike.event.MitreAttack",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "convert_mitre_attack_pattern_id_to_string",
                 )?;
+                event.remove("_ingest._value.PatternID");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = { event.has_value("threat") };

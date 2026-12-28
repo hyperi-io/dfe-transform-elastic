@@ -116,15 +116,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics_onedrive_usage_account_detail_report_refresh_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.report_refresh_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.detail.report_refresh_date"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.detail.report_refresh_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -200,15 +192,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics_onedrive_usage_account_detail_last_activity_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.last_activity_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.detail.last_activity_date"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.detail.last_activity_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -281,14 +265,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics_onedrive_usage_account_detail_is_deleted",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.is_deleted")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.detail.is_deleted".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.detail.is_deleted");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -349,14 +326,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics_onedrive_usage_account_detail_deleted_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.deleted_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.detail.deleted_date".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.detail.deleted_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -524,14 +494,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics_onedrive_usage_account_detail_file_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.file_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.detail.file_count".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.detail.file_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -598,15 +561,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics_onedrive_usage_account_detail_active_file_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.active_file_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.detail.active_file_count"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.detail.active_file_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -673,15 +628,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics_onedrive_usage_account_detail_storage_used_byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.storage_used_byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.detail.storage_used_byte"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.detail.storage_used_byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -746,16 +693,9 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics_onedrive_usage_account_detail_storage_allocated_byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.detail.storage_allocated_byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.onedrive.usage.account.detail.storage_allocated_byte"
-                                    .into(),
-                        });
-                    }
+                    event.remove(
+                        "o365.metrics.onedrive.usage.account.detail.storage_allocated_byte",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(

@@ -192,11 +192,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.sip.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.sip.ts".into(),
-                });
-            }
+            event.remove("zeek.sip.ts");
 
             if event.has_value("zeek.sip.seq") {
                 if let Some(input) = event.get_string("zeek.sip.seq") {

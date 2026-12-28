@@ -53,11 +53,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.ModifiedTime").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.ModifiedTime".into(),
-                        });
-                    }
+                    event.remove("json.ModifiedTime");
                     event.append(
                         "error.message",
                         json!(
@@ -98,11 +94,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.CreationTime").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.CreationTime".into(),
-                        });
-                    }
+                    event.remove("json.CreationTime");
                     event.append(
                         "error.message",
                         json!(
@@ -169,11 +161,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.CustomerID").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.CustomerID".into(),
-                    });
-                }
+                event.remove("json.CustomerID");
                 event.append(
                     "error.message",
                     json!(
@@ -211,11 +199,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("user.id").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "user.id".into(),
-                    });
-                }
+                event.remove("user.id");
                 event.append(
                     "error.message",
                     json!(
@@ -380,11 +364,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.ObjectID").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.ObjectID".into(),
-                    });
-                }
+                event.remove("json.ObjectID");
                 event.append(
                     "error.message",
                     json!(
@@ -422,19 +402,9 @@ impl Transform for Default {
                     })
             };
             if _cond {
-                if let Some(s) = event.get_string("client.ip") {
-                    let mut parts: Vec<Value> = cached_regex!(", *")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("client.ip", Value::Array(parts))?;
-                }
+                split_field(event, "client.ip", "client.ip", false, |s| {
+                    cached_regex!(", *").split(s)
+                })?;
             }
 
             let _cond = { event.get("client.ip").is_some_and(|v| v.is_string()) };
@@ -525,11 +495,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("x509.not_after").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "x509.not_after".into(),
-                        });
-                    }
+                    event.remove("x509.not_after");
                     event.append(
                         "error.message",
                         json!(
@@ -568,11 +534,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("x509.not_before").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "x509.not_before".into(),
-                        });
-                    }
+                    event.remove("x509.not_before");
                     event.append(
                         "error.message",
                         json!(

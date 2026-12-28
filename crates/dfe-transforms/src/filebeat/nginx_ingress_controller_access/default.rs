@@ -72,127 +72,64 @@ impl Transform for Default {
             }
 
             if event.has_value("nginx_ingress_controller.access.remote_ip_list") {
-                if let Some(s) = event.get_string("nginx_ingress_controller.access.remote_ip_list")
-                {
-                    let mut parts: Vec<Value> = cached_regex!("\"?,?\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "nginx_ingress_controller.access.remote_ip_list",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "nginx_ingress_controller.access.remote_ip_list",
+                    "nginx_ingress_controller.access.remote_ip_list",
+                    false,
+                    |s| cached_regex!("\"?,?\\s+").split(s),
+                )?;
             }
 
             if event.has_value("nginx_ingress_controller.access.upstream_address_list") {
-                if let Some(s) =
-                    event.get_string("nginx_ingress_controller.access.upstream_address_list")
-                {
-                    let mut parts: Vec<Value> = cached_regex!("\"?,?\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "nginx_ingress_controller.access.upstream_address_list",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "nginx_ingress_controller.access.upstream_address_list",
+                    "nginx_ingress_controller.access.upstream_address_list",
+                    false,
+                    |s| cached_regex!("\"?,?\\s+").split(s),
+                )?;
             }
 
             if event.has_value("nginx_ingress_controller.access.upstream.response.length_list") {
-                if let Some(s) = event
-                    .get_string("nginx_ingress_controller.access.upstream.response.length_list")
-                {
-                    let mut parts: Vec<Value> = cached_regex!("\"?,?\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "nginx_ingress_controller.access.upstream.response.length_list",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "nginx_ingress_controller.access.upstream.response.length_list",
+                    "nginx_ingress_controller.access.upstream.response.length_list",
+                    false,
+                    |s| cached_regex!("\"?,?\\s+").split(s),
+                )?;
             }
 
             if event.has_value("nginx_ingress_controller.access.upstream.response.time_list") {
-                if let Some(s) =
-                    event.get_string("nginx_ingress_controller.access.upstream.response.time_list")
-                {
-                    let mut parts: Vec<Value> = cached_regex!("\"?,?\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "nginx_ingress_controller.access.upstream.response.time_list",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "nginx_ingress_controller.access.upstream.response.time_list",
+                    "nginx_ingress_controller.access.upstream.response.time_list",
+                    false,
+                    |s| cached_regex!("\"?,?\\s+").split(s),
+                )?;
             }
 
             if event.has_value("nginx_ingress_controller.access.upstream.response.status_code_list")
             {
-                if let Some(s) = event.get_string(
+                split_field(
+                    event,
                     "nginx_ingress_controller.access.upstream.response.status_code_list",
-                ) {
-                    let mut parts: Vec<Value> = cached_regex!("\"?,?\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "nginx_ingress_controller.access.upstream.response.status_code_list",
-                        Value::Array(parts),
-                    )?;
-                }
+                    "nginx_ingress_controller.access.upstream.response.status_code_list",
+                    false,
+                    |s| cached_regex!("\"?,?\\s+").split(s),
+                )?;
             }
 
             if event.has_value("nginx_ingress_controller.access.origin") {
-                if let Some(s) = event.get_string("nginx_ingress_controller.access.origin") {
-                    let mut parts: Vec<Value> = cached_regex!("\"?,?\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "nginx_ingress_controller.access.origin",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "nginx_ingress_controller.access.origin",
+                    "nginx_ingress_controller.access.origin",
+                    false,
+                    |s| cached_regex!("\"?,?\\s+").split(s),
+                )?;
             }
 
             let _cond = { !event.has_value("source.address") };
@@ -342,14 +279,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event
-                    .remove("nginx_ingress_controller.access.upstream.ip")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "nginx_ingress_controller.access.upstream.ip".into(),
-                    });
-                }
+                event.remove("nginx_ingress_controller.access.upstream.ip");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -375,14 +305,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event
-                    .remove("nginx_ingress_controller.access.upstream.port")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "nginx_ingress_controller.access.upstream.port".into(),
-                    });
-                }
+                event.remove("nginx_ingress_controller.access.upstream.port");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -467,15 +390,15 @@ impl Transform for Default {
                     if let Ok(ua) = parse_user_agent(&ua_str) {
                         event.remove("user_agent");
                         event.set("user_agent.original", json!(ua_str))?;
-                        if let Some(name) = ua.name {
+                        if let Some(name) = &ua.name {
                             event.set("user_agent.name", json!(name))?;
                         }
-                        if let Some(version) = ua.version {
+                        if let Some(version) = &ua.version {
                             event.set("user_agent.version", json!(version))?;
                         }
-                        if let Some(os_name) = ua.os_name {
+                        if let Some(os_name) = &ua.os_name {
                             event.set("user_agent.os.name", json!(os_name))?;
-                            if let Some(os_version) = ua.os_version {
+                            if let Some(os_version) = &ua.os_version {
                                 event.set("user_agent.os.version", json!(os_version))?;
                                 event.set(
                                     "user_agent.os.full",
@@ -483,7 +406,7 @@ impl Transform for Default {
                                 )?;
                             }
                         }
-                        if let Some(device) = ua.device {
+                        if let Some(device) = &ua.device {
                             event.set("user_agent.device.name", json!(device))?;
                         }
                     }

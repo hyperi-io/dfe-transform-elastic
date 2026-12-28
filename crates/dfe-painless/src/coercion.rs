@@ -10,28 +10,19 @@
 //! `instanceof String` picks `Long.parseLong`, and everything else takes a
 //! `(long)` cast.
 //!
-//! Three placements of that one coercion, which is why they are one matcher and
-//! not three:
-//!
-//! - a SCALAR, read from one path and written to another (often the same one);
-//! - a MEMBER of every item of a list, coerced in place while the members are
-//!   collected into a list of their own;
-//! - every ELEMENT of a list, collected back as its string form.
-//!
-//! Unclaimed it costs `qualys_was` every one of its fifteen events:
-//! `vulnerability.id`, `detection_score`, `times_detected`, `web_app.tags`,
-//! `wasc_references` and `owasp_references` are all written by one of the three.
+//! It is one matcher because it is one coercion, whose placements are
+//! [`LongCoercion`]'s variants: a scalar, a member of every item of a list, or
+//! every element of a list.
 //!
 //! **Where Painless would have THROWN, this writes nothing.** `Long.parseLong`
 //! over text that is not a number, and a `(long)` cast over a boolean, a
-//! container or a null, all raise -- and every call site in the tree wraps the
-//! script in the vendor's own `on_failure` handler, which is what the document
-//! is left with. Writing a substitute instead would put a number Elasticsearch
-//! never emitted into the field.
+//! container or a null, all raise. A substitute would be a number no sender
+//! gave, so the field keeps what it holds, and a list that would lose an
+//! element says so in `error.message`.
 
 use serde_json::{Map, Value};
 
-use crate::params::scalar_text;
+use crate::helpers::java_to_string;
 use dfe_core::Event;
 
 /// One coercion, in the placement its script spells.
@@ -72,10 +63,10 @@ pub enum LongCoercion {
         /// The list of strings built from it.
         target: String,
     },
-    /// Every element of a list collected as a long, dropping what Painless
-    /// would have thrown on.
+    /// Every element of a list collected as a long.
     ///
-    /// A null and an empty string add nothing, and a string is read as a long.
+    /// A number or its text adds a long, a fraction cut off. A null, an empty
+    /// string and anything else that is not a number add nothing.
     CollectLongs {
         /// The list walked.
         list: String,
@@ -124,44 +115,30 @@ pub fn long_coercion(event: &mut Event, pattern: &LongCoercion) -> bool {
 
 /// Render each member of `member` as a string, element by element.
 ///
-/// An element carrying no such member, or one whose members all drop out, is
+/// An element carrying no such member, or one whose members are all null, is
 /// left exactly as it arrived -- the script's `if (n.length != 0)` guard is
 /// what makes an all-null list a no-op rather than an empty one.
 fn stringify_member_list(event: &mut Event, list: &str, member: &str) {
-    let Some(Value::Array(items)) = event.get(list).cloned() else {
+    let Some(mut items) = event.take_array(list) else {
         return;
     };
-    let rewritten: Vec<Value> = items
-        .into_iter()
-        .map(|item| {
-            let Value::Object(mut fields) = item else {
-                return item;
-            };
-            let strings: Vec<Value> =
-                fields
-                    .get(member)
-                    .and_then(Value::as_array)
-                    .map_or_default(|ids| {
-                        ids.iter()
-                            .filter_map(scalar_text)
-                            .map(Value::from)
-                            .collect()
-                    });
-            if !strings.is_empty() {
-                // `insert` keeps the key where it was, which is where Painless
-                // leaves it and what a later render over the map depends on.
-                fields.insert(member.to_owned(), Value::Array(strings));
-            }
-            Value::Object(fields)
-        })
-        .collect();
-    let _ = event.set(list, Value::Array(rewritten));
+    for held in items.iter_mut().filter_map(|item| item.get_mut(member)) {
+        let Value::Array(ids) = held else {
+            continue;
+        };
+        let strings: Vec<Value> = ids
+            .iter()
+            .filter(|id| !id.is_null())
+            .map(|id| Value::from(java_to_string(id)))
+            .collect();
+        if !strings.is_empty() {
+            *ids = strings;
+        }
+    }
+    event.update(list, items);
 }
 
-/// Collect every element as a long.
-///
-/// A null, an empty string and anything the cast would have thrown on are all
-/// dropped, which is what the script's own three arms do between them.
+/// Collect every element as a long, passing over what is not one.
 fn collect_longs(event: &mut Event, list: &str, target: &str) {
     let Some(items) = event.get(list).and_then(Value::as_array) else {
         return;
@@ -204,29 +181,34 @@ fn coerce_member(mut members: Map<String, Value>, key: &str) -> Map<String, Valu
 
 /// Collect every element as its string form.
 ///
-/// An element that is neither text nor a number is SKIPPED: Painless's
-/// `(long)` cast would have thrown on it, and there is no value to write in
-/// its place.
+/// Painless's `(long)` cast throws on an element that is neither text nor a
+/// number, so a list holding one writes nothing but the complaint.
 fn collect_strings(event: &mut Event, list: &str, target: &str) {
     let Some(items) = event.get(list).and_then(Value::as_array) else {
         return;
     };
-    let collected: Vec<Value> = items
+    let collected: Option<Vec<Value>> = items
         .iter()
-        .filter_map(|item| match item {
-            Value::String(text) => Some(Value::String(text.clone())),
-            Value::Number(_) => as_long(item).map(|number| Value::from(number.to_string())),
-            _ => None,
+        .map(|item| match item {
+            Value::String(text) => Some(Value::from(text.as_str())),
+            _ => as_long(item).map(|number| Value::from(number.to_string())),
         })
         .collect();
-    let _ = event.set(target, Value::Array(collected));
+    let _ = match collected {
+        Some(collected) => event.set(target, collected),
+        None => event.append(
+            "error.message",
+            format!("field [{list}] has a member that is neither text nor a number"),
+        ),
+    };
 }
 
 /// The long a `Long.parseLong` or a `(long)` cast yields, or `None` where
 /// Painless would have thrown.
 ///
 /// `Long.parseLong` does not trim, so neither does this. A fractional number
-/// truncates towards zero, which is what the cast does.
+/// truncates towards zero, which is what the cast does. An integer too large
+/// for a long is `None`.
 ///
 /// Shared with the params ladder's `renameKeys` retyping, which calls the same
 /// vendor helper by another name: one reading of `convertToLong`, so the two
@@ -235,14 +217,13 @@ pub(crate) fn as_long(value: &Value) -> Option<i64> {
     match value {
         Value::String(text) => text.parse::<i64>().ok(),
         #[allow(clippy::cast_possible_truncation)]
-        Value::Number(number) => number
-            .as_i64()
-            .or_else(|| number.as_f64().map(|float| float as i64)),
+        Value::Number(number) if number.is_f64() => number.as_f64().map(|float| float as i64),
+        Value::Number(number) => number.as_i64(),
         _ => None,
     }
 }
 
-/// Read whichever of the three placements this script spells.
+/// Read whichever placement this script spells.
 #[must_use]
 pub fn parse_long_coercion(script: &str) -> Option<LongCoercion> {
     parse_scalar(script)
@@ -813,8 +794,8 @@ pub fn decoded_fields(event: &mut Event, pattern: &DecodedFields) -> bool {
 
 /// Java's `Long.decode`, which is not `parse` with a base.
 ///
-/// Shared with [`crate::params`], whose `Rhs::Decoded` reads the same call as
-/// one statement's right-hand side rather than as a whole script.
+/// An optional sign, then `0x`, `0X` or `#` for hexadecimal, a leading `0` for
+/// octal, and decimal otherwise.
 pub(crate) fn java_decode(text: &str) -> Option<i64> {
     let text = text.trim();
     let (negative, digits) = match text.strip_prefix('-') {
@@ -834,8 +815,12 @@ pub(crate) fn java_decode(text: &str) -> Option<i64> {
         (10, digits)
     };
 
-    let value = i64::from_str_radix(digits, radix).ok()?;
-    Some(if negative { -value } else { value })
+    // `from_str_radix` would take a sign of its own here.
+    if digits.starts_with(['+', '-']) {
+        return None;
+    }
+    let value = i128::from_str_radix(digits, radix).ok()?;
+    i64::try_from(if negative { -value } else { value }).ok()
 }
 
 #[cfg(all(test, dfe_script_tests))]

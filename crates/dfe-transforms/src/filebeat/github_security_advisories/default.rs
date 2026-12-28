@@ -583,11 +583,7 @@ impl Transform for Default {
 
             event.set("vulnerability.enumeration", json!("CVE"))?;
 
-            if event.remove("json").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json".into(),
-                });
-            }
+            event.remove("json");
 
             // The pipeline's script, emitted as the runtime's equivalent
             drop_empty(

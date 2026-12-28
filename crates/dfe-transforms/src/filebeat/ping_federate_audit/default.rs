@@ -137,11 +137,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_severity_to_long",
                     )?;
-                    if event.remove("ping_federate.audit.severity").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ping_federate.audit.severity".into(),
-                        });
-                    }
+                    event.remove("ping_federate.audit.severity");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -279,11 +275,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_ping_federate_audit_response_time",
                     )?;
-                    if event.remove("ping_federate.audit.response_time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ping_federate.audit.response_time".into(),
-                        });
-                    }
+                    event.remove("ping_federate.audit.response_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -346,11 +338,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_ping_federate_audit_response_time_timezone",
                     )?;
-                    if event.remove("ping_federate.audit.response_time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ping_federate.audit.response_time".into(),
-                        });
-                    }
+                    event.remove("ping_federate.audit.response_time");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -577,24 +565,18 @@ impl Transform for Default {
             if _cond {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
-                    if let Some(s) = event.get_string("ping_federate.audit.role") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("ping_federate.audit.role", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "ping_federate.audit.role",
+                        "ping_federate.audit.role",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                     Ok(())
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "split")?;
-                    if event.remove("ping_federate.audit.role").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ping_federate.audit.role".into(),
-                        });
-                    }
+                    event.remove("ping_federate.audit.role");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -741,11 +723,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_sourceAddress_to_ip",
                     )?;
-                    if event.remove("ping_federate.audit.ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ping_federate.audit.ip".into(),
-                        });
-                    }
+                    event.remove("ping_federate.audit.ip");
                     event.append(
                         "error.message",
                         json!(format!(

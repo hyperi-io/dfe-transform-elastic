@@ -1758,11 +1758,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.has_value("file.mtime") };
     if _cond {
-        if event.remove("thor.file.modified").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "thor.file.modified".into(),
-            });
-        }
+        event.remove("thor.file.modified");
     }
 
     let _cond = { event.has_value("thor.image.accessed") };
@@ -2327,11 +2323,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.has_value("file.created") };
     if _cond {
-        if event.remove("thor.file.created").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "thor.file.created".into(),
-            });
-        }
+        event.remove("thor.file.created");
     }
 
     let _cond = { event.has_value("thor.created") };

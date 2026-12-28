@@ -398,15 +398,9 @@ impl Transform for Utm {
             }
 
             if event.has_value("dns.resolved_ip") {
-                if let Some(s) = event.get_string("dns.resolved_ip") {
-                    let mut parts: Vec<Value> = s.split(", ").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("dns.resolved_ip", Value::Array(parts))?;
-                }
+                split_field(event, "dns.resolved_ip", "dns.resolved_ip", false, |s| {
+                    bounded_list(s.split(", ").map(String::from))
+                })?;
             }
 
             if event.has_value("fortinet.firewall.level") {
@@ -654,9 +648,7 @@ impl Transform for Utm {
                 )?;
             }
 
-            if event.has_value("fortinet.firewall.sender") {
-                event.rename("fortinet.firewall.sender", "tls.server.issuer")?;
-            }
+            event.remove("fortinet.firewall.sender");
 
             let _cond = { !event.has_value("tls.server.issuer") };
             if _cond {
@@ -761,15 +753,13 @@ impl Transform for Utm {
             }
 
             if event.has_value("fortinet.firewall.san") {
-                if let Some(s) = event.get_string("fortinet.firewall.san") {
-                    let mut parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("tls.server.x509.alternative_names", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "fortinet.firewall.san",
+                    "tls.server.x509.alternative_names",
+                    false,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             let _cond = { event.has_value("fortinet.firewall.cn") };

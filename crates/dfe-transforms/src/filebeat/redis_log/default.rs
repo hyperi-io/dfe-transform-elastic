@@ -115,11 +115,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("redis.log.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "redis.log.timestamp".into(),
-                    });
-                }
+                event.remove("redis.log.timestamp");
                 Ok(())
             })();
 

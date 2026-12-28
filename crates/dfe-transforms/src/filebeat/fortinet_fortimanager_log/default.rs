@@ -883,7 +883,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    let _cond = { event.has_value("_temp.remote.ip") };
+    let _cond = { event.has_value("fortimanager.log.remote.ip") };
     if _cond {
         event.append_unique(
             "related.ip",

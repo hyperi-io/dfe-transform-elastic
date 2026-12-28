@@ -353,23 +353,11 @@ impl Transform for Default {
                 event.rename("json.display", "neon_cyber.detections.display")?;
             }
 
-            if event.remove("json.detection_timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.detection_timestamp".into(),
-                });
-            }
+            event.remove("json.detection_timestamp");
 
-            if event.remove("json.inserted_at").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.inserted_at".into(),
-                });
-            }
+            event.remove("json.inserted_at");
 
-            if event.remove("json.updated_at").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json.updated_at".into(),
-                });
-            }
+            event.remove("json.updated_at");
 
             // The pipeline's script, emitted as the runtime's equivalent
             drop_empty(

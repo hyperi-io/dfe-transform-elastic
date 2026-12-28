@@ -159,16 +159,8 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics.teams.user.activity.user.counts.report_refresh_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.user.activity.user.counts.report_refresh_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.teams.user.activity.user.counts.report_refresh_date"
-                                    .into(),
-                        });
-                    }
+                    event
+                        .remove("o365.metrics.teams.user.activity.user.counts.report_refresh_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -257,14 +249,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.user.activity.user.counts.calls",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.user.activity.user.counts.calls")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.user.activity.user.counts.calls".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.user.activity.user.counts.calls");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -330,14 +315,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.user.activity.user.counts.meetings",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.user.activity.user.counts.meetings")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.user.activity.user.counts.meetings".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.user.activity.user.counts.meetings");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -403,15 +381,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.user.activity.user.counts.other_actions",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.user.activity.user.counts.other_actions")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.user.activity.user.counts.other_actions"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.user.activity.user.counts.other_actions");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -474,18 +444,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365.metrics.teams.user.activity.user.counts.private_chat_messages")?;
-                    if event
-                        .remove(
-                            "o365.metrics.teams.user.activity.user.counts.private_chat_messages",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.teams.user.activity.user.counts.private_chat_messages"
-                                    .into(),
-                        });
-                    }
+                    event.remove(
+                        "o365.metrics.teams.user.activity.user.counts.private_chat_messages",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -551,15 +512,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.teams.user.activity.user.counts.team_chat_messages",
                     )?;
-                    if event
-                        .remove("o365.metrics.teams.user.activity.user.counts.team_chat_messages")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.teams.user.activity.user.counts.team_chat_messages"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.teams.user.activity.user.counts.team_chat_messages");
                     event.append(
                         "error.message",
                         json!(format!(

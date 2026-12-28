@@ -3,9 +3,8 @@
 
 //! Global `GeoIP` enricher, shared by every transform that needs one.
 //!
-//! 14 of the 60 source pipelines carry a geoip processor, so this is on the
-//! path for every network-device source. An [LRU cache](super::geoip_cache)
-//! fronts the MMDB readers.
+//! Many network-device sources run a geoip processor, so a
+//! [cache](super::geoip_cache) fronts the MMDB readers.
 //!
 //! The readers and their cache sit in one `GlobalGeoIp` behind an
 //! [`ArcSwap`], so a lookup is one lock-free load and [`set_databases`] can
@@ -267,9 +266,8 @@ fn find_db(env_var: &str, filenames: &[&str]) -> Option<PathBuf> {
 /// Returns a flat map of field names to values, or an empty map if
 /// the database is not loaded or the IP is private.
 ///
-/// The map is shared, not copied: 14 of the source pipelines carry a geoip
-/// processor and several call it four or more times per event, so a hit is a
-/// refcount bump rather than nine allocations.
+/// The map is shared, not copied: several pipelines call it four or more times
+/// per event, so a hit is a refcount bump rather than nine allocations.
 pub fn geoip_lookup(db_name: &str, ip: &str) -> Fields {
     // One snapshot for the whole lookup: the cache and the readers it fronts
     // must come from the same databases even if a swap lands midway.
@@ -472,9 +470,8 @@ mod tests {
     }
 
     /// `source.ip` carries whatever the vendor put there. A value that is not
-    /// an address must not become a cache key: the cache is bounded by ENTRY
-    /// COUNT, so an arbitrary-length key is an arbitrary-length memory leak,
-    /// and junk keys evict the real ones on the way.
+    /// an address must not become a cache key, because junk evicts the real
+    /// addresses.
     #[test]
     fn an_unparseable_address_never_reaches_the_cache() {
         let _guard = serialised();

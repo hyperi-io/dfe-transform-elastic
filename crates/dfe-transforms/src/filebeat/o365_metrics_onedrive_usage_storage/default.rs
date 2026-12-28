@@ -153,14 +153,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.onedrive.usage.storage.used.byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.storage.used.byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.storage.used.byte".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.storage.used.byte");
                     event.append(
                         "error.message",
                         json!(format!(

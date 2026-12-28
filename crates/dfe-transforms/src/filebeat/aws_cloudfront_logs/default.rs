@@ -367,15 +367,15 @@ impl Transform for Default {
                     if let Ok(ua) = parse_user_agent(&ua_str) {
                         event.remove("user_agent");
                         event.set("user_agent.original", json!(ua_str))?;
-                        if let Some(name) = ua.name {
+                        if let Some(name) = &ua.name {
                             event.set("user_agent.name", json!(name))?;
                         }
-                        if let Some(version) = ua.version {
+                        if let Some(version) = &ua.version {
                             event.set("user_agent.version", json!(version))?;
                         }
-                        if let Some(os_name) = ua.os_name {
+                        if let Some(os_name) = &ua.os_name {
                             event.set("user_agent.os.name", json!(os_name))?;
-                            if let Some(os_version) = ua.os_version {
+                            if let Some(os_version) = &ua.os_version {
                                 event.set("user_agent.os.version", json!(os_version))?;
                                 event.set(
                                     "user_agent.os.full",
@@ -383,7 +383,7 @@ impl Transform for Default {
                                 )?;
                             }
                         }
-                        if let Some(device) = ua.device {
+                        if let Some(device) = &ua.device {
                             event.set("user_agent.device.name", json!(device))?;
                         }
                     }
@@ -460,7 +460,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "b998034f21ecec6a2a646b546288a9078a5dbe490df44188985a4769f61d28a4",
-                        r#"{"params":{"Scale":{"source":"_tmp.time_taken","target":"event.duration","factor":"S_TO_NS","rounded":false,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"_tmp.time_taken","target":"event.duration","factor":"S_TO_NS","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"S_TO_NS\":1000000000}"),
                 )?;
@@ -471,15 +471,13 @@ impl Transform for Default {
                     && event.get_str("_tmp.x_forwarded_for") != Some("-")
             };
             if _cond {
-                if let Some(s) = event.get_string("_tmp.x_forwarded_for") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_tmp.split_x_forwarded_for", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "_tmp.x_forwarded_for",
+                    "_tmp.split_x_forwarded_for",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
             }
 
             let _cond = { event.has_value("_tmp.split_x_forwarded_for") };

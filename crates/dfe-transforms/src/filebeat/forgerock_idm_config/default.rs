@@ -105,16 +105,8 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("json.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.timestamp".into(),
-                    });
-                }
-                if event.remove("json.type").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.type".into(),
-                    });
-                }
+                event.remove("json.timestamp");
+                event.remove("json.type");
                 Ok(())
             })();
 

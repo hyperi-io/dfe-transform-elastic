@@ -2,12 +2,29 @@
 # Copyright (c) 2026 HYPERI PTY LIMITED
 #
 # Every source this service transforms: CONTRIBUTING.md, "The catalogue and the detect tables".
+# `intakes` records how the integration gets its data: `receiver` where a device
+# pushes it, `fetcher` where it is pulled. The service takes a source's data
+# from any shipper, whatever is listed.
+
+# No Elastic integration reads these as they arrive, so the envelope lays each record out itself.
+laid_out:
+  linux_endpoint:
+    dataset: endpoint.linux
+    intakes: [beats, edge_integration_linux, hyperi_agent, receiver]
+    framing: body
+
+  macos_audit:
+    dataset: macos.audit
+    intakes: [edge_integration_macos, hyperi_agent]
+
+  macos_log:
+    dataset: macos.log
+    intakes: [edge_integration_macos, hyperi_agent]
 
 sources:
-  # Every aws input is a PULL -- aws-s3, aws-cloudwatch, aws/metrics,
-  # httpjson, cel -- so `fetcher` is the intake throughout and no stream
-  # takes `receiver`. The package ships more data streams than this; these
-  # 37 are the ones with an ingest pipeline.
+  # Every aws input is a PULL, so no stream takes `receiver`. All take `fetcher`
+  # but `awshealth` and `billing`, whose documents the agent builds. A data
+  # stream with no ingest pipeline has no entry.
   aws_apigateway_logs:
     package: aws
     data_stream: apigateway_logs
@@ -21,7 +38,7 @@ sources:
     data_stream: awshealth
     pipelines: aws/awshealth
     fixtures: aws/awshealth
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   aws_billing:
@@ -29,7 +46,7 @@ sources:
     data_stream: billing
     pipelines: aws/billing
     fixtures: aws/billing
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   aws_cloudfront_logs:
@@ -519,20 +536,19 @@ sources:
     framing: rfc5424
     transforms: [default]
 
-  # `entity-analytics` is a pure transport -- it pages the Graph API and hands
-  # the JSON straight to the pipeline -- so dfe-fetcher can obtain the same
-  # bytes. `device` and `user` carry no pipeline of their own; the entity
-  # stream's sub-pipelines route into them.
+  # `entity-analytics` builds the document the pipeline reads, so Beats is the
+  # only intake. `device` and `user` are the entity stream's sub-pipelines.
   entityanalytics_entra_id:
     package: entityanalytics_entra_id
     data_stream: entity
     pipelines: entityanalytics_entra_id/entity
     fixtures: entityanalytics_entra_id/entity
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default, device, user]
 
-  # Every stream arrives on gcp-pubsub, a pure transport, so dfe-fetcher can
-  # obtain the same bytes the agent would.
+  # The logs arrive on gcp-pubsub, a pure transport, so dfe-fetcher can obtain
+  # the same bytes the agent would. The metrics come off gcp/metrics, which
+  # builds the document the pipeline reads, so Beats is their only intake.
   gcp_audit:
     package: gcp
     data_stream: audit
@@ -546,7 +562,7 @@ sources:
     data_stream: billing
     pipelines: gcp/billing
     fixtures: gcp/billing
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_cloudrun_metrics:
@@ -554,7 +570,7 @@ sources:
     data_stream: cloudrun_metrics
     pipelines: gcp/cloudrun_metrics
     fixtures: gcp/cloudrun_metrics
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_cloudsql_mysql:
@@ -562,7 +578,7 @@ sources:
     data_stream: cloudsql_mysql
     pipelines: gcp/cloudsql_mysql
     fixtures: gcp/cloudsql_mysql
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_cloudsql_postgresql:
@@ -570,7 +586,7 @@ sources:
     data_stream: cloudsql_postgresql
     pipelines: gcp/cloudsql_postgresql
     fixtures: gcp/cloudsql_postgresql
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_cloudsql_sqlserver:
@@ -578,7 +594,7 @@ sources:
     data_stream: cloudsql_sqlserver
     pipelines: gcp/cloudsql_sqlserver
     fixtures: gcp/cloudsql_sqlserver
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_compute:
@@ -586,7 +602,7 @@ sources:
     data_stream: compute
     pipelines: gcp/compute
     fixtures: gcp/compute
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_dataproc:
@@ -594,7 +610,7 @@ sources:
     data_stream: dataproc
     pipelines: gcp/dataproc
     fixtures: gcp/dataproc
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_dns:
@@ -610,7 +626,7 @@ sources:
     data_stream: firestore
     pipelines: gcp/firestore
     fixtures: gcp/firestore
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_firewall:
@@ -626,7 +642,7 @@ sources:
     data_stream: gke
     pipelines: gcp/gke
     fixtures: gcp/gke
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_loadbalancing_logs:
@@ -642,7 +658,7 @@ sources:
     data_stream: loadbalancing_metrics
     pipelines: gcp/loadbalancing_metrics
     fixtures: gcp/loadbalancing_metrics
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_pubsub:
@@ -650,7 +666,7 @@ sources:
     data_stream: pubsub
     pipelines: gcp/pubsub
     fixtures: gcp/pubsub
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_redis:
@@ -658,7 +674,7 @@ sources:
     data_stream: redis
     pipelines: gcp/redis
     fixtures: gcp/redis
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_storage:
@@ -666,7 +682,7 @@ sources:
     data_stream: storage
     pipelines: gcp/storage
     fixtures: gcp/storage
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   gcp_vpcflow:
@@ -909,16 +925,14 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # Every windows stream with a pipeline is a `winlog` input, so winlogbeat
-  # delivers an already-structured document rather than a line in `message`,
-  # and `beats` is the only intake. `perfmon` and `service` are
-  # `windows/metrics` and ship no pipeline at all, so they are not declared.
+  # A `winlog` input sends a structured document, which the other intakes are
+  # laid out as. `perfmon` and `service` ship no pipeline.
   windows_applocker_exe_and_dll:
     package: windows
     data_stream: applocker_exe_and_dll
     pipelines: windows/applocker_exe_and_dll
     fixtures: windows/applocker_exe_and_dll
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_applocker_msi_and_script:
@@ -926,7 +940,7 @@ sources:
     data_stream: applocker_msi_and_script
     pipelines: windows/applocker_msi_and_script
     fixtures: windows/applocker_msi_and_script
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_applocker_packaged_app_deployment:
@@ -934,7 +948,7 @@ sources:
     data_stream: applocker_packaged_app_deployment
     pipelines: windows/applocker_packaged_app_deployment
     fixtures: windows/applocker_packaged_app_deployment
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_applocker_packaged_app_execution:
@@ -942,7 +956,7 @@ sources:
     data_stream: applocker_packaged_app_execution
     pipelines: windows/applocker_packaged_app_execution
     fixtures: windows/applocker_packaged_app_execution
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_forwarded:
@@ -950,7 +964,7 @@ sources:
     data_stream: forwarded
     pipelines: windows/forwarded
     fixtures: windows/forwarded
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_powershell:
@@ -958,7 +972,7 @@ sources:
     data_stream: powershell
     pipelines: windows/powershell
     fixtures: windows/powershell
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_powershell_operational:
@@ -966,7 +980,7 @@ sources:
     data_stream: powershell_operational
     pipelines: windows/powershell_operational
     fixtures: windows/powershell_operational
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_sysmon_operational:
@@ -974,7 +988,7 @@ sources:
     data_stream: sysmon_operational
     pipelines: windows/sysmon_operational
     fixtures: windows/sysmon_operational
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   windows_windows_defender:
@@ -982,14 +996,14 @@ sources:
     data_stream: windows_defender
     pipelines: windows/windows_defender
     fixtures: windows/windows_defender
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   # Zscaler streams the NSS feed over `tcp` and `http_endpoint`, so a device
   # pushes every one of these and `receiver` is an intake. `sandbox_report` is
   # the exception: `cel` only, pulled from the API, so `fetcher` instead.
-  # Framing is `body` throughout -- every pipeline JSON-parses `message`, and a
-  # reconstructed syslog header in front of it would break the parse.
+  # Every pipeline but one JSON-parses `message`, so framing is `body`: a header
+  # in front of it would break the parse. `alerts` reads a `<PRI>`, so `priority`.
   zscaler_zia_alerts:
     package: zscaler_zia
     data_stream: alerts
@@ -1234,9 +1248,8 @@ sources:
     intakes: [beats]
     transforms: [default]
 
-  # auth0 ships both http_endpoint and cel, building the same `json.data` shape
-  # from each, so it is genuinely pushed AND fetchable. Only `receiver` is
-  # declared because `registry.rs` asserts that no source is both.
+  # auth0 ships both http_endpoint and cel, building the same `json.data`
+  # shape from each, so it is genuinely pushed AND fetchable.
   auth0_logs:
     package: auth0
     data_stream: logs
@@ -1418,8 +1431,8 @@ sources:
 
   # entityanalytics_ad ships device, group, user as well. None of them carries
   # an ingest pipeline, so none of them gets an entry.
-  # The manifest input is entity-analytics -- a pure transport, so the
-  # pipeline does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is entity-analytics, which builds the document the
+  # pipeline reads, so Beats is the only intake.
   # device, group, user are this stream's sub-pipelines named for the streams
   # that ship none of their own, so they are wired as entry points the way
   # entityanalytics_entra_id's device and user are.
@@ -1430,7 +1443,7 @@ sources:
     data_stream: entity
     pipelines: entityanalytics_ad/entity
     fixtures: entityanalytics_ad/entity
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default, device, group, user]
 
   # The manifest input is httpjson -- a pure transport, so the pipeline does
@@ -1760,8 +1773,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing line: a grok on message/event.original carries %{SYSLOGTIMESTAMP},
-  # so the header has to stay on.
+  # Framing bsd5424: the pipeline reads RFC 5424, or RFC 3164 with a `Mmm dd` stamp.
   # The sub-pipelines (9 of them) are all reached from default, so default is
   # the only entry point, as it is for okta and crowdstrike.
   pfsense_log:
@@ -1800,7 +1812,6 @@ sources:
     transforms: [default]
 
   # Ships http_endpoint AND httpjson, so it is genuinely pushed and fetchable.
-  # Only the push is declared, because registry.rs asserts no source is both.
   # Framing body: no pipeline groks a syslog header out of message, so a
   # rebuilt header would only corrupt the payload.
   ping_one_audit:
@@ -1813,8 +1824,7 @@ sources:
     transforms: [default]
 
   # The manifest input is udp, so a device pushes this.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Framing priority: the pipeline reads a `<PRI>` and no other header.
   sonicwall_firewall_log:
     package: sonicwall_firewall
     data_stream: log
@@ -1881,7 +1891,7 @@ sources:
     pipelines: trendmicro/deep_security
     fixtures: trendmicro/deep_security
     intakes: [beats, receiver]
-    framing: line
+    framing: body
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
@@ -2076,8 +2086,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Framing mixed: the pipeline reads an RFC 5424 header and an RFC 3164 one.
   # The sub-pipelines (7 of them) are all reached from default, so default is
   # the only entry point, as it is for okta and crowdstrike.
   juniper_srx_log:
@@ -2113,7 +2122,7 @@ sources:
     pipelines: sophos/xg
     fixtures: sophos/xg
     intakes: [beats, receiver]
-    framing: line
+    framing: priority
     transforms: [default]
 
   # The manifest input is udp, so a device pushes this.
@@ -2925,14 +2934,14 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # The manifest input is azure/metrics -- a pure transport, so the pipeline
-  # does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is azure/metrics, which builds the document the pipeline
+  # reads, so Beats is the only intake.
   azure_metrics_compute_vm:
     package: azure_metrics
     data_stream: compute_vm
     pipelines: azure_metrics/compute_vm
     fixtures: azure_metrics/compute_vm
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   azure_metrics_compute_vm_scaleset:
@@ -2940,7 +2949,7 @@ sources:
     data_stream: compute_vm_scaleset
     pipelines: azure_metrics/compute_vm_scaleset
     fixtures: azure_metrics/compute_vm_scaleset
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   azure_metrics_container_instance:
@@ -2948,7 +2957,7 @@ sources:
     data_stream: container_instance
     pipelines: azure_metrics/container_instance
     fixtures: azure_metrics/container_instance
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   azure_metrics_container_registry:
@@ -2956,7 +2965,7 @@ sources:
     data_stream: container_registry
     pipelines: azure_metrics/container_registry
     fixtures: azure_metrics/container_registry
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   azure_metrics_container_service:
@@ -2964,7 +2973,7 @@ sources:
     data_stream: container_service
     pipelines: azure_metrics/container_service
     fixtures: azure_metrics/container_service
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   azure_metrics_database_account:
@@ -2972,7 +2981,7 @@ sources:
     data_stream: database_account
     pipelines: azure_metrics/database_account
     fixtures: azure_metrics/database_account
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   azure_metrics_monitor:
@@ -2980,7 +2989,7 @@ sources:
     data_stream: monitor
     pipelines: azure_metrics/monitor
     fixtures: azure_metrics/monitor
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   azure_metrics_storage_account:
@@ -2988,7 +2997,7 @@ sources:
     data_stream: storage_account
     pipelines: azure_metrics/storage_account
     fixtures: azure_metrics/storage_account
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
@@ -3029,8 +3038,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing line: a grok on message/event.original carries %{SYSLOGTIMESTAMP},
-  # so the header has to stay on.
+  # Framing mixed: the pipeline reads an RFC 5424 header and an RFC 3164 one.
   pulse_connect_secure_log:
     package: pulse_connect_secure
     data_stream: log
@@ -3135,7 +3143,7 @@ sources:
     pipelines: cyberark_pta/events
     fixtures: cyberark_pta/events
     intakes: [beats, receiver]
-    framing: line
+    framing: body
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
@@ -3185,14 +3193,14 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # The manifest input is cel -- a pure transport, so the pipeline does all
-  # the parsing and dfe-fetcher can obtain the same bytes.
+  # The agent's CEL program builds the documents of both streams, so Beats is
+  # the only intake.
   ess_billing_billing:
     package: ess_billing
     data_stream: billing
     pipelines: ess_billing/billing
     fixtures: ess_billing/billing
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   ess_billing_credits:
@@ -3200,7 +3208,7 @@ sources:
     data_stream: credits
     pipelines: ess_billing/credits
     fixtures: ess_billing/credits
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
@@ -3404,8 +3412,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing line: a grok on message/event.original carries %{SYSLOGPRI}, so
-  # the header has to stay on.
+  # Framing rfc5424: the pipeline reads no RFC 3164 header after a `<PRI>`.
   fortinet_fortiedr_log:
     package: fortinet_fortiedr
     data_stream: log
@@ -3479,14 +3486,14 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # The manifest input is azure/metrics -- a pure transport, so the pipeline
-  # does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is azure/metrics, which builds the document the pipeline
+  # reads, so Beats is the only intake.
   azure_functions_metrics:
     package: azure_functions
     data_stream: metrics
     pipelines: azure_functions/metrics
     fixtures: azure_functions/metrics
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is logfile, which is neither a pure transport nor
@@ -3512,8 +3519,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing line: a grok on message/event.original carries %{SYSLOG5424PRI},
-  # so the header has to stay on.
+  # Framing rfc5424: the pipeline reads no RFC 3164 header after a `<PRI>`.
   # The sub-pipelines (cef, native) are all reached from default, so default
   # is the only entry point, as it is for okta and crowdstrike.
   citrix_waf_log:
@@ -4053,7 +4059,7 @@ sources:
     pipelines: cef/log
     fixtures: cef/log
     intakes: [beats, receiver]
-    framing: line
+    framing: priority
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
@@ -4299,7 +4305,7 @@ sources:
     pipelines: snort/log
     fixtures: snort/log
     intakes: [beats, receiver]
-    framing: line
+    framing: body
     transforms: [default]
 
   # The manifest input is httpjson -- a pure transport, so the pipeline does
@@ -4677,14 +4683,14 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # The manifest input is azure/metrics -- a pure transport, so the pipeline
-  # does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is azure/metrics, which builds the document the pipeline
+  # reads, so Beats is the only intake.
   azure_openai_metrics:
     package: azure_openai
     data_stream: metrics
     pipelines: azure_openai/metrics
     fixtures: azure_openai/metrics
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
@@ -4707,24 +4713,24 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # The manifest input is gcp/metrics -- a pure transport, so the pipeline
-  # does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is gcp/metrics, which builds the document the pipeline
+  # reads, so Beats is the only intake.
   gcp_vertexai_metrics:
     package: gcp_vertexai
     data_stream: metrics
     pipelines: gcp_vertexai/metrics
     fixtures: gcp_vertexai/metrics
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
-  # The manifest input is gcp/metrics -- a pure transport, so the pipeline
-  # does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is gcp/metrics, which builds the document the pipeline
+  # reads, so Beats is the only intake.
   gcp_vertexai_prompt_response_logs:
     package: gcp_vertexai
     data_stream: prompt_response_logs
     pipelines: gcp_vertexai/prompt_response_logs
     fixtures: gcp_vertexai/prompt_response_logs
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is filestream, which is neither a pure transport nor
@@ -4783,8 +4789,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Framing priority: the pipeline reads a `<PRI>` and no other header.
   # The sub-pipelines (5 of them) are all reached from default, so default is
   # the only entry point, as it is for okta and crowdstrike.
   barracuda_waf:
@@ -4839,14 +4844,14 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # The manifest input is aws-s3/cel -- a pure transport, so the pipeline does
-  # all the parsing and dfe-fetcher can obtain the same bytes.
+  # The agent decodes the CEF before the pipeline reads it, so Beats is the
+  # only intake.
   imperva_cloud_waf_event:
     package: imperva_cloud_waf
     data_stream: event
     pipelines: imperva_cloud_waf/event
     fixtures: imperva_cloud_waf/event
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # akamai ships siem_otel as well. None of them carries an ingest pipeline,
@@ -4883,14 +4888,14 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # The manifest input is azure/metrics -- a pure transport, so the pipeline
-  # does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is azure/metrics, which builds the document the pipeline
+  # reads, so Beats is the only intake.
   azure_ai_foundry_metrics:
     package: azure_ai_foundry
     data_stream: metrics
     pipelines: azure_ai_foundry/metrics
     fixtures: azure_ai_foundry/metrics
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
@@ -4947,7 +4952,7 @@ sources:
     data_stream: log
     pipelines: auditd/log
     fixtures: auditd/log
-    intakes: [beats]
+    intakes: [beats, hyperi_agent]
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
@@ -5281,7 +5286,7 @@ sources:
     pipelines: symantec_endpoint/log
     fixtures: symantec_endpoint/log
     intakes: [beats, receiver]
-    framing: line
+    framing: priority
     transforms: [default]
 
   # The manifest input is httpjson -- a pure transport, so the pipeline does
@@ -5423,24 +5428,24 @@ sources:
     intakes: [beats]
     transforms: [default]
 
-  # The manifest input is cel -- a pure transport, so the pipeline does all
-  # the parsing and dfe-fetcher can obtain the same bytes.
+  # The agent's CEL program builds the document the pipeline reads, so Beats is
+  # the only intake.
   logstash_pipeline:
     package: logstash
     data_stream: pipeline
     pipelines: logstash/pipeline
     fixtures: logstash/pipeline
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
-  # The manifest input is cel -- a pure transport, so the pipeline does all
-  # the parsing and dfe-fetcher can obtain the same bytes.
+  # The agent's CEL program builds the document the pipeline reads, so Beats is
+  # the only intake.
   logstash_plugins:
     package: logstash
     data_stream: plugins
     pipelines: logstash/plugins
     fixtures: logstash/plugins
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is logfile, which is neither a pure transport nor
@@ -6195,14 +6200,14 @@ sources:
 
   # azure_application_insights ships app_state as well. None of them carries
   # an ingest pipeline, so none of them gets an entry.
-  # The manifest input is azure/metrics -- a pure transport, so the pipeline
-  # does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is azure/metrics, which builds the document the pipeline
+  # reads, so Beats is the only intake.
   azure_application_insights_app_insights:
     package: azure_application_insights
     data_stream: app_insights
     pipelines: azure_application_insights/app_insights
     fixtures: azure_application_insights/app_insights
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is azure-eventhub -- a pure transport, so the pipeline
@@ -6490,8 +6495,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing line: a grok on message/event.original carries %{SYSLOGTIMESTAMP},
-  # so the header has to stay on.
+  # Framing rfc5424: the pipeline reads no RFC 3164 header after a `<PRI>`.
   # The sub-pipelines (14 of them) are all reached from default, so default is
   # the only entry point, as it is for okta and crowdstrike.
   citrix_adc_log:
@@ -6634,10 +6638,8 @@ sources:
     transforms: [default]
 
   # Ships http_endpoint AND aws-s3/azure-blob-storage/gcs, so it is genuinely
-  # pushed and fetchable. Only the push is declared, because registry.rs
-  # asserts no source is both.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # pushed and fetchable. Framing body: no pipeline groks a syslog header out
+  # of message, so a rebuilt header would only corrupt the payload.
   cloudflare_logpush_access_request:
     package: cloudflare_logpush
     data_stream: access_request
@@ -7020,13 +7022,14 @@ sources:
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
-  # the parsing and dfe-fetcher can obtain the same bytes.
+  # the parsing and dfe-fetcher can obtain the same bytes. A stream with Beats
+  # alone reads a list its CEL program builds.
   cybereason_logon_session:
     package: cybereason
     data_stream: logon_session
     pipelines: cybereason/logon_session
     fixtures: cybereason/logon_session
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   cybereason_malop_connection:
@@ -7034,7 +7037,7 @@ sources:
     data_stream: malop_connection
     pipelines: cybereason/malop_connection
     fixtures: cybereason/malop_connection
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   cybereason_malop_process:
@@ -7042,7 +7045,7 @@ sources:
     data_stream: malop_process
     pipelines: cybereason/malop_process
     fixtures: cybereason/malop_process
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   cybereason_malware:
@@ -7066,7 +7069,7 @@ sources:
     data_stream: suspicions_process
     pipelines: cybereason/suspicions_process
     fixtures: cybereason/suspicions_process
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
@@ -7111,13 +7114,11 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # Ships tcp/udp AND httpjson, so it is genuinely pushed and fetchable. Only
-  # the push is declared, because registry.rs asserts no source is both.
+  # Ships tcp/udp AND httpjson, so it is genuinely pushed and fetchable.
   # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
-  # CHECK: the agent template runs syslog before the pipeline, so the pipeline
-  # reads parsed fields and not message. Neither framing reproduces that on
-  # its own.
+  # rebuilt header would only corrupt the payload. CHECK: the agent template
+  # runs syslog before the pipeline, so the pipeline reads parsed fields and
+  # not message. Neither framing reproduces that on its own.
   darktrace_ai_analyst_alert:
     package: darktrace
     data_stream: ai_analyst_alert
@@ -7127,13 +7128,11 @@ sources:
     framing: body
     transforms: [default]
 
-  # Ships tcp/udp AND httpjson, so it is genuinely pushed and fetchable. Only
-  # the push is declared, because registry.rs asserts no source is both.
+  # Ships tcp/udp AND httpjson, so it is genuinely pushed and fetchable.
   # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
-  # CHECK: the agent template runs syslog before the pipeline, so the pipeline
-  # reads parsed fields and not message. Neither framing reproduces that on
-  # its own.
+  # rebuilt header would only corrupt the payload. CHECK: the agent template
+  # runs syslog before the pipeline, so the pipeline reads parsed fields and
+  # not message. Neither framing reproduces that on its own.
   darktrace_model_breach_alert:
     package: darktrace
     data_stream: model_breach_alert
@@ -7179,8 +7178,8 @@ sources:
 
   # entityanalytics_okta ships device, user as well. None of them carries an
   # ingest pipeline, so none of them gets an entry.
-  # The manifest input is entity-analytics -- a pure transport, so the
-  # pipeline does all the parsing and dfe-fetcher can obtain the same bytes.
+  # The manifest input is entity-analytics, which builds the document the
+  # pipeline reads, so Beats is the only intake.
   # device, user are this stream's sub-pipelines named for the streams that
   # ship none of their own, so they are wired as entry points the way
   # entityanalytics_entra_id's device and user are.
@@ -7189,7 +7188,7 @@ sources:
     data_stream: entity
     pipelines: entityanalytics_okta/entity
     fixtures: entityanalytics_okta/entity
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default, device, user]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
@@ -7270,11 +7269,10 @@ sources:
     transforms: [default]
 
   # Ships http_endpoint AND aws-s3, so it is genuinely pushed and fetchable.
-  # Only the push is declared, because registry.rs asserts no source is both.
   # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
-  # The sub-pipelines (8 of them) are all reached from default, so default is
-  # the only entry point, as it is for okta and crowdstrike.
+  # rebuilt header would only corrupt the payload. The sub-pipelines (8 of
+  # them) are all reached from default, so default is the only entry point, as
+  # it is for okta and crowdstrike.
   f5_bigip_log:
     package: f5_bigip
     data_stream: log
@@ -7375,8 +7373,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Framing priority: the pipeline reads a `<PRI>` and no other header.
   # The sub-pipelines (6 of them) are all reached from default, so default is
   # the only entry point, as it is for okta and crowdstrike.
   fortinet_fortimail_log:
@@ -7627,8 +7624,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing line: a grok on message/event.original carries
-  # %{log.syslog.priority}, so the header has to stay on.
+  # Framing rfc5424: the pipeline reads no RFC 3164 header after a `<PRI>`.
   hpe_aruba_cx_log:
     package: hpe_aruba_cx
     data_stream: log
@@ -7756,12 +7752,10 @@ sources:
     transforms: [default]
 
   # Ships http_endpoint AND aws-s3, so it is genuinely pushed and fetchable.
-  # Only the push is declared, because registry.rs asserts no source is both.
   # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
-  # The sub-pipelines (gpunifiedlogevent, gpusbevent) are all reached from
-  # default, so default is the only entry point, as it is for okta and
-  # crowdstrike.
+  # rebuilt header would only corrupt the payload. The sub-pipelines
+  # (gpunifiedlogevent, gpusbevent) are all reached from default, so default
+  # is the only entry point, as it is for okta and crowdstrike.
   jamf_protect_alerts:
     package: jamf_protect
     data_stream: alerts
@@ -8006,7 +8000,8 @@ sources:
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
-  # the parsing and dfe-fetcher can obtain the same bytes.
+  # the parsing and dfe-fetcher can obtain the same bytes. `disk`, `hardware`
+  # and `process` are the exceptions, whose documents the CEL program builds.
   mongodb_atlas_alert:
     package: mongodb_atlas
     data_stream: alert
@@ -8020,7 +8015,7 @@ sources:
     data_stream: disk
     pipelines: mongodb_atlas/disk
     fixtures: mongodb_atlas/disk
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   mongodb_atlas_hardware:
@@ -8028,7 +8023,7 @@ sources:
     data_stream: hardware
     pipelines: mongodb_atlas/hardware
     fixtures: mongodb_atlas/hardware
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   mongodb_atlas_mongod_audit:
@@ -8060,7 +8055,7 @@ sources:
     data_stream: process
     pipelines: mongodb_atlas/process
     fixtures: mongodb_atlas/process
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   mongodb_atlas_project:
@@ -8387,7 +8382,8 @@ sources:
     transforms: [default]
 
   # The manifest input is cel -- a pure transport, so the pipeline does all
-  # the parsing and dfe-fetcher can obtain the same bytes.
+  # the parsing and dfe-fetcher can obtain the same bytes. A stream with Beats
+  # alone reads a document its CEL program builds.
   o365_metrics_active_users_services_user_counts:
     package: o365_metrics
     data_stream: active_users_services_user_counts
@@ -8401,7 +8397,7 @@ sources:
     data_stream: app_registrations
     pipelines: o365_metrics/app_registrations
     fixtures: o365_metrics/app_registrations
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_entra_agent:
@@ -8409,7 +8405,7 @@ sources:
     data_stream: entra_agent
     pipelines: o365_metrics/entra_agent
     fixtures: o365_metrics/entra_agent
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_entra_alerts:
@@ -8417,7 +8413,7 @@ sources:
     data_stream: entra_alerts
     pipelines: o365_metrics/entra_alerts
     fixtures: o365_metrics/entra_alerts
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_entra_features:
@@ -8425,7 +8421,7 @@ sources:
     data_stream: entra_features
     pipelines: o365_metrics/entra_features
     fixtures: o365_metrics/entra_features
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_entra_id_users:
@@ -8433,7 +8429,7 @@ sources:
     data_stream: entra_id_users
     pipelines: o365_metrics/entra_id_users
     fixtures: o365_metrics/entra_id_users
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_groups_activity_group_detail:
@@ -8537,7 +8533,7 @@ sources:
     data_stream: subscriptions
     pipelines: o365_metrics/subscriptions
     fixtures: o365_metrics/subscriptions
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_teams_call_quality:
@@ -8545,7 +8541,7 @@ sources:
     data_stream: teams_call_quality
     pipelines: o365_metrics/teams_call_quality
     fixtures: o365_metrics/teams_call_quality
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_teams_device_usage_user_counts:
@@ -8577,7 +8573,7 @@ sources:
     data_stream: tenant_settings
     pipelines: o365_metrics/tenant_settings
     fixtures: o365_metrics/tenant_settings
-    intakes: [beats, fetcher]
+    intakes: [beats]
     transforms: [default]
 
   o365_metrics_viva_engage_device_usage_user_counts:
@@ -8756,10 +8752,9 @@ sources:
     intakes: [beats, fetcher]
     transforms: [default]
 
-  # Ships tcp/udp AND cel, so it is genuinely pushed and fetchable. Only the
-  # push is declared, because registry.rs asserts no source is both.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Ships tcp/udp AND cel, so it is genuinely pushed and fetchable. Framing
+  # body: no pipeline groks a syslog header out of message, so a rebuilt
+  # header would only corrupt the payload.
   prisma_cloud_host:
     package: prisma_cloud
     data_stream: host
@@ -8769,10 +8764,9 @@ sources:
     framing: body
     transforms: [default]
 
-  # Ships tcp/udp AND cel, so it is genuinely pushed and fetchable. Only the
-  # push is declared, because registry.rs asserts no source is both.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Ships tcp/udp AND cel, so it is genuinely pushed and fetchable. Framing
+  # body: no pipeline groks a syslog header out of message, so a rebuilt
+  # header would only corrupt the payload.
   prisma_cloud_host_profile:
     package: prisma_cloud
     data_stream: host_profile
@@ -8782,10 +8776,9 @@ sources:
     framing: body
     transforms: [default]
 
-  # Ships tcp/udp AND cel, so it is genuinely pushed and fetchable. Only the
-  # push is declared, because registry.rs asserts no source is both.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # Ships tcp/udp AND cel, so it is genuinely pushed and fetchable. Framing
+  # body: no pipeline groks a syslog header out of message, so a rebuilt
+  # header would only corrupt the payload.
   prisma_cloud_incident_audit:
     package: prisma_cloud
     data_stream: incident_audit
@@ -9200,9 +9193,10 @@ sources:
     data_stream: application
     pipelines: system/application
     fixtures: system/application
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
+  # Framing mixed: the source's own line opens with a syslog header.
   # The manifest input is journald/logfile, which is neither a pure transport
   # nor something a device pushes, so Beats is the only intake.
   # The sub-pipelines (journald, log, message) are all reached from default,
@@ -9213,6 +9207,7 @@ sources:
     pipelines: system/auth
     fixtures: system/auth
     intakes: [beats]
+    framing: mixed
     transforms: [default]
 
   # The manifest input is system/metrics, which is neither a pure transport
@@ -9234,9 +9229,10 @@ sources:
     data_stream: security
     pipelines: system/security
     fixtures: system/security
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
+  # Framing mixed: the source's own line opens with a syslog header.
   # The manifest input is journald/logfile, which is neither a pure transport
   # nor something a device pushes, so Beats is the only intake.
   # The sub-pipelines (journald, log) are all reached from default, so default
@@ -9247,6 +9243,7 @@ sources:
     pipelines: system/syslog
     fixtures: system/syslog
     intakes: [beats]
+    framing: mixed
     transforms: [default]
 
   # The manifest input is winlog, which is neither a pure transport nor
@@ -9256,14 +9253,12 @@ sources:
     data_stream: system
     pipelines: system/system
     fixtures: system/system
-    intakes: [beats]
+    intakes: [beats, hyperi_agent, windows_event]
     transforms: [default]
 
   # Ships http_endpoint/tcp AND aws-s3, so it is genuinely pushed and
-  # fetchable. Only the push is declared, because registry.rs asserts no
-  # source is both.
-  # Framing body: no pipeline groks a syslog header out of message, so a
-  # rebuilt header would only corrupt the payload.
+  # fetchable. Framing body: no pipeline groks a syslog header out of message,
+  # so a rebuilt header would only corrupt the payload.
   tanium_action_history:
     package: tanium
     data_stream: action_history
@@ -10194,8 +10189,7 @@ sources:
     transforms: [default]
 
   # The manifest input is tcp/udp, so a device pushes this.
-  # Framing line: a grok on message/event.original carries %{SYSLOGTIMESTAMP},
-  # so the header has to stay on.
+  # Framing mixed: the pipeline reads an RFC 5424 header and an RFC 3164 one.
   # The sub-pipelines (dns, file, login) are all reached from default, so
   # default is the only entry point, as it is for okta and crowdstrike.
   vsphere_log:

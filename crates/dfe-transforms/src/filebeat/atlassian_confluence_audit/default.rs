@@ -438,16 +438,8 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("_config").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_config".into(),
-                        });
-                    }
-                    if event.remove("_tmp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_tmp".into(),
-                        });
-                    }
+                    event.remove("_config");
+                    event.remove("_tmp");
                     Ok(())
                 })();
                 event.set("event.kind", json!("pipeline_error"))?;

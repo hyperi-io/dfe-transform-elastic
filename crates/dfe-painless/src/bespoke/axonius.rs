@@ -9,7 +9,7 @@ use chrono::{NaiveDate, NaiveDateTime};
 use serde_json::{Map, Value};
 
 use super::Entry;
-use crate::helpers::painless_to_string;
+use crate::helpers::{names, painless_to_string, whole_number};
 use dfe_core::event::Event;
 
 /// The list of associated devices, and where each of its members goes.
@@ -110,8 +110,6 @@ fn listed(value: Option<&Value>) -> Vec<Value> {
 /// A date the two formats cannot read is REMOVED rather than left as the
 /// vendor wrote it, so nothing downstream date-parses a string twice.
 fn process_breaches_data(event: &mut Event, params: &Value) {
-    let date_fields = names(params, "dateFields");
-    let bool_fields = names(params, "boolFields");
     let Some(mut records) = event.take_array("axonius.identity.breaches_data") else {
         return;
     };
@@ -119,8 +117,8 @@ fn process_breaches_data(event: &mut Event, params: &Value) {
         let Some(members) = record.as_object_mut() else {
             continue;
         };
-        for field in &date_fields {
-            let Some(raw) = members.get(field.as_str()) else {
+        for field in names(params, "dateFields") {
+            let Some(raw) = members.get(field) else {
                 continue;
             };
             if raw.is_null() || raw.as_str() == Some("") {
@@ -128,10 +126,10 @@ fn process_breaches_data(event: &mut Event, params: &Value) {
             }
             match parse_date(&painless_to_string(raw)) {
                 Some(parsed) => {
-                    members.insert(field.clone(), Value::from(parsed));
+                    members.insert(field.to_owned(), Value::from(parsed));
                 }
                 None => {
-                    members.shift_remove(field.as_str());
+                    members.shift_remove(field);
                 }
             }
         }
@@ -140,8 +138,8 @@ fn process_breaches_data(event: &mut Event, params: &Value) {
             .filter(|value| !value.is_null())
             .map(painless_to_string);
 
-        coerce_count(members);
-        for field in &bool_fields {
+        coerce_count(members, "pwn_count");
+        for field in names(params, "boolFields") {
             coerce_flag(members, field);
         }
         if let Some(added) = added {
@@ -158,33 +156,51 @@ fn process_breaches_data(event: &mut Event, params: &Value) {
 /// vendor's `auto_recording: "none"` leaves the document rather than staying
 /// on as a string in a boolean field.
 fn coerce_recording_flags(event: &mut Event, params: &Value) {
-    let fields = names(params, "fields");
-    let Some(mut recording) = event.get("axonius.identity.recording").cloned() else {
-        return;
-    };
-    {
-        let Some(members) = recording.as_object_mut() else {
-            return;
-        };
-        for field in &fields {
-            coerce_flag(members, field);
-        }
-    }
-    event.update("axonius.identity.recording", recording);
+    coerce_fields(event, "axonius.identity.recording", params, "fields");
 }
 
-/// The string members of a params list.
-fn names(params: &Value, key: &str) -> Vec<String> {
-    params
-        .get(key)
-        .and_then(Value::as_array)
-        .map_or_default(|items| {
-            items
-                .iter()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect()
-        })
+/// The flags of the meeting features, and their one count.
+fn coerce_feature(event: &mut Event, params: &Value) {
+    coerce_fields(event, "axonius.identity.feature", params, "boolFields");
+}
+
+/// The in-meeting settings' flags.
+fn coerce_in_meeting_flags(event: &mut Event, params: &Value) {
+    coerce_fields(event, "axonius.identity.in_meeting", params, "fields");
+}
+
+/// The identity's own flags.
+fn coerce_identity_flags(event: &mut Event, params: &Value) {
+    coerce_fields(event, "axonius.identity", params, "fields");
+}
+
+/// The meeting scheduling flags.
+fn coerce_schedule_flags(event: &mut Event, params: &Value) {
+    coerce_fields(event, "axonius.identity.schedule_meeting", params, "fields");
+}
+
+/// Each of the user's apps' flags.
+fn coerce_app_flags(event: &mut Event, params: &Value) {
+    coerce_fields(event, "axonius.identity.user_apps", params, "fields");
+}
+
+/// The flags `params` lists under `flags` as booleans, and those under
+/// `longFields` as counts, in the object at `path` or in every object of the
+/// list there.
+fn coerce_fields(event: &mut Event, path: &str, params: &Value, flags: &str) {
+    let held = match event.get_mut(path) {
+        Some(Value::Array(items)) => items.as_mut_slice(),
+        Some(held) => std::slice::from_mut(held),
+        None => return,
+    };
+    for members in held.iter_mut().filter_map(Value::as_object_mut) {
+        for field in names(params, flags) {
+            coerce_flag(members, field);
+        }
+        for field in names(params, "longFields") {
+            coerce_count(members, field);
+        }
+    }
 }
 
 /// One breach date in either spelling the vendor uses, as a UTC instant.
@@ -204,20 +220,20 @@ fn parse_date(input: &str) -> Option<String> {
     Some(date.and_hms_opt(0, 0, 0)?.format(OUT_FORMAT).to_string())
 }
 
-/// `pwn_count` as a Java long, or gone where it is not one.
-fn coerce_count(members: &mut Map<String, Value>) {
-    let Some(value) = members.get("pwn_count") else {
+/// One count as a Java long, or gone where it is not one.
+fn coerce_count(members: &mut Map<String, Value>, field: &str) {
+    let Some(value) = members.get(field) else {
         return;
     };
-    if value.is_null() || value.is_i64() || value.is_u64() {
+    if value.is_null() || value.is_i64() {
         return;
     }
-    match painless_to_string(value).parse::<i64>() {
-        Ok(count) => {
-            members.insert("pwn_count".to_owned(), Value::from(count));
+    match whole_number(value) {
+        Some(count) => {
+            members.insert(field.to_owned(), Value::from(count));
         }
-        Err(_) => {
-            members.shift_remove("pwn_count");
+        None => {
+            members.shift_remove(field);
         }
     }
 }
@@ -263,5 +279,35 @@ pub const ENTRIES: &[Entry] = &[
         source: "axonius",
         name: "coerce_recording_flags",
         run: coerce_recording_flags,
+    },
+    Entry {
+        hash: "11aa8d8455dd0d7d710dac881821b4a4a33442f4f51f1df79f2dc8cdde78d604",
+        source: "axonius",
+        name: "coerce_feature",
+        run: coerce_feature,
+    },
+    Entry {
+        hash: "93211c26d8f42c73d849e588b2c9dc37217997309043cd8a4ad5d3f4d5035a06",
+        source: "axonius",
+        name: "coerce_in_meeting_flags",
+        run: coerce_in_meeting_flags,
+    },
+    Entry {
+        hash: "1e8faaa8c7e1dad0af4a5f7e8a5011f2bf1c76f5c8d4654e7f80f1911044d2cc",
+        source: "axonius",
+        name: "coerce_identity_flags",
+        run: coerce_identity_flags,
+    },
+    Entry {
+        hash: "fdc3b65b5ee125beefacfa3645d3828b8c1c67226a3434d13fe2400c060d99bd",
+        source: "axonius",
+        name: "coerce_schedule_flags",
+        run: coerce_schedule_flags,
+    },
+    Entry {
+        hash: "437876d949624956a7aee880cf9e324a88765e670b3e955d8be93f5d407ead76",
+        source: "axonius",
+        name: "coerce_app_flags",
+        run: coerce_app_flags,
     },
 ];

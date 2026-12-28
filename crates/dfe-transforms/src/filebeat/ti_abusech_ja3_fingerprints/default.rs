@@ -91,11 +91,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("threat.indicator.first_seen") };
             if _cond {
-                if event.remove("abusech.ja3_fingerprints.first_ts").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "abusech.ja3_fingerprints.first_ts".into(),
-                    });
-                }
+                event.remove("abusech.ja3_fingerprints.first_ts");
             }
 
             let _cond = { event.has_value("abusech.ja3_fingerprints.last_ts") };
@@ -115,11 +111,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("threat.indicator.last_seen") };
             if _cond {
-                if event.remove("abusech.ja3_fingerprints.last_ts").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "abusech.ja3_fingerprints.last_ts".into(),
-                    });
-                }
+                event.remove("abusech.ja3_fingerprints.last_ts");
             }
 
             if let Some(v) = event.get("abusech.ja3_fingerprints.ja3").cloned() {

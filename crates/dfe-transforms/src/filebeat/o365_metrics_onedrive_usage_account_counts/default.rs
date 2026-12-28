@@ -161,14 +161,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.onedrive.usage.account.counts.active.count",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.counts.active.count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.counts.active.count".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.counts.active.count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -255,14 +248,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.onedrive.usage.account.counts.total.count",
                     )?;
-                    if event
-                        .remove("o365.metrics.onedrive.usage.account.counts.total.count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.onedrive.usage.account.counts.total.count".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.onedrive.usage.account.counts.total.count");
                     event.append(
                         "error.message",
                         json!(format!(

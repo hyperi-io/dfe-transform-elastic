@@ -3,8 +3,8 @@
 
 //! `source.conf` through a real transform.
 //!
-//! `cisco_nexus` resolves a zone abbreviation such as `AEST` through
-//! `_conf.tz_map`. With nothing setting `_conf` the date processors fail and
+//! `cisco_nexus` resolves a zone abbreviation such as `IST` through
+//! `_conf.tz_map`. With nothing setting `_conf` its time goes unread and
 //! the event leaves as a pipeline error, which is what `source.conf` fixes.
 //! The lines are invented, with documentation-range addresses.
 
@@ -22,29 +22,22 @@ use serde_json::{Map, Value, json};
 
 const NEXUS: &str = "filebeat.cisco_nexus.default";
 
-/// Three of the layouts the nexus pipeline groks, each stamped `AEST`, its time in UTC and the
-/// processors that can't read it without a map.
-const AEST_LINES: [(&str, &str, &[&str]); 3] = [
+/// Three of the layouts the nexus pipeline groks, each stamped `IST`, which names
+/// two zones, with its time in UTC.
+const IST_LINES: [(&str, &str); 3] = [
     (
-        "<189>Jun 14 15:10:05 192.0.2.10 6031594: Jun 14 15:10:00.123 AEST: %ETHPORT-5-IF_UP: Interface Ethernet1/10 is up in mode access",
-        "2026-06-14T05:10:00.123Z",
-        &[EVENT_DATE, HEADER_DATE],
+        "<189>Jun 14 15:10:05 192.0.2.10 6031594: Jun 14 15:10:00.123 IST: %ETHPORT-5-IF_UP: Interface Ethernet1/10 is up in mode access",
+        "2026-06-14T09:40:00.123Z",
     ),
     (
-        "<189>nx-syn-01: 2026 Jun 14 15:10:00 AEST: %ETHPORT-5-IF_UP: Interface Ethernet1/10 is up in mode access",
-        "2026-06-14T05:10:00Z",
-        &[EVENT_DATE],
+        "<189>nx-syn-01: 2026 Jun 14 15:10:00 IST: %ETHPORT-5-IF_UP: Interface Ethernet1/10 is up in mode access",
+        "2026-06-14T09:40:00Z",
     ),
     (
-        "<190>Jun 14 15:11:05 192.0.2.10 6031595: Jun 14 15:11:00.456 AEST: %AUTHPRIV-6-SYSTEM_MSG: pam_unix(sshd:session): session opened for user admin",
-        "2026-06-14T05:11:00.456Z",
-        &[EVENT_DATE, HEADER_DATE],
+        "<190>Jun 14 15:11:05 192.0.2.10 6031595: Jun 14 15:11:00.456 IST: %AUTHPRIV-6-SYSTEM_MSG: pam_unix(sshd:session): session opened for user admin",
+        "2026-06-14T09:41:00.456Z",
     ),
 ];
-
-/// The tags of the processors that date the event and its syslog header.
-const EVENT_DATE: &str = "date_set_timestamp_with_timezone";
-const HEADER_DATE: &str = "date_set_syslog_time_output_with_timezone";
 
 /// The clock a line with no year takes its year from.
 const READ_AT: &str = "2026-07-01T00:00:00.000000000Z";
@@ -60,15 +53,24 @@ fn settings(value: Value) -> Map<String, Value> {
 }
 
 fn tz_map() -> Map<String, Value> {
-    settings(json!({"tz_map": [{"tz_short": "AEST", "tz_long": "Australia/Sydney"}]}))
+    settings(json!({"tz_map": [{"tz_short": "IST", "tz_long": "Asia/Kolkata"}]}))
 }
 
 fn run(conf: &SourceConf, envelope: EnvelopeSetting, event: Event) -> (Event, BatchOutcome) {
+    run_source(NEXUS, conf, envelope, event)
+}
+
+fn run_source(
+    name: &str,
+    conf: &SourceConf,
+    envelope: EnvelopeSetting,
+    event: Event,
+) -> (Event, BatchOutcome) {
     pin_ingest_instant(READ_AT);
-    let intake = registry::intake(NEXUS).expect("registered");
-    let dataset = registry::dataset(NEXUS).expect("registered");
-    let transform = registry::lookup(NEXUS).expect("registered");
-    let resolver = Resolver::new(envelope, intake, dataset);
+    let framing = registry::framing(name).expect("registered");
+    let dataset = registry::dataset(name).expect("registered");
+    let transform = registry::lookup(name).expect("registered");
+    let resolver = Resolver::new(envelope, framing, dataset);
     let (mut out, outcome, _) = transform_batch_resolved(transform, &resolver, conf, vec![event]);
     assert_eq!(out.len(), 1, "the event is kept");
     (out.remove(0), outcome)
@@ -78,24 +80,11 @@ fn beats(line: &str) -> Event {
     Event::new(json!({ "message": line }))
 }
 
-/// The tags `error.message` gives the processors that failed.
-fn failed(event: &Event) -> Vec<&str> {
-    let messages = event.get("error.message").and_then(Value::as_array);
-    messages
-        .into_iter()
-        .flatten()
-        .filter_map(|message| {
-            let (_, tag) = message.as_str()?.split_once("with tag ")?;
-            tag.split(' ').next()
-        })
-        .collect()
-}
-
 /// What the zone map changes, line by line.
 #[test]
 fn a_tz_map_resolves_an_abbreviation_the_pipeline_cannot() {
     let with = SourceConf::new(&tz_map());
-    for (line, at, unread) in AEST_LINES {
+    for (line, at) in IST_LINES {
         let (without, _) = run(&SourceConf::default(), EnvelopeSetting::Beats, beats(line));
         assert_eq!(
             without.get_str("event.kind"),
@@ -103,20 +92,21 @@ fn a_tz_map_resolves_an_abbreviation_the_pipeline_cannot() {
             "{line}"
         );
         assert!(!without.has("@timestamp"), "{line}");
-        assert_eq!(without.get_str("event.timezone"), Some("AEST"), "{line}");
-        assert_eq!(failed(&without), unread, "{line}");
+        assert_eq!(without.get_str("event.timezone"), Some("IST"), "{line}");
+        let unread = json!(["unknown time zone [IST]"]);
+        assert_eq!(without.get("error.message"), Some(&unread), "{line}");
 
         let (resolved, outcome) = run(&with, EnvelopeSetting::Beats, beats(line));
         assert_eq!(outcome.errored, 0, "{line}");
         assert_eq!(resolved.get_str("event.kind"), Some("event"), "{line}");
         assert_eq!(
             resolved.get_str("event.timezone"),
-            Some("Australia/Sydney"),
+            Some("Asia/Kolkata"),
             "{line}"
         );
         assert!(!resolved.has("error.message"), "{line}");
         let stamp = resolved.get_str("@timestamp").expect("a parsed timestamp");
-        assert!(stamp.ends_with("+10:00"), "{stamp}");
+        assert!(stamp.ends_with("+05:30"), "{stamp}");
         let stamp: jiff::Timestamp = stamp.parse().expect("an instant");
         assert_eq!(stamp.to_string(), at, "{line}");
         assert!(
@@ -153,7 +143,7 @@ fn a_tz_offset_sets_the_zone_of_a_line_with_none() {
 fn the_map_survives_the_receiver_unwrap() {
     let event = Event::new(json!({
         "message": "ignored once the raw line is read",
-        "_raw": AEST_LINES[0].0,
+        "_raw": IST_LINES[0].0,
         "facility": "local7",
         "severity": "notice",
         "hostname": "192.0.2.10",
@@ -165,15 +155,33 @@ fn the_map_survives_the_receiver_unwrap() {
         event,
     );
     assert_eq!(outcome.errored, 0);
-    assert_eq!(out.get_str("event.timezone"), Some("Australia/Sydney"));
+    assert_eq!(out.get_str("event.timezone"), Some("Asia/Kolkata"));
     assert_eq!(out.get_str("event.kind"), Some("event"));
+}
+
+/// The settings can hold a secret, so none of them leave with an event, whether
+/// or not its pipeline removes `_conf` and even where it keeps the whole event.
+#[test]
+fn no_setting_leaves_with_an_event() {
+    let conf = SourceConf::new(&settings(json!({ "region": "not-in-the-output" })));
+    for (name, event) in [
+        (NEXUS, beats(UTC_LINE)),
+        (
+            "filebeat.claude_code_events.default",
+            Event::new(json!({ "attributes": { "elastic.preserve_original_event": "true" } })),
+        ),
+    ] {
+        let (out, _) = run_source(name, &conf, EnvelopeSetting::Beats, event);
+        let text = out.as_value().to_string();
+        assert!(!text.contains("not-in-the-output"), "{name}: {text}");
+    }
 }
 
 /// Empty settings change nothing: the same output, byte for byte, as no conf.
 #[test]
 fn empty_settings_are_the_same_as_no_conf() {
     let empty = SourceConf::new(&Map::new());
-    for line in AEST_LINES.iter().map(|(line, ..)| line).chain([&UTC_LINE]) {
+    for line in IST_LINES.iter().map(|(line, _)| line).chain([&UTC_LINE]) {
         let (none, _) = run(&SourceConf::default(), EnvelopeSetting::Beats, beats(line));
         let (same, _) = run(&empty, EnvelopeSetting::Beats, beats(line));
         assert_eq!(none.as_value().to_string(), same.as_value().to_string());
@@ -201,6 +209,41 @@ fn meraki_result(conf: &SourceConf, secret: &str) -> TransformResult {
     transform
         .transform(&mut event)
         .expect("the alert transforms")
+}
+
+/// A failed alert goes out as its pipeline masked it.
+#[tokio::test]
+async fn a_failed_meraki_alert_goes_out_as_its_pipeline_masked_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("shared");
+    std::fs::write(&path, "meraki-shared\n").unwrap();
+    let reference = format!("file:{}", path.display());
+    let conf = SourceConf::resolve(&settings(json!({ "secret": reference })))
+        .await
+        .unwrap();
+    let alert = json!({
+        "sharedSecret": "meraki-shared",
+        "occurredAt": "invalid",
+        "deviceSerial": "Q2XX-0000-0000",
+    });
+    let line = Event::new(json!({ "message": alert.to_string(), "json": alert }));
+    let (out, _) = run_source(MERAKI_EVENTS, &conf, EnvelopeSetting::Beats, line);
+    let text = out.as_value().to_string();
+    assert!(out.has("error.message"), "{text}");
+    assert!(!text.contains("meraki-shared"), "{text}");
+    assert!(!out.has("_ingest"), "{text}");
+}
+
+/// An alert cut off part way is not JSON, and its secret still does not go out.
+#[test]
+fn a_cut_off_meraki_alert_keeps_its_secret_in() {
+    let cut = r#"{"sharedSecret":"meraki-shared","occurredAt":"2026"#;
+    let line = Event::new(json!({ "message": cut }));
+    let conf = SourceConf::default();
+    let (out, _) = run_source(MERAKI_EVENTS, &conf, EnvelopeSetting::Beats, line);
+    let text = out.as_value().to_string();
+    assert!(!text.contains("meraki-shared"), "{text}");
+    assert!(out.has("error.message"), "{text}");
 }
 
 /// The shared secret is a reference in the config, so the operator sets it from a

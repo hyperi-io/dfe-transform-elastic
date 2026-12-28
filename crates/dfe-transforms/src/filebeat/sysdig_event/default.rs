@@ -773,14 +773,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_content_fields_container_privileged_to_boolean",
         )?;
-        if event
-            .remove("sysdig.event.content.fields.container.privileged")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "sysdig.event.content.fields.container.privileged".into(),
-            });
-        }
+        event.remove("sysdig.event.content.fields.container.privileged");
         event.append(
             "error.message",
             json!(format!(
@@ -953,11 +946,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_content_fields_fd_sip_to_ip",
             )?;
-            if event.remove("sysdig.event.content.fields.fd.sip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "sysdig.event.content.fields.fd.sip".into(),
-                });
-            }
+            event.remove("sysdig.event.content.fields.fd.sip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1017,14 +1006,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_content_fields_fd_sport_to_long",
         )?;
-        if event
-            .remove("sysdig.event.content.fields.fd.sport")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "sysdig.event.content.fields.fd.sport".into(),
-            });
-        }
+        event.remove("sysdig.event.content.fields.fd.sport");
         event.append(
             "error.message",
             json!(format!(
@@ -1483,14 +1465,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_content_fields_proc_pid_ts",
             )?;
-            if event
-                .remove("sysdig.event.content.fields.proc.pid_ts")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "sysdig.event.content.fields.proc.pid_ts".into(),
-                });
-            }
+            event.remove("sysdig.event.content.fields.proc.pid_ts");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1560,14 +1535,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "date_content_fields_proc_ppid_ts",
             )?;
-            if event
-                .remove("sysdig.event.content.fields.proc.ppid_ts")
-                .is_none()
-            {
-                return Err(TransformError::FieldNotFound {
-                    path: "sysdig.event.content.fields.proc.ppid_ts".into(),
-                });
-            }
+            event.remove("sysdig.event.content.fields.proc.ppid_ts");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1631,14 +1599,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_content_fields_proc_ppid_to_long",
         )?;
-        if event
-            .remove("sysdig.event.content.fields.proc.ppid")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "sysdig.event.content.fields.proc.ppid".into(),
-            });
-        }
+        event.remove("sysdig.event.content.fields.proc.ppid");
         event.append(
             "error.message",
             json!(format!(
@@ -2673,11 +2634,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("sysdig.event.labels.gcp.projectId") {
         if let Some(val) = event.get("sysdig.event.labels.gcp.projectId") {
             let converted =
@@ -2697,6 +2653,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("cloud.project.id", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("sysdig.event.labels.gcp.projectName") {
         event.rename(
             "sysdig.event.labels.gcp.projectName",

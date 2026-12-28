@@ -14,6 +14,7 @@
 use serde_json::Value;
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 
@@ -41,12 +42,8 @@ fn distinct_under(event: &mut Event, params: &Value, root: &str) {
         let Some(Value::Array(values)) = event.get(&path) else {
             continue;
         };
-        let mut seen: Vec<Value> = Vec::with_capacity(values.len());
-        for value in values {
-            if !seen.contains(value) {
-                seen.push(value.clone());
-            }
-        }
+        let seen: Unique<Value> = values.iter().cloned().collect();
+        let mut seen = seen.into_vec();
         let collapsed = match seen.len() {
             1 => seen.swap_remove(0),
             _ => Value::Array(seen),

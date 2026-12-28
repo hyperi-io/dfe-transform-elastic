@@ -19,7 +19,7 @@ use serde_json::{Map, Value};
 use dfe_core::Event;
 
 use super::Entry;
-use crate::helpers::java_string_set_order;
+use crate::helpers::{java_string_set_order, whole_number};
 
 /// The reports API's own event detail.
 const PARAMETERS: &str = "json.events.parameters";
@@ -136,8 +136,8 @@ fn gmail_attachment_hashes(event: &mut Event, _params: &Value) {
 /// as epoch milliseconds, and the event takes a pipeline error instead of a
 /// timestamp.
 fn gmail_temp_timestamp(event: &mut Event, _params: &Value) {
-    let Some(microseconds) = event.get_as_i64("google_workspace.gmail.event_info.timestamp_usec")
-    else {
+    let stamp = event.get("google_workspace.gmail.event_info.timestamp_usec");
+    let Some(microseconds) = stamp.and_then(whole_number) else {
         return;
     };
     // The script REPLACES `_temp_` rather than adding to it.
@@ -334,11 +334,46 @@ fn gregorian_millis(event: &mut Event, path: &str) {
     else {
         return;
     };
-    let _ = event.update(path, (seconds - GREGORIAN_OFFSET) * 1000);
+    let millis = seconds
+        .checked_sub(GREGORIAN_OFFSET)
+        .and_then(|seconds| seconds.checked_mul(1000));
+    if let Some(millis) = millis {
+        let _ = event.update(path, millis);
+    }
+}
+
+/// When Gmail classified the message as spam, in milliseconds.
+fn spam_classified_at(event: &mut Event, _params: &Value) {
+    let path = "google_workspace.gmail.message_info.spam_info.classification_timestamp_usec";
+    if let Some(micros) = event.get(path).and_then(whole_number) {
+        event.update(path, micros / 1000);
+    }
+}
+
+/// When Exchange journalled the message, in milliseconds.
+fn journalled_at(event: &mut Event, _params: &Value) {
+    let path = "google_workspace.gmail.message_info.structured_policy_log_info\
+                .exchange_journal_info.timestamp";
+    let seconds = event.get(path).and_then(whole_number);
+    if let Some(millis) = seconds.and_then(|at| at.checked_mul(1000)) {
+        event.update(path, millis);
+    }
 }
 
 /// Every `google_workspace` script this module runs.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "ffdc019756cd8323f1eee77fa0c30c084b298d132a28637b161b1fbf714939b3",
+        source: "google_workspace",
+        name: "spam_classified_at",
+        run: spam_classified_at,
+    },
+    Entry {
+        hash: "2a4c55b7367cb0428f9427bdfee3ac9d92ad3c371bc85d9bab4bebcda9f045b7",
+        source: "google_workspace",
+        name: "journalled_at",
+        run: journalled_at,
+    },
     Entry {
         hash: "6827f45526384ebb68bbdb4406f9297ebb70f56b0ae91067715cd8cbde455ac1",
         source: "google_workspace",

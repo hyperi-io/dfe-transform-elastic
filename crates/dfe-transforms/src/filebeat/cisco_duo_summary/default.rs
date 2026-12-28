@@ -90,11 +90,7 @@ impl Transform for Default {
 
             let _cond = { event.has_value("json") };
             if _cond {
-                if event.remove("json").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json".into(),
-                    });
-                }
+                event.remove("json");
             }
 
             Ok(TransformResult::Continue)

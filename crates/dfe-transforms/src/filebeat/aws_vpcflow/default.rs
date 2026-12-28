@@ -619,11 +619,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_aws_vpcflow_packets_lost_no_route_061d1753",
                 )?;
-                if event.remove("aws.vpcflow.packets_lost_no_route").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "aws.vpcflow.packets_lost_no_route".into(),
-                    });
-                }
+                event.remove("aws.vpcflow.packets_lost_no_route");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -653,11 +649,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_aws_vpcflow_packets_lost_blackhole_990ff7b7",
                 )?;
-                if event.remove("aws.vpcflow.packets_lost_blackhole").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "aws.vpcflow.packets_lost_blackhole".into(),
-                    });
-                }
+                event.remove("aws.vpcflow.packets_lost_blackhole");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -687,14 +679,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_aws_vpcflow_packets_lost_mtu_exceeded_431186f9",
                 )?;
-                if event
-                    .remove("aws.vpcflow.packets_lost_mtu_exceeded")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "aws.vpcflow.packets_lost_mtu_exceeded".into(),
-                    });
-                }
+                event.remove("aws.vpcflow.packets_lost_mtu_exceeded");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -724,14 +709,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_aws_vpcflow_packets_lost_ttl_expired_2acccd3b",
                 )?;
-                if event
-                    .remove("aws.vpcflow.packets_lost_ttl_expired")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "aws.vpcflow.packets_lost_ttl_expired".into(),
-                    });
-                }
+                event.remove("aws.vpcflow.packets_lost_ttl_expired");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");

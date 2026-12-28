@@ -9,6 +9,7 @@ use dfe_core::Event;
 use dfe_core::date_formats::iso8601_plus;
 
 use super::Entry;
+use crate::indicator_expiry::{CONFIGURED, configured_lifetime};
 
 const EXPIRY: &str = "threatq.ioc_expired_at";
 
@@ -40,19 +41,11 @@ fn indicator_expiry(event: &mut Event, params: &Value) {
     }
 }
 
-/// The last update plus the operator's `10d`, `5h` or `30m`, or 90 days where it isn't one.
+/// The last update plus the operator's lifetime.
 fn configured_expiry(event: &mut Event) -> Option<String> {
-    let updated = event.get_str("threatq.updated_at")?.to_owned();
-    let duration = event.get_as_string("_conf.ioc_expiration_duration")?;
-    let configured = duration.chars().next_back().and_then(|unit| {
-        let count: i64 = duration.strip_suffix(unit)?.parse().ok()?;
-        iso8601_plus(&updated, unit, count, 0)
-    });
-    if configured.is_none() {
-        let message = "invalid ioc_expiration_duration: using default 90 days";
-        let _ = event.append("error.message", message);
-    }
-    configured.or_else(|| iso8601_plus(&updated, 'd', 90, 0))
+    let (unit, count) = configured_lifetime(event, CONFIGURED)?;
+    let updated = event.get_str("threatq.updated_at")?;
+    iso8601_plus(updated, unit, count, 0)
 }
 
 /// The script equivalents this module registers.

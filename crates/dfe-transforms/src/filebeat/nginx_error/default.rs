@@ -128,11 +128,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("nginx.error.time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "nginx.error.time".into(),
-                });
-            }
+            event.remove("nginx.error.time");
 
             event.set("event.kind", json!("event"))?;
 

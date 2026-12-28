@@ -335,15 +335,9 @@ impl Transform for Default {
                 event.has_value("json.meta.tags") && event.get_str("json.meta.tags") != Some("")
             };
             if _cond {
-                if let Some(s) = event.get_string("json.meta.tags") {
-                    let mut parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("tags", Value::Array(parts))?;
-                }
+                split_field(event, "json.meta.tags", "tags", false, |s| {
+                    bounded_list(s.split(";").map(String::from))
+                })?;
             }
 
             event.set(
@@ -1127,28 +1121,16 @@ impl Transform for Default {
 
             let _cond = { !event.has_value("threat.indicator.type") };
             if _cond {
-                if event.remove("threat.indicator").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "threat.indicator".into(),
-                    });
-                }
+                event.remove("threat.indicator");
             }
 
             let _cond =
                 { !event.has_value("threat.indicator") && !event.has_value("threat.software") };
             if _cond {
-                if event.remove("threat").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "threat".into(),
-                    });
-                }
+                event.remove("threat");
             }
 
-            if event.remove("json").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "json".into(),
-                });
-            }
+            event.remove("json");
 
             Ok(TransformResult::Continue)
         })(event);

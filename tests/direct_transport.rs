@@ -165,8 +165,8 @@ fn direct_config(listen: &str, endpoint: &str) -> Config {
 }
 
 /// `count` okta events in the shape Beats delivers: the vendor payload as a
-/// STRING in `message`.
-fn okta_events(count: usize) -> Vec<u8> {
+/// STRING in `message`, one a record.
+fn okta_events(count: usize) -> Vec<Vec<u8>> {
     let raw = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/unencumbered/okta/panther-okta-systemlog.ndjson"
@@ -175,21 +175,17 @@ fn okta_events(count: usize) -> Vec<u8> {
     let lines: Vec<&str> = raw.lines().filter(|l| !l.trim().is_empty()).collect();
     assert!(!lines.is_empty(), "okta fixture is empty");
 
-    let mut out = Vec::new();
-    for i in 0..count {
-        let beat = serde_json::json!({ "message": lines[i % lines.len()] });
-        out.extend_from_slice(&serde_json::to_vec(&beat).expect("event serialises"));
-        out.push(b'\n');
-    }
-    out
+    (0..count)
+        .map(|i| serde_json::json!({ "message": lines[i % lines.len()] }))
+        .map(|beat| serde_json::to_vec(&beat).expect("event serialises"))
+        .collect()
 }
 
-/// Read records off `listener` until they carry `events` JSON lines, or 30s pass.
+/// Read `events` records off `listener`, or what comes in 30s.
 async fn drain(listener: &GrpcTransport, events: usize) -> Vec<Record> {
     let mut records: Vec<Record> = Vec::new();
-    let mut lines = 0;
     let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
-    while lines < events {
+    while records.len() < events {
         let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
         if remaining.is_zero() {
             break;
@@ -202,13 +198,7 @@ async fn drain(listener: &GrpcTransport, events: usize) -> Vec<Record> {
             }
             Err(_) => break,
         };
-        for record in batch.records {
-            lines += String::from_utf8_lossy(&record.payload)
-                .lines()
-                .filter(|line| !line.trim().is_empty())
-                .count();
-            records.push(record);
-        }
+        records.extend(batch.records);
     }
     records
 }
@@ -251,8 +241,10 @@ async fn a_batch_pushed_over_grpc_comes_out_the_grpc_sink_transformed() {
         .await
     });
 
-    let sent = pusher.send("elastic_in", Bytes::from(okta_events(3))).await;
-    assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
+    for event in okta_events(3) {
+        let sent = pusher.send("elastic_in", Bytes::from(event)).await;
+        assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
+    }
 
     let mut events: Vec<serde_json::Value> = Vec::new();
     for record in drain(&loader, 3).await {
@@ -263,11 +255,7 @@ async fn a_batch_pushed_over_grpc_comes_out_the_grpc_sink_transformed() {
             Some(SINK_TOPIC),
             "the sink topic must reach the listener as the routing key"
         );
-        for line in String::from_utf8_lossy(&record.payload).lines() {
-            if !line.trim().is_empty() {
-                events.push(serde_json::from_str(line).expect("output is JSON"));
-            }
-        }
+        events.push(serde_json::from_slice(&record.payload).expect("output is JSON"));
     }
 
     shutdown.cancel();
@@ -369,7 +357,7 @@ fn a_pushed_batch_is_counted_once_by_the_transform() {
         .expect("neighbour runtime");
     let (loader_endpoint, loader) = neighbours.block_on(start_listener());
     let wire = okta_events(3);
-    let wire_bytes = wire.len() as u64;
+    let wire_bytes = wire.iter().map(Vec::len).sum::<usize>() as u64;
 
     let service = tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -399,7 +387,10 @@ fn a_pushed_batch_is_counted_once_by_the_transform() {
                 let pusher = GrpcTransport::new(&GrpcConfig::client(&transform_endpoint))
                     .await
                     .expect("push client");
-                pusher.send("elastic_in", Bytes::from(wire)).await
+                for event in wire {
+                    let sent = pusher.send("elastic_in", Bytes::from(event)).await;
+                    assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
+                }
             });
             let delivered = neighbours.spawn(async move {
                 drain(&loader, 3)
@@ -413,8 +404,7 @@ fn a_pushed_batch_is_counted_once_by_the_transform() {
                 &config, &engine, &consumer, &sink, &shutdown, &metrics, None,
             );
             let stop = async {
-                let sent = push.await.expect("push task");
-                assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
+                push.await.expect("push task");
                 let bytes = delivered.await.expect("drain task");
                 shutdown.cancel();
                 bytes
@@ -434,8 +424,8 @@ fn a_pushed_batch_is_counted_once_by_the_transform() {
             capture.total("transport_received_bytes_total"),
             capture.total("transport_sent_bytes_total"),
         ),
-        (3, 1, wire_bytes, delivered_bytes),
-        "three events in one pushed record, and each byte, read once"
+        (3, 3, wire_bytes, delivered_bytes),
+        "three pushed events, and each byte, read once"
     );
 }
 
@@ -548,7 +538,7 @@ fn a_messagepack_push_is_refused_and_counted_without_a_dlq() {
     let pushed = push_through(
         &capture,
         service_engine,
-        vec![MSGPACK_MAP.to_vec(), okta_events(1)],
+        [vec![MSGPACK_MAP.to_vec()], okta_events(1)].concat(),
         1,
     );
 
@@ -600,7 +590,7 @@ fn a_messagepack_push_lands_in_a_configured_dlq() {
             .expect("the file DLQ starts");
             BatchEngine::new(service::engine_config(config)).with_dlq(Arc::new(dlq))
         },
-        vec![MSGPACK_MAP.to_vec(), okta_events(1)],
+        [vec![MSGPACK_MAP.to_vec()], okta_events(1)].concat(),
         1,
     );
 
@@ -618,7 +608,7 @@ fn a_messagepack_push_lands_in_a_configured_dlq() {
         .map(|line| serde_json::from_str(line).expect("a DLQ line is an entry"))
         .collect();
     assert_eq!(entries.len(), 1, "{written}");
-    assert_eq!(entries[0].reason, dfe_transform_elastic::pipeline::NOT_JSON);
+    assert_eq!(entries[0].reason, "payload is not JSON");
     assert_eq!(
         entries[0].payload, MSGPACK_MAP,
         "the bytes the producer sent"
@@ -634,9 +624,9 @@ fn a_messagepack_push_lands_in_a_configured_dlq() {
     );
 }
 
-/// An event that serialises over `sink.max_message_bytes` is dead-lettered
-/// whole, with its size and the budget as the reason, and the event beside it
-/// still goes. Counting it and dropping it lost it.
+/// The record of an event that serialises over `sink.max_message_bytes` is
+/// dead-lettered as it came, with the event's size and the budget as the reason,
+/// and the event beside it still goes.
 #[test]
 fn an_oversize_event_lands_in_a_configured_dlq() {
     const BUDGET: usize = 16_384;
@@ -653,8 +643,7 @@ fn an_oversize_event_lands_in_a_configured_dlq() {
         ..scalo::dlq::DlqConfig::default()
     };
     let big = serde_json::json!({ "message": "x".repeat(40_000) });
-    let mut oversize = serde_json::to_vec(&big).expect("event serialises");
-    oversize.push(b'\n');
+    let oversize = serde_json::to_vec(&big).expect("event serialises");
 
     let capture = SeriesCapture::default();
     let pushed = push_through_with_budget(
@@ -669,7 +658,7 @@ fn an_oversize_event_lands_in_a_configured_dlq() {
             .expect("the file DLQ starts");
             BatchEngine::new(service::engine_config(config)).with_dlq(Arc::new(dlq))
         },
-        vec![oversize, okta_events(1)],
+        [vec![oversize.clone()], okta_events(1)].concat(),
         1,
         BUDGET,
     );
@@ -691,17 +680,11 @@ fn an_oversize_event_lands_in_a_configured_dlq() {
         .map(|line| serde_json::from_str(line).expect("a DLQ line is an entry"))
         .collect();
     assert_eq!(entries.len(), 1, "{written}");
-    let body: serde_json::Value =
-        serde_json::from_slice(&entries[0].payload).expect("the event body, whole");
+    assert_eq!(entries[0].payload, oversize);
     assert!(
-        entries[0].payload.len() > BUDGET,
-        "the DLQ holds the serialised event, {} bytes",
-        entries[0].payload.len()
-    );
-    assert!(body.is_object());
-    assert_eq!(
-        entries[0].reason,
-        dfe_transform_elastic::pipeline::oversize_reason(entries[0].payload.len(), BUDGET)
+        entries[0].reason.contains("16384 byte per-message budget"),
+        "{}",
+        entries[0].reason
     );
     assert_eq!(entries[0].destination.as_deref(), Some(SINK_TOPIC));
     assert_eq!(

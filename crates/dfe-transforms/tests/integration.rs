@@ -45,6 +45,9 @@ macro_rules! floor {
 #[path = "integration/azure.rs"]
 mod azure;
 
+#[path = "integration/bespoke_effects.rs"]
+mod bespoke_effects;
+
 #[path = "integration/cisco_meraki.rs"]
 mod cisco_meraki;
 
@@ -62,6 +65,9 @@ mod o365;
 
 #[path = "integration/okta.rs"]
 mod okta;
+
+#[path = "integration/pipeline_corrections.rs"]
+mod pipeline_corrections;
 
 #[path = "integration/remaining.rs"]
 mod remaining;

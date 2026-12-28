@@ -12,4 +12,6 @@
 #[path = "bodies.rs"]
 mod bodies;
 
-libfuzzer_sys::fuzz_target!(|data: &[u8]| bodies::grok_dissect(data));
+libfuzzer_sys::fuzz_target!(|data: &[u8]| {
+    bodies::grok_dissect(data);
+});

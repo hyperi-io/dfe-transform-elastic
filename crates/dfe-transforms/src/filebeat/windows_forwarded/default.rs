@@ -265,19 +265,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _cond = { event.has_value("winlog.event_data.MemberName") };
             if _cond {
                 if event.has_value("winlog.event_data.MemberName") {
-                    if let Some(s) = event.get_string("winlog.event_data.MemberName") {
-                        let mut parts: Vec<Value> = cached_regex!("(?<!\\\\),")
-                            .split(&s)
-                            .into_iter()
-                            .map(|p| json!(p))
-                            .collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("_temp.MemberNameParts", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "winlog.event_data.MemberName",
+                        "_temp.MemberNameParts",
+                        false,
+                        |s| cached_regex!("(?<!\\\\),").split(s),
+                    )?;
                 }
             }
             // The pipeline's script, run by the runtime's equivalent
@@ -425,19 +419,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     && event.has_value("winlog.event_data.PrivilegeList")
             };
             if _cond {
-                if let Some(s) = event.get_string("winlog.event_data.PrivilegeList") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("winlog.event_data.PrivilegeList", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.PrivilegeList",
+                    "winlog.event_data.PrivilegeList",
+                    false,
+                    |s| cached_regex!("\\s+").split(s),
+                )?;
             }
             if let Some(v) = event
                 .get("winlog.event_data.OldTargetUserName")
@@ -862,11 +850,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.time_created").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.time_created".into(),
-                        });
-                    }
+                    event.remove("winlog.time_created");
                     Ok(())
                 })();
                 event.append(
@@ -934,7 +918,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             if let Some(kv_str) = event.get_string("winlog.event_data.param2") {
                 let mut kv_gap = false;
-                for pair in kv_str.split("\n\t") {
+                for pair in bounded_list(kv_str.split("\n\t"))? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -1018,11 +1002,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.time_created").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.time_created".into(),
-                        });
-                    }
+                    event.remove("winlog.time_created");
                     Ok(())
                 })();
                 event.append(
@@ -1139,19 +1119,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.has_value("winlog.event_data.UserId") };
         if _cond {
-            if let Some(s) = event.get_string("winlog.event_data.UserId") {
-                let mut parts: Vec<Value> = cached_regex!("\\\\")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("_temp.user_parts", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "winlog.event_data.UserId",
+                "_temp.user_parts",
+                false,
+                |s| cached_regex!("\\\\").split(s),
+            )?;
         }
         let _cond = {
             event.has_value("_temp.user_parts") && event.get("_temp.user_parts").is_some_and(|v| match v { serde_json::Value::Array(a) => a.len(), serde_json::Value::Object(o) => o.len(), serde_json::Value::String(s) => s.chars().count(), _ => 0 } == 2)
@@ -1427,15 +1401,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if event.has_value("winlog.event_data.param3") {
-                    if let Some(s) = event.get_string("winlog.event_data.param3") {
-                        let mut parts: Vec<Value> = s.split("\n").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("winlog.event_data.param3", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "winlog.event_data.param3",
+                        "winlog.event_data.param3",
+                        false,
+                        |s| bounded_list(s.split("\n").map(String::from)),
+                    )?;
                 }
                 Ok(())
             })();
@@ -1547,7 +1519,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             if let Some(kv_str) = event.get_string("winlog.event_data.ContextInfo") {
                 let mut kv_gap = false;
-                for pair in cached_regex!("\\n(?!\\n)\\s+").split(&kv_str).into_iter() {
+                for pair in cached_regex!("\\n(?!\\n)\\s+").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -1635,11 +1607,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.time_created").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.time_created".into(),
-                        });
-                    }
+                    event.remove("winlog.time_created");
                     Ok(())
                 })();
                 event.append(
@@ -1830,19 +1798,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.has_value("winlog.event_data.ConnectedUser") };
         if _cond {
-            if let Some(s) = event.get_string("winlog.event_data.ConnectedUser") {
-                let mut parts: Vec<Value> = cached_regex!("\\\\")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("_temp.connected_user_parts", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "winlog.event_data.ConnectedUser",
+                "_temp.connected_user_parts",
+                false,
+                |s| cached_regex!("\\\\").split(s),
+            )?;
         }
         let _cond = {
             event.has_value("_temp.connected_user_parts") && event.get("_temp.connected_user_parts").is_some_and(|v| match v { serde_json::Value::Array(a) => a.len(), serde_json::Value::Object(o) => o.len(), serde_json::Value::String(s) => s.chars().count(), _ => 0 } == 2)
@@ -2210,15 +2172,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if event.has_value("winlog.event_data.Payload") {
-                    if let Some(s) = event.get_string("winlog.event_data.Payload") {
-                        let mut parts: Vec<Value> = s.split("\n").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("winlog.event_data.Payload", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "winlog.event_data.Payload",
+                        "winlog.event_data.Payload",
+                        false,
+                        |s| bounded_list(s.split("\n").map(String::from)),
+                    )?;
                 }
                 Ok(())
             })();
@@ -2307,11 +2267,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.remove("winlog.event_data.SequenceNumber");
             event.remove("winlog.event_data.User");
             event.remove("winlog.event_data.ConnectedUser");
-            event.remove("winlog.event_data.ContextInfo");
+            remove_read_texts(
+                event,
+                "winlog.event_data.Severity",
+                &["winlog.event_data.ContextInfo", "winlog.event_data.Payload"],
+            )?;
             event.remove("winlog.event_data.Severity");
             event.remove("winlog.event_data.MessageTotal");
             event.remove("winlog.event_data.MessageNumber");
-            event.remove("winlog.event_data.Payload");
             event.remove("winlog.time_created");
             event.remove("winlog.level");
             Ok(())
@@ -2386,11 +2349,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("winlog.time_created").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "winlog.time_created".into(),
-                        });
-                    }
+                    event.remove("winlog.time_created");
                     Ok(())
                 })();
                 event.append(
@@ -2538,7 +2497,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _ = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("winlog.event_data.Hashes") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -2572,8 +2531,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = {
             event.has_value("_temp.hashes")
-                && ["1", "23", "24", "25", "26"]
-                    .contains(&event.get_str("event.code").unwrap_or(""))
+                && ["1", "24", "25"].contains(&event.get_str("event.code").unwrap_or(""))
         };
         if _cond {
             event.rename("_temp.hashes", "process.hash")?;
@@ -2932,7 +2890,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = {
             event.has_value("_temp.hashes")
-                && ["6", "7", "15", "26", "29"].contains(&event.get_str("event.code").unwrap_or(""))
+                && ["6", "7", "15", "23", "26", "27", "28", "29"]
+                    .contains(&event.get_str("event.code").unwrap_or(""))
         };
         if _cond {
             if let Some(v) = event.get("_temp.hashes").cloned() {
@@ -3479,91 +3438,32 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             })();
         }
         if event.has_value("dns.resolved_ip") {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("dns.resolved_ip").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(val) = event.get("_ingest._value") {
-                                let converted = convert_value(val, "ip").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value", converted)?;
+            foreach_array(event, "dns.resolved_ip", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(val) = event.get("_ingest._value") {
+                        let converted = convert_value(val, "ip").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value".into(),
+                                message,
                             }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "convert")?;
-                            if event.remove("_ingest._value").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_ingest._value".into(),
-                                });
-                            }
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
+                        })?;
+                        event.set("_ingest._value", converted)?;
                     }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.remove("_ingest._value");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
                     }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "dns.resolved_ip",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = { event.has_value("dns.resolved_ip") };
         if _cond {
@@ -3678,19 +3578,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })();
         let _cond = { event.has_value("winlog.event_data.User") };
         if _cond {
-            if let Some(s) = event.get_string("winlog.event_data.User") {
-                let mut parts: Vec<Value> = cached_regex!("\\\\")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("_temp.user_parts", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "winlog.event_data.User",
+                "_temp.user_parts",
+                false,
+                |s| cached_regex!("\\\\").split(s),
+            )?;
         }
         let _cond = {
             event.has_value("_temp.user_parts") && event.get("_temp.user_parts").is_some_and(|v| match v { serde_json::Value::Array(a) => a.len(), serde_json::Value::Object(o) => o.len(), serde_json::Value::String(s) => s.chars().count(), _ => 0 } == 2)

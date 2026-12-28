@@ -22,9 +22,18 @@ use dfe_runtime::event::Event;
 use scalo::grippo::strmatch::{self, SignatureScratch, SignatureSet};
 use serde_json::Value;
 
-pub use labels::label;
+use crate::envelope::{linux, macos};
 use markers::{CEF, SIGNATURES};
 use signatures::Signature;
+
+/// The `_source` label of a transform's output: its name in the dfe-schemas catalogue, or ours for
+/// a source the catalogue has no entry for.
+#[must_use]
+pub fn label(variant: &str) -> Option<&'static str> {
+    labels::label(variant)
+        .or_else(|| macos::label(variant))
+        .or_else(|| linux::label(variant))
+}
 
 /// The text of one event a marker may appear in.
 ///
@@ -202,10 +211,14 @@ impl Detector {
         if let Some(data) = event.get("structured_data") {
             render_structured(data, scratch);
         }
-        let body = if event.has("_raw") {
-            bytes("_raw")
+        let body = if let Some(raw) = event.get_str("_raw").filter(|raw| !raw.is_empty()) {
+            raw
         } else {
-            let message = bytes("message");
+            // OpenTelemetry's line is in `body` until the envelope is unwrapped.
+            let message = match bytes("message") {
+                "" if event.has("_signal") => bytes("body"),
+                message => message,
+            };
             // The receiver drops the `: ` after a tag, and reads a tag with no host before it as
             // the host.
             if let Some(tag) = event
@@ -233,15 +246,20 @@ impl Detector {
     /// Offer the CEF entry whose vendor and product follow a `CEF:` or `LEEF:` opener.
     fn header(&self, hay: &[u8], from: usize, offer: &mut impl FnMut(u8, usize)) {
         let Some(rest) = hay.get(from..) else { return };
+        // Looked at first, so an opener with no version costs no scan of the line.
+        let version = rest
+            .iter()
+            .take_while(|b| b.is_ascii_digit() || **b == b'.')
+            .count();
+        if version == 0 || rest.get(version) != Some(&b'|') {
+            return;
+        }
         let mut fields = rest.splitn(4, |&b| b == b'|');
-        let (Some(version), Some(vendor), Some(product), Some(_)) =
+        let (Some(_), Some(vendor), Some(product), Some(_)) =
             (fields.next(), fields.next(), fields.next(), fields.next())
         else {
             return;
         };
-        if version.is_empty() || !version.iter().all(|b| b.is_ascii_digit() || *b == b'.') {
-            return;
-        }
         for (i, c) in self.cef.iter().enumerate() {
             if vendor.eq_ignore_ascii_case(c.vendor.as_bytes())
                 && product.eq_ignore_ascii_case(c.product.as_bytes())
@@ -284,7 +302,6 @@ pub(crate) fn render_structured(data: &Value, out: &mut String) {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
-    use crate::envelope::Envelope;
     use crate::registry;
 
     fn detector(candidates: &[&str]) -> Detector {
@@ -341,6 +358,15 @@ mod tests {
                 Some(IOS),
             ),
             ("ios needs a severity", vec![], "100% sure".into(), None),
+            (
+                "a CEF header after openers with no version",
+                vec![],
+                format!(
+                    "CEF: CEF:x|a|b| {}",
+                    cef("Trend Micro", "Deep Security Manager")
+                ),
+                Some("filebeat.trendmicro_deep_security.default"),
+            ),
             (
                 "cef vendor and product",
                 vec![],
@@ -417,10 +443,6 @@ mod tests {
     #[test]
     fn every_detectable_source_is_registered_and_labelled() {
         for source in detectable() {
-            assert!(
-                registry::intake(source).is_some_and(|i| i.accepts(Envelope::Receiver)),
-                "{source} does not accept a dfe-receiver delivery"
-            );
             assert!(
                 registry::lookup(source).is_some(),
                 "{source} is not a registered transform"

@@ -146,38 +146,16 @@ impl Transform for Default {
                 ),
             )?;
 
-            event.rename("timestamp", "@timestamp")?;
+            if event.has_value("timestamp") {
+                event.rename("timestamp", "@timestamp")?;
+            }
 
-            if event.remove("timestamp_month").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp_month".into(),
-                });
-            }
-            if event.remove("timestamp_day").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp_day".into(),
-                });
-            }
-            if event.remove("timestamp_hour").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp_hour".into(),
-                });
-            }
-            if event.remove("timestamp_minute").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp_minute".into(),
-                });
-            }
-            if event.remove("timestamp_second").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp_second".into(),
-                });
-            }
-            if event.remove("timestamp_nano").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp_nano".into(),
-                });
-            }
+            event.remove("timestamp_month");
+            event.remove("timestamp_day");
+            event.remove("timestamp_hour");
+            event.remove("timestamp_minute");
+            event.remove("timestamp_second");
+            event.remove("timestamp_nano");
 
             Ok(TransformResult::Continue)
         })(event);

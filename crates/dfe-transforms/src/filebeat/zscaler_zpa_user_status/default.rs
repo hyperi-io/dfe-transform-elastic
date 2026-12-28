@@ -62,11 +62,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.LogTimestamp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.LogTimestamp".into(),
-                        });
-                    }
+                    event.remove("json.LogTimestamp");
                     event.append(
                         "error.message",
                         json!(
@@ -123,11 +119,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
-                    if event.remove("json.PublicIP").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.PublicIP".into(),
-                        });
-                    }
+                    event.remove("json.PublicIP");
                     event.append(
                         "error.message",
                         json!(
@@ -312,11 +304,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("json.PrivateIP").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.PrivateIP".into(),
-                    });
-                }
+                event.remove("json.PrivateIP");
                 event.append(
                     "error.message",
                     json!(
@@ -372,11 +360,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.TimestampAuthentication").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.TimestampAuthentication".into(),
-                        });
-                    }
+                    event.remove("json.TimestampAuthentication");
                     event.append(
                         "error.message",
                         json!(
@@ -419,11 +403,7 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
-                    if event.remove("json.TimestampUnAuthentication").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "json.TimestampUnAuthentication".into(),
-                        });
-                    }
+                    event.remove("json.TimestampUnAuthentication");
                     event.append(
                         "error.message",
                         json!(
@@ -502,18 +482,13 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if let Some(s) = event.get_string("json.SAMLAttributes") {
-                    let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "zscaler_zpa.user_status.saml_attributes",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "json.SAMLAttributes",
+                    "zscaler_zpa.user_status.saml_attributes",
+                    false,
+                    |s| bounded_list(s.split(",").map(String::from)),
+                )?;
                 Ok(())
             })();
 
@@ -521,15 +496,13 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if let Some(s) = event.get_string("json.PosturesHit") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("zscaler_zpa.user_status.postures.hit", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "json.PosturesHit",
+                        "zscaler_zpa.user_status.postures.hit",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                     Ok(())
                 })();
             }
@@ -542,15 +515,13 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if let Some(s) = event.get_string("json.PosturesMiss") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("zscaler_zpa.user_status.postures.miss", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "json.PosturesMiss",
+                        "zscaler_zpa.user_status.postures.miss",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                     Ok(())
                 })();
             }

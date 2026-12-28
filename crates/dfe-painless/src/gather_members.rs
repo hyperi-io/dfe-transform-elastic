@@ -58,6 +58,7 @@ use serde_json::Value;
 
 use crate::params::{balanced, clean_path};
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 /// Which records of a walk give a column its value.
 ///
@@ -794,6 +795,7 @@ pub fn gather_members(event: &mut Event, pattern: &GatherMembers) -> bool {
 
     for column in &pattern.columns {
         let mut gathered: Vec<Value> = Vec::with_capacity(records.len());
+        let mut distinct: Unique<Value> = Unique::default();
         for record in &records {
             // One list of associations feeds both the group column and the
             // software column, and the selector's member is what splits them.
@@ -842,11 +844,15 @@ pub fn gather_members(event: &mut Event, pattern: &GatherMembers) -> bool {
                 {
                     continue;
                 }
-                if column.dedupe && gathered.contains(&value) {
-                    continue;
+                if column.dedupe {
+                    distinct.push(value);
+                } else {
+                    gathered.push(value);
                 }
-                gathered.push(value);
             }
+        }
+        if column.dedupe {
+            gathered = distinct.into_vec();
         }
         let Some((last, rest)) = column.targets.split_last() else {
             continue;

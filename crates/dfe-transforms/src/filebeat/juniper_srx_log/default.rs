@@ -148,10 +148,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if event.has_value("_temp_.traffic_structured") {
         if let Some(kv_str) = event.get_string("_temp_.traffic_structured") {
             let mut kv_gap = false;
-            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=)")
-                .split(&kv_str)
-                .into_iter()
-            {
+            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=)").split(&kv_str)? {
                 if pair.is_empty() {
                     kv_gap = true;
                     continue;
@@ -175,10 +172,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if event.has_value("_temp_.system_structured") {
         if let Some(kv_str) = event.get_string("_temp_.system_structured") {
             let mut kv_gap = false;
-            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=)")
-                .split(&kv_str)
-                .into_iter()
-            {
+            for pair in cached_regex!(" (?=[a-z0-9\\_\\-]+=)").split(&kv_str)? {
                 if pair.is_empty() {
                     kv_gap = true;
                     continue;
@@ -420,6 +414,46 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         ]
         .contains(&event.get_str("syslog_pri").unwrap_or(""))
     };
+    if _cond {
+        event.set("log.level", json!("debug"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("120") };
+    if _cond {
+        event.set("log.level", json!("emergency"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("121") };
+    if _cond {
+        event.set("log.level", json!("alert"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("122") };
+    if _cond {
+        event.set("log.level", json!("critical"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("123") };
+    if _cond {
+        event.set("log.level", json!("error"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("124") };
+    if _cond {
+        event.set("log.level", json!("warning"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("125") };
+    if _cond {
+        event.set("log.level", json!("notification"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("126") };
+    if _cond {
+        event.set("log.level", json!("informational"))?;
+    }
+
+    let _cond = { event.get_str("syslog_pri") == Some("127") };
     if _cond {
         event.set("log.level", json!("debug"))?;
     }
@@ -4263,11 +4297,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "date_juniper_srx_timestamp_to_juniper_srx_timestamp_bc1c29bf",
                 )?;
-                if event.remove("juniper.srx.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "juniper.srx.timestamp".into(),
-                    });
-                }
+                event.remove("juniper.srx.timestamp");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -6059,9 +6089,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if event.has_value("message") {
                     if let Some(kv_str) = event.get_string("message") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!(",\\s(?=[a-zA-Z0-9\\_\\-\\s]+:)")
-                            .split(&kv_str)
-                            .into_iter()
+                        for pair in
+                            cached_regex!(",\\s(?=[a-zA-Z0-9\\_\\-\\s]+:)").split(&kv_str)?
                         {
                             if pair.is_empty() {
                                 kv_gap = true;
@@ -7553,11 +7582,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     .contains(&event.get_str("juniper.srx.process").unwrap_or(""))
         };
         if _cond {
-            if event.remove("juniper.srx.process").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "juniper.srx.process".into(),
-                });
-            }
+            event.remove("juniper.srx.process");
         }
         event.remove("syslog_program");
         event.remove("syslog_hostname");

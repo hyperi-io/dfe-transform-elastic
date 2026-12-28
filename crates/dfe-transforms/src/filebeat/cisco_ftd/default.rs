@@ -1954,26 +1954,15 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
 
     if event.has_value("_temp_.cisco.dap_records") {
-        if let Some(s) = event.get_string("_temp_.cisco.dap_records") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s+")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("_temp_.cisco.dap_records", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "_temp_.cisco.dap_records",
+            "_temp_.cisco.dap_records",
+            false,
+            |s| cached_regex!(",\\s+").split(s),
+        )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("434002") };
     if _cond {
         if let Some(input) = event.get_string("message") {
@@ -1986,6 +1975,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp_.cisco.message_id") == Some("434004") };
     if _cond {
         if let Some(input) = event.get_string("message") {
@@ -2587,10 +2581,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("message") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(",(?=[A-za-z1-9\\s]+:)")
-                    .split(&kv_str)
-                    .into_iter()
-                {
+                for pair in cached_regex!(",(?=[A-za-z1-9\\s]+:)").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;
@@ -4056,16 +4047,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("_temp_.cisco.message_id").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "_temp_.cisco.message_id".into(),
-                });
-            }
-            if event.remove("event.code").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "event.code".into(),
-                });
-            }
+            event.remove("_temp_.cisco.message_id");
+            event.remove("event.code");
             Ok(())
         })();
     }
@@ -4096,11 +4079,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get_str("_temp_.host.type") == Some("Invalid ID") };
     if _cond {
-        if event.remove("_temp_.host.type").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "_temp_.host.type".into(),
-            });
-        }
+        event.remove("_temp_.host.type");
     }
 
     let _cond = { event.has_value("_temp_.host.type") };
@@ -4193,11 +4172,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("device.model.name") };
     if _cond {
         map_strings(event, "device.model.name", "device.model.name", |s| {
@@ -4217,6 +4191,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         event.rename("_temp_.cisco", "cisco.ftd")?;
@@ -4270,16 +4249,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             || event.get_str("user.name") == Some("No Authentication Required")
     };
     if _cond {
-        if event.remove("user.id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "user.id".into(),
-            });
-        }
-        if event.remove("user.name").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "user.name".into(),
-            });
-        }
+        event.remove("user.id");
+        event.remove("user.name");
     }
 
     let _cond = {
@@ -4319,11 +4290,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("user").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "user".into(),
-                });
-            }
+            event.remove("user");
             Ok(())
         })();
     }

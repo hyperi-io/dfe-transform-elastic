@@ -6,6 +6,7 @@
 use serde_json::Value;
 
 use super::Entry;
+use crate::params::pointer_mut;
 use dfe_core::event::Event;
 
 /// `auditd/log`, processor `script_execve_process_args`: lift the `aNN`
@@ -18,36 +19,23 @@ use dfe_core::event::Event;
 /// kernel truncated the head of the command line, and the vendor marks that
 /// with a synthetic first argument rather than dropping the record.
 fn execve_process_args(event: &mut Event, _params: &Value) {
-    let Some(Value::Object(log)) = event.get("auditd.log") else {
+    let Some(Value::Object(log)) = pointer_mut(event, "auditd.log") else {
         return;
     };
-    let mut matched: Vec<(i64, String, bool)> = Vec::new();
-    for key in log.keys() {
+    let mut args: Vec<(i64, Value)> = Vec::new();
+    log.retain(|key, value| {
         let Some(tail) = key.strip_prefix('a') else {
-            continue;
+            return true;
         };
         let digits = tail.len() - tail.trim_start_matches(|c: char| c.is_ascii_digit()).len();
-        if digits == 0 {
-            continue;
-        }
         let Ok(index) = tail[..digits].parse::<i64>() else {
-            continue;
+            return true;
         };
-        matched.push((index, key.clone(), &tail[digits..] == "_len"));
-    }
-
-    let mut path = String::from("auditd.log.");
-    let mark = path.len();
-    let mut args: Vec<(i64, Value)> = Vec::with_capacity(matched.len());
-    for (index, key, is_len) in matched {
-        path.truncate(mark);
-        path.push_str(&key);
-        let value = event.remove(&path);
-        if is_len {
-            continue;
+        if &tail[digits..] != "_len" {
+            args.push((index, value.take()));
         }
-        args.push((index, value.unwrap_or(Value::Null)));
-    }
+        false
+    });
     if args.is_empty() {
         return;
     }

@@ -151,14 +151,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.deleted_item_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.deleted_item_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.deleted_item_count".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.deleted_item_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -217,14 +210,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.item_count",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.item_count")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.item_count".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.item_count");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -290,15 +276,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.deleted_item_quota_byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.deleted_item_quota_byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.deleted_item_quota_byte"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.deleted_item_quota_byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -364,14 +342,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.deleted_item_size_byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.deleted_item_size_byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.deleted_item_size_byte".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.deleted_item_size_byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -437,15 +408,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.issue_warning_quota_byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.issue_warning_quota_byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.issue_warning_quota_byte"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.issue_warning_quota_byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -508,18 +471,9 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_o365.metrics.mailbox.usage.detail.prohibit_send_receive_quota_byte")?;
-                    if event
-                        .remove(
-                            "o365.metrics.mailbox.usage.detail.prohibit_send_receive_quota_byte",
-                        )
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.mailbox.usage.detail.prohibit_send_receive_quota_byte"
-                                    .into(),
-                        });
-                    }
+                    event.remove(
+                        "o365.metrics.mailbox.usage.detail.prohibit_send_receive_quota_byte",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(
@@ -586,15 +540,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.prohibit_send_quota_byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.prohibit_send_quota_byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.prohibit_send_quota_byte"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.prohibit_send_quota_byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -659,14 +605,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.storage_used_byte",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.storage_used_byte")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.storage_used_byte".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.storage_used_byte");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -738,14 +677,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics.mailbox.usage.detail.report_refresh_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.report_refresh_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.report_refresh_date".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.report_refresh_date");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -848,14 +780,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.mailbox.usage.detail.is_deleted",
                     )?;
-                    if event
-                        .remove("ctx.o365.metrics?.mailbox?.usage?.detail?.is_deleted")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "ctx.o365.metrics?.mailbox?.usage?.detail?.is_deleted".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.is_deleted");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -920,14 +845,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.o365.metrics.mailbox.usage.detail.has_archive",
                     )?;
-                    if event
-                        .remove("o365.metrics.mailbox.usage.detail.has_archive")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.mailbox.usage.detail.has_archive".into(),
-                        });
-                    }
+                    event.remove("o365.metrics.mailbox.usage.detail.has_archive");
                     event.append(
                         "error.message",
                         json!(format!(

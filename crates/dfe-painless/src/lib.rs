@@ -56,6 +56,7 @@ pub mod hoist;
 pub mod indicator_expiry;
 pub mod issue_lifecycle;
 pub mod item_writes;
+mod json_text;
 pub mod labelled_keys;
 pub mod labelled_score;
 pub mod last_element;

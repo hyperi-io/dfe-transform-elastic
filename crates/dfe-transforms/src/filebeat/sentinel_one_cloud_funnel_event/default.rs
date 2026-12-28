@@ -488,18 +488,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    let _cond = { event.has_value("destination.user.domain") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("destination.user.domain")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-
     if event.has_value("json.event.id") {
         event.rename("json.event.id", "sentinel_one_cloud_funnel.event.id")?;
     }
@@ -578,18 +566,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("host.os.name", v)?;
     }
 
-    let _cond = { event.has_value("sentinel_one_cloud_funnel.event.os.name") };
-    if _cond {
-        event.append_unique(
-            "related.hosts",
-            json!(
-                event
-                    .get("sentinel_one_cloud_funnel.event.os_name")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-
     if event.has_value("json.endpoint.os") {
         event.rename(
             "json.endpoint.os",
@@ -621,18 +597,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    let _cond = { event.has_value("sentinel_one_cloud_funnel.event.endpoint.os") };
-    if _cond {
-        event.append_unique(
-            "related.hosts",
-            json!(
-                event
-                    .get("sentinel_one_cloud_funnel.event.endpoint.os")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-
     if event.has_value("json.endpoint.type") {
         event.rename(
             "json.endpoint.type",
@@ -646,18 +610,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         .cloned()
     {
         event.set("host.type", v)?;
-    }
-
-    let _cond = { event.has_value("sentinel_one_cloud_funnel.event.endpoint.type") };
-    if _cond {
-        event.append_unique(
-            "related.hosts",
-            json!(
-                event
-                    .get("sentinel_one_cloud_funnel.event.endpoint.type")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
     }
 
     if event.has_value("json.src.process.cmdline") {
@@ -1628,14 +1580,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         .cloned()
     {
         event.set("user.name", v)?;
-    }
-
-    if let Some(v) = event
-        .get("process.user.name")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("user.domain", v)?;
     }
 
     let _cond = {
@@ -7045,13 +6989,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
 
     let _cond = {
-        event
-            .get("sentinel_one_cloud_funnel.event.src.process.verified_status")
-            .is_some_and(|v| match v {
-                serde_json::Value::Array(a) => a.iter().any(|x| x.as_str() == Some("verified")),
-                serde_json::Value::String(s) => s.contains("verified"),
-                _ => false,
-            })
+        event.get_str("sentinel_one_cloud_funnel.event.src.process.verified_status")
+            == Some("verified")
     };
     if _cond {
         event.set("process.code_signature.trusted", json!(true))?;
@@ -10021,18 +9960,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 { event.has_value("sentinel_one_cloud_funnel.event.tgt.process.user.name") };
             if _cond {
                 event.append_unique(
-                    "process.user.name",
-                    json!(
-                        event
-                            .get("sentinel_one_cloud_funnel.event.tgt.process.user.name")
-                            .map_or_else(String::new, template_to_string)
-                    ),
-                )?;
-            }
-            let _cond =
-                { event.has_value("sentinel_one_cloud_funnel.event.tgt.process.user.name") };
-            if _cond {
-                event.append_unique(
                     "related.user",
                     json!(
                         event
@@ -11821,6 +11748,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             && !(event
                 .get_str("sentinel_one_cloud_funnel.event.category")
                 .is_some_and(|s| s.to_lowercase().contains("command")))
+            && !(event
+                .get_str("sentinel_one_cloud_funnel.event.category")
+                .is_some_and(|s| s.to_lowercase().contains("pipe")))
     };
     if _cond {
         // on_failure: 1 handler(s)
@@ -12277,7 +12207,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     }
                 }
             }
-            let _cond = { event.has_value("sentinel_one_cloud_funnel.event.src.ip.address") };
+            let _cond = { event.has_value("sentinel_one_cloud_funnel.event.src.ip_address") };
             if _cond {
                 event.append_unique(
                     "related.ip",
@@ -13137,6 +13067,10 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "sentinel_one_cloud_funnel.event.tgt.process.publisher",
                 )?;
             }
+            event.remove("process.parent");
+            if event.has_value("process") {
+                event.rename("process", "process.parent")?;
+            }
             if let Some(v) = event
                 .get("sentinel_one_cloud_funnel.event.tgt.process.publisher")
                 .filter(|v| !painless_is_empty_value(v))
@@ -13216,8 +13150,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 event.set("process.code_signature.exists", json!(true))?;
             }
             let _cond = {
-                event.get_str("sentinel_one_cloud_funnel.event.tgt.process.signed_status")
-                    != Some("signed")
+                event.has_value("sentinel_one_cloud_funnel.event.tgt.process.signed_status")
+                    && event.get_str("sentinel_one_cloud_funnel.event.tgt.process.signed_status")
+                        != Some("signed")
             };
             if _cond {
                 event.set("process.code_signature.exists", json!(false))?;
@@ -13316,8 +13251,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if _cond {
                 event.set("process.code_signature.trusted", json!(false))?;
             }
-            event.remove("process.parent");
-            event.rename("process", "process.parent")?;
             let _cond =
                 { event.has_value("sentinel_one_cloud_funnel.event.tgt.process.user.name") };
             if _cond {
@@ -14810,13 +14743,13 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.remove("sentinel_one_cloud_funnel.event.logout.tgt.domain_name");
         event.remove("sentinel_one_cloud_funnel.event.logout.tgt.user.name");
         event.remove("sentinel_one_cloud_funnel.event.network.protocol_name");
-        event.remove("sentinel_one_cloud_funnel.event.os.name");
+        event.remove("sentinel_one_cloud_funnel.event.os_name");
         event.remove("sentinel_one_cloud_funnel.event.os_src_process.parent.image.md5");
         event.remove("sentinel_one_cloud_funnel.event.registry.key.path");
         event.remove("sentinel_one_cloud_funnel.event.registry.val");
-        event.remove("sentinel_one_cloud_funnel.event.src.endpoint.ip.address");
-        event.remove("sentinel_one_cloud_funnel.event.src.ip.address");
-        event.remove("sentinel_one_cloud_funnel.event.src.port.number");
+        event.remove("sentinel_one_cloud_funnel.event.src.endpoint_ip_address");
+        event.remove("sentinel_one_cloud_funnel.event.src.ip_address");
+        event.remove("sentinel_one_cloud_funnel.event.src.port_number");
         event.remove("sentinel_one_cloud_funnel.event.src.process.cmd_line");
         event.remove("sentinel_one_cloud_funnel.event.src.process.display_name");
         event.remove("sentinel_one_cloud_funnel.event.src.process.e_user.name");

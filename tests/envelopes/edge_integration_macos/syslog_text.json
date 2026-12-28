@@ -1,0 +1,25 @@
+{
+  "provenance": {
+    "file": "A unified log line from edge-integration-macos, through dfe-receiver src/server/syslog/convert.rs",
+    "producer": "edge-integration-macos, syslog output",
+    "note": "An RFC 5424 message whose body is the record's JSON text."
+  },
+  "shape": {
+    "family": "edge_integration_macos",
+    "variant": "syslog"
+  },
+  "detect": {
+    "family": "edge_integration_macos",
+    "variant": "syslog"
+  },
+  "event": {
+    "message": "{\"time\":\"2026-01-02T14:04:05.507123+11:00\",\"host\":\"mac01\",\"key\":\"syslog\",\"process\":\"sshd\",\"processImagePath\":\"/usr/sbin/sshd\",\"pid\":812,\"uid\":0,\"level\":\"Default\",\"message\":\"Connection closed\"}",
+    "facility": "local5",
+    "severity": "info",
+    "timestamp": "2026-01-02T14:04:05.507123+11:00",
+    "hostname": "mac01",
+    "appname": "hyperi-audit",
+    "msgid": "syslog",
+    "_source": "syslog"
+  }
+}

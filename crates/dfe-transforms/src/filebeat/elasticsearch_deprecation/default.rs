@@ -86,11 +86,7 @@ impl Transform for Default {
             event.remove("elasticsearch.deprecation.timestamp");
             event.remove("elasticsearch.deprecation.@timestamp");
 
-            if event.remove("first_char").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "first_char".into(),
-                });
-            }
+            event.remove("first_char");
 
             Ok(TransformResult::Continue)
         })(event);

@@ -758,18 +758,13 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("tenable_io.audit.fields.x-forwarded-for") {
-                    if let Some(s) = event.get_string("tenable_io.audit.fields.x-forwarded-for") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set(
-                            "tenable_io.audit.fields.x_forwarded_for",
-                            Value::Array(parts),
-                        )?;
-                    }
+                    split_field(
+                        event,
+                        "tenable_io.audit.fields.x-forwarded-for",
+                        "tenable_io.audit.fields.x_forwarded_for",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 Ok(())
             })() {

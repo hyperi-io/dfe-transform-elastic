@@ -730,15 +730,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("microsoft_sentinel.event.tactics") {
-                        if let Some(s) = event.get_string("microsoft_sentinel.event.tactics") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("microsoft_sentinel.event.tactics", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "microsoft_sentinel.event.tactics",
+                            "microsoft_sentinel.event.tactics",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -803,16 +801,13 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if event.has_value("microsoft_sentinel.event.techniques") {
-                        if let Some(s) = event.get_string("microsoft_sentinel.event.techniques") {
-                            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event
-                                .set("microsoft_sentinel.event.techniques", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "microsoft_sentinel.event.techniques",
+                            "microsoft_sentinel.event.techniques",
+                            false,
+                            |s| bounded_list(s.split(",").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })() {

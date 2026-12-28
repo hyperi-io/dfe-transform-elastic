@@ -3,8 +3,8 @@
 
 //! `GeoIP` enrichment using `MaxMind` MMDB.
 //!
-//! Provides IP-to-geography lookups using memory-mapped `MaxMind` `GeoLite2`
-//! databases (City, Country, ASN).
+//! Provides IP-to-geography lookups using `MaxMind` `GeoLite2` databases (City,
+//! Country, ASN), each read whole into memory.
 
 use std::collections::HashMap;
 use std::net::IpAddr;

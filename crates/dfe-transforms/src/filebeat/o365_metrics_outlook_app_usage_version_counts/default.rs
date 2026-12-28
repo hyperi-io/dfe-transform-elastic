@@ -146,15 +146,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.app.usage.version.counts.outlook_2007",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.outlook_2007")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.app.usage.version.counts.outlook_2007"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.app.usage.version.counts.outlook_2007");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -220,15 +212,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.app.usage.version.counts.outlook_2010",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.outlook_2010")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.app.usage.version.counts.outlook_2010"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.app.usage.version.counts.outlook_2010");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -294,15 +278,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.app.usage.version.counts.outlook_2013",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.outlook_2013")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.app.usage.version.counts.outlook_2013"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.app.usage.version.counts.outlook_2013");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -368,15 +344,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.app.usage.version.counts.outlook_2016",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.outlook_2016")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.app.usage.version.counts.outlook_2016"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.app.usage.version.counts.outlook_2016");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -442,15 +410,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.app.usage.version.counts.outlook_2019",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.outlook_2019")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.app.usage.version.counts.outlook_2019"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.app.usage.version.counts.outlook_2019");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -516,15 +476,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.app.usage.version.counts.outlook_m365",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.outlook_m365")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.app.usage.version.counts.outlook_m365"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.app.usage.version.counts.outlook_m365");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -590,15 +542,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_o365.metrics.outlook.app.usage.version.counts.undetermined",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.undetermined")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "o365.metrics.outlook.app.usage.version.counts.undetermined"
-                                .into(),
-                        });
-                    }
+                    event.remove("o365.metrics.outlook.app.usage.version.counts.undetermined");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -669,16 +613,9 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_o365.metrics.outlook.app.usage.version.counts.report_refresh_date",
                     )?;
-                    if event
-                        .remove("o365.metrics.outlook.app.usage.version.counts.report_refresh_date")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path:
-                                "o365.metrics.outlook.app.usage.version.counts.report_refresh_date"
-                                    .into(),
-                        });
-                    }
+                    event.remove(
+                        "o365.metrics.outlook.app.usage.version.counts.report_refresh_date",
+                    );
                     event.append(
                         "error.message",
                         json!(format!(

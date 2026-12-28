@@ -60,8 +60,8 @@ flowchart TB
     producers("<b>Beats, Agent, receiver, fetcher</b><br/><span>Kafka or a direct push</span>")
     subgraph SVC["dfe-transform-elastic"]
         direction LR
-        parse("<b>Parse NDJSON</b><br/><span>one event per line</span>")
-        unwrap("<b>Unwrap envelope</b><br/><span>beats, receiver, fetcher</span>")
+        parse("<b>Parse JSON</b><br/><span>one event per record</span>")
+        unwrap("<b>Unwrap envelope</b><br/><span>beats, receiver, fetcher, agent</span>")
         transform("<b>Transform</b><br/><span>the source's pipeline</span>")
         serialise("<b>Serialise</b><br/><span>one record per event</span>")
         parse --> unwrap --> transform --> serialise
@@ -94,11 +94,11 @@ flowchart TB
 
 ## How data flows
 
-1. A block arrives from Kafka or a Push listener on port 6000. Parse NDJSON splits it into events. A line that isn't JSON is a dead letter.
+1. A block arrives from Kafka or a Push listener on port 6000. Parse JSON reads each record as one event. A record that isn't one JSON document is a dead letter.
 2. Unwrap envelope reads which producer wrapped each event and unwraps it into the bare event the transforms expect.
-3. Transform runs the source's generated pipeline, its processors in order. An event that fails with no handler is dropped and counted.
-4. Serialise gives each event its own record. One over `sink.max_message_bytes` goes to the DLQ.
-5. The sink takes the block, and the source is acknowledged.
+3. Transform runs the source's generated pipeline, its processors in order. An event that fails with no handler is a dead letter.
+4. Serialise gives each event its own record. One over `sink.max_message_bytes` is a dead letter.
+5. The sink takes the block a piece at a time, and the source is acknowledged after the last one.
 
 The source name in the config picks one transform at startup. In agentless mode a detector picks it per event instead, for one syslog stream of many device types ([configuration.md](configuration.md#agentless-mode-serves-one-syslog-stream-of-many-device-types)).
 
@@ -108,7 +108,7 @@ Each part in Figure 1, what it does and its page.
 
 | Part | Role | Page |
 |---|---|---|
-| Parse NDJSON | Splits a record into events, dead-letters non-JSON | [delivery.md](delivery.md#how-it-works) |
+| Parse JSON | Reads a record as one event, dead-letters non-JSON | [delivery.md](delivery.md#how-it-works) |
 | Unwrap envelope | Detects the producer family per event and unwraps it | [envelopes.md](envelopes.md) |
 | Transform | Runs the source's Elastic pipeline as compiled Rust | [transform.md](transform.md) |
 | Serialise | One record per event, under the size budget | [delivery.md](delivery.md#interfaces) |
@@ -121,7 +121,7 @@ What the service talks to or reads, and what can stand in for it.
 |---|---|---|
 | Kafka | The bus transport, in and out | Any broker the scalo transport reaches. Direct needs none |
 | A DFE service over gRPC | The direct sink | dfe-loader or another stage's Push listener |
-| Dead-letter queue | Non-JSON input and oversize records | The `dfe_transform_dlq` topic on the bus, files on direct |
+| Dead-letter queue | Failed events, permanent sink refusals | `dfe_transform_dlq` with a side on the bus, else files |
 | GeoIP database (MMDB) | [The `geoip` processor](enrichment.md) | DB-IP Lite by default, or another provider or file |
 
 ### Built on grippo
@@ -140,7 +140,7 @@ grippo is HyperI's Rust library for parsing and matching log data: grok, regex, 
 | `network_direction` range lists | `crates/dfe-runtime/src/codegen_api.rs` | `ip::IpSet` |
 | Painless `epoch_to_timestamp` | `crates/dfe-painless/src/common.rs` | `time` |
 
-The swaps landed in `3d6bfcd5` (syslog tables), `63d89c2a` (grok, regex, detection, field scanners, `convert`, `domain`, `uri` and the epoch parse), `7d7348e9` (dissect and csv) and `abd17056` (`IpSet`). The caches and `codegen_api` functions keep their names and call grippo. `grok_cache.rs` holds a short alias table where grippo's stock pattern names read narrower ([compat-policy.md](compat-policy.md)).
+The caches and `codegen_api` functions keep their names and call grippo. `grok_cache.rs` holds one alias, for a capture the pipeline reads as a number and grippo writes as text ([compat-policy.md](compat-policy.md)).
 
 grippo's parsing code started here. The nine modules in grippo's [provenance table](https://github.com/hyperi-io/grippo-rs/blob/main/docs/provenance.md) are files in this repository at revision `a3b4d62dca`. grippo carried forward the field scanners, the grok dispatch, the regex cache and the detect scan. It left the composite parser and the DFA wrapper behind (its planner and regex tier replace them), and the generated detect tables stay here. Its provenance page doesn't list the other rows as carried from this repository.
 
@@ -155,7 +155,7 @@ Where the service runs unless a deployment says otherwise.
 | Kubernetes `single`, `scale`, Docker `single` | On by default, one instance per bound source |
 | Other profiles | Not deployed by default |
 
-dfe-engine runs one instance per source that binds an Elastic transform, and removes it once no source does.
+dfe-engine runs one instance per source that binds an Elastic transform. It removes the instance once no source does.
 
 An agent-mode instance with no source name, or a bus instance with no topics, starts and idles. The chart scales on CPU, and dfe-infra's charts add the scaling-pressure composite, never raw Kafka lag. Nothing reloads: every config value needs a restart. [configuration.md](configuration.md) covers where values come from.
 
@@ -165,7 +165,7 @@ An agent-mode instance with no source name, or a bus instance with no topics, st
 
 **Reliability.** Delivery is at least once. The source acknowledgement is held until the sink takes every event built from a block, so a retried block re-sends what already landed, and consumers downstream must be idempotent. A failure no retry can fix stops the loop with the block unreleased.
 
-**Operations.** Invalid UTF-8 is decoded with replacements and counted. An event that won't transform is dropped and counted, and the batch carries on. `dfe-transform-elastic sources` lists every source a build has, and a config naming one it lacks fails at startup.
+**Operations.** Invalid UTF-8 is decoded with replacements and counted. An event that won't transform goes to the DLQ as the record it came in, and the batch carries on. `dfe-transform-elastic sources` lists every source a build has, and a config naming one it lacks fails at startup.
 
 **Performance.** The transform is resolved once, so there's no lookup per event. Grok runs on grippo's grok parser, which lowers a pattern to native steps where it can and falls back to a regex ([parsers.md](parsers.md), [Built on grippo](#built-on-grippo)). See [the benchmarks](performance.md).
 

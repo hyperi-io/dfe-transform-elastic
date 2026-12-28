@@ -123,6 +123,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
 
     if let Some(input) = event.get_string("event.original") {
+        // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} %{HOSTNAME:cisco_secure_email_gateway.log.host} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))): (?:%{WORD:log.level}: )?%{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))) %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))) %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         // Grok pattern: ^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?:%{HOSTNAME:cisco_secure_email_gateway.log.host} )?%{NOTSPACE:cisco_secure_email_gateway.log.category.name}: %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$
@@ -131,6 +132,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // Grok pattern: ^%{GREEDYDATA:cisco_secure_email_gateway.log.message}$
         if !extract_first_match(
             &[
+                cached_grok_mapped!(
+                    "^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} %{HOSTNAME:cisco_secure_email_gateway.log.host} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))): (?:%{WORD:log.level}: )?%{GREEDYDATA:cisco_secure_email_gateway.log.message}$",
+                    [(
+                        "cisco_secure_email_gateway_log_category_name",
+                        "cisco_secure_email_gateway.log.category.name"
+                    )]
+                ),
                 cached_grok_mapped!(
                     "^(?:<%{NUMBER:log.syslog.priority:long}>)?%{SYSLOGTIMESTAMP:_tmp.timestamp} (?P<cisco_secure_email_gateway_log_category_name>(?:(?:amp|antispam|antivirus|authentication|bounces|consolidated_event|content_scanner|error_logs|gui_logs|mail_logs|status|system))) %{WORD:log.level}: %{GREEDYDATA:cisco_secure_email_gateway.log.message}$",
                     [(
@@ -458,15 +466,15 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     if let Ok(ua) = parse_user_agent(&ua_str) {
                         event.remove("user_agent");
                         event.set("user_agent.original", json!(ua_str))?;
-                        if let Some(name) = ua.name {
+                        if let Some(name) = &ua.name {
                             event.set("user_agent.name", json!(name))?;
                         }
-                        if let Some(version) = ua.version {
+                        if let Some(version) = &ua.version {
                             event.set("user_agent.version", json!(version))?;
                         }
-                        if let Some(os_name) = ua.os_name {
+                        if let Some(os_name) = &ua.os_name {
                             event.set("user_agent.os.name", json!(os_name))?;
-                            if let Some(os_version) = ua.os_version {
+                            if let Some(os_version) = &ua.os_version {
                                 event.set("user_agent.os.version", json!(os_version))?;
                                 event.set(
                                     "user_agent.os.full",
@@ -474,7 +482,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 )?;
                             }
                         }
-                        if let Some(device) = ua.device {
+                        if let Some(device) = &ua.device {
                             event.set("user_agent.device.name", json!(device))?;
                         }
                     }
@@ -508,11 +516,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("user.name").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "user.name".into(),
-                    });
-                }
+                event.remove("user.name");
                 Ok(())
             })();
         }
@@ -520,11 +524,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("user_agent.original").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "user_agent.original".into(),
-                    });
-                }
+                event.remove("user_agent.original");
                 Ok(())
             })();
         }
@@ -1286,7 +1286,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             if let Some(kv_str) = event.get_string("_tmp.new_message") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(",\\s*(?=(File Name|FileName|File Size|File Type|Reputation Score|Analysis Score|verdict_source|upload_action|Disposition|Malware|Verdict|Spyname|Timestamp|SHA256|sha256|MID)\\s*[=:])").split(&kv_str).into_iter() {
+                for pair in cached_regex!(",\\s*(?=(File Name|FileName|File Size|File Type|Reputation Score|Analysis Score|verdict_source|upload_action|Disposition|Malware|Verdict|Spyname|Timestamp|SHA256|sha256|MID)\\s*[=:])").split(&kv_str)? {
                 if pair.is_empty() {
                 kv_gap = true;
                 continue;
@@ -1313,7 +1313,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             if let Some(kv_str) = event.get_string("_tmp.new_message") {
                 let mut kv_gap = false;
-                for pair in cached_regex!(",\\s*(?=(File Name|FileName|File Size|File Type|Reputation Score|Analysis Score|verdict_source|upload_action|Disposition|Malware|Verdict|Spyname|Timestamp|SHA256|sha256|MID)\\s*=)").split(&kv_str).into_iter() {
+                for pair in cached_regex!(",\\s*(?=(File Name|FileName|File Size|File Type|Reputation Score|Analysis Score|verdict_source|upload_action|Disposition|Malware|Verdict|Spyname|Timestamp|SHA256|sha256|MID)\\s*=)").split(&kv_str)? {
                 if pair.is_empty() {
                 kv_gap = true;
                 continue;
@@ -1469,11 +1469,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_File_Size_to_email_attachments_file_size_1e170071",
             )?;
-            if event.remove("File Size").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "File Size".into(),
-                });
-            }
+            event.remove("File Size");
             event.append(
                 "error.message",
                 json!(
@@ -1603,10 +1599,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if event.has_value("_tmp.details") {
                     if let Some(kv_str) = event.get_string("_tmp.details") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("(?:((\\s+)?$|\\s+(?=\\w+=)))")
-                            .split(&kv_str)
-                            .into_iter()
-                        {
+                        for pair in cached_regex!("(?:((\\s+)?$|\\s+(?=\\w+=)))").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -2003,11 +1996,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     "_ingest.on_failure_processor_tag",
                     "convert__tmp_fields_cfp1_to_cisco_secure_email_gateway_log_cfp1_736a7f37",
                 )?;
-                if event.remove("_tmp.fields.cfp1").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp.fields.cfp1".into(),
-                    });
-                }
+                event.remove("_tmp.fields.cfp1");
                 event.append(
                     "error.message",
                     json!(format!(

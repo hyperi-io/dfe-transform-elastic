@@ -98,8 +98,26 @@ known_different:
     why: DB-IP Lite against MaxMind GeoLite2 ASN.
   - prefix: client.as
     why: DB-IP Lite against MaxMind GeoLite2 ASN.
-  - prefix: user_agent
+  - path: user_agent.name
+    sources: [authentik, lyve_cloud, vsphere]
+    elastic_wrote: Other
+    ours: '^"(PostmanRuntime|minio-go|Apache-CXF)"$'
     why: Our uap-core rule table is a newer release than Elasticsearch's, so it names clients Elastic writes as Other.
+  - path: user_agent.version
+    sources: [authentik, lyve_cloud, vsphere]
+    elastic_wrote: ""
+    ours: '^"(7\.41\.0|7\.0\.15|3\.6\.6)"$'
+    why: The versions of the same clients.
+  - path: user_agent.name
+    sources: [o365, sophos]
+    elastic_wrote: Other
+    ours: ""
+    why: An empty user agent names no client, so we write none.
+  - path: user_agent.device.name
+    sources: [o365, sophos]
+    elastic_wrote: Other
+    ours: ""
+    why: The device of the same empty string.
   - prefix: event.original
     why: Removed from the service output unless the preserve_original_event tag is set, so Elastic's copy is the expected difference.
   - prefix: okta.debug_context.debug_data.flattened.risk_object
@@ -138,6 +156,21 @@ known_different:
     why: The other half of the same split.
 
 corrected:
+  - path: user_agent.os.version
+    sources: [cloudflare, proofpoint_tap]
+    elastic_wrote: "$1"
+    ours: '^"NT"$'
+    why: Elasticsearch writes the `$1` of its rule table where the rule captured nothing.
+  - path: user_agent.os.full
+    sources: [cloudflare, proofpoint_tap]
+    elastic_wrote: "Windows $1"
+    ours: '^"Windows NT"$'
+    why: The same system in full.
+  - path: user_agent.device.type
+    sources: [beelzebub]
+    elastic_wrote: Other
+    ours: '^"Desktop"$'
+    why: Elasticsearch gives Edge on Windows 10 a desktop and Chrome there none.
   - prefix: cisco_meraki.event.sharedSecret
     sources: [cisco_meraki]
     why: >-
@@ -188,14 +221,373 @@ corrected:
   - path: email.attachments
     sources: [o365]
     elastic_wrote: ""
-    ours_each: '^\{"file":\{"name":"[^".]+","size":\d+\}\}$'
+    ours: '^\[(\{"file":\{"name":"[^".]+","size":\d+\}\},?)+\]$'
     why: >-
       Elastic leaves out an attachment whose name has no extension. We keep it.
+  - path: error.message
+    sources: [o365]
+    elastic_wrote: ""
+    ours: "can't read o365audit.ModifiedProperties"
+    why: >-
+      Elastic drops a ModifiedProperties list with no name and value pairs and
+      says nothing. We keep the list and mark the event.
+  - path: event.kind
+    sources: [o365]
+    elastic_wrote: event
+    ours: pipeline_error
+    why: The mark on the same event. The rule above names its message.
+  - path: o365.audit.ModifiedProperties
+    sources: [o365]
+    elastic_wrote: ""
+    ours: '^\["Account Enabled","User.UPN"\]$'
+    why: The list kept on the same event.
+  - path: event.id
+    sources: [beyondinsight_password_safe, sailpoint_identity_sc]
+    elastic_wrote: ""
+    why: >-
+      Both pipelines copy the id from a path that starts `ctx.`, which no event
+      has.
+  - path: "@timestamp"
+    sources: [box_events]
+    elastic_wrote: "2050-"
+    ours: 'T(09:01:00|09:00:55|14:33:19|09:32:16|19:47:05|14:18:14|09:01:30|19:39:05|19:40:00|09:01:12|14:18:05)'
+    why: >-
+      The pipeline asks for a 12-hour clock and Box sends a 24-hour one with no AM
+      or PM. Elasticsearch resolves no hour from that and stores midnight.
+  - path: file.created
+    sources: [box_events]
+    elastic_wrote: "2050-"
+    ours: 'T(09:00:53|14:33:18|14:43:43|11:16:27|14:44:01|11:12:12)'
+    why: The same format on the file's times.
+  - path: file.ctime
+    sources: [box_events]
+    elastic_wrote: "2050-"
+    ours: 'T(09:00:53|14:33:18|14:18:01|09:01:29|14:45:03|14:18:04)'
+    why: The same format on the file's times.
+  - path: file.mtime
+    sources: [box_events]
+    elastic_wrote: "2050-"
+    ours: 'T(09:00:53|14:33:18|14:43:43|11:16:27|09:01:29|14:44:01|11:12:12)'
+    why: The same format on the file's times.
+  - path: threat.indicator.confidence
+    sources: [box_events]
+    elastic_wrote: ""
+    ours: '^"Medium"$'
+    why: The pipeline deletes the alert's priority before the step that reads it.
+  - path: "@timestamp"
+    sources: [f5_bigip]
+    elastic_wrote: "2047-01-01T00:00:00"
+    ours: T01:01:00
+    why: >-
+      The pipeline's format has a minute and a fraction and no second, so
+      Elasticsearch stores midnight.
+  - path: f5_bigip.log.event.timestamp
+    sources: [f5_bigip]
+    elastic_wrote: "2047-01-01T00:00:00"
+    ours: T01:01:00
+    why: The same time in the log's own field.
+  - path: package.version
+    sources: [rapid7_insightvm]
+    ours: ""
+    why: >-
+      Elastic writes the package's name or the vulnerability's key, often a file
+      path, as the version. Rapid7 sends no version of its own.
+  - path: process.code_signature.exists
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: ""
+    why: >-
+      Elastic puts a process's own signature on its parent. We put each on the
+      process it belongs to.
+  - path: process.code_signature.trusted
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: ""
+    why: The same signature.
+  - path: process.code_signature.subject_name
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: ""
+    why: The same signature.
+  - path: process.parent.code_signature.subject_name
+    sources: [sentinel_one_cloud_funnel]
+    ours: launchd
+    why: The parent's own signature in place of its child's.
+  - path: user.domain
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: root
+    ours: ""
+    why: A user name with no backslash has no domain. Elastic writes the name as one.
+  - path: related.hosts
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: '["asdf1"'
+    ours: '^\["asdf1"\]$'
+    why: >-
+      Elastic lists the operating system and the type of machine beside the
+      host's name.
+  - path: related.hosts
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: '["IHM-MP23Y3DD"'
+    ours: '^\["IHM-MP23Y3DD"\]$'
+    why: The same list for another host.
+  - path: related.hosts
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: '["first_last'
+    ours: '^\["first_last.s MacBook Pro"\]$'
+    why: The same list for another host.
+  - path: dns.response_code
+    sources: [coredns]
+    elastic_wrote: "2"
+    ours: '^"SERVFAIL"$'
+    why: >-
+      An error line's code comes out of grok as text, and Elastic names a number
+      alone.
+  - prefix: process.args
+    sources: [auditd]
+    why: >-
+      The kernel writes an argument it cannot quote as hex, and a long one in
+      parts. Elastic leaves the hex and lists each part. We decode and join them.
+  - path: process.args_count
+    sources: [auditd]
+    why: The count of the same joined arguments.
+  - path: process.executable
+    sources: [auditd]
+    why: The first of those arguments, decoded.
+  - path: auditd.log.proctitle
+    sources: [auditd]
+    why: >-
+      A title's arguments are joined by NUL. Elastic writes each as `^@` and we
+      write a space.
+  - path: user.name
+    sources: [sysmon_linux]
+    elastic_wrote: ""
+    why: >-
+      Elastic splits the user from its domain and drops one with no domain, which
+      is every Linux user.
+  - path: related.user
+    sources: [sysmon_linux]
+    elastic_wrote: ""
+    why: The same user.
+  - path: winlog.event_data.ContextInfo
+    sources: [windows]
+    elastic_wrote: ""
+    why: >-
+      Elastic reads a PowerShell event's text by its English labels and then
+      drops it. In another language nothing was read, so we keep the text.
+  - path: winlog.event_data.Payload
+    sources: [windows]
+    elastic_wrote: ""
+    why: The same event's other text.
+  - path: process.name
+    sources: [sysmon_linux]
+    elastic_wrote: sysmon
+    ours: '^"osqueryd"$'
+    why: >-
+      Elastic keeps the syslog header's `sysmon` as the name of the process the
+      event is about. We name its executable.
+  - path: process.user.name
+    sources: [sentinel_one_cloud_funnel]
+    elastic_wrote: '["bvbf'
+    ours: '^"bvbf'
+    why: >-
+      Elastic lists the user of the process acted on beside the one that acted.
+      Ours is the one that acted.
+  - path: "@timestamp"
+    sources: [traefik]
+    elastic_wrote: "2052-02-02T1"
+    ours: 'T(16:18:24|17:07:08)\.\d+Z"$'
+    why: >-
+      The pipeline misspells the request's start time, so Elastic takes the time
+      the line was written, in whole seconds.
+  - path: zeronetworks.audit.destinationEntitiesList.id
+    sources: [zeronetworks]
+    elastic_wrote: g:t
+    ours: '^\["g:t:01445453"\]$'
+    why: Elastic keeps the last entity of the list alone. We keep them all.
+  - path: zeronetworks.audit.destinationEntitiesList.name
+    sources: [zeronetworks]
+    elastic_wrote: Domain
+    ours: '^\["Domain controllers"\]$'
+    why: The same list's names.
+  - path: related.hosts
+    sources: [pfsense]
+    elastic_wrote: ""
+    ours: '^\["(computer-name|DESKTOP-1234567)"\]$'
+    why: The DHCP client's name, which the pipeline looks for under the wrong field.
+  - path: jamf_protect.telemetry.tty
+    sources: [jamf_protect]
+    elastic_wrote: ""
+    ours: '^"/dev/ttys'
+    why: The pipeline reads the terminal from a path no event has.
+  - path: process.code_signature.flags
+    sources: [jamf_protect]
+    elastic_wrote: ""
+    ours: '^"570522369"$'
+    why: The pipeline reads an attribute change's flags from another event's name.
+  - path: related.user
+    sources: [jamf_protect]
+    elastic_wrote: ""
+    ours: '^\["odligeocca"\]$'
+    why: The session's user, which the pipeline looks for under the wrong field.
+  - path: error.message
+    sources: [nginx_ingress_controller]
+    elastic_wrote: zoneId
+    ours: "can't read the line's time in time zone"
+    why: >-
+      These lines came with no zone, so neither engine dates them. Elastic quotes
+      Java's own error and leaves the pieces of the time on the event.
+  - path: timestamp_month
+    sources: [nginx_ingress_controller]
+    ours: ""
+    why: A piece of that time.
+  - path: timestamp_day
+    sources: [nginx_ingress_controller]
+    ours: ""
+    why: A piece of that time.
+  - path: timestamp_hour
+    sources: [nginx_ingress_controller]
+    ours: ""
+    why: A piece of that time.
+  - path: timestamp_minute
+    sources: [nginx_ingress_controller]
+    ours: ""
+    why: A piece of that time.
+  - path: timestamp_second
+    sources: [nginx_ingress_controller]
+    ours: ""
+    why: A piece of that time.
+  - path: timestamp_nano
+    sources: [nginx_ingress_controller]
+    ours: ""
+    why: A piece of that time.
+  - path: event.action
+    sources: [sophos]
+    elastic_wrote: denied
+    ours: allowed
+    why: >-
+      The pipeline knows an allowed web request by the reason `-`, which it has
+      removed by then, so Elastic calls every one denied.
+  - path: event.type
+    sources: [sophos]
+    elastic_wrote: '["denied"'
+    ours: '^\["allowed"'
+    why: The same allowed request.
+  - path: event.kind
+    sources: [sophos]
+    elastic_wrote: alert
+    ours: event
+    why: The same allowed request.
+  - path: event.category
+    sources: [sophos]
+    elastic_wrote: '["intrusion_detection"'
+    ours: ""
+    why: The same allowed request. The pipeline gives a category to a denied one alone.
+  - path: event.outcome
+    sources: [sophos]
+    elastic_wrote: ""
+    ours: success
+    why: The same allowed request.
+  - path: destination.bytes
+    sources: [sophos]
+    ours: '^(5669|1357|726|739|5353)$'
+    why: Elastic writes the HTTP status over the bytes sent.
+  - path: http.response.status_code
+    sources: [sophos]
+    elastic_wrote: ""
+    ours: '^(200|401|403)$'
+    why: The status, in the field it belongs to.
+  - path: teleport.audit.network.action
+    sources: [teleport]
+    elastic_wrote: denied
+    ours: ""
+    why: >-
+      An SFTP open is action 1, which Elastic reads as a denied connection. It is
+      no connection.
+  - path: teleport.audit.sftp.action
+    sources: [teleport]
+    elastic_wrote: ""
+    ours: '^\["OPEN"\]$'
+    why: The SFTP action Elastic leaves out.
+  - path: source.ip
+    sources: [traefik]
+    ours: '^"10\.(188\.222\.4|100\.179\.25|234\.80\.42)"$'
+    why: >-
+      Traefik's client address is `ip:port`, and the pipeline's pattern for it
+      wants a backslash. Elastic writes no client, or the forwarded one.
+  - path: source.port
+    sources: [traefik]
+    elastic_wrote: ""
+    ours: '^(23456|34567)$'
+    why: The port from the same address.
+  - path: network.forwarded_ip
+    sources: [traefik]
+    elastic_wrote: ""
+    ours: 198.51.100.162
+    why: The forwarded address, which Elastic writes as the client's.
+  - path: network.community_id
+    sources: [traefik]
+    ours: '^"1:(zA532XoS|M6ofqheZ|LlPkGnSU)'
+    why: Worked out from the client address.
+  - path: related.ip
+    sources: [traefik]
+    ours: '"10\.(188\.222\.4|100\.179\.25|234\.80\.42)"'
+    why: The client address joins the list.
+  - path: file.hash.sha256
+    sources: [windows]
+    elastic_wrote: ""
+    ours: '^"(b64778d3|e41eac03|f7086d3b|1ddece7d)'
+    why: >-
+      Sysmon events 23, 26, 27 and 28 hash the file that was deleted or blocked.
+      Elastic gives 23 and 26 to the process that deleted it and drops the rest.
+  - path: file.hash.md5
+    sources: [windows]
+    elastic_wrote: ""
+    ours: '^"(422c4bf8|1d8bbbc1)'
+    why: Event 23's hash, on its file.
+  - path: process.hash.md5
+    sources: [windows]
+    elastic_wrote: 422c4bf8
+    ours: ""
+    why: The same hash, off the process.
+  - path: process.hash.md5
+    sources: [windows]
+    elastic_wrote: 1d8bbbc1
+    ours: ""
+    why: The same hash, off the process.
+  - path: file.hash.sha1
+    sources: [windows]
+    elastic_wrote: ""
+    ours: '^"985111f6'
+    why: Event 23's hash, on its file.
+  - path: process.hash.sha1
+    sources: [windows]
+    elastic_wrote: 985111f6
+    ours: ""
+    why: The same hash, off the process.
+  - path: file.pe.imphash
+    sources: [windows]
+    elastic_wrote: ""
+    ours: '^"b38d4f70'
+    why: Event 23's import hash, on its file.
+  - path: process.pe.imphash
+    sources: [windows]
+    elastic_wrote: b38d4f70
+    ours: ""
+    why: The same hash, off the process.
+  - path: process.hash.sha256
+    sources: [windows]
+    elastic_wrote: b64778d3
+    ours: ""
+    why: The same hash, off the process.
+  - path: process.hash.sha256
+    sources: [windows]
+    elastic_wrote: e41eac03
+    ours: ""
+    why: The same hash, off the process.
   - path: github.secret_scanning.secret
     sources: [github]
+    ours: '^"XXXXXXXX"$'
     why: >-
-      Elastic masks all but the first and last two characters of a leaked secret,
-      and none of a four-character one. We never store any of it.
+      With `hide_secret` set, Elastic masks all but the first and last two
+      characters of a leaked secret, and none of a four-character one. We store
+      none of it.
   - prefix: error.message
     sources: [cisco_umbrella]
     why: >-

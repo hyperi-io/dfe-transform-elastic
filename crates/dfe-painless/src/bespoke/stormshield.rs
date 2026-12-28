@@ -12,9 +12,12 @@
 //! counter the script's own `Long.parseLong` would raise on leaves the event
 //! as it was.
 
+use std::collections::HashSet;
+
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::{charge, object_bytes};
 
 use super::Entry;
 
@@ -57,6 +60,9 @@ fn split_composite_pairs(event: &mut Event, params: &Value) {
             return;
         };
 
+        if charge(object_bytes(2)).is_err() {
+            return;
+        }
         let mut halves = Map::with_capacity(2);
         halves.insert(renamed(params, first_half), Value::from(first));
         halves.insert(renamed(params, second_half), Value::from(second));
@@ -64,9 +70,7 @@ fn split_composite_pairs(event: &mut Event, params: &Value) {
         consumed.push(key);
     }
 
-    for key in &consumed {
-        namespace.shift_remove(key);
-    }
+    take_out(&mut namespace, &consumed);
     let Some(metadata) = metadata_of(&mut namespace) else {
         return;
     };
@@ -96,9 +100,9 @@ fn process_ethernet(event: &mut Event, params: &Value) {
         let Some(item) = stat_item(&key, &value, stats) else {
             return;
         };
-        namespace.shift_remove(&key);
         gathered.push((key, item));
     }
+    take_out(&mut namespace, &ports);
 
     let Some(metadata) = metadata_of(&mut namespace) else {
         return;
@@ -153,9 +157,7 @@ fn process_devices(event: &mut Event, params: &Value) {
         consumed.push(key);
     }
 
-    for key in &consumed {
-        namespace.shift_remove(key);
-    }
+    take_out(&mut namespace, &consumed);
     let Some(metadata) = metadata_of(&mut namespace) else {
         return;
     };
@@ -209,6 +211,9 @@ fn process_rule_stats(event: &mut Event, params: &Value) {
             continue;
         };
 
+        if charge(object_bytes(4)).is_err() {
+            return;
+        }
         let mut item = Map::with_capacity(4);
         item.insert("original".to_owned(), Value::from(key.clone()));
         item.insert("byte_count".to_owned(), Value::from(byte_count));
@@ -217,9 +222,7 @@ fn process_rule_stats(event: &mut Event, params: &Value) {
         rules.push(Value::Object(item));
     }
 
-    for key in &consumed {
-        namespace.shift_remove(key);
-    }
+    take_out(&mut namespace, &consumed);
     if rules.is_empty() {
         event.update(ROOT, Value::Object(namespace));
         return;
@@ -232,6 +235,12 @@ fn process_rule_stats(event: &mut Event, params: &Value) {
     metadata.insert("rule_stats".to_owned(), Value::Array(rules));
 
     event.update(ROOT, Value::Object(namespace));
+}
+
+/// Take the `consumed` keys out in one pass, the others keeping their order.
+fn take_out(namespace: &mut Map<String, Value>, consumed: &[String]) {
+    let consumed: HashSet<&str> = consumed.iter().map(String::as_str).collect();
+    namespace.retain(|key, _| !consumed.contains(key.as_str()));
 }
 
 /// The `metadata` child, created empty where the namespace has none.
@@ -316,9 +325,11 @@ fn special_cases(namespace: &Map<String, Value>, params: &Value) -> Vec<(String,
 /// One device's CSV counters under the names the params table gives them.
 ///
 /// The first is the port's own name and stays a string; every other is a
-/// count. None where one of those counts does not parse, which is the raise.
+/// count. None where one of those counts does not parse, which is the raise, or
+/// where the record has no memory left for it.
 fn stat_item(key: &str, value: &str, stats: Option<&Vec<Value>>) -> Option<Value> {
     let stats = stats?;
+    charge(object_bytes(stats.len() + 1)).ok()?;
     let mut item = Map::with_capacity(stats.len() + 1);
     item.insert("original".to_owned(), Value::from(key.to_owned()));
     for (position, part) in split_on_token(value, ',', 7).into_iter().enumerate() {

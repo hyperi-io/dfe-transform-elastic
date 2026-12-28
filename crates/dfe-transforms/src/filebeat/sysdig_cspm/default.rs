@@ -74,11 +74,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_accepted_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.accepted_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.accepted_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.accepted_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -126,11 +122,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_control_accepted_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.control.accepted_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.control.accepted_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.control.accepted_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -190,11 +182,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_control_is_manual_to_boolean",
                 )?;
-                if event.remove("sysdig.cspm.control.is_manual").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.control.is_manual".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.control.is_manual");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -296,11 +284,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_control_objects_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.control.objects_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.control.objects_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.control.objects_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -348,11 +332,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_control_pass_to_boolean",
                 )?;
-                if event.remove("sysdig.cspm.control.pass").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.control.pass".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.control.pass");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -400,11 +380,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_control_passing_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.control.passing_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.control.passing_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.control.passing_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -518,11 +494,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_control_type_to_long",
                 )?;
-                if event.remove("sysdig.cspm.control.type").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.control.type".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.control.type");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -570,11 +542,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_failed_controls_to_long",
                 )?;
-                if event.remove("sysdig.cspm.failed_controls").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.failed_controls".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.failed_controls");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -622,11 +590,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_high_severity_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.high_severity_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.high_severity_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.high_severity_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -674,11 +638,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_low_severity_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.low_severity_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.low_severity_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.low_severity_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -726,11 +686,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_medium_severity_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.medium_severity_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.medium_severity_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.medium_severity_count");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -778,11 +734,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_pass_to_boolean",
                 )?;
-                if event.remove("sysdig.cspm.pass").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.pass".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.pass");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -830,11 +782,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_passing_count_to_long",
                 )?;
-                if event.remove("sysdig.cspm.passing_count").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sysdig.cspm.passing_count".into(),
-                    });
-                }
+                event.remove("sysdig.cspm.passing_count");
                 event.append(
                     "error.message",
                     json!(format!(

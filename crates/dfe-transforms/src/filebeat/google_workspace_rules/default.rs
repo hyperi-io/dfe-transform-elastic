@@ -478,14 +478,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event
-                    .remove("google_workspace.rules.actor_ip_address")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.rules.actor_ip_address".into(),
-                    });
-                }
+                event.remove("google_workspace.rules.actor_ip_address");
                 event.append(
                     "error.message",
                     json!(
@@ -533,11 +526,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("google_workspace.rules.has_alert").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.rules.has_alert".into(),
-                    });
-                }
+                event.remove("google_workspace.rules.has_alert");
                 event.append(
                     "error.message",
                     json!(
@@ -642,14 +631,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event
-                    .remove("google_workspace.rules.resource_recipients_omitted_count")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.rules.resource_recipients_omitted_count".into(),
-                    });
-                }
+                event.remove("google_workspace.rules.resource_recipients_omitted_count");
                 event.append(
                     "error.message",
                     json!(
@@ -737,14 +719,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event
-                    .remove("google_workspace.rules.has_content_match")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.rules.has_content_match".into(),
-                    });
-                }
+                event.remove("google_workspace.rules.has_content_match");
                 event.append(
                     "error.message",
                     json!(
@@ -778,11 +753,7 @@ impl Transform for Default {
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
-                if event.remove("google_workspace.rules.rule_id").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "google_workspace.rules.rule_id".into(),
-                    });
-                }
+                event.remove("google_workspace.rules.rule_id");
                 event.append(
                     "error.message",
                     json!(

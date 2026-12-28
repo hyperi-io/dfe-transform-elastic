@@ -1525,19 +1525,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if event.has_value("bitdefender.event.computer_ip") {
-            if let Some(s) = event.get_string("bitdefender.event.computer_ip") {
-                let mut parts: Vec<Value> = cached_regex!(",\\ *")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("host.ip", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "bitdefender.event.computer_ip",
+                "host.ip",
+                false,
+                |s| cached_regex!(",\\ *").split(s),
+            )?;
         }
     }
 
@@ -2349,11 +2343,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("bitdefender.event.file_hash_sha256")
         .filter(|v| !painless_is_empty_value(v))
@@ -2387,6 +2376,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("bitdefender.event.file_hash")
             && event.get_str("bitdefender.event.file_hash") != Some("")

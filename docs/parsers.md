@@ -6,11 +6,9 @@ Grok runs on grippo's grok parser, which reads each pattern as Elasticsearch's j
 
 Pattern names come from grippo's stock library. One is an alias in `grok_cache`: `SYSLOG5424PRI` takes up to five digits with any leading zero and writes a number, where grippo writes text. A name neither defines expands to `.+?`, and `grok_pattern_coverage` counts it. A raw `(?P<a_b>...)` group the generator inlined maps back to its dotted path through the pairs `cached_grok_mapped!` carries.
 
-A processor's pattern list runs as one parser, so the match that starts earliest wins and list order breaks a tie, as one alternation does in Elasticsearch. A destination captured twice collects a list. Count the sites from the generated tree (`cached_grok!` and `cached_grok_mapped!`) rather than from a figure written here.
+A processor's pattern list is searched one pattern at a time. The match that starts earliest wins and list order breaks a tie, as one alternation does in Elasticsearch. A pattern whose compiled form weighs over 32 MiB (`MAX_WEIGHT`) matches nothing (one with lookaround or a backreference isn't weighed), and the log says so once: `grok pattern is over the limit; it will match nothing`. A destination captured twice collects a list. Count the sites from the generated tree (`cached_grok!` and `cached_grok_mapped!`) rather than from a figure written here.
 
 ## Processor taxonomy
-
-Every processor the transforms use, and the code the generator emits for it.
 
 <details><summary>Every processor the transforms use, its weight and the generated code</summary>
 

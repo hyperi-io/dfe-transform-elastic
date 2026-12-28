@@ -51,13 +51,28 @@ fn beats_event() -> Event {
     }))
 }
 
+/// A whole Beats document, with more top-level keys than any marker test can skip on.
+fn beats_winlog_event() -> Event {
+    Event::new(json!({
+        "@timestamp": "2026-01-02T03:04:05.507Z",
+        "agent": {"id": "a1", "name": "WS01", "type": "filebeat", "version": "8.17.0"},
+        "ecs": {"version": "8.0.0"},
+        "event": {"code": "7036", "kind": "event", "provider": "Service Control Manager"},
+        "host": {"name": "WS01"},
+        "log": {"level": "information"},
+        "message": "The Windows Update service entered the running state.",
+        "winlog": {"channel": "System", "event_id": "7036", "record_id": 28}
+    }))
+}
+
 /// The batch-rate question: one probe against a whole default-sized batch.
 fn bench_detect(c: &mut Criterion) {
-    let intake = registry::intake("filebeat.cisco_ios.default").expect("registered");
+    let framing = registry::framing("filebeat.cisco_ios.default").expect("registered");
 
     let mut group = c.benchmark_group("detect");
     for (name, event) in [
         ("beats_bare", beats_event()),
+        ("beats_winlog", beats_winlog_event()),
         ("receiver", receiver_event()),
     ] {
         group.bench_function(name, |b| {
@@ -70,7 +85,7 @@ fn bench_detect(c: &mut Criterion) {
             black_box(envelope::resolve(
                 EnvelopeSetting::Auto,
                 Some(black_box(&event)),
-                intake,
+                framing,
                 "cisco_ios.log",
             ))
         });
@@ -85,21 +100,21 @@ fn bench_unwrap(c: &mut Criterion) {
     group.bench_function("beats", |b| {
         b.iter_batched_ref(
             beats_event,
-            |e| Envelope::Beats.unwrap_into_beats(e, None, "bare"),
+            |e| Envelope::Beats.unwrap_into_beats(e, Framing::Body, "bare"),
             BatchSize::SmallInput,
         );
     });
     group.bench_function("receiver_line", |b| {
         b.iter_batched_ref(
             receiver_event,
-            |e| Envelope::Receiver.unwrap_into_beats(e, Some(Framing::Line), "syslog"),
+            |e| Envelope::Receiver.unwrap_into_beats(e, Framing::Line, "syslog"),
             BatchSize::SmallInput,
         );
     });
     group.bench_function("receiver_body", |b| {
         b.iter_batched_ref(
             receiver_event,
-            |e| Envelope::Receiver.unwrap_into_beats(e, Some(Framing::Body), "syslog"),
+            |e| Envelope::Receiver.unwrap_into_beats(e, Framing::Body, "syslog"),
             BatchSize::SmallInput,
         );
     });

@@ -50,7 +50,7 @@ impl Transform for Default {
 
             if let Some(kv_str) = event.get_string("winlog.event_data.param1") {
                 let mut kv_gap = false;
-                for pair in cached_regex!("\\n").split(&kv_str).into_iter() {
+                for pair in cached_regex!("\\n").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;

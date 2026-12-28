@@ -90,14 +90,7 @@ impl Transform for IpdDetectionSummary {
 
             let _cond = { event.has_value("crowdstrike.event.SourceEndpointIpAddress") };
             if _cond {
-                if event
-                    .remove("crowdstrike.event.SourceEndpointIpAddress")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "crowdstrike.event.SourceEndpointIpAddress".into(),
-                    });
-                }
+                event.remove("crowdstrike.event.SourceEndpointIpAddress");
             }
 
             let _cond = { event.has_value("crowdstrike.event.Technique") };

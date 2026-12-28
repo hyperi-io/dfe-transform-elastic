@@ -11,4 +11,6 @@
 #[path = "record_body.rs"]
 mod record_body;
 
-libfuzzer_sys::fuzz_target!(|data: &[u8]| record_body::record(data));
+libfuzzer_sys::fuzz_target!(|data: &[u8]| {
+    record_body::record(data);
+});

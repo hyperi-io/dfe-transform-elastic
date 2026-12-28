@@ -557,7 +557,7 @@ impl Transform for Default {
                 if event.has_value("json.Other Parameters") {
                     if let Some(kv_str) = event.get_string("json.Other Parameters") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\|").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\|").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -1922,11 +1922,7 @@ impl Transform for Default {
                                                 if let Some(v) = event.get("_action").cloned() {
                                                     event.set("_ingest._value", v)?;
                                                 }
-                                                if event.remove("_action").is_none() {
-                                                    return Err(TransformError::FieldNotFound {
-                                                        path: "_action".into(),
-                                                    });
-                                                }
+                                                event.remove("_action");
                                                 // End nested pipeline: "match_details_whats_actions"
                                                 let left = event.remove("_ingest._value");
                                                 match key {
@@ -1965,11 +1961,7 @@ impl Transform for Default {
                                 if let Some(v) = event.get("_what").cloned() {
                                     event.set("_ingest._value", v)?;
                                 }
-                                if event.remove("_what").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_what".into(),
-                                    });
-                                }
+                                event.remove("_what");
                                 // End nested pipeline: "match_details_whats"
                                 let left = event.remove("_ingest._value");
                                 match key {

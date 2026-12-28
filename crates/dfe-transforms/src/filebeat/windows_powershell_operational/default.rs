@@ -20,7 +20,7 @@ impl Transform for Default {
             if _cond {
                 if let Some(kv_str) = event.get_string("winlog.event_data.ContextInfo") {
                     let mut kv_gap = false;
-                    for pair in cached_regex!("\\n(?!\\n)\\s+").split(&kv_str).into_iter() {
+                    for pair in cached_regex!("\\n(?!\\n)\\s+").split(&kv_str)? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -114,11 +114,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event.remove("winlog.time_created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.time_created".into(),
-                            });
-                        }
+                        event.remove("winlog.time_created");
                         Ok(())
                     })();
                     event.append(
@@ -328,19 +324,13 @@ impl Transform for Default {
 
             let _cond = { event.has_value("winlog.event_data.ConnectedUser") };
             if _cond {
-                if let Some(s) = event.get_string("winlog.event_data.ConnectedUser") {
-                    let mut parts: Vec<Value> = cached_regex!("\\\\")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_temp.connected_user_parts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.ConnectedUser",
+                    "_temp.connected_user_parts",
+                    false,
+                    |s| cached_regex!("\\\\").split(s),
+                )?;
             }
 
             let _cond = {
@@ -740,15 +730,13 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if event.has_value("winlog.event_data.Payload") {
-                        if let Some(s) = event.get_string("winlog.event_data.Payload") {
-                            let mut parts: Vec<Value> = s.split("\n").map(|p| json!(p)).collect();
-                            if parts.len() > 1 {
-                                while parts.last().and_then(Value::as_str) == Some("") {
-                                    parts.pop();
-                                }
-                            }
-                            event.set("winlog.event_data.Payload", Value::Array(parts))?;
-                        }
+                        split_field(
+                            event,
+                            "winlog.event_data.Payload",
+                            "winlog.event_data.Payload",
+                            false,
+                            |s| bounded_list(s.split("\n").map(String::from)),
+                        )?;
                     }
                     Ok(())
                 })();
@@ -846,11 +834,14 @@ impl Transform for Default {
                 event.remove("winlog.event_data.SequenceNumber");
                 event.remove("winlog.event_data.User");
                 event.remove("winlog.event_data.ConnectedUser");
-                event.remove("winlog.event_data.ContextInfo");
+                remove_read_texts(
+                    event,
+                    "winlog.event_data.Severity",
+                    &["winlog.event_data.ContextInfo", "winlog.event_data.Payload"],
+                )?;
                 event.remove("winlog.event_data.Severity");
                 event.remove("winlog.event_data.MessageTotal");
                 event.remove("winlog.event_data.MessageNumber");
-                event.remove("winlog.event_data.Payload");
                 event.remove("winlog.time_created");
                 event.remove("winlog.level");
                 Ok(())

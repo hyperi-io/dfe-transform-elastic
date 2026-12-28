@@ -1526,172 +1526,43 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("json.networkInterfaces").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // ignore_failure: true
-                        let _ = (|| -> Result<()> {
-                            {
-                                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                // binds `_ingest._key` per entry, which is what a target of
-                                // `<field>.{{{_ingest._key}}}` reads.
-                                let subject = event.get("_ingest._value.inet").cloned();
-                                let keyed = matches!(subject, Some(Value::Object(_)));
-                                let entries: Vec<(Option<String>, Value)> = match subject {
-                                    Some(Value::Array(items)) => {
-                                        items.into_iter().map(|v| (None, v)).collect()
-                                    }
-                                    Some(Value::Object(fields)) => {
-                                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                    }
-                                    _ => Vec::new(),
-                                };
-                                if !entries.is_empty() {
-                                    // A NESTED loop borrows the same slots, so the enclosing
-                                    // entry is saved and put back afterwards.
-                                    let enclosing = event.get("_ingest._value").cloned();
-                                    let enclosing_key = event.get("_ingest._key").cloned();
-                                    let mut list = Vec::with_capacity(entries.len());
-                                    let mut fields = Map::new();
-                                    for (key, item) in entries {
-                                        if let Some(key) = key.as_deref() {
-                                            event.set(
-                                                "_ingest._key",
-                                                Value::String(key.to_string()),
-                                            )?;
-                                        }
-                                        event.set("_ingest._value", item)?;
-                                        // on_failure: 2 handler(s)
-                                        if let Err(err) = (|| -> Result<()> {
-                                            if event.has_value("_ingest._value") {
-                                                if let Some(val) = event.get("_ingest._value") {
-                                                    let converted = convert_value(val, "ip")
-                                                        .map_err(|message| {
-                                                            TransformError::ParseError {
-                                                                path: "_ingest._value".into(),
-                                                                message,
-                                                            }
-                                                        })?;
-                                                    event.set("_ingest._value", converted)?;
-                                                }
+            foreach_array(event, "json.networkInterfaces", |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    foreach_array(event, "_ingest._value.inet", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value") {
+                                if let Some(val) = event.get("_ingest._value") {
+                                    let converted =
+                                        convert_value(val, "ip").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value".into(),
+                                                message,
                                             }
-                                            Ok(())
-                                        })(
-                                        ) {
-                                            event.set(
-                                                "_ingest.on_failure_message",
-                                                err.to_string(),
-                                            )?;
-                                            event.set(
-                                                "_ingest.on_failure_processor_type",
-                                                "convert",
-                                            )?;
-                                            if event.remove("_ingest._value").is_none() {
-                                                return Err(TransformError::FieldNotFound {
-                                                    path: "_ingest._value".into(),
-                                                });
-                                            }
-                                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                            event.remove("_ingest.on_failure_message");
-                                            event.remove("_ingest.on_failure_processor_type");
-                                            event.remove("_ingest.on_failure_processor_tag");
-                                            if event
-                                                .get_object("_ingest")
-                                                .is_some_and(|m| m.is_empty())
-                                            {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        let left = event.remove("_ingest._value");
-                                        match key {
-                                            // An entry the body renamed AWAY is gone from the
-                                            // object, which is how a foreach lifts fields up.
-                                            Some(key) => {
-                                                if let Some(value) = left {
-                                                    fields.insert(key, value);
-                                                }
-                                            }
-                                            None => list.push(left.unwrap_or(Value::Null)),
-                                        }
-                                    }
-                                    match enclosing {
-                                        Some(previous) => {
-                                            event.set("_ingest._value", previous)?;
-                                        }
-                                        None => {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    if let Some(previous) = enclosing_key {
-                                        event.set("_ingest._key", previous)?;
-                                    }
-                                    event.set(
-                                        "_ingest._value.inet",
-                                        if keyed {
-                                            Value::Object(fields)
-                                        } else {
-                                            Value::Array(list)
-                                        },
-                                    )?;
+                                        })?;
+                                    event.set("_ingest._value", converted)?;
                                 }
                             }
                             Ok(())
-                        })();
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.remove("_ingest._value");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
                             }
-                            None => list.push(left.unwrap_or(Value::Null)),
                         }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "json.networkInterfaces",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                        Ok(())
+                    })?;
+                    Ok(())
+                })();
+                Ok(())
+            })?;
             Ok(())
         })();
     }
@@ -1740,172 +1611,43 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("json.networkInterfaces").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // ignore_failure: true
-                        let _ = (|| -> Result<()> {
-                            {
-                                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                // binds `_ingest._key` per entry, which is what a target of
-                                // `<field>.{{{_ingest._key}}}` reads.
-                                let subject = event.get("_ingest._value.inet6").cloned();
-                                let keyed = matches!(subject, Some(Value::Object(_)));
-                                let entries: Vec<(Option<String>, Value)> = match subject {
-                                    Some(Value::Array(items)) => {
-                                        items.into_iter().map(|v| (None, v)).collect()
-                                    }
-                                    Some(Value::Object(fields)) => {
-                                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                    }
-                                    _ => Vec::new(),
-                                };
-                                if !entries.is_empty() {
-                                    // A NESTED loop borrows the same slots, so the enclosing
-                                    // entry is saved and put back afterwards.
-                                    let enclosing = event.get("_ingest._value").cloned();
-                                    let enclosing_key = event.get("_ingest._key").cloned();
-                                    let mut list = Vec::with_capacity(entries.len());
-                                    let mut fields = Map::new();
-                                    for (key, item) in entries {
-                                        if let Some(key) = key.as_deref() {
-                                            event.set(
-                                                "_ingest._key",
-                                                Value::String(key.to_string()),
-                                            )?;
-                                        }
-                                        event.set("_ingest._value", item)?;
-                                        // on_failure: 2 handler(s)
-                                        if let Err(err) = (|| -> Result<()> {
-                                            if event.has_value("_ingest._value") {
-                                                if let Some(val) = event.get("_ingest._value") {
-                                                    let converted = convert_value(val, "ip")
-                                                        .map_err(|message| {
-                                                            TransformError::ParseError {
-                                                                path: "_ingest._value".into(),
-                                                                message,
-                                                            }
-                                                        })?;
-                                                    event.set("_ingest._value", converted)?;
-                                                }
+            foreach_array(event, "json.networkInterfaces", |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    foreach_array(event, "_ingest._value.inet6", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value") {
+                                if let Some(val) = event.get("_ingest._value") {
+                                    let converted =
+                                        convert_value(val, "ip").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value".into(),
+                                                message,
                                             }
-                                            Ok(())
-                                        })(
-                                        ) {
-                                            event.set(
-                                                "_ingest.on_failure_message",
-                                                err.to_string(),
-                                            )?;
-                                            event.set(
-                                                "_ingest.on_failure_processor_type",
-                                                "convert",
-                                            )?;
-                                            if event.remove("_ingest._value").is_none() {
-                                                return Err(TransformError::FieldNotFound {
-                                                    path: "_ingest._value".into(),
-                                                });
-                                            }
-                                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                            event.remove("_ingest.on_failure_message");
-                                            event.remove("_ingest.on_failure_processor_type");
-                                            event.remove("_ingest.on_failure_processor_tag");
-                                            if event
-                                                .get_object("_ingest")
-                                                .is_some_and(|m| m.is_empty())
-                                            {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        let left = event.remove("_ingest._value");
-                                        match key {
-                                            // An entry the body renamed AWAY is gone from the
-                                            // object, which is how a foreach lifts fields up.
-                                            Some(key) => {
-                                                if let Some(value) = left {
-                                                    fields.insert(key, value);
-                                                }
-                                            }
-                                            None => list.push(left.unwrap_or(Value::Null)),
-                                        }
-                                    }
-                                    match enclosing {
-                                        Some(previous) => {
-                                            event.set("_ingest._value", previous)?;
-                                        }
-                                        None => {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    if let Some(previous) = enclosing_key {
-                                        event.set("_ingest._key", previous)?;
-                                    }
-                                    event.set(
-                                        "_ingest._value.inet6",
-                                        if keyed {
-                                            Value::Object(fields)
-                                        } else {
-                                            Value::Array(list)
-                                        },
-                                    )?;
+                                        })?;
+                                    event.set("_ingest._value", converted)?;
                                 }
                             }
                             Ok(())
-                        })();
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.remove("_ingest._value");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
                             }
-                            None => list.push(left.unwrap_or(Value::Null)),
                         }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "json.networkInterfaces",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                        Ok(())
+                    })?;
+                    Ok(())
+                })();
+                Ok(())
+            })?;
             Ok(())
         })();
     }
@@ -2147,7 +1889,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event,
             compiled_painless!(
                 "e51424108d3466a251127c0cc9ea994adfb53caa38c0f6e4a1bfcb545fd17af6",
-                r#"{"params":{"FirstContainedMember":{"subjects":[["json.osType",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
+                r#"{"params":{"FirstContainedMember":{"subjects":[["json.osType",true]],"list":"os_type","target":"host.os.type","tail":[],"renamed":[]}},"known":[]}"#
             ),
             cached_params!(
                 "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"
@@ -2415,11 +2157,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("json.scanStartedAt") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2647,6 +2384,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.rename("json.tags.sentinelone", "sentinel_one.agent.tags")?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("sentinel_one.agent.tags")
             && event

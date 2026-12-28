@@ -85,6 +85,51 @@ fn first_match(c: &mut Criterion) {
     group.finish();
 }
 
+/// A long list, Infoblox's DNS one: a query line, which its seventh pattern takes, and a line only
+/// the last one does.
+fn long_list(c: &mut Criterion) {
+    const CLIENT: &str = "^(%{NOTSPACE:category}:)?\\s*(?:client (?:%{DATA} )?%{IP:client.ip}#%{NUMBER:client.port:long}:?)";
+    const TIMED: &str = "^(%{NOTSPACE:category}:)?\\s*%{GREEDYDATA:_tmp.timestamp} (?:client (?:%{DATA} )?%{IP:client.ip}#%{NUMBER:client.port:long}:?)";
+    const QUERY: &str = "(?:view %{DATA:view}: )?query: %{DATA:name} %{DATA:class} %{WORD:type}";
+    let patterns = [
+        "^zone %{DATA:name}/%{DATA:class}: notify from %{IP:client.ip}#%{NUMBER:client.port:long}:? %{GREEDYDATA:text}$".to_owned(),
+        "^transfer of '%{DATA:name}/%{DATA:class}' from %{IP:client.ip}#%{NUMBER:client.port:long}:? %{GREEDYDATA:text}$".to_owned(),
+        "^validating %{DATA:name}/%{WORD:type}: %{GREEDYDATA:text}$".to_owned(),
+        format!("{CLIENT} updating zone '%{{DATA:name}}/%{{DATA:class}}': %{{GREEDYDATA:text}}$"),
+        format!("{CLIENT} \\(%{{DATA}}\\): (?:view %{{DATA:view}}: )?query failed %{{GREEDYDATA:text}}$"),
+        format!("{CLIENT} \\(%{{DATA:before}}\\): rewriting query name %{{DATA}} to '%{{DATA:after}}', type %{{DATA:type}}$"),
+        format!("{CLIENT} \\(%{{DATA}}\\): {QUERY} %{{DATA:flags}} \\(%{{IP:server.ip}}\\)$"),
+        format!("{CLIENT} %{{DATA:transport}}: {QUERY} response: %{{DATA:code}} %{{DATA:flags}}$"),
+        format!("{CLIENT} \\(%{{DATA}}\\): transfer of '%{{DATA:name}}/%{{DATA:class}}': %{{GREEDYDATA:text}}$"),
+        format!("{TIMED} %{{DATA:transport}}: {QUERY} response: %{{DATA:code}} %{{DATA:flags}} %{{GREEDYDATA:again}}$"),
+        format!("{TIMED} %{{DATA:transport}}: {QUERY} response: %{{DATA:code}} %{{DATA:flags}}$"),
+        format!("{CLIENT} %{{GREEDYDATA:text}}$"),
+        "^%{GREEDYDATA:text}$".to_owned(),
+    ]
+    .map(|pattern| dfe_runtime::grok_cache::grok(&pattern));
+    let mut group = c.benchmark_group("grok_long_list");
+    for (name, input) in [
+        (
+            "seventh",
+            "client 192.0.2.10#57398 (a.example.com): query: a.example.com IN A + (192.0.2.53)",
+        ),
+        ("last", LINE),
+    ] {
+        group.bench_function(name, |b| {
+            b.iter(|| {
+                let mut event = dfe_runtime::Event::new(serde_json::json!({}));
+                let _ = dfe_runtime::grok_cache::extract_first_match(
+                    &patterns,
+                    black_box(input),
+                    &mut event,
+                );
+                black_box(event)
+            });
+        });
+    }
+    group.finish();
+}
+
 /// One `gsub` processor call, on the linear engine and on the backtracking one.
 fn gsub(c: &mut Criterion) {
     let mut group = c.benchmark_group("gsub");
@@ -112,5 +157,5 @@ fn gsub(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, extract, first_match, gsub);
+criterion_group!(benches, extract, first_match, long_list, gsub);
 criterion_main!(benches);

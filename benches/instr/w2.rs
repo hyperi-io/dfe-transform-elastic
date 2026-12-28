@@ -28,7 +28,7 @@ const STRINGS: &str = "w2/user_agents.txt";
 /// The batches of distinct strings the miss arm has, more than a run takes, so none repeats.
 const MISS_BATCHES: usize = 310;
 
-/// One step through an arm's strings, returning the bytes and the records it made.
+/// One step through an arm's strings, returning the bytes it made.
 type Step = fn(&[String]) -> u64;
 
 /// Each arm's name, path, step, N, batches of pool and digest. The digest is the bytes one step
@@ -137,7 +137,15 @@ mod tests {
     /// A fixture change moves an arm's bytes, and the failure names the digest to commit.
     #[test]
     fn each_w2_arms_digest_is_one_steps_bytes_from_the_fixtures() {
-        use super::{ARMS, B, pool};
+        use std::collections::HashSet;
+
+        use super::{ARMS, B, build, pool};
+
+        /// The number a miss arm's first string ends in.
+        fn first_number(batch: &[String]) -> u64 {
+            let (_, number) = batch[0].rsplit_once(" n/").expect("a numbered string");
+            number.parse().expect("a number")
+        }
 
         let corpus = concat!(env!("CARGO_MANIFEST_DIR"), "/benches/instr/fixtures");
         temp_env::with_var("BENCH_FIXTURES", Some(corpus), || {
@@ -145,6 +153,13 @@ mod tests {
                 let strings = pool(batches);
                 for batch in strings.chunks(B).take(2) {
                     assert_eq!(step(batch), digest, "{name}");
+                }
+                if batches > 1 {
+                    let distinct: HashSet<&String> = strings.iter().collect();
+                    assert_eq!(distinct.len(), strings.len(), "{name} repeats a string");
+                    let mut iteration = build(first_number, batches);
+                    let read = [iteration(0).0, iteration(1).0];
+                    assert_eq!(read, [B as u64, 2 * B as u64], "{name}");
                 }
             }
         });

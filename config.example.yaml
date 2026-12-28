@@ -13,18 +13,15 @@
 # default, reads it off each event, so a topic fed by two producers still
 # unwraps both. Naming one pins it: `beats`, `receiver` (also spelled `syslog`)
 # for dfe-receiver's output, or `fetcher` for dfe-fetcher's. The transform is
-# the same for all of them; only the unwrapping differs. Which envelopes a
-# source accepts is listed per source in the capability catalogue, and an
-# envelope it cannot arrive in is refused at startup rather than at the first
-# batch.
+# the same for all of them, and every source takes all three.
 #
 # `source.max_batch_bytes` caps one inbound fetch, the way
 # `sink.max_message_bytes` caps one outbound record. Raise the pod's memory
 # limit with it: the parsed documents are several times the raw bytes.
 #
 # `source.conf` sets the settings an integration's pipeline reads from `_conf`,
-# such as cisco_nexus's `tz_map`, which turns a zone abbreviation like `AEST`
-# into `Australia/Sydney`. It is left out of this file while it is empty.
+# such as cisco_nexus's `tz_map`, which turns a zone abbreviation like `IST`
+# into `Asia/Kolkata`. It is left out of this file while it is empty.
 #
 # `source.acknowledgements.enabled` holds the Kafka offset commit, or the answer
 # to a push, until every event built from a record is delivered. A sink outage

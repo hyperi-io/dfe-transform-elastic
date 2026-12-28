@@ -133,16 +133,8 @@ impl Transform for Default {
                         }
                     }
                 }
-                if event.remove("message").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "message".into(),
-                    });
-                }
-                if event.remove("logstash.slowlog.timestamp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "logstash.slowlog.timestamp".into(),
-                    });
-                }
+                event.remove("message");
+                event.remove("logstash.slowlog.timestamp");
                 if let Some(val) = event.get("event.duration") {
                     let converted = convert_value(val, "long").map_err(|message| {
                         TransformError::ParseError {
@@ -214,21 +206,9 @@ impl Transform for Default {
                 return Err(TransformError::GrokNoMatch { value: input });
                 }
                 }
-                if event.remove("message").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "message".into(),
-                    });
-                }
-                if event.remove("logstash.slowlog.timeMillis").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "logstash.slowlog.timeMillis".into(),
-                    });
-                }
-                if event.remove("logstash.slowlog.logEvent").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "logstash.slowlog.logEvent".into(),
-                    });
-                }
+                event.remove("message");
+                event.remove("logstash.slowlog.timeMillis");
+                event.remove("logstash.slowlog.logEvent");
                 event.rename("logstash.slowlog.level", "log.level")?;
                 event.set("event.kind", json!("event"))?;
                 // The pipeline's script, run by the runtime's equivalent
@@ -246,11 +226,7 @@ impl Transform for Default {
                 event.set("event.created", v)?;
             }
 
-            if event.remove("first_char").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "first_char".into(),
-                });
-            }
+            event.remove("first_char");
 
             Ok(TransformResult::Continue)
         })(event);

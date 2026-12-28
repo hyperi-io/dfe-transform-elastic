@@ -5,13 +5,14 @@
 
 use std::fmt;
 
-use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
+use serde::de::{Deserialize, Deserializer, Error as _, MapAccess, Visitor};
 use serde_json::Value;
 use serde_json::value::RawValue;
 
 use dfe_core::Event;
 
 use super::Entry;
+use crate::json_text::tokens;
 
 /// The key a webhook sends its secret under.
 const KEY: &str = "sharedSecret";
@@ -28,6 +29,8 @@ fn redact_raw_copies(event: &mut Event, _params: &Value) {
         .filter_map(|path| event.get_string(path))
         .filter(|secret| !secret.is_empty())
         .collect();
+    // For the batch, which then puts no raw copy back. `_ingest` never goes out.
+    let mut masked = !secrets.is_empty();
     for copy in ["event.original", "message"] {
         if !event.has_value(copy) {
             continue;
@@ -36,12 +39,23 @@ fn redact_raw_copies(event: &mut Event, _params: &Value) {
             .get_str(copy)
             .and_then(|text| redact(text, secrets.clone()));
         if let Some(redacted) = redacted {
+            masked |= event.get_str(copy) != Some(redacted.as_str());
             let _ = event.set(copy, redacted);
         } else {
+            masked = true;
             event.remove(copy);
         }
     }
+    if masked {
+        let _ = event.set("_ingest.masked", true);
+    }
 }
+
+/// The secrets one copy is searched for. An alert holds one.
+const MAX_SECRETS: usize = 8;
+
+/// The members one copy is read into. An alert holds tens.
+const MAX_MEMBERS: usize = 4096;
 
 /// An alert's JSON text with its secret replaced and every other byte kept, or
 /// `None` where the text could still hold it.
@@ -62,8 +76,11 @@ fn redact(text: &str, mut secrets: Vec<String>) -> Option<String> {
         match serde_json::from_str(value.get()).ok()? {
             Value::Null => continue,
             Value::String(sent) if sent.is_empty() => continue,
-            Value::String(sent) => secrets.push(sent),
+            Value::String(sent) if !secrets.contains(&sent) => secrets.push(sent),
             _ => {}
+        }
+        if secrets.len() > MAX_SECRETS {
+            return None;
         }
         let start = value.get().as_ptr().addr() - text.as_ptr().addr();
         redacted.push_str(&text[kept..start]);
@@ -71,38 +88,42 @@ fn redact(text: &str, mut secrets: Vec<String>) -> Option<String> {
         kept = start + value.get().len();
     }
     redacted.push_str(&text[kept..]);
-    (!members_may_hold(&others, &secrets, MAX_DEPTH)).then_some(redacted)
+    let held = others.iter().any(|(key, value)| {
+        key.contains(KEY) || holds(key, &secrets) || may_hold(value.get(), &secrets)
+    });
+    (!held).then_some(redacted)
 }
 
 /// How deep an alert is read before it counts as holding the secret.
 const MAX_DEPTH: usize = 64;
 
-/// Whether any member may hold the secret, by its name or in its value.
-fn members_may_hold(members: &[(String, &RawValue)], secrets: &[String], depth: usize) -> bool {
-    members.iter().any(|(key, value)| {
-        key.contains(KEY) || holds(key, secrets) || may_hold(value, secrets, depth)
-    })
-}
-
 /// Whether a value may hold the secret at any depth, every member of a repeated
 /// key included.
-fn may_hold(value: &RawValue, secrets: &[String], depth: usize) -> bool {
-    let Some(depth) = depth.checked_sub(1) else {
-        return true;
-    };
-    let text = value.get();
-    match text.as_bytes().first() {
-        Some(b'{') => serde_json::from_str(text).map_or(true, |Members(members)| {
-            members_may_hold(&members, secrets, depth)
-        }),
-        Some(b'[') => serde_json::from_str::<Vec<&RawValue>>(text).map_or(true, |items| {
-            items.iter().any(|item| may_hold(item, secrets, depth))
-        }),
-        Some(b'"') => {
-            serde_json::from_str::<String>(text).map_or(true, |held| holds(&held, secrets))
+fn may_hold(value: &str, secrets: &[String]) -> bool {
+    let mut depth = 0_usize;
+    let mut tokens = tokens(value).map(|(_, token)| token).peekable();
+    while let Some(token) = tokens.next() {
+        let found = match token.as_bytes()[0] {
+            b'{' | b'[' => {
+                depth += 1;
+                depth > MAX_DEPTH
+            }
+            b'}' | b']' => {
+                depth = depth.saturating_sub(1);
+                false
+            }
+            b':' | b',' => false,
+            b'"' => serde_json::from_str::<String>(token).map_or(true, |held| {
+                let is_key = tokens.peek() == Some(&":");
+                is_key && held.contains(KEY) || holds(&held, secrets)
+            }),
+            _ => secrets.iter().any(|secret| secret == token),
+        };
+        if found {
+            return true;
         }
-        _ => secrets.iter().any(|secret| secret == text),
     }
+    false
 }
 
 /// Whether text holds the secret, or its key with a value after it.
@@ -134,6 +155,9 @@ impl<'de: 'a, 'a> Deserialize<'de> for Members<'a> {
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut members = Vec::new();
                 while let Some(member) = map.next_entry()? {
+                    if members.len() == MAX_MEMBERS {
+                        return Err(A::Error::custom("too many members"));
+                    }
                     members.push(member);
                 }
                 Ok(members)

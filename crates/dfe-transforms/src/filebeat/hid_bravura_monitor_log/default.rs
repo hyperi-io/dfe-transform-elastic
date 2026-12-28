@@ -85,7 +85,7 @@ impl Transform for Default {
                 if event.has_value("kvpairs") {
                     if let Some(kv_str) = event.get_string("kvpairs") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!(" \\| ").split(&kv_str).into_iter() {
+                        for pair in cached_regex!(" \\| ").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -206,11 +206,7 @@ impl Transform for Default {
 
             event.rename("msg", "message")?;
 
-            if event.remove("logdate").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "logdate".into(),
-                });
-            }
+            event.remove("logdate");
 
             let _cond = { event.get_str("hid_bravura_monitor.node") == Some("0.0.0.0") };
             if _cond {

@@ -23,6 +23,7 @@ use serde_json::Value;
 
 use crate::params::{balanced, clean_path};
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 /// One part of the cut, and the list it is appended to.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -205,39 +206,30 @@ pub fn split_fan_out(event: &mut Event, pattern: &SplitFanOut) -> bool {
 
     // The containers are created inside the helper, so a walk that appends
     // nothing leaves the document untouched rather than holding empty lists.
-    let mut gathered: Vec<Vec<Value>> = pattern
+    let mut gathered: Vec<Unique<Value>> = pattern
         .columns
         .iter()
-        .map(|column| match event.get(&column.target) {
-            Some(Value::Array(held)) => held.clone(),
-            _ => Vec::new(),
-        })
+        .map(|column| event.get_array(&column.target).cloned().unwrap_or_default())
+        .map(Unique::from)
         .collect();
-    let held = gathered.clone();
+    let held: Vec<usize> = gathered.iter().map(|values| values.len()).collect();
 
     for element in &elements {
         let Some(text) = element.as_str() else {
             continue;
         };
-        let parts: Vec<&str> = text.split(pattern.separator.as_str()).collect();
-        if pattern
-            .columns
-            .iter()
-            .any(|column| parts.len() <= column.index)
-        {
+        let part = |column: &FanColumn| text.split(pattern.separator.as_str()).nth(column.index);
+        let Some(parts) = pattern.columns.iter().map(part).collect::<Option<Vec<_>>>() else {
             continue;
-        }
-        for (column, into) in pattern.columns.iter().zip(gathered.iter_mut()) {
-            let value = Value::String(parts[column.index].to_owned());
-            if !into.contains(&value) {
-                into.push(value);
-            }
+        };
+        for (part, into) in parts.into_iter().zip(gathered.iter_mut()) {
+            into.push(Value::from(part));
         }
     }
 
     for ((column, values), before) in pattern.columns.iter().zip(gathered).zip(held) {
-        if values != before {
-            let _ = event.set(&column.target, Value::Array(values));
+        if values.len() > before {
+            let _ = event.set(&column.target, values);
         }
     }
     true

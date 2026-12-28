@@ -6,7 +6,8 @@
 //! Detects the first 20,000 lines of the compat corpus, the shipped
 //! `batch_size`, so the figure is the batch loop's per-event addition. The
 //! corpus mixes every source, so the table sees the lines it will see in
-//! production. Without `testdata/compat` the bench has nothing to run on.
+//! production. `DFE_COMPAT_CORPUS` names the corpus, which this repository
+//! doesn't hold, and without it the bench has nothing to run on.
 //!
 //! Run with: `cargo bench --bench detect`
 
@@ -26,10 +27,7 @@ const BATCH: usize = 20_000;
 
 fn bench_detect(c: &mut Criterion) {
     let Some(lines) = loader::load() else {
-        eprintln!(
-            "no compat corpus at {}, skipping",
-            loader::corpus_root().display()
-        );
+        eprintln!("DFE_COMPAT_CORPUS is not set, skipping");
         return;
     };
     // An even stride across the sorted corpus, so a source is not over-weighted

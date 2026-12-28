@@ -82,11 +82,7 @@ impl Transform for Default {
                 ),
             )?;
 
-            if event.remove("confidence").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "confidence".into(),
-                });
-            }
+            event.remove("confidence");
 
             event.rename("lang", "opencti.indicator.lang")?;
 
@@ -126,11 +122,7 @@ impl Transform for Default {
                         })
             };
             if _cond {
-                if event.remove("threat.indicator.description").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "threat.indicator.description".into(),
-                    });
-                }
+                event.remove("threat.indicator.description");
             }
 
             event.rename("valid_from", "opencti.indicator.valid_from")?;
@@ -202,11 +194,7 @@ impl Transform for Default {
                 )?;
             }
 
-            if event.remove("objectMarking").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "objectMarking".into(),
-                });
-            }
+            event.remove("objectMarking");
 
             if event.has_value("objectLabel") {
                 foreach_array(event, "objectLabel", |event| {
@@ -222,11 +210,7 @@ impl Transform for Default {
                 })?;
             }
 
-            if event.remove("objectLabel").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "objectLabel".into(),
-                });
-            }
+            event.remove("objectLabel");
 
             if event.has_value("killChainPhases") {
                 foreach_array(event, "killChainPhases", |event| {
@@ -246,11 +230,7 @@ impl Transform for Default {
                 })?;
             }
 
-            if event.remove("killChainPhases").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "killChainPhases".into(),
-                });
-            }
+            event.remove("killChainPhases");
 
             // The pipeline's script, run by the runtime's equivalent
             painless_exec_plan(
@@ -261,11 +241,7 @@ impl Transform for Default {
                 ),
             )?;
 
-            if event.remove("externalReferences").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "externalReferences".into(),
-                });
-            }
+            event.remove("externalReferences");
 
             if event.has_value("observables.pageInfo.globalCount") {
                 event.rename(
@@ -331,10 +307,12 @@ impl Transform for Default {
                 foreach_array(event, "observables.edges", |event| {
                     if event.has_value("_ingest._value.node.serviceDlls.edges") {
                         foreach_array(event, "_ingest._value.node.serviceDlls.edges", |event| {
-                            event.rename(
-                                "_ingest._value.node.x_opencti_additional_names",
-                                "_ingest.node._value.additional_names",
-                            )?;
+                            if event.has_value("_ingest._value.node.x_opencti_additional_names") {
+                                event.rename(
+                                    "_ingest._value.node.x_opencti_additional_names",
+                                    "_ingest._value.node.additional_names",
+                                )?;
+                            }
                             Ok(())
                         })?;
                     }
@@ -346,10 +324,12 @@ impl Transform for Default {
                 foreach_array(event, "observables.edges", |event| {
                     if event.has_value("_ingest._value.node.serviceDlls.edges") {
                         foreach_array(event, "_ingest._value.node.serviceDlls.edges", |event| {
-                            event.rename(
-                                "_ingest._value.node.obsContent",
-                                "_ingest._value.node.content",
-                            )?;
+                            if event.has_value("_ingest._value.node.obsContent") {
+                                event.rename(
+                                    "_ingest._value.node.obsContent",
+                                    "_ingest._value.node.content",
+                                )?;
+                            }
                             Ok(())
                         })?;
                     }
@@ -361,7 +341,9 @@ impl Transform for Default {
                 foreach_array(event, "observables.edges", |event| {
                     if event.has_value("_ingest._value.node.serviceDlls.edges") {
                         foreach_array(event, "_ingest._value.node.serviceDlls.edges", |event| {
-                            event.rename("_ingest._value.node", "_ingest._value")?;
+                            if let Some(v) = event.get("_ingest._value.node").cloned() {
+                                event.set("_ingest._value", v)?;
+                            }
                             Ok(())
                         })?;
                     }
@@ -503,92 +485,30 @@ impl Transform for Default {
             }
 
             if event.has_value("opencti.observable.autonomous_system") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("opencti.observable.autonomous_system").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // Begin nested pipeline: "ecs_from_autonomous_system"
-                            event.set(
-                                "_tmp_as.number",
-                                json!(
-                                    event
-                                        .get("_ingest._value.number")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_as.organization.name",
-                                json!(
-                                    event
-                                        .get("_ingest._value.name")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            // The pipeline's script, emitted as the runtime's equivalent
-                            ensure_append(
-                                event,
-                                &EnsureAppend::new("_tmp_as", "threat.indicator.as"),
-                            );
-                            if event.remove("_tmp_as").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_as".into(),
-                                });
-                            }
-                            // End nested pipeline: "ecs_from_autonomous_system"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "opencti.observable.autonomous_system",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                foreach_array(event, "opencti.observable.autonomous_system", |event| {
+                    // Begin nested pipeline: "ecs_from_autonomous_system"
+                    event.set(
+                        "_tmp_as.number",
+                        json!(
+                            event
+                                .get("_ingest._value.number")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_as.organization.name",
+                        json!(
+                            event
+                                .get("_ingest._value.name")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    // The pipeline's script, emitted as the runtime's equivalent
+                    ensure_append(event, &EnsureAppend::new("_tmp_as", "threat.indicator.as"));
+                    event.remove("_tmp_as");
+                    // End nested pipeline: "ecs_from_autonomous_system"
+                    Ok(())
+                })?;
             }
 
             if event.has_value("opencti.observable.windows_registry_key") {
@@ -645,11 +565,7 @@ impl Transform for Default {
                                 event,
                                 &EnsureAppend::new("_tmp_registry", "threat.indicator.registry"),
                             );
-                            if event.remove("_tmp_registry").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_registry".into(),
-                                });
-                            }
+                            event.remove("_tmp_registry");
                             // End nested pipeline: "ecs_from_windows_registry_key"
                             let left = event.remove("_ingest._value");
                             match key {
@@ -687,255 +603,139 @@ impl Transform for Default {
             }
 
             if event.has_value("opencti.observable.windows_registry_value_type") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event
-                        .get("opencti.observable.windows_registry_value_type")
-                        .cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // Begin nested pipeline: "ecs_from_windows_registry_value_type"
-                            event.set(
-                                "_tmp_registry.value",
-                                json!(
-                                    event
-                                        .get("_ingest._value.name")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_registry.data.type",
-                                json!(
-                                    event
-                                        .get("_ingest._value.data_type")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.append(
-                                "_tmp_registry.data.strings",
-                                json!(
-                                    event
-                                        .get("_ingest._value.data")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            // The pipeline's script, emitted as the runtime's equivalent
-                            ensure_append(
-                                event,
-                                &EnsureAppend::new("_tmp_registry", "threat.indicator.registry"),
-                            );
-                            if event.remove("_tmp_registry").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_registry".into(),
-                                });
-                            }
-                            // End nested pipeline: "ecs_from_windows_registry_value_type"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                foreach_array(
+                    event,
+                    "opencti.observable.windows_registry_value_type",
+                    |event| {
+                        // Begin nested pipeline: "ecs_from_windows_registry_value_type"
                         event.set(
-                            "opencti.observable.windows_registry_value_type",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_tmp_registry.value",
+                            json!(
+                                event
+                                    .get("_ingest._value.name")
+                                    .map_or_else(String::new, template_to_string)
+                            ),
                         )?;
-                    }
-                }
+                        event.set(
+                            "_tmp_registry.data.type",
+                            json!(
+                                event
+                                    .get("_ingest._value.data_type")
+                                    .map_or_else(String::new, template_to_string)
+                            ),
+                        )?;
+                        event.append(
+                            "_tmp_registry.data.strings",
+                            json!(
+                                event
+                                    .get("_ingest._value.data")
+                                    .map_or_else(String::new, template_to_string)
+                            ),
+                        )?;
+                        // The pipeline's script, emitted as the runtime's equivalent
+                        ensure_append(
+                            event,
+                            &EnsureAppend::new("_tmp_registry", "threat.indicator.registry"),
+                        );
+                        event.remove("_tmp_registry");
+                        // End nested pipeline: "ecs_from_windows_registry_value_type"
+                        Ok(())
+                    },
+                )?;
             }
 
             if event.has_value("opencti.observable.x509_certificate") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("opencti.observable.x509_certificate").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // Begin nested pipeline: "ecs_from_x509_certificate"
-                            event.set(
-                                "_tmp_x509.alternative_names",
-                                json!(
-                                    event
-                                        .get("_ingest._value.subject_alternative_name")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.issuer.common_name",
-                                json!(
-                                    event
-                                        .get("_ingest._value.issuer")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.not_after",
-                                json!(
-                                    event
-                                        .get("_ingest._value.validity_not_after")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.not_before",
-                                json!(
-                                    event
-                                        .get("_ingest._value.validity_not_before")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.public_key_algorithm",
-                                json!(
-                                    event
-                                        .get("_ingest._value.subject_public_key_algorithm")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.public_key_exponent",
-                                json!(
-                                    event
-                                        .get("_ingest._value.subject_public_key_exponent")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.serial_number",
-                                json!(
-                                    event
-                                        .get("_ingest._value.serial_number")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.signature_algorithm",
-                                json!(
-                                    event
-                                        .get("_ingest._value.signature_algorithm")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.subject.common_name",
-                                json!(
-                                    event
-                                        .get("_ingest._value.subject")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            event.set(
-                                "_tmp_x509.version_number",
-                                json!(
-                                    event
-                                        .get("_ingest._value.version")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            // The pipeline's script, emitted as the runtime's equivalent
-                            ensure_append(
-                                event,
-                                &EnsureAppend::new("_tmp_x509", "threat.indicator.x509"),
-                            );
-                            if event.remove("_tmp_x509").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_x509".into(),
-                                });
-                            }
-                            // End nested pipeline: "ecs_from_x509_certificate"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "opencti.observable.x509_certificate",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                foreach_array(event, "opencti.observable.x509_certificate", |event| {
+                    // Begin nested pipeline: "ecs_from_x509_certificate"
+                    event.set(
+                        "_tmp_x509.alternative_names",
+                        json!(
+                            event
+                                .get("_ingest._value.subject_alternative_name")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.issuer.common_name",
+                        json!(
+                            event
+                                .get("_ingest._value.issuer")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.not_after",
+                        json!(
+                            event
+                                .get("_ingest._value.validity_not_after")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.not_before",
+                        json!(
+                            event
+                                .get("_ingest._value.validity_not_before")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.public_key_algorithm",
+                        json!(
+                            event
+                                .get("_ingest._value.subject_public_key_algorithm")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.public_key_exponent",
+                        json!(
+                            event
+                                .get("_ingest._value.subject_public_key_exponent")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.serial_number",
+                        json!(
+                            event
+                                .get("_ingest._value.serial_number")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.signature_algorithm",
+                        json!(
+                            event
+                                .get("_ingest._value.signature_algorithm")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.subject.common_name",
+                        json!(
+                            event
+                                .get("_ingest._value.subject")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    event.set(
+                        "_tmp_x509.version_number",
+                        json!(
+                            event
+                                .get("_ingest._value.version")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    // The pipeline's script, emitted as the runtime's equivalent
+                    ensure_append(
+                        event,
+                        &EnsureAppend::new("_tmp_x509", "threat.indicator.x509"),
+                    );
+                    event.remove("_tmp_x509");
+                    // End nested pipeline: "ecs_from_x509_certificate"
+                    Ok(())
+                })?;
             }
 
             if event.has_value("opencti.observable.url") {
@@ -972,7 +772,7 @@ impl Transform for Default {
                         "_tmp_found_urls",
                         json!(
                             event
-                                .get("_ingest._value.content?.url")
+                                .get("_ingest._value.content.url")
                                 .map_or_else(String::new, template_to_string)
                         ),
                     )?;
@@ -1002,7 +802,7 @@ impl Transform for Default {
                                 "_tmp_found_urls",
                                 json!(
                                     event
-                                        .get("_ingest._value.content?.url")
+                                        .get("_ingest._value.content.url")
                                         .map_or_else(String::new, template_to_string)
                                 ),
                             )?;
@@ -1023,109 +823,45 @@ impl Transform for Default {
             )?;
 
             if event.has_value("_tmp_found_urls") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("_tmp_found_urls").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // Begin nested pipeline: "ecs_from_url_field"
-                            event.rename("_ingest._value", "_tmp_url.original")?;
-                            // ignore_failure: true
-                            let _ = (|| -> Result<()> {
-                                uri_parts(event, "_tmp_url.original", "_tmp_url", true, false)?;
-                                Ok(())
-                            })();
-                            event.remove("_tmp_url.user_info");
-                            if event.has_value("_tmp_url.domain") {
-                                if let Some(domain) = event.get_string("_tmp_url.domain") {
-                                    // Public suffix list lookup for registered domain extraction.
-                                    // A failed lookup writes NO target field, which is what
-                                    // Elasticsearch does.
-                                    if let Some(rd) = registered_domain_lookup(&domain) {
-                                        event.set("_tmp_url.domain", json!(domain))?;
-                                        if let Some(registered) = rd.registered_domain {
-                                            event.set(
-                                                "_tmp_url.registered_domain",
-                                                json!(registered),
-                                            )?;
-                                        }
-                                        event.set(
-                                            "_tmp_url.top_level_domain",
-                                            json!(rd.top_level_domain),
-                                        )?;
-                                        if let Some(sub) = rd.subdomain {
-                                            event.set("_tmp_url.subdomain", json!(sub))?;
-                                        }
-                                    }
+                foreach_array(event, "_tmp_found_urls", |event| {
+                    // Begin nested pipeline: "ecs_from_url_field"
+                    event.rename("_ingest._value", "_tmp_url.original")?;
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        uri_parts(event, "_tmp_url.original", "_tmp_url", true, false)?;
+                        Ok(())
+                    })();
+                    event.remove("_tmp_url.user_info");
+                    if event.has_value("_tmp_url.domain") {
+                        if let Some(domain) = event.get_string("_tmp_url.domain") {
+                            // Public suffix list lookup for registered domain extraction.
+                            // A failed lookup writes NO target field, which is what
+                            // Elasticsearch does.
+                            if let Some(rd) = registered_domain_lookup(&domain) {
+                                event.set("_tmp_url.domain", json!(domain))?;
+                                if let Some(registered) = rd.registered_domain {
+                                    event.set("_tmp_url.registered_domain", json!(registered))?;
+                                }
+                                event
+                                    .set("_tmp_url.top_level_domain", json!(rd.top_level_domain))?;
+                                if let Some(sub) = rd.subdomain {
+                                    event.set("_tmp_url.subdomain", json!(sub))?;
                                 }
                             }
-                            if let Some(v) = event.get("_tmp_url.original").cloned() {
-                                event.set("_tmp_url.full", v)?;
-                            }
-                            // The pipeline's script, emitted as the runtime's equivalent
-                            ensure_append(
-                                event,
-                                &EnsureAppend::new("_tmp_url", "threat.indicator.url"),
-                            );
-                            if event.remove("_tmp_url").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_url".into(),
-                                });
-                            }
-                            // End nested pipeline: "ecs_from_url_field"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "_tmp_found_urls",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
                     }
-                }
+                    if let Some(v) = event.get("_tmp_url.original").cloned() {
+                        event.set("_tmp_url.full", v)?;
+                    }
+                    // The pipeline's script, emitted as the runtime's equivalent
+                    ensure_append(
+                        event,
+                        &EnsureAppend::new("_tmp_url", "threat.indicator.url"),
+                    );
+                    event.remove("_tmp_url");
+                    // End nested pipeline: "ecs_from_url_field"
+                    Ok(())
+                })?;
             }
 
             event.remove("_tmp_found_urls");
@@ -1159,130 +895,146 @@ impl Transform for Default {
             }
 
             if event.has_value("_tmp_found_domain_names_and_hostnames") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("_tmp_found_domain_names_and_hostnames").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // Begin nested pipeline: "ecs_from_domain_name_or_hostname"
-                            event.rename("_ingest._value", "_tmp_url.domain")?;
-                            if event.has_value("_tmp_url.domain") {
-                                if let Some(domain) = event.get_string("_tmp_url.domain") {
-                                    // Public suffix list lookup for registered domain extraction.
-                                    // A failed lookup writes NO target field, which is what
-                                    // Elasticsearch does.
-                                    if let Some(rd) = registered_domain_lookup(&domain) {
-                                        event.set("_tmp_url.domain", json!(domain))?;
-                                        if let Some(registered) = rd.registered_domain {
-                                            event.set(
-                                                "_tmp_url.registered_domain",
-                                                json!(registered),
-                                            )?;
-                                        }
-                                        event.set(
-                                            "_tmp_url.top_level_domain",
-                                            json!(rd.top_level_domain),
-                                        )?;
-                                        if let Some(sub) = rd.subdomain {
-                                            event.set("_tmp_url.subdomain", json!(sub))?;
-                                        }
-                                    }
+                foreach_array(event, "_tmp_found_domain_names_and_hostnames", |event| {
+                    // Begin nested pipeline: "ecs_from_domain_name_or_hostname"
+                    event.rename("_ingest._value", "_tmp_url.domain")?;
+                    if event.has_value("_tmp_url.domain") {
+                        if let Some(domain) = event.get_string("_tmp_url.domain") {
+                            // Public suffix list lookup for registered domain extraction.
+                            // A failed lookup writes NO target field, which is what
+                            // Elasticsearch does.
+                            if let Some(rd) = registered_domain_lookup(&domain) {
+                                event.set("_tmp_url.domain", json!(domain))?;
+                                if let Some(registered) = rd.registered_domain {
+                                    event.set("_tmp_url.registered_domain", json!(registered))?;
+                                }
+                                event
+                                    .set("_tmp_url.top_level_domain", json!(rd.top_level_domain))?;
+                                if let Some(sub) = rd.subdomain {
+                                    event.set("_tmp_url.subdomain", json!(sub))?;
                                 }
                             }
-                            // The pipeline's script, emitted as the runtime's equivalent
-                            ensure_append(
-                                event,
-                                &EnsureAppend::new("_tmp_url", "threat.indicator.url"),
-                            );
-                            if event.remove("_tmp_url").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_url".into(),
-                                });
-                            }
-                            // End nested pipeline: "ecs_from_domain_name_or_hostname"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "_tmp_found_domain_names_and_hostnames",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
                     }
-                }
+                    // The pipeline's script, emitted as the runtime's equivalent
+                    ensure_append(
+                        event,
+                        &EnsureAppend::new("_tmp_url", "threat.indicator.url"),
+                    );
+                    event.remove("_tmp_url");
+                    // End nested pipeline: "ecs_from_domain_name_or_hostname"
+                    Ok(())
+                })?;
             }
 
             event.remove("_tmp_found_domain_names_and_hostnames");
 
             if event.has_value("opencti.observable.file") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("opencti.observable.file").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
+                foreach_array(event, "opencti.observable.file", |event| {
+                    // Begin nested pipeline: "ecs_from_file"
+                    let v = json!(
+                        event
+                            .get("_ingest._value.atime")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.accessed", v)?;
+                    }
+                    let v = json!(
+                        event
+                            .get("_ingest._value.ctime")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.created", v)?;
+                    }
+                    let v = json!(
+                        event
+                            .get("_ingest._value.mtime")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.mtime", v)?;
+                    }
+                    event.append_unique(
+                        "_tmp_file.name",
+                        json!(
+                            event
+                                .get("_ingest._value.name")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    if event.has_value("_ingest._value.additional_names") {
+                        foreach_array(event, "_ingest._value.additional_names", |event| {
+                            event.append_unique(
+                                "_tmp_file.name",
+                                json!(
+                                    event
+                                        .get("_ingest._value")
+                                        .map_or_else(String::new, template_to_string)
+                                ),
+                            )?;
+                            Ok(())
+                        })?;
+                    }
+                    // The pipeline's script, run by the runtime's equivalent
+                    painless_exec_plan(
+                        event,
+                        compiled_painless!(
+                            "7c942c3c9ed2d3f336698b0961db559d7cade6a804e27ebd41136eb33f64e8f6",
+                            r#"{"params":null,"known":[]}"#
+                        ),
+                    )?;
+                    // The pipeline's script, run by the runtime's equivalent
+                    painless_exec_plan(
+                        event,
+                        compiled_painless!(
+                            "3a9a8c124e9ce6df55628fd87c77cb874683824768de7b3b6afd0af49995220d",
+                            r#"{"params":null,"known":[]}"#
+                        ),
+                    )?;
+                    let v = json!(
+                        event
+                            .get("_ingest._value.mime_type")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.mime_type", v)?;
+                    }
+                    let v = json!(
+                        event
+                            .get("_ingest._value.size")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.size", v)?;
+                    }
+                    let v = json!("file");
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.type", v)?;
+                    }
+                    if let Some(v) = event
+                        .get("_ingest._value.hash")
+                        .filter(|v| !painless_is_empty_value(v))
+                        .cloned()
+                    {
+                        event.set("_tmp_file.hash", v)?;
+                    }
+                    // The pipeline's script, emitted as the runtime's equivalent
+                    ensure_append(
+                        event,
+                        &EnsureAppend::new("_tmp_file", "threat.indicator.file"),
+                    );
+                    event.remove("_tmp_file");
+                    // End nested pipeline: "ecs_from_file"
+                    Ok(())
+                })?;
+            }
+
+            if event.has_value("opencti.observable.process") {
+                foreach_array(event, "opencti.observable.process", |event| {
+                    if event.has_value("_ingest._value.service_dll") {
+                        foreach_array(event, "_ingest._value.service_dll", |event| {
                             // Begin nested pipeline: "ecs_from_file"
                             let v = json!(
                                 event
@@ -1377,504 +1129,117 @@ impl Transform for Default {
                                 event,
                                 &EnsureAppend::new("_tmp_file", "threat.indicator.file"),
                             );
-                            if event.remove("_tmp_file").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_file".into(),
-                                });
-                            }
+                            event.remove("_tmp_file");
                             // End nested pipeline: "ecs_from_file"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "opencti.observable.file",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                            Ok(())
+                        })?;
                     }
-                }
-            }
-
-            if event.has_value("opencti.observable.process") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("opencti.observable.process").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            if event.has_value("_ingest._value.service_dll") {
-                                {
-                                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                    // binds `_ingest._key` per entry, which is what a target of
-                                    // `<field>.{{{_ingest._key}}}` reads.
-                                    let subject = event.get("_ingest._value.service_dll").cloned();
-                                    let keyed = matches!(subject, Some(Value::Object(_)));
-                                    let entries: Vec<(Option<String>, Value)> = match subject {
-                                        Some(Value::Array(items)) => {
-                                            items.into_iter().map(|v| (None, v)).collect()
-                                        }
-                                        Some(Value::Object(fields)) => {
-                                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                        }
-                                        _ => Vec::new(),
-                                    };
-                                    if !entries.is_empty() {
-                                        // A NESTED loop borrows the same slots, so the enclosing
-                                        // entry is saved and put back afterwards.
-                                        let enclosing = event.get("_ingest._value").cloned();
-                                        let enclosing_key = event.get("_ingest._key").cloned();
-                                        let mut list = Vec::with_capacity(entries.len());
-                                        let mut fields = Map::new();
-                                        for (key, item) in entries {
-                                            if let Some(key) = key.as_deref() {
-                                                event.set(
-                                                    "_ingest._key",
-                                                    Value::String(key.to_string()),
-                                                )?;
-                                            }
-                                            event.set("_ingest._value", item)?;
-                                            // Begin nested pipeline: "ecs_from_file"
-                                            let v = json!(
-                                                event
-                                                    .get("_ingest._value.atime")
-                                                    .map_or_else(String::new, template_to_string)
-                                            );
-                                            if !painless_is_empty_value(&v) {
-                                                event.set("_tmp_file.accessed", v)?;
-                                            }
-                                            let v = json!(
-                                                event
-                                                    .get("_ingest._value.ctime")
-                                                    .map_or_else(String::new, template_to_string)
-                                            );
-                                            if !painless_is_empty_value(&v) {
-                                                event.set("_tmp_file.created", v)?;
-                                            }
-                                            let v = json!(
-                                                event
-                                                    .get("_ingest._value.mtime")
-                                                    .map_or_else(String::new, template_to_string)
-                                            );
-                                            if !painless_is_empty_value(&v) {
-                                                event.set("_tmp_file.mtime", v)?;
-                                            }
-                                            event.append_unique(
-                                                "_tmp_file.name",
-                                                json!(
-                                                    event.get("_ingest._value.name").map_or_else(
-                                                        String::new,
-                                                        template_to_string
-                                                    )
-                                                ),
-                                            )?;
-                                            if event.has_value("_ingest._value.additional_names") {
-                                                foreach_array(
-                                                    event,
-                                                    "_ingest._value.additional_names",
-                                                    |event| {
-                                                        event.append_unique(
-                                                            "_tmp_file.name",
-                                                            json!(
-                                                                event
-                                                                    .get("_ingest._value")
-                                                                    .map_or_else(
-                                                                        String::new,
-                                                                        template_to_string
-                                                                    )
-                                                            ),
-                                                        )?;
-                                                        Ok(())
-                                                    },
-                                                )?;
-                                            }
-                                            // The pipeline's script, run by the runtime's equivalent
-                                            painless_exec_plan(
-                                                event,
-                                                compiled_painless!(
-                                                    "7c942c3c9ed2d3f336698b0961db559d7cade6a804e27ebd41136eb33f64e8f6",
-                                                    r#"{"params":null,"known":[]}"#
-                                                ),
-                                            )?;
-                                            // The pipeline's script, run by the runtime's equivalent
-                                            painless_exec_plan(
-                                                event,
-                                                compiled_painless!(
-                                                    "3a9a8c124e9ce6df55628fd87c77cb874683824768de7b3b6afd0af49995220d",
-                                                    r#"{"params":null,"known":[]}"#
-                                                ),
-                                            )?;
-                                            let v = json!(
-                                                event
-                                                    .get("_ingest._value.mime_type")
-                                                    .map_or_else(String::new, template_to_string)
-                                            );
-                                            if !painless_is_empty_value(&v) {
-                                                event.set("_tmp_file.mime_type", v)?;
-                                            }
-                                            let v = json!(
-                                                event
-                                                    .get("_ingest._value.size")
-                                                    .map_or_else(String::new, template_to_string)
-                                            );
-                                            if !painless_is_empty_value(&v) {
-                                                event.set("_tmp_file.size", v)?;
-                                            }
-                                            let v = json!("file");
-                                            if !painless_is_empty_value(&v) {
-                                                event.set("_tmp_file.type", v)?;
-                                            }
-                                            if let Some(v) = event
-                                                .get("_ingest._value.hash")
-                                                .filter(|v| !painless_is_empty_value(v))
-                                                .cloned()
-                                            {
-                                                event.set("_tmp_file.hash", v)?;
-                                            }
-                                            // The pipeline's script, emitted as the runtime's equivalent
-                                            ensure_append(
-                                                event,
-                                                &EnsureAppend::new(
-                                                    "_tmp_file",
-                                                    "threat.indicator.file",
-                                                ),
-                                            );
-                                            if event.remove("_tmp_file").is_none() {
-                                                return Err(TransformError::FieldNotFound {
-                                                    path: "_tmp_file".into(),
-                                                });
-                                            }
-                                            // End nested pipeline: "ecs_from_file"
-                                            let left = event.remove("_ingest._value");
-                                            match key {
-                                                // An entry the body renamed AWAY is gone from the
-                                                // object, which is how a foreach lifts fields up.
-                                                Some(key) => {
-                                                    if let Some(value) = left {
-                                                        fields.insert(key, value);
-                                                    }
-                                                }
-                                                None => list.push(left.unwrap_or(Value::Null)),
-                                            }
-                                        }
-                                        match enclosing {
-                                            Some(previous) => {
-                                                event.set("_ingest._value", previous)?;
-                                            }
-                                            None => {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        if let Some(previous) = enclosing_key {
-                                            event.set("_ingest._key", previous)?;
-                                        }
-                                        event.set(
-                                            "_ingest._value.service_dll",
-                                            if keyed {
-                                                Value::Object(fields)
-                                            } else {
-                                                Value::Array(list)
-                                            },
-                                        )?;
-                                    }
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "opencti.observable.process",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                    Ok(())
+                })?;
             }
 
             if event.has_value("opencti.observable.directory") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("opencti.observable.directory").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // Begin nested pipeline: "ecs_from_directory"
-                            let v = json!(
-                                event
-                                    .get("_ingest._value.atime")
-                                    .map_or_else(String::new, template_to_string)
-                            );
-                            if !painless_is_empty_value(&v) {
-                                event.set("_tmp_file.accessed", v)?;
-                            }
-                            let v = json!(
-                                event
-                                    .get("_ingest._value.ctime")
-                                    .map_or_else(String::new, template_to_string)
-                            );
-                            if !painless_is_empty_value(&v) {
-                                event.set("_tmp_file.created", v)?;
-                            }
-                            let v = json!(
-                                event
-                                    .get("_ingest._value.mtime")
-                                    .map_or_else(String::new, template_to_string)
-                            );
-                            if !painless_is_empty_value(&v) {
-                                event.set("_tmp_file.mtime", v)?;
-                            }
-                            event.append_unique(
-                                "_tmp_file.path",
-                                json!(
-                                    event
-                                        .get("_ingest._value.path")
-                                        .map_or_else(String::new, template_to_string)
-                                ),
-                            )?;
-                            let v = json!("dir");
-                            if !painless_is_empty_value(&v) {
-                                event.set("_tmp_file.type", v)?;
-                            }
-                            // The pipeline's script, emitted as the runtime's equivalent
-                            ensure_append(
-                                event,
-                                &EnsureAppend::new("_tmp_file", "threat.indicator.file"),
-                            );
-                            if event.remove("_tmp_file").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_file".into(),
-                                });
-                            }
-                            // End nested pipeline: "ecs_from_directory"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "opencti.observable.directory",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                foreach_array(event, "opencti.observable.directory", |event| {
+                    // Begin nested pipeline: "ecs_from_directory"
+                    let v = json!(
+                        event
+                            .get("_ingest._value.atime")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.accessed", v)?;
                     }
-                }
+                    let v = json!(
+                        event
+                            .get("_ingest._value.ctime")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.created", v)?;
+                    }
+                    let v = json!(
+                        event
+                            .get("_ingest._value.mtime")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.mtime", v)?;
+                    }
+                    event.append_unique(
+                        "_tmp_file.path",
+                        json!(
+                            event
+                                .get("_ingest._value.path")
+                                .map_or_else(String::new, template_to_string)
+                        ),
+                    )?;
+                    let v = json!("dir");
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.type", v)?;
+                    }
+                    // The pipeline's script, emitted as the runtime's equivalent
+                    ensure_append(
+                        event,
+                        &EnsureAppend::new("_tmp_file", "threat.indicator.file"),
+                    );
+                    event.remove("_tmp_file");
+                    // End nested pipeline: "ecs_from_directory"
+                    Ok(())
+                })?;
             }
 
             if event.has_value("opencti.observable.artifact") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("opencti.observable.artifact").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // Begin nested pipeline: "ecs_from_artifact"
-                            if event.has_value("_ingest._value.additional_names") {
-                                foreach_array(event, "_ingest._value.additional_names", |event| {
-                                    event.append_unique(
-                                        "_tmp_file.name",
-                                        json!(
-                                            event
-                                                .get("_ingest._value")
-                                                .map_or_else(String::new, template_to_string)
-                                        ),
-                                    )?;
-                                    Ok(())
-                                })?;
-                            }
-                            // The pipeline's script, run by the runtime's equivalent
-                            painless_exec_plan(
-                                event,
-                                compiled_painless!(
-                                    "90e5f60079795a5e7402f22d302cd91e8db0ca91b4182dfb1ade6bc4ff72fce8",
-                                    r#"{"params":null,"known":[]}"#
+                foreach_array(event, "opencti.observable.artifact", |event| {
+                    // Begin nested pipeline: "ecs_from_artifact"
+                    if event.has_value("_ingest._value.additional_names") {
+                        foreach_array(event, "_ingest._value.additional_names", |event| {
+                            event.append_unique(
+                                "_tmp_file.name",
+                                json!(
+                                    event
+                                        .get("_ingest._value")
+                                        .map_or_else(String::new, template_to_string)
                                 ),
                             )?;
-                            let v = json!(
-                                event
-                                    .get("_ingest._value.mime_type")
-                                    .map_or_else(String::new, template_to_string)
-                            );
-                            if !painless_is_empty_value(&v) {
-                                event.set("_tmp_file.mime_type", v)?;
-                            }
-                            let v = json!("file");
-                            if !painless_is_empty_value(&v) {
-                                event.set("_tmp_file.type", v)?;
-                            }
-                            if let Some(v) = event
-                                .get("_ingest._value.hash")
-                                .filter(|v| !painless_is_empty_value(v))
-                                .cloned()
-                            {
-                                event.set("_tmp_file.hash", v)?;
-                            }
-                            // The pipeline's script, emitted as the runtime's equivalent
-                            ensure_append(
-                                event,
-                                &EnsureAppend::new("_tmp_file", "threat.indicator.file"),
-                            );
-                            if event.remove("_tmp_file").is_none() {
-                                return Err(TransformError::FieldNotFound {
-                                    path: "_tmp_file".into(),
-                                });
-                            }
-                            // End nested pipeline: "ecs_from_artifact"
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "opencti.observable.artifact",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
+                            Ok(())
+                        })?;
                     }
-                }
+                    // The pipeline's script, run by the runtime's equivalent
+                    painless_exec_plan(
+                        event,
+                        compiled_painless!(
+                            "90e5f60079795a5e7402f22d302cd91e8db0ca91b4182dfb1ade6bc4ff72fce8",
+                            r#"{"params":null,"known":[]}"#
+                        ),
+                    )?;
+                    let v = json!(
+                        event
+                            .get("_ingest._value.mime_type")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.mime_type", v)?;
+                    }
+                    let v = json!("file");
+                    if !painless_is_empty_value(&v) {
+                        event.set("_tmp_file.type", v)?;
+                    }
+                    if let Some(v) = event
+                        .get("_ingest._value.hash")
+                        .filter(|v| !painless_is_empty_value(v))
+                        .cloned()
+                    {
+                        event.set("_tmp_file.hash", v)?;
+                    }
+                    // The pipeline's script, emitted as the runtime's equivalent
+                    ensure_append(
+                        event,
+                        &EnsureAppend::new("_tmp_file", "threat.indicator.file"),
+                    );
+                    event.remove("_tmp_file");
+                    // End nested pipeline: "ecs_from_artifact"
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -1883,19 +1248,13 @@ impl Transform for Default {
             };
             if _cond {
                 if event.has_value("opencti.indicator.pattern") {
-                    if let Some(s) = event.get_string("opencti.indicator.pattern") {
-                        let mut parts: Vec<Value> = cached_regex!("\\s+AND\\s+|\\s+OR\\s+")
-                            .split(&s)
-                            .into_iter()
-                            .map(|p| json!(p))
-                            .collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("opencti.indicator._patterns", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "opencti.indicator.pattern",
+                        "opencti.indicator._patterns",
+                        false,
+                        |s| cached_regex!("\\s+AND\\s+|\\s+OR\\s+").split(s),
+                    )?;
                 }
             }
 

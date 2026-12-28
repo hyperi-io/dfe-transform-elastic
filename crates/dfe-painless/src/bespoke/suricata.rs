@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright (c) 2026 HYPERI PTY LIMITED
 
-//! `suricata`'s two eve passes: the trailing dot trimmed off a TLS server
-//! name, and the flow's span written as a nanosecond duration.
+//! `suricata`'s eve passes: the trailing dot trimmed off a TLS server name,
+//! the flow's span as a nanosecond duration, the host's MAC addresses and a
+//! query's top-level domain.
 
 use serde_json::Value;
 
@@ -57,8 +58,50 @@ fn instant_nanos(event: &Event, path: &str) -> Option<i64> {
         .timestamp_nanos_opt()
 }
 
+/// `script_6d904333`: the host's MAC addresses as ECS writes them.
+fn host_macs(event: &mut Event, _params: &Value) {
+    let Some(held) = event.get_mut("host.mac") else {
+        return;
+    };
+    let addresses = match held {
+        Value::Array(addresses) => addresses.as_mut_slice(),
+        one => std::slice::from_mut(one),
+    };
+    for address in addresses {
+        if let Value::String(text) = address
+            && text.contains(|c: char| c == ':' || c.is_lowercase())
+        {
+            *text = text.replace(':', "-").to_uppercase();
+        }
+    }
+}
+
+/// `suricata_dns_top_level_domain`: what follows the registered domain's first dot.
+fn top_level_domain(event: &mut Event, _params: &Value) {
+    let suffix = event
+        .get_str("dns.question.registered_domain")
+        .and_then(|domain| domain.split_once('.'))
+        .map(|(_, suffix)| suffix.to_owned())
+        .filter(|suffix| !suffix.is_empty());
+    if let Some(suffix) = suffix {
+        let _ = event.set("dns.question.top_level_domain", suffix);
+    }
+}
+
 /// The script equivalents this module registers.
 pub const ENTRIES: &[Entry] = &[
+    Entry {
+        hash: "d4806e8ffc92e2f74dc38a872168d9f7483f441f227ccbfb3825faabefd42190",
+        source: "suricata",
+        name: "host_macs",
+        run: host_macs,
+    },
+    Entry {
+        hash: "d53cddcd89da3357fac1464e3f1272ad0220695946cf2744d478f052583bc96a",
+        source: "suricata",
+        name: "top_level_domain",
+        run: top_level_domain,
+    },
     Entry {
         hash: "cf62239bdb15883ec349cf9e658e797c2c4b8b21f4f01d98058c0ee4e546da1f",
         source: "suricata",

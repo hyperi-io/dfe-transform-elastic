@@ -139,16 +139,13 @@ impl Transform for Default {
                 if event.has_value("temp.message") {
                     if let Some(kv_str) = event.get_string("temp.message") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("(,(?=(?:[^'\"]|'[^']*'|\"[^\"]*\")*$))")
-                            .split(&kv_str)
-                            .into_iter()
-                        {
+                        for pair in split_unquoted(&kv_str, ',')? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
                             }
                             let Some((key, value)) = ({
-                                let parts = cached_regex!("(?<!\\\\)=").splitn(&pair, 2);
+                                let parts = cached_regex!("(?<!\\\\)=").splitn(pair, 2);
                                 match (parts.first(), parts.get(1)) {
                                     (Some(k), Some(v)) => Some((k.clone(), v.clone())),
                                     _ => None,

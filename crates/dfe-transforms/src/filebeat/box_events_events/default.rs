@@ -154,15 +154,13 @@ impl Transform for Default {
                         .is_some_and(|s| s.len() > 2)
             };
             if _cond {
-                if let Some(s) = event.get_string("box.created_by.login") {
-                    let mut parts: Vec<Value> = s.split("@").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_tmp.created_login", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "box.created_by.login",
+                    "_tmp.created_login",
+                    false,
+                    |s| bounded_list(s.split("@").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -259,15 +257,13 @@ impl Transform for Default {
                         .is_some_and(|s| s.len() > 2)
             };
             if _cond {
-                if let Some(s) = event.get_string("box.accessible_by.login") {
-                    let mut parts: Vec<Value> = s.split("@").map(|p| json!(p)).collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_tmp.accessible_login", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "box.accessible_by.login",
+                    "_tmp.accessible_login",
+                    false,
+                    |s| bounded_list(s.split("@").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -464,14 +460,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_is_performed_by_admin_bool",
                 )?;
-                if event
-                    .remove("box.additional_details.is_performed_by_admin")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "box.additional_details.is_performed_by_admin".into(),
-                    });
-                }
+                event.remove("box.additional_details.is_performed_by_admin");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -659,11 +648,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_threat_indicator_first_seen",
                     )?;
-                    if event.remove("threat.indicator.first_seen").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "threat.indicator.first_seen".into(),
-                        });
-                    }
+                    event.remove("threat.indicator.first_seen");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -717,11 +702,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "date_threat_indicator_last_seen",
                     )?;
-                    if event.remove("threat.indicator.last_seen").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "threat.indicator.last_seen".into(),
-                        });
-                    }
+                    event.remove("threat.indicator.last_seen");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -750,183 +731,63 @@ impl Transform for Default {
             }
 
             if event.has_value("related.ip") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("related.ip").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(val) = event.get("_ingest._value") {
-                                    let converted =
-                                        convert_value(val, "ip").map_err(|message| {
-                                            TransformError::ParseError {
-                                                path: "_ingest._value".into(),
-                                                message,
-                                            }
-                                        })?;
-                                    event.set("_ingest._value", converted)?;
+                foreach_array(event, "related.ip", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(val) = event.get("_ingest._value") {
+                            let converted = convert_value(val, "ip").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value".into(),
+                                    message,
                                 }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                if event.remove("_ingest._value").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value".into(),
-                                    });
-                                }
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
+                            })?;
+                            event.set("_ingest._value", converted)?;
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.remove("_ingest._value");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
                         }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "related.ip",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             if event.has_value("threat.enrichments") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("threat.enrichments").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.indicator.ip") {
-                                    if let Some(val) = event.get("_ingest._value.indicator.ip") {
-                                        let converted =
-                                            convert_value(val, "ip").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.indicator.ip".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.indicator.ip", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                if event.remove("_ingest._value.indicator.ip").is_none() {
-                                    return Err(TransformError::FieldNotFound {
+                foreach_array(event, "threat.enrichments", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.indicator.ip") {
+                            if let Some(val) = event.get("_ingest._value.indicator.ip") {
+                                let converted = convert_value(val, "ip").map_err(|message| {
+                                    TransformError::ParseError {
                                         path: "_ingest._value.indicator.ip".into(),
-                                    });
-                                }
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.indicator.ip", converted)?;
                             }
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.remove("_ingest._value.indicator.ip");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
                         }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "threat.enrichments",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             // on_failure: 1 handler(s)
@@ -947,11 +808,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 event.set("_ingest.on_failure_processor_type", "convert")?;
                 event.set("_ingest.on_failure_processor_tag", "convert_indicator_ip")?;
-                if event.remove("threat.indicator.ip").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "threat.indicator.ip".into(),
-                    });
-                }
+                event.remove("threat.indicator.ip");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -961,94 +818,36 @@ impl Transform for Default {
             }
 
             if event.has_value("box.additional_details.shield_alert.alert_summary.download_ips") {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event
-                        .get("box.additional_details.shield_alert.alert_summary.download_ips")
-                        .cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(val) = event.get("_ingest._value.ip") {
-                                    let converted =
-                                        convert_value(val, "ip").map_err(|message| {
-                                            TransformError::ParseError {
-                                                path: "_ingest._value.ip".into(),
-                                                message,
-                                            }
-                                        })?;
-                                    event.set("_ingest._value.ip", converted)?;
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                if event.remove("_ingest._value").is_none() {
-                                    return Err(TransformError::FieldNotFound {
-                                        path: "_ingest._value".into(),
-                                    });
-                                }
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
+                foreach_array(
+                    event,
+                    "box.additional_details.shield_alert.alert_summary.download_ips",
+                    |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(val) = event.get("_ingest._value.ip") {
+                                let converted = convert_value(val, "ip").map_err(|message| {
+                                    TransformError::ParseError {
+                                        path: "_ingest._value.ip".into(),
+                                        message,
                                     }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
+                                })?;
+                                event.set("_ingest._value.ip", converted)?;
                             }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.remove("_ingest._value");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                                 event.remove("_ingest");
                             }
                         }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "box.additional_details.shield_alert.alert_summary.download_ips",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                        Ok(())
+                    },
+                )?;
             }
 
             // The pipeline's script, run by the runtime's equivalent
@@ -1343,7 +1142,6 @@ impl Transform for Default {
                 event.remove("box.additional_details.shield_alert.malware_info.detail_link");
                 event.remove("box.additional_details.shield_alert.malware_info.first_seen");
                 event.remove("box.additional_details.shield_alert.malware_info.last_seen");
-                event.remove("box.additional_details.shield_alert.priority");
                 event.remove("shield_date");
                 Ok(())
             })();
@@ -1356,6 +1154,8 @@ impl Transform for Default {
                     r#"{"params":null,"known":[]}"#
                 ),
             )?;
+
+            event.remove("box.additional_details.shield_alert.priority");
 
             if event.has_value("threat.enrichments") {
                 foreach_array(event, "threat.enrichments", |event| {

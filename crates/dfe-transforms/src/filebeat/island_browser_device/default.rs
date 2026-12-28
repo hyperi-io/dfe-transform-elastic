@@ -559,22 +559,13 @@ impl Transform for Default {
             }
 
             if event.has_value("_temp1") {
-                if let Some(s) = event.get_string("_temp1") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s*/\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set(
-                        "island_browser.device.internal_ip_address",
-                        Value::Array(parts),
-                    )?;
-                }
+                split_field(
+                    event,
+                    "_temp1",
+                    "island_browser.device.internal_ip_address",
+                    false,
+                    |s| cached_regex!("\\s*/\\s*").split(s),
+                )?;
             }
 
             // on_failure: 1 handler(s)
@@ -1478,7 +1469,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "07f0db347753e9ae577d17805f1a0ce95ba98e444d8be813f9b910f8cb368195",
-                            r#"{"params":{"FirstContainedMember":{"subjects":[["island_browser.device.os_platform",true]],"list":"os_type","target":"host.os.type","tail":[]}},"known":[]}"#
+                            r#"{"params":{"FirstContainedMember":{"subjects":[["island_browser.device.os_platform",true]],"list":"os_type","target":"host.os.type","tail":[],"renamed":[]}},"known":[]}"#
                         ),
                         cached_params!(
                             "{\"os_type\":[\"linux\",\"macos\",\"unix\",\"windows\",\"ios\",\"android\"]}"

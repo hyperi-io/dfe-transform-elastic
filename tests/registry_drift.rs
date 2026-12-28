@@ -3,7 +3,7 @@
 
 //! The registry against the tree it dispatches into, and against upstream.
 //!
-//! `registry.rs` is hand-maintained on purpose -- a stream's `intake()` and
+//! `registry.rs` is hand-maintained on purpose -- a stream's framing and
 //! dataset are judgements the generator cannot make. The direction that cannot
 //! rot is registry to module: an entry naming a module that does not exist
 //! fails to compile. The other two directions are checked by nothing, and a
@@ -171,4 +171,78 @@ fn every_vendored_pipeline_has_a_generated_module() {
         onboarded.len(),
         onboarded.join("\n  ")
     );
+}
+
+/// The string literal `code` opens with, unescaped.
+fn literal(code: &str) -> Option<String> {
+    let code = code.trim_start();
+    if let Some(raw) = code.strip_prefix('r') {
+        let hashes = raw.len() - raw.trim_start_matches('#').len();
+        let body = raw[hashes..].strip_prefix('"')?;
+        let end = format!("\"{}", &raw[..hashes]);
+        return Some(body[..body.find(&end)?].to_owned());
+    }
+    let mut chars = code.strip_prefix('"')?.chars();
+    let mut text = String::new();
+    loop {
+        match chars.next()? {
+            '"' => return Some(text),
+            '\\' => text.push(match chars.next()? {
+                'n' => '\n',
+                't' => '\t',
+                'r' => '\r',
+                other => other,
+            }),
+            other => text.push(other),
+        }
+    }
+}
+
+/// What one source's patterns may weigh together.
+const SOURCE_LIMIT: usize = 128 << 20;
+
+/// Each source's patterns are within the limit a pattern is held to, and together
+/// within the source's.
+#[test]
+fn every_source_keeps_its_patterns_within_limits() {
+    let entries = |dir: &Path| {
+        std::fs::read_dir(dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|entry| entry.path())
+            .collect::<Vec<_>>()
+    };
+    let mut weights = std::collections::HashMap::new();
+    let mut sources = std::collections::BTreeMap::new();
+    for package in entries(&Path::new(env!("CARGO_MANIFEST_DIR")).join("crates")) {
+        for source in entries(&package.join("src/filebeat")) {
+            let patterns: BTreeSet<String> = entries(&source)
+                .iter()
+                .filter_map(|file| std::fs::read_to_string(file).ok())
+                .flat_map(|code| {
+                    ["cached_grok!(", "cached_grok_mapped!("]
+                        .iter()
+                        .flat_map(|call| code.split(call).skip(1).filter_map(literal))
+                        .collect::<Vec<_>>()
+                })
+                .collect();
+            let mut sum = 0;
+            for pattern in patterns {
+                let weight = *weights.entry(pattern.clone()).or_insert_with(|| {
+                    dfe_runtime::grok_cache::pattern_weight(&pattern).unwrap_or(0)
+                });
+                sum += weight;
+            }
+            sources.insert(source.file_name().unwrap().to_owned(), sum);
+        }
+    }
+    assert!(weights.len() > 1000, "the scan broke: {}", weights.len());
+    let worst = weights.values().max().copied().unwrap_or(0);
+    assert!(worst <= dfe_runtime::grok_cache::MAX_WEIGHT, "{worst}");
+    let over: Vec<_> = sources
+        .iter()
+        .filter(|(_, sum)| **sum > SOURCE_LIMIT)
+        .collect();
+    assert!(over.is_empty(), "{over:?}");
 }

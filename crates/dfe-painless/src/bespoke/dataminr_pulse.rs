@@ -12,6 +12,7 @@
 use serde_json::{Map, Value, json};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 
@@ -58,14 +59,14 @@ fn extract_entities(event: &mut Event, _params: &Value) {
         return;
     };
 
-    let mut actor_names: Vec<Value> = Vec::new();
-    let mut actor_aliases: Vec<Value> = Vec::new();
-    let mut actor_countries: Vec<Value> = Vec::new();
-    let mut vulnerability_names: Vec<Value> = Vec::new();
-    let mut malware: Vec<Value> = Vec::new();
-    let mut platforms: Vec<Value> = Vec::new();
-    let mut urls: Vec<Value> = Vec::new();
-    let mut ips: Vec<Value> = Vec::new();
+    let mut actor_names: Unique<Value> = Unique::default();
+    let mut actor_aliases: Unique<Value> = Unique::default();
+    let mut actor_countries: Unique<Value> = Unique::default();
+    let mut vulnerability_names: Unique<Value> = Unique::default();
+    let mut malware: Unique<Value> = Unique::default();
+    let mut platforms: Unique<Value> = Unique::default();
+    let mut urls: Unique<Value> = Unique::default();
+    let mut ips: Unique<Value> = Unique::default();
     let mut enrichments: Vec<Value> = Vec::new();
     let mut first_cvss: Option<Value> = None;
     let mut first_description: Option<Value> = None;
@@ -188,20 +189,14 @@ fn extract_entities(event: &mut Event, _params: &Value) {
 
     if !actor_names.is_empty() {
         let _ = event.set("dataminr_pulse.threatactor", Value::Object(Map::new()));
-        let _ = event.set(
-            "dataminr_pulse.threatactor.name",
-            Value::Array(actor_names.clone()),
-        );
+        let _ = event.set("dataminr_pulse.threatactor.name", &*actor_names);
         if !actor_aliases.is_empty() {
-            let _ = event.set(
-                "dataminr_pulse.threatactor.alias",
-                Value::Array(actor_aliases.clone()),
-            );
+            let _ = event.set("dataminr_pulse.threatactor.alias", &*actor_aliases);
         }
         if !actor_countries.is_empty() {
             let _ = event.set(
                 "dataminr_pulse.threatactor.country_of_origin",
-                Value::Array(actor_countries.clone()),
+                &*actor_countries,
             );
         }
         if !event.has("threat") {
@@ -210,25 +205,19 @@ fn extract_entities(event: &mut Event, _params: &Value) {
         let _ = event.set("threat.group", Value::Object(Map::new()));
         let _ = event.set("threat.group.name", actor_names[0].clone());
         if !actor_aliases.is_empty() {
-            let _ = event.set("threat.group.alias", Value::Array(actor_aliases));
+            let _ = event.set("threat.group.alias", actor_aliases);
         }
         if !actor_countries.is_empty() {
             let _ = event.set("threat.indicator", Value::Object(Map::new()));
             let _ = event.set("threat.indicator.geo", Value::Object(Map::new()));
-            let _ = event.set(
-                "threat.indicator.geo.country_iso_code",
-                Value::Array(actor_countries),
-            );
+            let _ = event.set("threat.indicator.geo.country_iso_code", actor_countries);
         }
         let _ = event.set("threat.framework", Value::from("MITRE ATT&CK"));
     }
 
     if !vulnerability_names.is_empty() {
         let _ = event.set("dataminr_pulse.vulnerability", Value::Object(Map::new()));
-        let _ = event.set(
-            "dataminr_pulse.vulnerability.name",
-            Value::Array(vulnerability_names.clone()),
-        );
+        let _ = event.set("dataminr_pulse.vulnerability.name", &*vulnerability_names);
         let _ = event.set("vulnerability", Value::Object(Map::new()));
         let _ = event.set("vulnerability.id", vulnerability_names[0].clone());
         if let Some(cvss) = first_cvss {
@@ -241,7 +230,7 @@ fn extract_entities(event: &mut Event, _params: &Value) {
     }
 
     if !malware.is_empty() {
-        let _ = event.set("dataminr_pulse.malware", Value::Array(malware.clone()));
+        let _ = event.set("dataminr_pulse.malware", &*malware);
         if !event.has("threat") {
             let _ = event.set("threat", Value::Object(Map::new()));
         }
@@ -249,21 +238,21 @@ fn extract_entities(event: &mut Event, _params: &Value) {
         let _ = event.set("threat.software.name", malware[0].clone());
         let _ = event.set("threat.software.type", Value::from("Malware"));
         if !platforms.is_empty() {
-            let _ = event.set("dataminr_pulse.platforms", Value::Array(platforms.clone()));
-            let _ = event.set("threat.software.platforms", Value::Array(platforms));
+            let _ = event.set("dataminr_pulse.platforms", &*platforms);
+            let _ = event.set("threat.software.platforms", platforms);
         }
     }
 
     if !urls.is_empty() {
-        let _ = event.set("dataminr_pulse.url", Value::Array(urls));
+        let _ = event.set("dataminr_pulse.url", urls);
     }
 
     if !ips.is_empty() {
-        let _ = event.set("dataminr_pulse.ip", Value::Array(ips.clone()));
+        let _ = event.set("dataminr_pulse.ip", &*ips);
         if !event.has("related") {
             let _ = event.set("related", Value::Object(Map::new()));
         }
-        let _ = event.set("related.ip", Value::Array(ips));
+        let _ = event.set("related.ip", ips);
     }
 
     if !enrichments.is_empty() {
@@ -294,10 +283,8 @@ fn refang(value: &Value) -> String {
 }
 
 /// Append unless the list already holds it.
-fn push_unique(list: &mut Vec<Value>, value: Value) {
-    if !list.contains(&value) {
-        list.push(value);
-    }
+fn push_unique(list: &mut Unique<Value>, value: Value) {
+    list.push(value);
 }
 
 /// The alert script that turns the event's pair of coordinates into `source.geo.location`.
@@ -379,11 +366,9 @@ fn event_category(event: &mut Event, _params: &Value) {
     if !event.has("event") {
         let _ = event.set("event", Value::Object(Map::new()));
     }
-    let mut category: Vec<Value> = event
-        .get_array("event.category")
-        .cloned()
-        .unwrap_or_default();
-    let mut kinds: Vec<Value> = event.get_array("event.type").cloned().unwrap_or_default();
+    let held = |path: &str| Unique::from(event.get_array(path).cloned().unwrap_or_default());
+    let mut category = held("event.category");
+    let mut kinds = held("event.type");
 
     let mut found = false;
     if populated(event, "dataminr_pulse.vulnerability.name") {
@@ -407,14 +392,12 @@ fn event_category(event: &mut Event, _params: &Value) {
         found = true;
     }
     if !found {
-        // The fallback APPENDS without checking, which is the one place the
-        // script does not dedup.
-        category.push(Value::from("web"));
+        push_unique(&mut category, Value::from("web"));
         push_unique(&mut kinds, Value::from("info"));
     }
 
-    let _ = event.set("event.category", Value::Array(category));
-    let _ = event.set("event.type", Value::Array(kinds));
+    let _ = event.set("event.category", category);
+    let _ = event.set("event.type", kinds);
 }
 
 /// Whether a list the extraction may have written holds anything.
@@ -441,7 +424,8 @@ fn map_hash_values(event: &mut Event, _params: &Value) {
     if !event.has("related") {
         let _ = event.set("related", Value::Object(Map::new()));
     }
-    let mut related: Vec<Value> = event.get_array("related.hash").cloned().unwrap_or_default();
+    let related = event.get_array("related.hash").cloned();
+    let mut related = Unique::from(related.unwrap_or_default());
 
     for hash in &hashes {
         let (Some(kind), Some(value)) = (
@@ -458,7 +442,7 @@ fn map_hash_values(event: &mut Event, _params: &Value) {
         push_unique(&mut related, value.clone());
     }
 
-    let _ = event.set("related.hash", Value::Array(related));
+    let _ = event.set("related.hash", related);
 }
 
 /// `dataminr_pulse/alerts`, `script_map_alert_severity`: the vendor's alert

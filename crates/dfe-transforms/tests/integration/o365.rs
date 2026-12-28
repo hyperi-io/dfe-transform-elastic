@@ -94,7 +94,7 @@ fn name_and_value_lists_become_objects() {
         { "Name": "Display Name", "OldValue": "a", "NewValue": "b" },
         { "Name": "Target.Id", "OldValue": "", "NewValue": "b" },
         { "Name": "Added", "OldValue": null, "NewValue": "b" },
-        "Text",
+        null,
     ]);
     let changed = json!({
         "Display_Name": { "NewValue": "b", "OldValue": "a" },
@@ -104,7 +104,7 @@ fn name_and_value_lists_become_objects() {
         { "AlertLinkHref": "https://example.com/1" },
         { "AlertLinkHref": 7 },
         { "Title": "no address" },
-        "text",
+        "https://example.com/2",
     ]);
     let alert = |links: Value| record(json!({ "RecordType": 40, "AlertLinks": links }));
     let modified = "o365.audit.ModifiedProperties";
@@ -135,15 +135,21 @@ fn name_and_value_lists_become_objects() {
         ),
         (
             "no property with both values",
-            record(json!({ "ModifiedProperties": ["Text", { "Name": "Added" }] })),
+            record(json!({ "ModifiedProperties": [null, { "Name": "Added" }] })),
             modified,
             Value::Null,
+        ),
+        (
+            "a list of text stays as it came",
+            record(json!({ "ModifiedProperties": ["Text"] })),
+            modified,
+            json!(["Text"]),
         ),
         (
             "alert links",
             alert(links),
             "rule.reference",
-            json!(["https://example.com/1"]),
+            json!(["https://example.com/1", "https://example.com/2"]),
         ),
         (
             "no alert link with an address",
@@ -162,7 +168,16 @@ fn actions_sent_as_text_are_parsed() {
     let text = r#"{"Id":2,"QueryTime":"5/14/2020 5:28:05 PM","QueryTime":"2020-05-14T17:28:05Z"}"#;
     let last = r#"{"QueryTime":"2020-05-14T17:28:05Z","QueryTime":"5/14/2020 5:28:05 AM"}"#;
     let parsed = json!({ "Id": 2, "QueryTime": "2020-05-14T17:28:05Z" });
+    let apart = json!({
+        "a": { "QueryTime": "5/14/2020 5:28:05 PM" }, "b": { "QueryTime": "2020-05-14T18:00:00Z" },
+    });
     let cases = vec![
+        (
+            "a time in each of two objects",
+            of(json!([apart.to_string()])),
+            path,
+            json!([apart]),
+        ),
         (
             "an object",
             of(json!({ "Id": 1 })),
@@ -322,7 +337,7 @@ fn a_policy_match_carries_its_rules_and_recipients() {
     };
     let two = || {
         json!([
-            { "Rules": [rule("1", "Low", json!([])), rule("2", "High", json!(["BlockAccess"]))] },
+            { "Rules": [rule("1", "High", json!(["BlockAccess"])), rule("2", "Low", json!([]))] },
             { "Rules": null },
         ])
     };
@@ -411,7 +426,14 @@ fn an_alert_carries_its_data_and_entities() {
         ],
     });
     let alert = || record(json!({ "RecordType": 40, "Data": data.to_string() }));
+    let titled = json!({ "Entities": [{ "Subject": "Invoice" }] }).to_string();
     let cases = vec![
+        (
+            "a subject",
+            record(json!({ "RecordType": 40, "Data": titled })),
+            "email.subject",
+            json!(["Invoice"]),
+        ),
         (
             "a known member",
             alert(),

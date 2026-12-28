@@ -1525,7 +1525,7 @@
     {
       "name": "events_unparsed_original_restored_total",
       "type": "counter",
-      "description": "Events with unparsed input: the transform wrote only envelope fields, so event.original went back into message",
+      "description": "Events whose line the pipeline did not read, so it went back into message",
       "unit": "",
       "labels": [],
       "group": "custom"
@@ -1533,7 +1533,7 @@
     {
       "name": "parse_errors_total",
       "type": "counter",
-      "description": "Input refused as not JSON and dead-lettered: a whole record, or one bad line of one",
+      "description": "Records refused as not JSON, or too large to read, and dead-lettered",
       "unit": "",
       "labels": [],
       "group": "custom"
@@ -1627,9 +1627,45 @@
       "group": "custom"
     },
     {
-      "name": "envelope_unaccepted_total",
+      "name": "endpoint_unread_total",
       "type": "counter",
-      "description": "Batches detected as an envelope this source cannot arrive in",
+      "description": "hyperi-agent and edge-integration-macos records emitted untransformed, by reason",
+      "unit": "",
+      "labels": [
+        "reason"
+      ],
+      "group": "custom"
+    },
+    {
+      "name": "endpoint_host_missing_total",
+      "type": "counter",
+      "description": "Windows, Linux and macOS records emitted with no host.name, by catalogue source",
+      "unit": "",
+      "labels": [
+        "source"
+      ],
+      "group": "custom"
+    },
+    {
+      "name": "event_data_repeats_total",
+      "type": "counter",
+      "description": "Values dropped from a Windows event's XML because an earlier one has their name",
+      "unit": "",
+      "labels": [],
+      "group": "custom"
+    },
+    {
+      "name": "event_data_unnamed_total",
+      "type": "counter",
+      "description": "Windows events whose values Fluent Bit sent with no names",
+      "unit": "",
+      "labels": [],
+      "group": "custom"
+    },
+    {
+      "name": "event_fields_unread_total",
+      "type": "counter",
+      "description": "Fields of a Windows event left where NXLog put them, by field and not by event",
       "unit": "",
       "labels": [],
       "group": "custom"

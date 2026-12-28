@@ -29,7 +29,9 @@ use dfe_transform_elastic::envelope::EnvelopeSetting;
 use dfe_transform_elastic::metrics::TransformMetrics;
 use dfe_transform_elastic::service;
 use scalo::metrics::MetricsManager;
-use scalo::transport::{AnyReceiver, AnySender, TransportReceiver, TransportSender};
+use scalo::transport::{
+    AnyReceiver, AnySender, PayloadFormat, Record, RecordMeta, TransportReceiver, TransportSender,
+};
 use scalo::worker::BatchEngine;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
@@ -167,21 +169,21 @@ const NON_ASCII_ACTOR: &str = "Björn Ärlig 日本語";
 ///
 /// The 33 of the sample's 120 records shaped as Okta's API writes them -- an
 /// `actor` object, which the seed writes into, and a camelCase `eventType`,
-/// which the transform reads -- are used. Asking for more cycles through them,
-/// so a test can ask for a payload big enough to exceed one Kafka record.
-fn okta_events(count: usize) -> Vec<u8> {
+/// which the transform reads -- are used, one a record. Asking for more cycles
+/// through them.
+fn okta_events(count: usize) -> Vec<Vec<u8>> {
     okta_events_named("seed", count)
 }
 
 /// The same, with each event's okta `uuid` set to `{prefix}-{i}`, so a lost or
 /// duplicated event shows up by value and not only by count.
-fn okta_events_named(prefix: &str, count: usize) -> Vec<u8> {
+fn okta_events_named(prefix: &str, count: usize) -> Vec<Vec<u8>> {
     okta_events_padded(prefix, count, 0)
 }
 
 /// The same, with `pad` bytes added to each event's `displayMessage`, which the
 /// transform carries into its output.
-fn okta_events_padded(prefix: &str, count: usize, pad: usize) -> Vec<u8> {
+fn okta_events_padded(prefix: &str, count: usize, pad: usize) -> Vec<Vec<u8>> {
     let raw = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/unencumbered/okta/panther-okta-systemlog.ndjson"
@@ -210,10 +212,34 @@ fn okta_events_padded(prefix: &str, count: usize, pad: usize) -> Vec<u8> {
         let beat = serde_json::json!({
             "message": serde_json::to_string(&vendor).expect("vendor payload serialises"),
         });
-        out.extend_from_slice(&serde_json::to_vec(&beat).expect("event serialises"));
-        out.push(b'\n');
+        out.push(serde_json::to_vec(&beat).expect("event serialises"));
     }
     out
+}
+
+/// Produce `events` to `topic`, one a record.
+async fn seed_events(
+    seed: &scalo::transport::kafka::KafkaTransport,
+    topic: &str,
+    events: Vec<Vec<u8>>,
+) {
+    let records: Vec<Record> = events
+        .into_iter()
+        .map(|event| Record {
+            payload: event.into(),
+            key: Some(topic.into()),
+            headers: Vec::new(),
+            metadata: RecordMeta {
+                timestamp_ms: None,
+                format: PayloadFormat::Json,
+            },
+        })
+        .collect();
+    let sent = seed.send_batch(&records).await;
+    assert!(
+        matches!(sent, scalo::transport::SendResult::Ok),
+        "seed produce failed: {sent:?}"
+    );
 }
 
 /// The okta `uuid` of every transformed event.
@@ -230,33 +256,12 @@ fn expected_uuids(prefix: &str, count: usize) -> BTreeSet<String> {
     (0..count).map(|i| format!("{prefix}-{i}")).collect()
 }
 
-/// Split an NDJSON payload into records a stock broker will actually accept.
-///
-/// A stock broker refuses a record over about 1 MB, so a multi-megabyte seed
-/// has to be produced as several records -- on LINE boundaries, or the service
-/// reads half an event.
-fn as_records(payload: &[u8], max_bytes: usize) -> Vec<Vec<u8>> {
-    let mut records = Vec::new();
-    let mut current = Vec::new();
-    for line in payload.split_inclusive(|b| *b == b'\n') {
-        if !current.is_empty() && current.len() + line.len() > max_bytes {
-            records.push(std::mem::take(&mut current));
-        }
-        current.extend_from_slice(line);
-    }
-    if !current.is_empty() {
-        records.push(current);
-    }
-    records
-}
-
-/// Read NDJSON records off `topic` until `want` events have arrived or the
-/// timeout expires. Returns the events and how many Kafka RECORDS carried
-/// them, which is what tells a split batch from a single one.
+/// Read records off `topic`, each one JSON document, until `want` events have
+/// arrived or the timeout expires.
 async fn drain(
     consumer: &scalo::transport::kafka::KafkaTransport,
     want: usize,
-) -> (Vec<serde_json::Value>, usize) {
+) -> Vec<serde_json::Value> {
     drain_for(consumer, want, ROUND_TRIP_TIMEOUT).await
 }
 
@@ -265,10 +270,9 @@ async fn drain_for(
     consumer: &scalo::transport::kafka::KafkaTransport,
     want: usize,
     timeout: Duration,
-) -> (Vec<serde_json::Value>, usize) {
+) -> Vec<serde_json::Value> {
     let deadline = tokio::time::Instant::now() + timeout;
     let mut events = Vec::new();
-    let mut records = 0;
 
     while events.len() < want && tokio::time::Instant::now() < deadline {
         let Ok(batch) = consumer.recv(64).await else {
@@ -280,18 +284,12 @@ async fn drain_for(
             continue;
         }
         eprintln!("drain: {} record(s)", batch.records.len());
-        records += batch.records.len();
         for record in &batch.records {
-            for line in String::from_utf8_lossy(&record.payload).lines() {
-                if line.trim().is_empty() {
-                    continue;
-                }
-                events.push(serde_json::from_str(line).expect("output line is JSON"));
-            }
+            events.push(serde_json::from_slice(&record.payload).expect("one JSON document"));
         }
     }
 
-    (events, records)
+    events
 }
 
 /// Read transformed events off `consumer` until every uuid in `want` has
@@ -311,7 +309,7 @@ async fn drain_uuids(
         if remaining.is_zero() {
             break;
         }
-        seen.extend(uuids(&drain_for(consumer, 1, remaining).await.0));
+        seen.extend(uuids(&drain_for(consumer, 1, remaining).await));
     }
     seen
 }
@@ -325,13 +323,7 @@ async fn a_batch_survives_in_transform_out() {
     broker.create_topics(&[&source_topic, &sink_topic]).await;
 
     let seed = broker.producer("seed").await;
-    let sent = seed
-        .send(&source_topic, bytes::Bytes::from(okta_events(5)))
-        .await;
-    assert!(
-        matches!(sent, scalo::transport::SendResult::Ok),
-        "seed produce failed: {sent:?}"
-    );
+    seed_events(&seed, &source_topic, okta_events(5)).await;
 
     // Prove the seed is readable before blaming the service loop for not
     // reading it.
@@ -366,7 +358,7 @@ async fn a_batch_survives_in_transform_out() {
     let sink = broker
         .consumer("verify", &sink_topic, &common::topic("verify-cg"))
         .await;
-    let (out, _) = drain(&sink, 5).await;
+    let out = drain(&sink, 5).await;
 
     stop_loop(&shutdown, service).await;
 
@@ -409,8 +401,7 @@ async fn offsets_commit_after_the_batch_is_sent() {
     broker.create_topics(&[&source_topic, &sink_topic]).await;
 
     let seed = broker.producer("seed").await;
-    seed.send(&source_topic, bytes::Bytes::from(okta_events(3)))
-        .await;
+    seed_events(&seed, &source_topic, okta_events(3)).await;
 
     let config = config(broker.list(), &source_topic, &sink_topic, &group);
 
@@ -425,7 +416,7 @@ async fn offsets_commit_after_the_batch_is_sent() {
         let sink = broker
             .consumer("verify", &sink_topic, &common::topic("commit-verify-cg"))
             .await;
-        assert_eq!(drain(&sink, 3).await.0.len(), 3);
+        assert_eq!(drain(&sink, 3).await.len(), 3);
 
         stop_loop(&shutdown, service).await;
     }
@@ -461,19 +452,13 @@ async fn a_batch_larger_than_one_kafka_record_arrives() {
     broker.create_topics(&[&source_topic, &sink_topic]).await;
 
     let seed = broker.producer("seed").await;
-    let payload = okta_events(EVENTS);
+    let events = okta_events(EVENTS);
+    let bytes: usize = events.iter().map(Vec::len).sum();
     assert!(
-        payload.len() > 1_000_000,
-        "the seed must exceed one Kafka record to test anything: {} bytes",
-        payload.len()
+        bytes > 1_000_000,
+        "the seed must exceed one Kafka record to test anything: {bytes} bytes"
     );
-    for record in as_records(&payload, 500_000) {
-        let sent = seed.send(&source_topic, bytes::Bytes::from(record)).await;
-        assert!(
-            matches!(sent, scalo::transport::SendResult::Ok),
-            "seed produce failed: {sent:?}"
-        );
-    }
+    seed_events(&seed, &source_topic, events).await;
 
     // The shipped default, not a convenient small number.
     let config = config_sized(broker.list(), &source_topic, &sink_topic, &group, 20_000);
@@ -488,15 +473,11 @@ async fn a_batch_larger_than_one_kafka_record_arrives() {
     let sink = broker
         .consumer("verify", &sink_topic, &common::topic("big-verify-cg"))
         .await;
-    let (out, records) = drain(&sink, EVENTS).await;
+    let out = drain(&sink, EVENTS).await;
 
     stop_loop(&shutdown, service).await;
 
     assert_eq!(out.len(), EVENTS, "the batch lost events");
-    assert!(
-        records >= EVENTS,
-        "{records} records carried {EVENTS} events, so something was concatenated"
-    );
     for event in &out {
         assert!(
             event.pointer("/okta/event_type").is_some(),
@@ -538,13 +519,7 @@ async fn a_sink_outage_longer_than_a_retry_budget_is_held_not_crashed() {
     config.sink.brokers = Some(downstream.list());
 
     let seed = source.producer("seed").await;
-    let sent = seed
-        .send(
-            &source_topic,
-            bytes::Bytes::from(okta_events_named("before", EVENTS)),
-        )
-        .await;
-    assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
+    seed_events(&seed, &source_topic, okta_events_named("before", EVENTS)).await;
 
     let consumer = AnyReceiver::Kafka(source.consumer("service", &source_topic, &group).await);
     let producer = AnySender::Kafka(
@@ -559,7 +534,7 @@ async fn a_sink_outage_longer_than_a_retry_budget_is_held_not_crashed() {
     let sink = downstream
         .consumer("verify", &sink_topic, &common::topic("outage-verify-cg"))
         .await;
-    let (before, _) = drain(&sink, EVENTS).await;
+    let before = drain(&sink, EVENTS).await;
     assert_eq!(
         uuids(&before),
         expected_uuids("before", EVENTS),
@@ -567,13 +542,7 @@ async fn a_sink_outage_longer_than_a_retry_budget_is_held_not_crashed() {
     );
 
     downstream.stop().await;
-    let sent = seed
-        .send(
-            &source_topic,
-            bytes::Bytes::from(okta_events_named("during", EVENTS)),
-        )
-        .await;
-    assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
+    seed_events(&seed, &source_topic, okta_events_named("during", EVENTS)).await;
 
     tokio::time::sleep(OUTAGE).await;
     assert!(!service.is_finished(), "the loop exited during the outage");
@@ -620,13 +589,9 @@ async fn a_record_the_sink_refuses_is_counted_not_delivered() {
     broker.create_topics(&[&source_topic, &sink_topic]).await;
 
     let seed = broker.producer("seed").await;
-    for payload in [
-        okta_events_named("kept", KEPT),
-        okta_events_padded("refused", 1, REFUSED_PAD),
-    ] {
-        let sent = seed.send(&source_topic, bytes::Bytes::from(payload)).await;
-        assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
-    }
+    let refused = okta_events_padded("refused", 1, REFUSED_PAD);
+    let events = [okta_events_named("kept", KEPT), refused].concat();
+    seed_events(&seed, &source_topic, events).await;
 
     let config = config(broker.list(), &source_topic, &sink_topic, &group);
     let consumer = AnyReceiver::Kafka(broker.consumer("service", &source_topic, &group).await);
@@ -642,9 +607,9 @@ async fn a_record_the_sink_refuses_is_counted_not_delivered() {
     let sink = broker
         .consumer("verify", &sink_topic, &common::topic("refused-verify-cg"))
         .await;
-    let (mut out, _) = drain(&sink, KEPT).await;
+    let mut out = drain(&sink, KEPT).await;
     // Room for the refused event to turn up, which it must not.
-    out.extend(drain_for(&sink, 1, Duration::from_secs(10)).await.0);
+    out.extend(drain_for(&sink, 1, Duration::from_secs(10)).await);
 
     stop_loop(&shutdown, service).await;
 
@@ -662,7 +627,7 @@ async fn a_record_the_sink_refuses_is_counted_not_delivered() {
         (scraped(
             &manager,
             "pipeline_dead_letters_dropped_total",
-            "reason=\"too_large\""
+            "reason=\"rejected\""
         ) - 1.0)
             .abs()
             < f64::EPSILON,
@@ -947,13 +912,7 @@ async fn an_event_over_one_megabyte_arrives_on_a_broker_at_the_stack_ceiling() {
     broker.create_topics(&[&source_topic, &sink_topic]).await;
 
     let seed = broker.producer("seed").await;
-    let sent = seed
-        .send(
-            &source_topic,
-            bytes::Bytes::from(okta_events_padded("large", 1, PAD)),
-        )
-        .await;
-    assert!(matches!(sent, scalo::transport::SendResult::Ok), "{sent:?}");
+    seed_events(&seed, &source_topic, okta_events_padded("large", 1, PAD)).await;
 
     let config = config(broker.list(), &source_topic, &sink_topic, &group);
     let consumer = AnyReceiver::Kafka(broker.consumer("service", &source_topic, &group).await);
@@ -965,7 +924,7 @@ async fn an_event_over_one_megabyte_arrives_on_a_broker_at_the_stack_ceiling() {
     let sink = broker
         .consumer("verify", &sink_topic, &common::topic("large-verify-cg"))
         .await;
-    let (out, _) = drain(&sink, 1).await;
+    let out = drain(&sink, 1).await;
 
     stop_loop(&shutdown, service).await;
 

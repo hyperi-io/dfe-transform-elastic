@@ -84,10 +84,13 @@ static SYNTAX: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
+/// White space as a string literal escapes it.
+static SPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\[nrt]").unwrap());
+
 /// Every line in `source` where script text starts, for the file at `path`.
 fn script_text(path: &str, source: &str) -> Vec<usize> {
     // Most files spell none of it, and splitting a file is the slow half.
-    if !SYNTAX.is_match(source) {
+    if !SYNTAX.is_match(source) && !SYNTAX.is_match(&SPACE.replace_all(source, "\n")) {
         return Vec::new();
     }
     let line_at = |at: usize| source[..at].matches('\n').count() + 1;
@@ -114,8 +117,9 @@ fn script_text(path: &str, source: &str) -> Vec<usize> {
         let literal = ["raw", "raw1", "raw2", "text"]
             .iter()
             .find_map(|kind| token.name(kind));
+        // An escaped line end or tab puts a letter where the text has white space.
         if let Some(literal) = literal.map(|held| held.as_str())
-            && SYNTAX.is_match(literal)
+            && (SYNTAX.is_match(literal) || SYNTAX.is_match(&SPACE.replace_all(literal, "\n")))
             && !(path.starts_with(MATCHERS) && literal.len() <= NEEDLE)
             && !PATHS
                 .iter()
@@ -168,6 +172,7 @@ fn script_text_is_found_where_it_starts() {
     let long = format!("\nlet script = \"ctx.a = {}\";", "1".repeat(NEEDLE));
     let block = "/// ctx.a = 1;\n".repeat(QUOTED_LINES + 1);
     let short_block = "/// ctx.a = 1;\n".repeat(QUOTED_LINES);
+    let scattered = "/// ctx.a = 1;\nlet a = 1;\n".repeat(QUOTED_LINES + 1);
     for (name, path, source, expected) in [
         ("a needle in a matcher", matcher, needle, vec![]),
         ("the same needle at a site", site, needle, vec![1]),
@@ -184,9 +189,16 @@ fn script_text_is_found_where_it_starts() {
         (
             "a quote inside a comment",
             site,
-            "// it's \"\nlet a = 1;",
-            vec![],
+            "// it's \"\nlet a = \"ctx.a\";",
+            vec![2],
         ),
+        ("comments apart that name paths", site, &scattered, vec![]),
+        ("after an escaped line end", site, r#""a;\nctx.a""#, vec![1]),
+        ("after an escaped tab", site, r#""{\tdef a = 1""#, vec![1]),
+        ("a params read", site, r#""params.get('a')""#, vec![1]),
+        ("a call Rust lacks", site, r#""a.forEach(b)""#, vec![1]),
+        ("a type test", site, r#""a instanceof Map""#, vec![1]),
+        ("a declaration", site, r#""def a = 1""#, vec![1]),
     ] {
         assert_eq!(script_text(path, source), expected, "{name}");
     }

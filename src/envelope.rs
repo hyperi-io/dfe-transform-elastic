@@ -20,10 +20,23 @@
 //! would otherwise shadow.
 //!
 //! [`Envelope::Fetcher`] is what dfe-fetcher produces: the provider's own JSON
-//! at the top level with three keys of its own added. It applies wherever
-//! Elastic's agent input is a pure transport -- `httpjson`, `cel`, `aws-s3`,
-//! `azure-eventhub` -- because there the ingest pipeline does all the parsing
-//! and fetching the data ourselves loses nothing.
+//! at the top level with the fetcher's stamps beside it.
+//!
+//! Every source takes all three. A record with no line for its pipeline goes
+//! where the pipeline reads it, which for a few sources isn't `message`, and a
+//! document an agent built keeps its fields where they are.
+//!
+//! [`Envelope::HyperiAgent`] is a record hyperi-agent read off a host: a Windows event or an
+//! audit line, put in the document the winlog or log input writes. Over syslog the record is the
+//! text of the message, which [`open`] takes out first.
+//!
+//! [`linux`] reads a host's audit records and Sysmon events out of any of these.
+//!
+//! [`Envelope::WindowsEvent`] is a Windows event as Fluent Bit, `NXLog` or OpenTelemetry sent it,
+//! put in the document the winlog input writes.
+//!
+//! [`Envelope::EdgeIntegrationMacos`] is a record a Mac's own audit pipeline sent, laid out in
+//! ECS. hyperi-agent can carry the same record, and it is laid out the same way.
 //!
 //! Which one it is comes from [`detect`], read off each event.
 //! `source.envelope` in the config pins it instead, for the shapes that carry
@@ -35,7 +48,19 @@ use dfe_runtime::{Event, syslog_pri};
 use serde_json::{Map, Value, json};
 
 use crate::detect::render_structured;
-use crate::registry::{Framing, Intake};
+use crate::registry::Framing;
+
+mod event_xml;
+mod fetcher;
+pub mod hyperi_agent;
+pub mod linux;
+pub mod macos;
+mod nxlog;
+mod otlp;
+mod windows;
+
+pub use fetcher::{FETCHER_DROPPED_KEYS, FETCHER_KEPT_KEYS};
+use hyperi_agent::{FORWARDED, Reader, Unread};
 
 #[cfg(test)]
 #[path = "../tests/support/receiver_syslog.rs"]
@@ -68,8 +93,11 @@ pub const RECEIVER_KEYS: &[&str] = &[
     "structured_data",
 ];
 
-/// The fields a Cisco header adds, removed from a syslog record alone because
-/// another transport's payload may own either name.
+/// The [`RECEIVER_KEYS`] the receiver adds as tags on every transport.
+const TAG_KEYS: [&str; 3] = ["_raw", "_signal", "_vector_type"];
+
+/// The fields a Cisco header adds, removed from a rebuilt syslog line alone
+/// because another transport's payload may own either name.
 const CISCO_KEYS: &[&str] = &["sequence", "timezone"];
 
 /// What one dfe-receiver transport calls things, and what ECS calls them.
@@ -153,6 +181,9 @@ const TRANSPORTS: &[Transport] = &[
             ("span_id", "span.id"),
             ("_timestamp", "@timestamp"),
             ("_observed_timestamp", "event.created"),
+            // Lifted to their own names, so an empty one is dropped.
+            ("scope_name", "scope_name"),
+            ("scope_version", "scope_version"),
         ],
         drop: &[],
     },
@@ -189,23 +220,7 @@ const TRANSPORTS: &[Transport] = &[
     },
 ];
 
-/// The fetcher's own field names, added to every record it delivers.
-///
-/// Stripped from the PAYLOAD before it is handed to the transform, the same way
-/// the receiver's are: they describe the delivery, not the event. `_source_fetcher`
-/// is put back at the top level afterwards, because that is the field dfe-engine
-/// compiles a fetched source's routing rule against.
-///
-/// Public for the same reason as [`RECEIVER_KEYS`].
-pub const FETCHER_KEYS: &[&str] = &[
-    "_timestamp_fetcher",
-    "_timestamp_received",
-    "_source_fetcher",
-];
-
-/// The fetcher's marker. dfe-engine's routing rule for a fetched source matches
-/// on it, so it survives the unwrap. dfe-loader reads only `_source`
-/// (`metadata.source_fields`), so nothing in the loader keys on this field.
+/// The fetcher's marker, which only its records have.
 const FETCHER_SOURCE: &str = "_source_fetcher";
 
 /// The facility used when the receiver saw no PRI. 1 (user) is what a syslogd
@@ -285,9 +300,31 @@ pub enum Envelope {
     /// dfe-fetcher JSON: the provider's own payload at the top level, with the
     /// fetcher's delivery keys alongside it.
     Fetcher,
+    /// hyperi-agent JSON: what it read off the host under `event`. Always
+    /// detected, never pinned, because every record names itself.
+    HyperiAgent,
+    /// edge-integration-macos JSON: one record of its own, or the text of a
+    /// syslog message. Always detected, never pinned.
+    EdgeIntegrationMacos,
+    /// A Windows event from Fluent Bit's `winevtlog` input or OpenTelemetry's
+    /// `windows_event_log` receiver. Always detected, never pinned.
+    WindowsEvent,
 }
 
 impl Envelope {
+    /// The name config, `sources.yaml` and the docs give it.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Beats => "beats",
+            Self::Receiver => "receiver",
+            Self::Fetcher => "fetcher",
+            Self::HyperiAgent => "hyperi_agent",
+            Self::EdgeIntegrationMacos => "edge_integration_macos",
+            Self::WindowsEvent => "windows_event",
+        }
+    }
+
     /// Rewrite `event` into the shape `framing` expects in `message`.
     ///
     /// `variant` names which of the producer's transports it came from, since
@@ -295,20 +332,26 @@ impl Envelope {
     /// returned, not `_source`: Splunk HEC writes no `_source` at all.
     ///
     /// [`Envelope::Beats`] is already the target shape and is a no-op.
+    /// [`Delivery::apply`] alone knows the source, so here a fetched record goes
+    /// to `message` and a receiver's JSON record stays at the top level.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::Error`] if a field cannot be set on the event.
+    /// Returns [`crate::Error`] if a field cannot be set on the event, a macOS
+    /// record sent as text is not JSON or a Windows event's XML was cut short.
     pub fn unwrap_into_beats(
         self,
         event: &mut Event,
-        framing: Option<Framing>,
+        framing: Framing,
         variant: &str,
     ) -> crate::Result<()> {
         match self {
             Self::Beats => Ok(()),
-            Self::Receiver => unwrap_receiver(event, framing.unwrap_or(Framing::Line), variant),
-            Self::Fetcher => unwrap_fetcher(event),
+            Self::Receiver => unwrap_receiver(event, framing, variant, None).map(drop),
+            Self::Fetcher => fetcher::unwrap(event, "").map(drop),
+            Self::HyperiAgent => hyperi_agent::unwrap(event),
+            Self::EdgeIntegrationMacos => macos::unwrap(event),
+            Self::WindowsEvent => windows::unwrap(event),
         }
     }
 
@@ -322,8 +365,10 @@ impl Envelope {
     pub const fn producer(self) -> &'static str {
         match self {
             Self::Beats => "filebeat",
-            Self::Receiver => "dfe-receiver",
+            Self::Receiver | Self::WindowsEvent => "dfe-receiver",
             Self::Fetcher => "dfe-fetcher",
+            Self::HyperiAgent => "hyperi-agent",
+            Self::EdgeIntegrationMacos => "edge-integration-macos",
         }
     }
 }
@@ -371,6 +416,26 @@ pub fn detect(event: &Event) -> Detected {
     if keys.contains_key(FETCHER_SOURCE) {
         return owned(Envelope::Fetcher, FETCHER_SOURCE);
     }
+    // Ahead of `_source`, which the receiver puts on a record too. Its `host` and
+    // `source` would then read as Splunk HEC's.
+    if let Some(variant) = hyperi_agent::variant(keys) {
+        return Detected {
+            family: Envelope::HyperiAgent,
+            variant,
+        };
+    }
+    if let Some(variant) = macos::variant(keys) {
+        return Detected {
+            family: Envelope::EdgeIntegrationMacos,
+            variant,
+        };
+    }
+    if let Some(input) = windows::variant(keys) {
+        return Detected {
+            family: Envelope::WindowsEvent,
+            variant: Cow::Borrowed(input),
+        };
+    }
     if let Some(source) = keys.get("_source") {
         // A routing rule may have replaced the transport's name with a catalogue
         // label, so what the event carries says which transport it was.
@@ -395,6 +460,13 @@ pub fn detect(event: &Event) -> Detected {
         return Detected {
             family: Envelope::Receiver,
             variant: Cow::Borrowed("grpc"),
+        };
+    }
+    // An agent's line sent over OTLP has none of the receiver's marks left.
+    if hyperi_agent::is_line(keys) {
+        return Detected {
+            family: Envelope::Receiver,
+            variant: Cow::Borrowed("file"),
         };
     }
     // Splunk HEC writes no marker, so `sourcetype` stands in: the one key in
@@ -439,7 +511,7 @@ pub struct Delivery {
     /// the payload names none.
     pub variant: Cow<'static, str>,
     /// What a syslog delivery must leave in `message`.
-    pub framing: Option<Framing>,
+    pub framing: Framing,
     /// `<package>.<data_stream>` for the configured source.
     pub dataset: &'static str,
 }
@@ -454,7 +526,7 @@ impl Delivery {
         Self {
             envelope: Envelope::Beats,
             variant: Cow::Borrowed(BARE),
-            framing: None,
+            framing: Framing::Body,
             dataset: "",
         }
     }
@@ -462,43 +534,222 @@ impl Delivery {
     /// Remove the wrapper, then put back the metadata Beats would have set
     /// where the payload does not carry it already.
     ///
-    /// A Beats delivery already carries all of it, so it is left alone.
+    /// A Beats delivery already carries all of it, so only its Windows fields are settled.
     ///
     /// # Errors
     ///
     /// Returns [`crate::Error`] if a field cannot be set on the event.
     pub fn apply(&self, event: &mut Event) -> crate::Result<()> {
+        self.unwrap_for_pipeline(event, None)?.stamp(event)
+    }
+
+    /// [`Delivery::apply`] without what it returns to be written once the
+    /// pipeline has run. `taken` is what [`open`] returned of the event.
+    pub(crate) fn unwrap_for_pipeline(
+        &self,
+        event: &mut Event,
+        taken: Option<Value>,
+    ) -> crate::Result<Late> {
+        let lifted = taken.is_some();
+        let shipped = taken.filter(|time| !time.is_null());
+        settle_windows(event, self.dataset);
+        if linux::reads(self.dataset) {
+            linux::settle(event);
+        }
         if self.envelope == Envelope::Beats {
-            return Ok(());
+            let waits = shipped.is_some() && OWN_TIME_DATASETS.contains(&self.dataset);
+            let (read_at, now) = if waits {
+                (shipped, None)
+            } else {
+                (None, shipped)
+            };
+            keep_read_time(event, now);
+            // A bare line has no input of its own, and these pipelines parse a file's line.
+            if FILE_INPUT_DATASETS.contains(&self.dataset) && !event.has_value("agent.type") {
+                event.set_if_absent("input.type", json!("log"))?;
+            }
+            return Ok(Late {
+                read_at,
+                ..Late::default()
+            });
         }
 
-        // Read before the unwrap: `unwrap_fetcher` re-serialises the payload
-        // into `message`, taking the delivery keys with it.
+        // Read before the unwrap, which removes the delivery keys.
         let ingested = ingest_time(event);
 
+        let mut header = Vec::new();
+        let mut line = None;
         if self.envelope == Envelope::Fetcher {
-            dress_graph_record(self.dataset, event);
+            line = fetcher::unwrap(event, self.dataset)?;
+        } else if self.envelope == Envelope::Receiver {
+            // Snort's syslog alert is read behind the header it wrote, and its file line has none.
+            let alert = self.dataset == "snort.log"
+                && event
+                    .get_str("message")
+                    .is_some_and(|line| line.starts_with('['));
+            let framing = if alert { Framing::Line } else { self.framing };
+            // These pipelines write the header's fields themselves, or get them once run.
+            let reads_line = matches!(framing, Framing::Body | Framing::Priority)
+                && !linux::reads(self.dataset)
+                || FILE_INPUT_DATASETS.contains(&self.dataset);
+            let held = reads_line.then_some(&mut header);
+            let transported = unwrap_receiver(event, framing, &self.variant, held)?;
+            // The Forward tag is dfe-receiver's unless `_tag` holds it, and juniper's pipeline reads `tag`.
+            if (lifted || self.variant == "fluent")
+                && !event.has_value("_tag")
+                && let Some(tag) = event.remove("tag")
+            {
+                header.push(("tag", tag));
+            }
+            // These wait, because pipelines write both themselves.
+            let agents = event
+                .as_value()
+                .as_object()
+                .is_some_and(hyperi_agent::is_line);
+            let mut waits = Held::new();
+            if agents || self.variant == "otlp" {
+                waits.extend(
+                    event
+                        .remove("event.created")
+                        .map(|time| ("event.created", time)),
+                );
+            }
+            if agents {
+                waits.extend(event.remove("event.id").map(|id| ("event.id", id)));
+            }
+            if !waits.is_empty() {
+                header.append(&mut waits);
+                let held = event.get("event").and_then(Value::as_object);
+                if held.is_some_and(serde_json::Map::is_empty) {
+                    event.remove("event");
+                }
+            }
+            line = fetcher::place_sent(event, self.dataset, lifted || transported)?;
+        } else {
+            self.envelope
+                .unwrap_into_beats(event, self.framing, &self.variant)?;
         }
-        self.envelope
-            .unwrap_into_beats(event, self.framing, &self.variant)?;
 
         // A Beats or Agent document the receiver forwards keeps its own agent,
-        // input and namespace, as Elasticsearch keeps them. The data stream's
-        // type and dataset name the pipeline that runs here, so they are ours.
+        // input, namespace and data stream type, as Elasticsearch keeps them.
+        // The dataset names the pipeline that runs here, so it is ours.
         // This build's version only ever describes our own agent, never a
         // shipper's type.
-        if !event.has_value("agent.type") {
+        let carried = event.has_value("agent.type");
+        if !carried {
             event.set_resolved("agent.type", json!(self.envelope.producer()))?;
             event.set_if_absent("agent.version", json!(env!("CARGO_PKG_VERSION")))?;
         }
+        if FILE_INPUT_DATASETS.contains(&self.dataset) {
+            event.set_if_absent("input.type", json!("log"))?;
+        }
         event.set_if_absent("input.type", json!(self.variant.as_ref()))?;
-        event.set_resolved("data_stream.type", json!("logs"))?;
+        if carried {
+            event.set_if_absent("data_stream.type", json!("logs"))?;
+        } else {
+            event.set_resolved("data_stream.type", json!("logs"))?;
+        }
         event.set_resolved("data_stream.dataset", json!(self.dataset))?;
         event.set_if_absent("data_stream.namespace", json!("default"))?;
-        if let Some(ingested) = ingested {
+        let waits = OWN_TIME_DATASETS.contains(&self.dataset);
+        let read_at = shipped.or_else(|| ingested.clone());
+        if let Some(read_at) = read_at.as_ref().filter(|_| !waits) {
+            // An agent stamps the time it read a record, which pipelines copy.
+            event.set_if_absent("@timestamp", read_at.clone())?;
+        }
+        Ok(Late {
+            read_at: read_at.filter(|_| waits),
+            ingested,
+            header,
+            line,
+        })
+    }
+}
+
+/// What a delivery writes once the pipeline has run, so that the pipeline
+/// reads what it reads from an agent.
+#[derive(Debug, Default)]
+pub(crate) struct Late {
+    /// When the record was taken in, which Elasticsearch stamps last too.
+    ingested: Option<Value>,
+    /// The `@timestamp` a pipeline of [`OWN_TIME_DATASETS`] is left to write first.
+    read_at: Option<Value>,
+    /// What a syslog header held.
+    header: Held,
+    /// The line, where the delivery moved it out of `message` for its pipeline.
+    pub(crate) line: Option<String>,
+}
+
+/// Fields written once the pipeline has run, each under its ECS name.
+type Held = Vec<(&'static str, Value)>;
+
+impl Late {
+    /// Write each field, keeping what the pipeline wrote from its own reading
+    /// of a header.
+    pub(crate) fn stamp(self, event: &mut Event) -> crate::Result<()> {
+        if let Some(read_at) = self.read_at {
+            event.set_if_absent("@timestamp", read_at)?;
+        }
+        if let Some(ingested) = self.ingested
+            && event.get("event").is_none_or(Value::is_object)
+        {
             event.set_resolved("event.ingested", ingested)?;
         }
+        for (field, value) in self.header {
+            // Some records hold the whole path as one key.
+            if event.as_value().get(field).is_some() {
+                continue;
+            }
+            // Fails only where the pipeline put a scalar on the way, which stays.
+            let _ = event.set_if_absent(field, value);
+        }
         Ok(())
+    }
+}
+
+/// The datasets whose pipeline takes the record's own time only where
+/// `@timestamp` is empty, so a read time written first would hide it.
+const OWN_TIME_DATASETS: &[&str] = &[
+    "aws.lambda_logs",
+    "aws_securityhub.finding",
+    "beyondtrust_epm.event",
+    "contrast_security.attack_event",
+    "contrast_security.incident",
+    "contrast_security.issue",
+    "digital_guardian.arc",
+    "doppler.activity",
+    "kolide.request",
+    "workday.sign_on",
+];
+
+/// The datasets whose pipeline parses a line only where `input.type` names a
+/// file or the journal.
+const FILE_INPUT_DATASETS: &[&str] = &["system.auth", "system.syslog"];
+
+/// Settle what Winlogbeat and the winlog input leave different between versions and collectors.
+///
+/// Winlogbeat 7 sends the event id as a number, and the pipelines compare it with text. An event
+/// a collector took from another host is named for the collector, which `winlog.computer_name`
+/// puts right on the sources that read every host's. Any other takes it only for want of a name.
+fn settle_windows(event: &mut Event, dataset: &str) {
+    let Some(document) = event.as_value_mut().as_object_mut() else {
+        return;
+    };
+    let Some(winlog) = document.get_mut("winlog").and_then(Value::as_object_mut) else {
+        return;
+    };
+    if let Some(id) = winlog.get_mut("event_id")
+        && id.is_number()
+    {
+        *id = Value::String(id.to_string());
+    }
+    hyperi_agent::settle_time(winlog);
+    let computer = winlog.get("computer_name").and_then(Value::as_str);
+    let computer = computer.filter(|name| !name.is_empty()).map(str::to_owned);
+    let named = document.get("host").and_then(|host| host.get("name"));
+    let collects = dataset == FORWARDED || linux::reads(dataset);
+    if let Some(computer) = computer.filter(|_| collects || named.is_none_or(Value::is_null)) {
+        hyperi_agent::put_origin(document, &computer);
     }
 }
 
@@ -527,19 +778,16 @@ const PROVISIONING_OBJECTS: &[&str] = &[
 /// resource itself, whose own `category` is a resource category such as
 /// `UserManagement`, so the audit-logs pipeline, which keeps only
 /// `category: AuditLogs`, drops every record. The envelope fields are derived
-/// from the record, and the delivery keys stay at the top level for
-/// [`unwrap_fetcher`] to strip.
+/// from the record.
 ///
-/// A record that already has `properties` or `message` is in the Event Hub
-/// form and is left alone.
-fn dress_graph_record(dataset: &str, event: &mut Event) {
-    if !GRAPH_AUDIT_DATASETS.contains(&dataset) {
-        return;
-    }
-    let Some(record) = event.as_value_mut().as_object_mut() else {
-        return;
-    };
-    if record.contains_key("properties") || record.contains_key("message") {
+/// A record that already has `time`, `properties` or `message` is in the Event
+/// Hub form and is left alone.
+fn dress_graph_record(dataset: &str, record: &mut Map<String, Value>) {
+    if !GRAPH_AUDIT_DATASETS.contains(&dataset)
+        || ["time", "properties", "message"]
+            .iter()
+            .any(|key| record.contains_key(*key))
+    {
         return;
     }
 
@@ -611,11 +859,6 @@ fn dress_graph_record(dataset: &str, event: &mut Event) {
     if let Some(caller) = caller {
         dressed.insert("callerIpAddress".to_owned(), caller.clone());
     }
-    for key in FETCHER_KEYS {
-        if let Some(value) = record.remove(*key) {
-            dressed.insert((*key).to_owned(), value);
-        }
-    }
     dressed.insert(
         "properties".to_owned(),
         Value::Object(std::mem::take(record)),
@@ -683,8 +926,122 @@ pub struct Resolution {
     pub detected: Option<Detected>,
     /// The operator pinned a family the events do not look like.
     pub contradicted: bool,
-    /// The detected family is not one this source can arrive in.
-    pub unaccepted: bool,
+    /// Why this source's transform must not run on the event, an endpoint's
+    /// record it does not read.
+    pub unread: Option<Unread>,
+}
+
+/// Open a record that arrived as a row of `otel_logs` or as the text of a syslog message, before
+/// anything reads what it is.
+///
+/// Returns the shipper's read time, or null, where a text `log` became the line.
+///
+/// # Errors
+///
+/// Where the text was cut short.
+pub fn open(event: &mut Event) -> crate::Result<Option<Value>> {
+    otlp::open(event);
+    hyperi_agent::open(event)?;
+    Ok(lift_log_line(event))
+}
+
+/// Give an event the read time its shipper sent, unless it holds a time.
+pub(crate) fn keep_read_time(event: &mut Event, read_at: Option<Value>) {
+    if let Some(time) = read_at.filter(|time| !time.is_null()) {
+        // Fails only on an event that is no object, which does not go out.
+        let _ = event.set_if_absent("@timestamp", time);
+    }
+}
+
+/// Take a text `log` as the line where there is no `message`, which is where Fluent Bit's tail
+/// input, Fluentd and Docker's `json-file` driver put it.
+fn lift_log_line(event: &mut Event) -> Option<Value> {
+    let record = event.as_value_mut().as_object_mut()?;
+    // `_read_at` is DFE's name, so a sender's copy goes no further.
+    record.shift_remove("_read_at");
+    if !record.get("log").is_some_and(Value::is_string)
+        || record.get("message").is_some_and(|line| {
+            !line.is_null() && line.as_str().is_none_or(|line| !line.trim().is_empty())
+        })
+        || record.contains_key(FETCHER_SOURCE)
+        || record.contains_key("agent.type")
+        || record.get("agent").and_then(|a| a.get("type")).is_some()
+    {
+        return None;
+    }
+    let Some(Value::String(mut line)) = record.shift_remove("log") else {
+        return None;
+    };
+    // Docker's driver keeps the newline that ended a line, where a multi-line message keeps its own.
+    if line.find('\n') == line.len().checked_sub(1) {
+        line.truncate(line.trim_end_matches(['\n', '\r']).len());
+    }
+    record.insert("message".into(), Value::String(line));
+    // Fluent Bit's HTTP output names its read time `date`, and Forward's arrives as `timestamp`.
+    let mut read = record
+        .shift_remove("date")
+        .or_else(|| record.shift_remove("@timestamp"));
+    if read.is_none() && record.get("timestamp").is_some_and(Value::is_number) {
+        read = record.shift_remove("timestamp");
+    }
+    Some(read.and_then(read_time).unwrap_or(Value::Null))
+}
+
+/// The time a shipper read a record, as text, from its own text or its count since the epoch.
+fn read_time(time: Value) -> Option<Value> {
+    if time.is_string() {
+        return Some(time);
+    }
+    // Past this a count is milliseconds, not seconds.
+    let is_millis = time.as_f64() > Some(1e11);
+    epoch_stamp(&time, if is_millis { 1.0 } else { 1000.0 })
+}
+
+/// The source that reads `event`, for one that names its own kind: a record from hyperi-agent or
+/// edge-integration-macos, or a Windows event another shipper sent. `None` for any other event.
+#[must_use]
+pub fn reader(event: &Event) -> Option<Result<&'static Reader, Unread>> {
+    let keys = event.as_value().as_object()?;
+    if keys.contains_key(FETCHER_SOURCE) {
+        return None;
+    }
+    hyperi_agent::reader(keys)
+        .or_else(|| macos::reader(keys))
+        .or_else(|| windows::reader(keys).map(Ok))
+}
+
+/// Every source [`reader`] can name.
+pub fn readers() -> impl Iterator<Item = &'static Reader> {
+    hyperi_agent::readers().chain(macos::READERS)
+}
+
+/// The catalogue label of the source of `dataset`, where every record it reads is a host's own and
+/// has to name it.
+pub(crate) fn endpoint(dataset: &str) -> Option<&'static str> {
+    let reader = readers().find(|reader| reader.dataset == dataset)?;
+    crate::detect::label(reader.source)
+}
+
+/// The data stream `event` belongs to when the source of `dataset` takes it.
+///
+/// # Errors
+///
+/// Why that source does not read it.
+fn stream_of(event: &Event, dataset: &'static str) -> Result<&'static str, Unread> {
+    match reader(event) {
+        Some(Err(reason)) => Err(reason),
+        // Either macOS source reads both of a Mac's streams.
+        Some(Ok(reader)) if macos::reads(dataset) && macos::reads(reader.dataset) => {
+            Ok(reader.dataset)
+        }
+        Some(Ok(reader)) if linux::reads(dataset) && *reader == hyperi_agent::AUDITD => Ok(dataset),
+        Some(Ok(reader))
+            if reader.dataset != dataset && (dataset != FORWARDED || reader.channel.is_none()) =>
+        {
+            Err(Unread::OtherSource)
+        }
+        _ => Ok(dataset),
+    }
 }
 
 /// Decide how an event arrived.
@@ -692,15 +1049,13 @@ pub struct Resolution {
 /// A pinned setting wins over what the events look like, because the whole
 /// point of pinning is to name a shape detection cannot see. A contradiction is
 /// reported rather than fatal: one odd event must not take the pod down, and
-/// the counters make it visible.
-///
-/// Detection that lands on a family the source cannot arrive in falls back to
-/// `Beats`, which every source accepts.
+/// the counters make it visible. A record that names its own kind is read as
+/// that kind under `receiver`, because the receiver delivers those too.
 #[must_use]
 pub fn resolve(
     setting: EnvelopeSetting,
     first: Option<&Event>,
-    intake: Intake,
+    framing: Framing,
     dataset: &'static str,
 ) -> Resolution {
     let detected = first.map(detect);
@@ -708,26 +1063,45 @@ pub fn resolve(
         .as_ref()
         .map_or(Cow::Borrowed(BARE), |d| d.variant.clone());
 
-    let (envelope, contradicted, unaccepted) = if let Some(pinned) = setting.pinned() {
-        let contradicted = detected.as_ref().is_some_and(|d| d.family != pinned);
-        (pinned, contradicted, false)
+    let mut unread = None;
+    let mut stream = dataset;
+    let family = detected.as_ref().map_or(Envelope::Beats, |d| d.family);
+    // The receiver delivers these too, and each says what it is.
+    let is_named = matches!(
+        family,
+        Envelope::HyperiAgent | Envelope::EdgeIntegrationMacos | Envelope::WindowsEvent
+    );
+    let pinned = setting
+        .pinned()
+        .filter(|pinned| !is_named || *pinned != Envelope::Receiver);
+    let (envelope, contradicted) = if let Some(pinned) = pinned {
+        (pinned, detected.is_some() && family != pinned)
     } else {
-        let family = detected.as_ref().map_or(Envelope::Beats, |d| d.family);
-        let unaccepted = !intake.accepts(family);
-        let envelope = if unaccepted { Envelope::Beats } else { family };
-        (envelope, false, unaccepted)
+        if let (true, Some(event)) = (is_named, first) {
+            match stream_of(event, dataset) {
+                Ok(own) => stream = own,
+                Err(reason) => unread = Some(reason),
+            }
+        } else if linux::reads(dataset)
+            // A fetched line is found once the delivery has unwrapped it.
+            && family != Envelope::Fetcher
+            && !first.is_some_and(linux::is_record)
+        {
+            unread = Some(Unread::UnknownType);
+        }
+        (family, false)
     };
 
     Resolution {
         delivery: Delivery {
             envelope,
             variant,
-            framing: intake.framing,
-            dataset,
+            framing,
+            dataset: stream,
         },
         detected,
         contradicted,
-        unaccepted,
+        unread,
     }
 }
 
@@ -762,7 +1136,7 @@ fn safe_variant(raw: &str) -> Cow<'static, str> {
     }
 }
 
-/// Decides each event's envelope, with the source's intake and dataset fixed.
+/// Decides each event's envelope, with the source's framing and dataset fixed.
 ///
 /// Detection is per EVENT rather than per batch. A scalo `WorkBatch` spans
 /// partitions -- a `Record` carries no partition -- so a topic fed by two
@@ -773,17 +1147,17 @@ fn safe_variant(raw: &str) -> Cow<'static, str> {
 #[derive(Debug, Clone, Copy)]
 pub struct Resolver {
     setting: EnvelopeSetting,
-    intake: Intake,
-    dataset: &'static str,
+    framing: Framing,
+    pub(crate) dataset: &'static str,
 }
 
 impl Resolver {
     /// A resolver for one configured source.
     #[must_use]
-    pub const fn new(setting: EnvelopeSetting, intake: Intake, dataset: &'static str) -> Self {
+    pub const fn new(setting: EnvelopeSetting, framing: Framing, dataset: &'static str) -> Self {
         Self {
             setting,
-            intake,
+            framing,
             dataset,
         }
     }
@@ -791,56 +1165,8 @@ impl Resolver {
     /// How this event arrived, and what was odd about it.
     #[must_use]
     pub fn resolve(&self, event: &Event) -> Resolution {
-        resolve(self.setting, Some(event), self.intake, self.dataset)
+        resolve(self.setting, Some(event), self.framing, self.dataset)
     }
-}
-
-/// Move the provider's payload into `message` as the string the transform
-/// expects, drop the fetcher's delivery keys, and put its marker back.
-///
-/// Beats hands an API source its payload as a SERIALISED string in `message`,
-/// which is what every one of these pipelines parses first. dfe-fetcher
-/// delivers the same payload as a real object at the top level, so the
-/// conversion is a re-serialise rather than a reshape.
-///
-/// `_source_fetcher` is lifted out before that re-serialise and written back
-/// after it. The delivery keys must not reach the vendor payload, but this one
-/// is what dfe-engine compiles a fetched source's routing rule against, so an
-/// output without it lands in the loader's catch-all table
-/// (hyperi-io/dfe-transform-elastic#67).
-///
-/// # Errors
-///
-/// Returns [`crate::Error`] if the marker cannot be written back.
-fn unwrap_fetcher(event: &mut Event) -> crate::Result<()> {
-    let marker = event.remove(FETCHER_SOURCE);
-    for key in FETCHER_KEYS {
-        event.remove(key);
-    }
-
-    // Already in the Beats shape: a fetcher whose provider hands back a bare
-    // line rather than an object leaves `message` where it is.
-    let wrapped = event.get_string("message").is_some()
-        && event.as_value().as_object().is_some_and(|o| o.len() == 1);
-
-    if !wrapped {
-        let payload = match serde_json::to_string(event.as_value()) {
-            Ok(payload) => payload,
-            // A parsed document cannot hold a non-string key or a non-finite
-            // number, so this is unreachable today -- but writing an empty
-            // `message` in silence would look like a vendor that sent nothing.
-            Err(e) => {
-                tracing::warn!(error = %e, "fetcher payload would not re-serialise; message left empty");
-                String::new()
-            }
-        };
-        *event.as_value_mut() = json!({ "message": payload });
-    }
-
-    if let Some(marker) = marker {
-        event.set(FETCHER_SOURCE, marker)?;
-    }
-    Ok(())
 }
 
 /// Dispatch on the transport the receiver took it from.
@@ -852,19 +1178,43 @@ fn unwrap_fetcher(event: &mut Event) -> crate::Result<()> {
 ///
 /// `_source` itself is READ here and left on the event -- see [`RECEIVER_KEYS`]
 /// for why it is the one receiver key that survives.
-fn unwrap_receiver(event: &mut Event, framing: Framing, variant: &str) -> crate::Result<()> {
+///
+/// `true` says a syslog header's fields were lifted onto the event.
+fn unwrap_receiver(
+    event: &mut Event,
+    framing: Framing,
+    variant: &str,
+    held: Option<&mut Held>,
+) -> crate::Result<bool> {
     let transport = variant_or_source(event, variant);
-    if transport == "syslog" {
-        return unwrap_syslog(event, framing);
+    // A header on a line hyperi-agent tailed is the line's own, whatever brought it here.
+    let is_line = || {
+        event
+            .as_value()
+            .as_object()
+            .is_some_and(hyperi_agent::is_line)
+    };
+    if transport == "syslog" && !is_line() {
+        unwrap_syslog(event, framing, held)?;
+        return Ok(true);
     }
 
+    // A transport the receiver marked, not one its field names suggest.
+    let marked = event.has("_signal") || event.get_str("_source").is_some_and(is_transport_name);
+    // A transport with no spec adds only its tags, so every other field is the sender's.
+    let mut added: &[&str] = &TAG_KEYS;
     if let Some(spec) = TRANSPORTS.iter().find(|t| t.name == transport) {
         apply_transport(event, spec)?;
+        added = RECEIVER_KEYS;
     }
-    for key in RECEIVER_KEYS {
+    for key in added {
+        // A record with no line keeps a `_raw` of its own, as Splunk's do.
+        if *key == "_raw" && !event.has_value("message") {
+            continue;
+        }
         event.remove(key);
     }
-    Ok(())
+    Ok(marked)
 }
 
 /// The transport's name, from the producer first and detection second.
@@ -913,16 +1263,44 @@ const SYSLOG_FIELDS: &[&str] = &[
 /// with the most of its own source fields present, at least two, so one shared
 /// name such as `timestamp` never decides it alone. Entries with the same
 /// fields (netflow and sflow) unwrap identically, so the first of them will do.
+/// Each writes a scalar, and syslog, gelf and Splunk HEC a line in `message`.
 fn infer_transport(keys: &serde_json::Map<String, Value>) -> Option<&'static str> {
-    if SYSLOG_FIELDS.iter().any(|f| keys.contains_key(*f)) {
+    // An agent's document can name a host and a time without being a transport's.
+    let line = keys.get("message").is_some_and(Value::is_string);
+    let split = |field: &&str| *field != "hostname" && keys.contains_key(*field);
+    let agent = keys.get("agent").and_then(|agent| agent.get("type"));
+    // A header field other than the host name is the receiver's split, whoever sent the line.
+    if (agent.is_some() || keys.contains_key("agent.type"))
+        && !(line && SYSLOG_FIELDS.iter().any(split))
+    {
+        return None;
+    }
+    if line && SYSLOG_FIELDS.iter().any(|f| keys.contains_key(*f)) {
         return Some("syslog");
     }
     let mut best: Option<(&'static str, usize)> = None;
     for transport in TRANSPORTS {
+        if !line && matches!(transport.name, "gelf" | "splunk_hec") {
+            continue;
+        }
+        // App records often hold a trace id, a `job` or an `instance` of their own, but the
+        // receiver marks an OTLP record and names every remote-write series.
+        let marked = match transport.name {
+            "otlp" => {
+                // A record with a line of its own needs the receiver's mark, not a `body` alone.
+                keys.contains_key("_signal")
+                    || !line && keys.get("body").is_some_and(Value::is_string)
+            }
+            "prometheus" => keys.contains_key("__name__"),
+            _ => true,
+        };
+        if !marked {
+            continue;
+        }
         let present = transport
             .lift
             .iter()
-            .filter(|(from, _)| keys.contains_key(*from))
+            .filter(|(from, _)| keys.get(*from).is_some_and(|held| !held.is_object()))
             .count();
         if present >= 2 && best.is_none_or(|(_, n)| present > n) {
             best = Some((transport.name, present));
@@ -941,7 +1319,10 @@ fn apply_transport(event: &mut Event, spec: &Transport) -> crate::Result<()> {
         let Some(value) = event.remove(from) else {
             continue;
         };
-        if is_unset(&value) {
+        // A line that opens at the epoch is still a line.
+        let line = *to == "message" && value.as_str().is_some_and(|text| !text.is_empty());
+        // OTLP numbers a severity nobody set 0.
+        if !line && is_unset(&value) || (*from == "severity_number" && value.as_i64() == Some(0)) {
             continue;
         }
         // `set_resolved` throughout: a transport's payload can spell an ECS
@@ -957,6 +1338,10 @@ fn apply_transport(event: &mut Event, spec: &Transport) -> crate::Result<()> {
                 if let Some(stamped) = epoch_stamp(&value, 1.0) {
                     event.set_resolved("@timestamp", stamped)?;
                 }
+            }
+            // The pipelines read text.
+            "message" if value.is_object() || value.is_array() => {
+                event.set_resolved("message", value.to_string())?;
             }
             path => event.set_resolved(path, value)?,
         }
@@ -1008,30 +1393,46 @@ fn epoch_stamp(value: &Value, per_milli: f64) -> Option<Value> {
 /// `_raw`, which is opt-in, is read only when those fields hold no message at
 /// all. [`Framing::Priority`] is the same, but puts the `<PRI>` back on a line
 /// the receiver split no header off. Every other framing prefers `_raw` when
-/// present, because a rebuilt line loses what the parse dropped (`cisco_nexus`
-/// sequence numbers, the `cisco_ios` source IP), and otherwise rebuilds from the
-/// same repaired fields, restoring an unsplit line whole.
-fn unwrap_syslog(event: &mut Event, framing: Framing) -> crate::Result<()> {
+/// present, because a rebuilt line has only what the parse kept, and otherwise
+/// rebuilds from the same repaired fields, restoring an unsplit line whole.
+fn unwrap_syslog(
+    event: &mut Event,
+    framing: Framing,
+    held: Option<&mut Held>,
+) -> crate::Result<()> {
     let message = match framing {
         Framing::Body | Framing::Priority
             if event.get_str("message").is_some_and(|m| !m.is_empty()) =>
         {
-            unsplit_line(event)
-                .filter(|_| framing == Framing::Priority)
+            (framing == Framing::Priority)
+                .then(|| unsplit_line(event))
+                .flatten()
                 .or_else(|| repaired_body(event))
         }
-        Framing::Body | Framing::Priority => {
-            raw_line(event).and_then(|raw| strip_syslog_header(&raw).map(str::to_owned))
-        }
+        // A `_raw` with no header to take off, or with nothing behind one, is the line.
+        Framing::Body | Framing::Priority => repaired_body(event)
+            .filter(|body| !body.is_empty())
+            .or_else(|| {
+                raw_line(event).map(|raw| {
+                    let body = strip_syslog_header(&raw).filter(|body| !body.is_empty());
+                    body.map(str::to_owned).unwrap_or(raw)
+                })
+            }),
         Framing::Line | Framing::Rfc5424 | Framing::Mixed | Framing::Bsd5424 => {
             Some(raw_line(event).unwrap_or_else(|| reconstruct(event, framing)))
         }
     };
 
-    lift_to_ecs(event)?;
+    lift_to_ecs(event, held)?;
 
-    for key in RECEIVER_KEYS.iter().chain(CISCO_KEYS) {
-        event.remove(key);
+    // A line holds Cisco's keys in its header, and a body has nowhere for them.
+    let line_framed = !matches!(framing, Framing::Body | Framing::Priority);
+    // One pass, as removing key by key hashes each and shifts the fields after it.
+    if let Some(fields) = event.as_value_mut().as_object_mut() {
+        fields.retain(|key, _| {
+            let key = key.as_str();
+            !(RECEIVER_KEYS.contains(&key) || line_framed && CISCO_KEYS.contains(&key))
+        });
     }
 
     if let Some(line) = message {
@@ -1043,8 +1444,7 @@ fn unwrap_syslog(event: &mut Event, framing: Framing) -> crate::Result<()> {
 /// The original line, when the receiver kept one.
 ///
 /// Preferred over reconstruction: a device's exact spelling is not always
-/// recoverable from the parsed fields. `cisco_nexus` carries a sequence number
-/// and `cisco_ios` a source IP, and neither survives the receiver's parse.
+/// recoverable from the parsed fields.
 fn raw_line(event: &Event) -> Option<String> {
     let raw = event.get_str("_raw")?;
     (!raw.trim().is_empty()).then(|| raw.to_string())
@@ -1077,6 +1477,7 @@ fn is_tag(app: &str) -> bool {
 /// is not a tag, the
 /// body is `appname[procid]`, a space and `message`. The space is exact when
 /// the token ended at one, which is how every tagless device line seen ends it.
+/// A number before a second stamp is NX-OS's sequence number, which had a colon.
 ///
 /// With no `hostname` or `appname` the parse found no header at all: either
 /// `message` is the whole line, or it starts with the tail of a Cisco stamp
@@ -1097,10 +1498,14 @@ fn repaired_body(event: &Event) -> Option<String> {
                 body.push_str(pid);
                 body.push(']');
             }
-            if !message.is_empty() {
-                body.push(' ');
-                body.push_str(message);
+            let number = !app.is_empty() && app.bytes().all(|b| b.is_ascii_digit());
+            if number && bsd_stamp(message).is_some() {
+                body.push(':');
             }
+            if !body.is_empty() && !message.is_empty() {
+                body.push(' ');
+            }
+            body.push_str(message);
             Some(body)
         }
         None => match event.get_str("hostname") {
@@ -1186,6 +1591,18 @@ fn strip_syslog_header(line: &str) -> Option<&str> {
     let body = rfc5424_body(rest).or_else(|| rfc3164_body(rest))?;
     let body = body.trim_end_matches(['\r', '\n']);
     (!body.is_empty()).then_some(body)
+}
+
+/// The host a syslog header names, or `None` where `line` starts with none that reads.
+fn header_host(line: &str) -> Option<&str> {
+    let line = line.get(pri_len(line.as_bytes())..)?;
+    let line = line.strip_prefix("1 ").unwrap_or(line);
+    let rest = match bsd_stamp(line) {
+        Some(after) => after.strip_prefix(' ')?,
+        None => token(line).filter(|(stamp, _)| is_rfc3339(stamp))?.1,
+    };
+    let (host, _) = token(rest)?;
+    (host != "-" && !host.ends_with(':') && is_host_name(host)).then_some(host)
 }
 
 /// Bytes taken by a leading `<PRI>`, or zero.
@@ -1397,7 +1814,8 @@ fn reconstruct(event: &Event, framing: Framing) -> String {
         .get_str("timestamp")
         .is_some_and(|ts| ts.contains('.') || !ts.ends_with("+00:00"));
     let five = match framing {
-        Framing::Rfc5424 => true,
+        // Citrix sends `Mmm dd HH:mm:ss <local0.info> ADDRESS`, where a level stands for the host.
+        Framing::Rfc5424 => is_rfc5424(event) || event.get_str("hostname").is_none_or(is_host_name),
         Framing::Mixed => is_rfc5424(event),
         // A `Mmm dd` line may lack the host or tag the 5424 layout needs.
         Framing::Bsd5424 => {
@@ -1410,7 +1828,8 @@ fn reconstruct(event: &Event, framing: Framing) -> String {
     }
 
     let mut line = match pri(event) {
-        Some(pri) => pri,
+        // The grok a 5424 pipeline has for a `Mmm dd` line takes no `<PRI>`.
+        Some(pri) if framing != Framing::Rfc5424 => pri,
         // A grok behind an RFC 3164 header may require `<PRI>`, so one is written there.
         None if framing == Framing::Line => {
             format!(
@@ -1418,7 +1837,7 @@ fn reconstruct(event: &Event, framing: Framing) -> String {
                 syslog_pri::compose(DEFAULT_FACILITY, DEFAULT_SEVERITY)
             )
         }
-        None => String::new(),
+        _ => String::new(),
     };
 
     let sequence = event.get_str("sequence");
@@ -1494,7 +1913,7 @@ fn rfc5424_line(event: &Event, pri: String) -> String {
     if let Some(data) = event.get("structured_data") {
         line.push(' ');
         render_structured(data, &mut line);
-    } else if !message.starts_with('[') {
+    } else if !opens_with_structured_data(message) {
         // The receiver keeps structured data it could not parse at the head of
         // the message, where it already stands in the SD field.
         line.push_str(" -");
@@ -1504,6 +1923,15 @@ fn rfc5424_line(event: &Event, pri: String) -> String {
         line.push_str(message);
     }
     line
+}
+
+/// Whether the message starts with `[id key="value"]`, or Check Point's
+/// `[key:"value"]`, rather than text like `[WARN]`.
+fn opens_with_structured_data(message: &str) -> bool {
+    message.strip_prefix('[').is_some_and(|data| {
+        let head = data.split(']').next().unwrap_or(data);
+        head.contains("=\"") || head.contains(":\"")
+    })
 }
 
 /// RFC 3339 from the receiver to the `MMM dd HH:mm:ss` the vendor groks match,
@@ -1545,7 +1973,7 @@ const SYSLOG_TO_ECS: &[(&str, &str)] = &[
 /// tag after it, is the receiver taking the first word of a line that had none,
 /// which `repaired_body` has already put back in the message. It and the
 /// `procid` split from a tag are dropped rather than lifted.
-fn lift_to_ecs(event: &mut Event) -> crate::Result<()> {
+fn lift_to_ecs(event: &mut Event, held: Option<&mut Held>) -> crate::Result<()> {
     if event.get_str("appname").is_none()
         && event.get_str("hostname").is_some_and(|h| !is_host_name(h))
     {
@@ -1555,7 +1983,7 @@ fn lift_to_ecs(event: &mut Event) -> crate::Result<()> {
         event.remove("appname");
         event.remove("procid");
     }
-    apply_renames(event, SYSLOG_TO_ECS)
+    apply_renames(event, SYSLOG_TO_ECS, held)
 }
 
 /// Move each `from` onto its `to`, skipping the fields this event does not
@@ -1566,7 +1994,11 @@ fn lift_to_ecs(event: &mut Event) -> crate::Result<()> {
 /// `hostname` has two destinations, so seven events' worth of clone per
 /// receiver event goes away, and every source here is in [`RECEIVER_KEYS`] and
 /// would have been removed a few lines later regardless.
-fn apply_renames(event: &mut Event, renames: &[(&str, &str)]) -> crate::Result<()> {
+fn apply_renames(
+    event: &mut Event,
+    renames: &[(&str, &'static str)],
+    mut held: Option<&mut Held>,
+) -> crate::Result<()> {
     for (index, (from, to)) in renames.iter().enumerate() {
         let reused = renames
             .iter()
@@ -1579,8 +2011,13 @@ fn apply_renames(event: &mut Event, renames: &[(&str, &str)]) -> crate::Result<(
         } else {
             event.remove(from)
         };
-        if let Some(value) = value {
-            event.set_resolved(to, value)?;
+        let Some(value) = value else {
+            continue;
+        };
+        // Pipelines read their year from `@timestamp`, so it is never held back.
+        match held.as_deref_mut() {
+            Some(held) if *to != "@timestamp" => held.push((*to, value)),
+            _ => event.set_resolved(to, value)?,
         }
     }
     Ok(())
@@ -1643,7 +2080,7 @@ mod tests {
     fn beats_envelope_leaves_the_event_alone() {
         let mut event = Event::new(json!({ "message": "raw payload" }));
         Envelope::Beats
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
         assert_eq!(event.get_str("message"), Some("raw payload"));
     }
@@ -1663,11 +2100,7 @@ mod tests {
         }));
 
         Envelope::Receiver
-            .unwrap_into_beats(
-                &mut event,
-                Some(Framing::Line),
-                "a_transport_from_the_future",
-            )
+            .unwrap_into_beats(&mut event, Framing::Line, "a_transport_from_the_future")
             .unwrap();
 
         assert_eq!(event.get_str("whatever"), Some("the sender called it"));
@@ -1695,7 +2128,7 @@ mod tests {
 
         for (variant, mut event) in arms {
             Envelope::Receiver
-                .unwrap_into_beats(&mut event, Some(Framing::Line), variant)
+                .unwrap_into_beats(&mut event, Framing::Line, variant)
                 .unwrap();
             assert_eq!(
                 event.get_str("_source"),
@@ -1715,7 +2148,7 @@ mod tests {
         }));
 
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Body), "splunk_hec")
+            .unwrap_into_beats(&mut event, Framing::Body, "splunk_hec")
             .unwrap();
 
         assert!(!event.has("_source"));
@@ -1737,7 +2170,7 @@ mod tests {
         }));
 
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "gelf")
+            .unwrap_into_beats(&mut event, Framing::Line, "gelf")
             .unwrap();
 
         assert_eq!(event.get_str("message"), Some("short message"));
@@ -1768,7 +2201,7 @@ mod tests {
         }));
 
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Body), "splunk_hec")
+            .unwrap_into_beats(&mut event, Framing::Body, "splunk_hec")
             .unwrap();
 
         assert_eq!(event.get_str("host.name"), Some("fw01"));
@@ -1799,7 +2232,7 @@ mod tests {
         assert_eq!(event.get_str("_source"), Some("syslog"));
 
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
 
         assert_eq!(
@@ -1822,7 +2255,7 @@ mod tests {
         }));
 
         Envelope::Fetcher
-            .unwrap_into_beats(&mut event, None, "syslog")
+            .unwrap_into_beats(&mut event, Framing::Body, "syslog")
             .unwrap();
 
         let message = event.get_str("message").expect("payload in message");
@@ -1835,34 +2268,6 @@ mod tests {
             payload.get("eventType").and_then(Value::as_str),
             Some("user.session.start")
         );
-    }
-
-    /// The fetcher's own keys describe the delivery, not the event, so none of
-    /// them may reach the payload the transform parses.
-    ///
-    /// `_source_fetcher` is the exception on the EVENT: it is what dfe-engine
-    /// compiles a fetched source's routing rule against, so it has to come out
-    /// the far side.
-    #[test]
-    fn fetcher_keys_never_reach_the_payload() {
-        let mut event = Event::new(json!({
-            "eventType": "x",
-            "_timestamp_fetcher": 1_u64,
-            "_timestamp_received": 2_u64,
-            "_source_fetcher": "okta",
-        }));
-
-        Envelope::Fetcher
-            .unwrap_into_beats(&mut event, None, "syslog")
-            .unwrap();
-
-        let message = event.get_string("message").expect("payload in message");
-        for key in FETCHER_KEYS {
-            assert!(!message.contains(key), "{key} survived into {message}");
-        }
-        assert!(!event.has("_timestamp_fetcher"));
-        assert!(!event.has("_timestamp_received"));
-        assert_eq!(event.get_str("_source_fetcher"), Some("okta"));
     }
 
     /// A provider that hands back a bare line is already in the Beats shape,
@@ -1878,7 +2283,7 @@ mod tests {
         }));
 
         Envelope::Fetcher
-            .unwrap_into_beats(&mut event, None, "syslog")
+            .unwrap_into_beats(&mut event, Framing::Body, "syslog")
             .unwrap();
         assert_eq!(event.get_str("message"), Some("<134>1 raw syslog line"));
         assert_eq!(event.get_str("_source_fetcher"), Some("somewhere"));
@@ -1888,7 +2293,7 @@ mod tests {
     fn syslog_reconstructs_a_line_into_message() {
         let mut event = receiver_event();
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
 
         // local4 = 20, notice = 5 -> 20*8+5 = 165.
@@ -1905,7 +2310,17 @@ mod tests {
     /// `message` with the PRI's facility and severity and no stamp, host or tag.
     #[test]
     fn reconstruct_hands_the_transform_the_line_the_device_sent() {
-        let rows: [(&str, Value, &str); 5] = [
+        let rows: [(&str, Value, &str); 6] = [
+            (
+                "a sequence number before NX-OS's own stamp",
+                json!({
+                    "message": "Mar  3 10:29:59.739 AEST: %SYS-5-CONFIG_I: changed",
+                    "facility": "local0", "severity": "info",
+                    "timestamp": "2026-03-03T10:30:00+00:00",
+                    "hostname": "sw1", "appname": "6031594",
+                }),
+                "<134>Mar  3 10:30:00 sw1 6031594: Mar  3 10:29:59.739 AEST: %SYS-5-CONFIG_I: changed",
+            ),
             (
                 "a full BSD header",
                 json!({
@@ -1947,7 +2362,7 @@ mod tests {
             let mut event = Event::new(delivered);
             event.set("_source", json!("syslog")).unwrap();
             Envelope::Receiver
-                .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+                .unwrap_into_beats(&mut event, Framing::Line, "syslog")
                 .unwrap();
             assert_eq!(event.get_str("message"), Some(want), "{name}");
         }
@@ -1961,7 +2376,23 @@ mod tests {
             "timestamp": "2026-03-03T10:30:00+00:00", "hostname": "web01",
             "appname": "nginx", "procid": "1234", "msgid": "ID47",
         });
-        let rows: [(&str, Framing, Value, &str); 13] = [
+        let unspaced = json!({
+            "message": "", "facility": "local0", "severity": "info",
+            "timestamp": "2026-01-05T05:38:59+00:00", "hostname": "a=1,b=2,c=3",
+        });
+        let rows: [(&str, Framing, Value, &str); 17] = [
+            (
+                "a payload with no space, read as the host, is the body",
+                Framing::Body,
+                unspaced.clone(),
+                "a=1,b=2,c=3",
+            ),
+            (
+                "and the same for a priority body",
+                Framing::Priority,
+                unspaced,
+                "a=1,b=2,c=3",
+            ),
             (
                 "5424 for a pipeline that reads no 3164 header",
                 Framing::Rfc5424,
@@ -2022,6 +2453,25 @@ mod tests {
                     "hostname": "<local0.info>",
                 }),
                 "Jun 12 23:37:17 <local0.info> 192.0.2.1 CEF:0|a|b",
+            ),
+            (
+                "and one with a PRI loses it, for the grok that reads its level",
+                Framing::Rfc5424,
+                json!({
+                    "message": "192.0.2.1 CEF:0|a|b", "timestamp": "2026-06-12T23:37:17+00:00",
+                    "facility": "local0", "severity": "info", "hostname": "<local0.info>",
+                }),
+                "Jun 12 23:37:17 <local0.info> 192.0.2.1 CEF:0|a|b",
+            ),
+            (
+                "a message in brackets is no structured data",
+                Framing::Rfc5424,
+                json!({
+                    "message": "[WARN] disk full", "facility": "local0", "severity": "info",
+                    "timestamp": "2026-03-03T10:30:00+00:00", "hostname": "gw",
+                    "appname": "app", "procid": "1",
+                }),
+                "<134>1 2026-03-03T10:30:00+00:00 gw app 1 - - [WARN] disk full",
             ),
             (
                 "a line-framed source keeps the BSD header",
@@ -2155,7 +2605,7 @@ mod tests {
             let mut event = Event::new(delivered.clone());
             event.set("_source", json!("syslog")).unwrap();
             Envelope::Receiver
-                .unwrap_into_beats(&mut event, Some(*framing), "syslog")
+                .unwrap_into_beats(&mut event, *framing, "syslog")
                 .unwrap();
             assert_eq!(event.get_str("message"), Some(*want), "{name}");
             assert!(!event.has("sequence") && !event.has("timezone"), "{name}");
@@ -2173,12 +2623,17 @@ mod tests {
     #[test]
     fn body_framing_leaves_message_alone() {
         let mut event = receiver_event();
+        event.set("sequence", "7").unwrap();
+        event.set("timezone", "EST").unwrap();
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Body), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Body, "syslog")
             .unwrap();
 
         assert_eq!(event.get_str("message"), Some("the body"));
         assert_eq!(event.get_str("log.syslog.hostname"), Some("web01"));
+        // The body can't show a Cisco header's number and zone.
+        assert_eq!(event.get_str("sequence"), Some("7"));
+        assert_eq!(event.get_str("timezone"), Some("EST"));
     }
 
     /// With no parsed message at all, body framing falls back to the body cut
@@ -2248,9 +2703,9 @@ mod tests {
                 Some("body here"),
             ),
             (
-                "garbage leaves message unset",
+                "a line with no header is the message",
                 Some("<165>a full line"),
-                None,
+                Some("<165>a full line"),
             ),
             (
                 "the highest PRI the RFC allows",
@@ -2260,32 +2715,32 @@ mod tests {
             (
                 "a PRI above 191 is not a PRI",
                 Some("<192>Oct 26 16:27:11 fw01 sshd: high pri"),
-                None,
+                Some("<192>Oct 26 16:27:11 fw01 sshd: high pri"),
             ),
             (
                 "nor is a three-digit one far above it",
                 Some("<999>Oct 26 16:27:11 fw01 sshd: high pri"),
-                None,
+                Some("<999>Oct 26 16:27:11 fw01 sshd: high pri"),
             ),
             (
-                "a header with no body leaves it unset",
+                "a header with no body is the message",
                 Some("<134>Oct 26 16:27:11 host"),
-                None,
+                Some("<134>Oct 26 16:27:11 host"),
             ),
             (
                 "a 5424 header short of tokens",
                 Some("<165>1 2026-03-03T10:30:00Z web01 app"),
-                None,
+                Some("<165>1 2026-03-03T10:30:00Z web01 app"),
             ),
             (
                 "a bad 5424 stamp",
                 Some("<165>1 yesterday web01 app - - - x"),
-                None,
+                Some("<165>1 yesterday web01 app - - - x"),
             ),
             (
                 "an unterminated structured-data group",
                 Some(r#"<165>1 - h a - - [id k="v" body"#),
-                None,
+                Some(r#"<165>1 - h a - - [id k="v" body"#),
             ),
             ("no _raw", None, None),
             ("a blank _raw", Some("  "), None),
@@ -2297,7 +2752,7 @@ mod tests {
                 event.set("_raw", json!(raw)).unwrap();
             }
             Envelope::Receiver
-                .unwrap_into_beats(&mut event, Some(Framing::Body), "syslog")
+                .unwrap_into_beats(&mut event, Framing::Body, "syslog")
                 .unwrap();
             assert_eq!(event.get_str("message"), *want, "{name}");
             assert!(!event.has("_raw"), "{name}: _raw is a receiver key");
@@ -2396,7 +2851,7 @@ mod tests {
                     event.set("_raw", json!(raw)).unwrap();
                 }
                 Envelope::Receiver
-                    .unwrap_into_beats(&mut event, Some(Framing::Body), "syslog")
+                    .unwrap_into_beats(&mut event, Framing::Body, "syslog")
                     .unwrap();
                 assert_eq!(event.get_str("message"), Some(*body), "{name}, raw {raw:?}");
 
@@ -2405,7 +2860,7 @@ mod tests {
                     event.set("_raw", json!(raw)).unwrap();
                 }
                 Envelope::Receiver
-                    .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+                    .unwrap_into_beats(&mut event, Framing::Line, "syslog")
                     .unwrap();
                 let rebuilt = event.get_str("message").unwrap();
                 match raw {
@@ -2445,6 +2900,12 @@ mod tests {
     /// `appname`. It must not reach `log.syslog.appname`, while a real tag
     /// still does. The PAN-OS and Cisco IOS rows are lines from the
     /// unencumbered fixtures, each behind a header.
+    #[test]
+    fn a_body_beside_a_line_names_no_transport() {
+        let record = serde_json::json!({ "message": "x", "body": "other", "scope_name": "app" });
+        assert_eq!(infer_transport(record.as_object().unwrap()), None);
+    }
+
     #[test]
     fn an_invalid_tag_is_not_lifted_into_log_syslog_appname() {
         const PANW: &str = include_str!("../tests/fixtures/unencumbered/panw/metron-panos-csv.log");
@@ -2490,7 +2951,7 @@ mod tests {
             let parsed = event.get_str("appname").map(str::to_owned);
             let name = format!("{split}: {name}");
             Envelope::Receiver
-                .unwrap_into_beats(&mut event, Some(Framing::Body), "syslog")
+                .unwrap_into_beats(&mut event, Framing::Body, "syslog")
                 .unwrap();
             let got = event.get_str("log.syslog.appname");
             if name.contains(": cisco_ios") {
@@ -2562,6 +3023,15 @@ mod tests {
                 None,
             ),
             (
+                "a Beats document's objects are not a transport's fields",
+                Event::new(json!({
+                    "_source": "mystery", "host": {"name": "web01"}, "source": {"ip": "192.0.2.1"},
+                })),
+                "source.ip",
+                "192.0.2.1",
+                None,
+            ),
+            (
                 "one shared field does not pick a transport",
                 Event::new(json!({"_source": "mystery", "job": "j"})),
                 "job",
@@ -2574,7 +3044,7 @@ mod tests {
             let detected = detect(&event);
             assert_eq!(detected.family, Envelope::Receiver, "{name}");
             Envelope::Receiver
-                .unwrap_into_beats(&mut event, Some(Framing::Body), &detected.variant)
+                .unwrap_into_beats(&mut event, Framing::Body, &detected.variant)
                 .unwrap();
             assert_eq!(event.get_str(path), Some(value), "{name}");
             assert_eq!(event.get_str("message"), message, "{name}");
@@ -2591,7 +3061,7 @@ mod tests {
             .unwrap();
 
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
         assert_eq!(
             event.get_str("message"),
@@ -2606,7 +3076,7 @@ mod tests {
         event.set("_raw", json!("   ")).unwrap();
 
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
         assert!(event.get_str("message").unwrap().contains("the body"));
     }
@@ -2615,7 +3085,7 @@ mod tests {
     fn parsed_header_survives_on_ecs_fields() {
         let mut event = receiver_event();
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
 
         assert_eq!(event.get_str("log.syslog.hostname"), Some("web01"));
@@ -2637,7 +3107,7 @@ mod tests {
     fn receiver_fields_are_removed() {
         let mut event = receiver_event();
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
 
         for key in RECEIVER_KEYS {
@@ -2651,7 +3121,7 @@ mod tests {
     fn a_missing_pri_defaults_rather_than_being_omitted() {
         let mut event = Event::new(json!({ "message": "plain line", "_source": "syslog" }));
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
 
         // user(1)*8 + notice(5) = 13.
@@ -2670,7 +3140,7 @@ mod tests {
                     "severity": sname,
                 }));
                 Envelope::Receiver
-                    .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+                    .unwrap_into_beats(&mut event, Framing::Line, "syslog")
                     .unwrap();
 
                 let expected = format!("<{}>", fcode * 8 + scode);
@@ -2689,7 +3159,7 @@ mod tests {
     fn a_bare_body_still_produces_a_line() {
         let mut event = Event::new(json!({ "message": "" }));
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
         assert_eq!(event.get_str("message"), Some("<13>"));
     }
@@ -2711,7 +3181,7 @@ mod tests {
         Delivery {
             envelope: Envelope::Receiver,
             variant: detect(event).variant,
-            framing: Some(Framing::Line),
+            framing: Framing::Line,
             dataset,
         }
     }
@@ -2804,7 +3274,7 @@ mod tests {
         Delivery {
             envelope: Envelope::Fetcher,
             variant: detect(&event).variant,
-            framing: None,
+            framing: Framing::Body,
             dataset,
         }
         .apply(&mut event)
@@ -2890,7 +3360,7 @@ mod tests {
         Delivery {
             envelope: Envelope::Fetcher,
             variant: detect(&event).variant,
-            framing: None,
+            framing: Framing::Body,
             dataset: "okta.system",
         }
         .apply(&mut event)
@@ -2916,12 +3386,73 @@ mod tests {
         );
     }
 
+    /// What a collector says of itself is not the host's, on the source that reads its events.
+    #[test]
+    fn a_windows_event_is_settled_to_the_host_and_id_it_has() {
+        let collector = json!({"name": "wec1", "ip": ["192.0.2.1"]});
+        for (name, dataset, host, computer, want, observer) in [
+            (
+                "forwarded",
+                FORWARDED,
+                collector.clone(),
+                "web1.example.com",
+                json!({"name": "web1.example.com"}),
+                Some(&collector),
+            ),
+            (
+                "the collector's own",
+                FORWARDED,
+                collector.clone(),
+                "WEC1.example.com",
+                collector.clone(),
+                None,
+            ),
+            (
+                "on another source",
+                "system.security",
+                collector.clone(),
+                "web1.example.com",
+                collector.clone(),
+                None,
+            ),
+            (
+                "with no host",
+                FORWARDED,
+                Value::Null,
+                "web1.example.com",
+                json!({"name": "web1.example.com"}),
+                None,
+            ),
+            (
+                "with no host, on another source",
+                "system.security",
+                Value::Null,
+                "web1.example.com",
+                json!({"name": "web1.example.com"}),
+                None,
+            ),
+        ] {
+            let mut event = Event::new(json!({
+                "host": host, "winlog": {"event_id": 4104, "computer_name": computer},
+            }));
+            settle_windows(&mut event, dataset);
+            assert_eq!(event.get_str("winlog.event_id"), Some("4104"), "{name}");
+            assert_eq!(event.get("host"), Some(&want), "{name}");
+            assert_eq!(event.get("observer"), observer, "{name}");
+            assert_eq!(
+                event.get_str("agent.name"),
+                observer.map(|_| "wec1"),
+                "{name}"
+            );
+        }
+    }
+
     #[test]
     fn a_malformed_timestamp_is_dropped_rather_than_emitted_raw() {
         let mut event = receiver_event();
         event.set("timestamp", json!("not a timestamp")).unwrap();
         Envelope::Receiver
-            .unwrap_into_beats(&mut event, Some(Framing::Line), "syslog")
+            .unwrap_into_beats(&mut event, Framing::Line, "syslog")
             .unwrap();
 
         let line = event.get_str("message").unwrap();

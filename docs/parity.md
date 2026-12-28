@@ -14,8 +14,6 @@ Each level costs more CPU than the one above it, and each source sits at whichev
 
 ## How each part of an ingest pipeline runs
 
-Each line names the part in Elastic, then what runs here.
-
 ### Parsing and logic
 
 - Ingest processors -- Compiled Rust per processor, in the pipeline's order. Every processor a shipped pipeline uses is covered ([parsers.md](parsers.md#processor-taxonomy)).
@@ -37,6 +35,43 @@ Elastic keeps the raw line in `event.original` beside the parsed fields. Here it
 - An event tagged `preserve_original_event`, Elastic's own opt-in, keeps `event.original`.
 - An event that parsed into fields drops it, because the fields carry the content.
 - An event where nothing parsed gets the line back in `message`, counted on `events_unparsed_original_restored_total`.
+
+## Where ours differs on purpose
+
+In these sources a step in the pipeline misses what it was written to do. The rule is in [compat-policy.md](compat-policy.md#a-scripts-own-bugs). `tests/compare-policy.yaml` has the reason for each one the corpus meets, and tests under `crates/dfe-transforms/tests/integration/` pin the rest.
+
+<details><summary>The sources where ours differs, and what each side writes</summary>
+
+| Source | Elastic | Here |
+|---|---|---|
+| aws CloudTrail | A console login marked `Failure` can be a success | A failure |
+| azure audit logs | A target resource loses fields such as `groupType` | Every field |
+| beyondinsight_password_safe, sailpoint_identity_sc | No `event.id` | The id sent |
+| box_events alerts | No `threat.indicator.confidence` | The alert's priority |
+| box_events, f5_bigip | Some times at midnight | The time sent |
+| coredns errors | `dns.response_code` is a number | Its name |
+| crowdstrike users | One user's name can have another's SID | One user's |
+| jamf_protect telemetry | A parent has the responsible process's user | Its own user |
+| okta, with `remove_flattened_debug` | Four debug fields keep camelCase names | snake_case, as the rest |
+| okta | `interface` overwrites `authentication_provider` | Both fields |
+| panw authentication | Every attempt is a success | The record's own result |
+| panw decryption | A record with no error message is a failure | A success |
+| pfsense DHCP | The client's name isn't in `related.hosts` | It is |
+| rapid7_insightvm | `package.version` is a name or a file path | Left out |
+| sentinel_one_cloud_funnel hosts | `related.hosts` lists the OS and machine type | Host names |
+| sentinel_one_cloud_funnel signatures | A process's signature is on its parent | On the process |
+| sentinel_one_cloud_funnel users | A plain user name is a domain too | No domain |
+| sophos WAF actions | An allowed request is denied | Allowed |
+| sophos WAF statuses | The HTTP status is in `destination.bytes` | In `http.response.status_code` |
+| sublime_security audit | `url.query` holds `&` and `=` unescaped | Escaped |
+| sysmon_linux names | `process.name` can be `sysmon` | The executable's name |
+| teleport | An SFTP open is a denied connection | The SFTP action |
+| traefik clients | A client sent as `ip:port` is lost | `source.ip` and `source.port` |
+| traefik times | `@timestamp` is when the line was written | When the request started |
+| windows, sysmon_linux | A deleted file's hash is the process's | The file's |
+| zeronetworks | One entity of a list | All of them |
+
+</details>
 
 ## What runs elsewhere
 

@@ -236,11 +236,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_acked_to_boolean",
         )?;
-        if event.remove("netskope.alert_v2.acked").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.acked".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.acked");
         event.append(
             "error.message",
             json!(format!(
@@ -287,14 +283,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_is_unique_count_to_boolean",
         )?;
-        if event
-            .remove("netskope.alert_v2.dlp_is_unique_count")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.dlp_is_unique_count".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.dlp_is_unique_count");
         event.append(
             "error.message",
             json!(format!(
@@ -335,19 +324,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("event.action") {
-                if let Some(s) = event.get_string("event.action") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("event.action", Value::Array(parts))?;
-                }
+                split_field(event, "event.action", "event.action", false, |s| {
+                    cached_regex!("\\s+").split(s)
+                })?;
             }
             Ok(())
         })() {
@@ -460,11 +439,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_total_packets_to_long",
         )?;
-        if event.remove("netskope.alert_v2.total_packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.total_packets".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.total_packets");
         event.append(
             "error.message",
             json!(format!(
@@ -530,11 +505,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_breach_date")?;
-            if event.remove("netskope.alert_v2.breach_date").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.breach_date".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.breach_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -581,11 +552,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_breach_score_to_long",
         )?;
-        if event.remove("netskope.alert_v2.breach_score").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.breach_score".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.breach_score");
         event.append(
             "error.message",
             json!(format!(
@@ -638,11 +605,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_cci_to_long")?;
-        if event.remove("netskope.alert_v2.cci").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.cci".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.cci");
         event.append(
             "error.message",
             json!(format!(
@@ -688,11 +651,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_client_bytes_to_long",
         )?;
-        if event.remove("netskope.alert_v2.client_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.client_bytes".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.client_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -745,11 +704,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_client_packets_to_long",
         )?;
-        if event.remove("netskope.alert_v2.client_packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.client_packets".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.client_packets");
         event.append(
             "error.message",
             json!(format!(
@@ -802,11 +757,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_conn_duration_to_long",
         )?;
-        if event.remove("netskope.alert_v2.conn_duration").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.conn_duration".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.conn_duration");
         event.append(
             "error.message",
             json!(format!(
@@ -855,11 +806,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_conn_endtime")?;
-            if event.remove("netskope.alert_v2.conn_endtime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.conn_endtime".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.conn_endtime");
             event.append(
                 "error.message",
                 json!(format!(
@@ -909,11 +856,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_conn_starttime")?;
-            if event.remove("netskope.alert_v2.conn_starttime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.conn_starttime".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.conn_starttime");
             event.append(
                 "error.message",
                 json!(format!(
@@ -990,11 +933,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_rule_count_to_long",
         )?;
-        if event.remove("netskope.alert_v2.dlp_rule_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.dlp_rule_count".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.dlp_rule_count");
         event.append(
             "error.message",
             json!(format!(
@@ -1040,11 +979,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_unique_count_to_long",
         )?;
-        if event.remove("netskope.alert_v2.dlp_unique_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.dlp_unique_count".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.dlp_unique_count");
         event.append(
             "error.message",
             json!(format!(
@@ -1110,11 +1045,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_domain_ip_to_ip",
             )?;
-            if event.remove("netskope.alert_v2.domain_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.domain_ip".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.domain_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1179,11 +1110,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dst_geoip_src_to_long",
         )?;
-        if event.remove("netskope.alert_v2.dst_geoip_src").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.dst_geoip_src".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.dst_geoip_src");
         event.append(
             "error.message",
             json!(format!(
@@ -1308,11 +1235,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("destination.geo.location").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "destination.geo.location".into(),
-                });
-            }
+            event.remove("destination.geo.location");
             Ok(())
         })();
     }
@@ -1381,11 +1304,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_dstip_to_ip")?;
-            if event.remove("netskope.alert_v2.dstip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.dstip".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.dstip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -1450,11 +1369,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dstport_to_long",
         )?;
-        if event.remove("netskope.alert_v2.dstport").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.dstport".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.dstport");
         event.append(
             "error.message",
             json!(format!(
@@ -1515,14 +1430,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_file_cls_encrypted_to_boolean",
         )?;
-        if event
-            .remove("netskope.alert_v2.file_cls_encrypted")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.file_cls_encrypted".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.file_cls_encrypted");
         event.append(
             "error.message",
             json!(format!(
@@ -1569,14 +1477,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_executable_signed_to_boolean",
         )?;
-        if event
-            .remove("netskope.alert_v2.executable_signed")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.executable_signed".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.executable_signed");
         event.append(
             "error.message",
             json!(format!(
@@ -1640,11 +1541,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_file_size_to_long",
         )?;
-        if event.remove("netskope.alert_v2.file_size").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.file_size".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.file_size");
         event.append(
             "error.message",
             json!(format!(
@@ -1723,11 +1620,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_iaas_remediated_to_boolean",
         )?;
-        if event.remove("netskope.alert_v2.iaas_remediated").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.iaas_remediated".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.iaas_remediated");
         event.append(
             "error.message",
             json!(format!(
@@ -1773,14 +1666,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_iaas_remediated_on_to_long",
         )?;
-        if event
-            .remove("netskope.alert_v2.iaas_remediated_on")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.iaas_remediated_on".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.iaas_remediated_on");
         event.append(
             "error.message",
             json!(format!(
@@ -1905,11 +1791,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_numbytes_to_long",
         )?;
-        if event.remove("netskope.alert_v2.numbytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.numbytes".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.numbytes");
         event.append(
             "error.message",
             json!(format!(
@@ -1955,14 +1837,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_fingerprint_score_to_long",
         )?;
-        if event
-            .remove("netskope.alert_v2.dlp_fingerprint_score")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.dlp_fingerprint_score".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.dlp_fingerprint_score");
         event.append(
             "error.message",
             json!(format!(
@@ -2008,11 +1883,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_rule_score_to_long",
         )?;
-        if event.remove("netskope.alert_v2.dlp_rule_score").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.dlp_rule_score".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.dlp_rule_score");
         event.append(
             "error.message",
             json!(format!(
@@ -2093,11 +1964,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_req_cnt_to_long",
         )?;
-        if event.remove("netskope.alert_v2.req_cnt").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.req_cnt".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.req_cnt");
         event.append(
             "error.message",
             json!(format!(
@@ -2153,11 +2020,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_resp_cnt_to_long",
         )?;
-        if event.remove("netskope.alert_v2.resp_cnt").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.resp_cnt".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.resp_cnt");
         event.append(
             "error.message",
             json!(format!(
@@ -2203,11 +2066,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_server_bytes_to_long",
         )?;
-        if event.remove("netskope.alert_v2.server_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.server_bytes".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.server_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -2260,11 +2119,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_server_packets_to_long",
         )?;
-        if event.remove("netskope.alert_v2.server_packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.server_packets".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.server_packets");
         event.append(
             "error.message",
             json!(format!(
@@ -2317,11 +2172,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_session_duration_to_long",
         )?;
-        if event.remove("netskope.alert_v2.session_duration").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.session_duration".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.session_duration");
         event.append(
             "error.message",
             json!(format!(
@@ -2367,11 +2218,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_alert_v2_to_long",
         )?;
-        if event.remove("netskope.event_v2.alert_v2").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.event_v2.alert_v2".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.srcport");
         event.append(
             "error.message",
             json!(format!(
@@ -2468,11 +2315,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_end_time")?;
-            if event.remove("netskope.alert_v2.end_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.end_time".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.end_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2529,11 +2372,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_start_time")?;
-            if event.remove("netskope.alert_v2.start_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.start_time".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.start_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2594,11 +2433,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_src_geoip_src_to_long",
         )?;
-        if event.remove("netskope.alert_v2.src_geoip_src").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.src_geoip_src".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.src_geoip_src");
         event.append(
             "error.message",
             json!(format!(
@@ -2719,11 +2554,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("source.geo.location").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "source.geo.location".into(),
-                });
-            }
+            event.remove("source.geo.location");
             Ok(())
         })();
     }
@@ -2774,11 +2605,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_srcip_to_ip")?;
-            if event.remove("netskope.alert_v2.srcip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.srcip".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.srcip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2823,11 +2650,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("netskope.alert_v2.timestamp")
             && event.get_str("netskope.alert_v2.timestamp") != Some("")
@@ -2851,11 +2673,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_timestamp")?;
-            if event.remove("netskope.alert_v2.timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.timestamp".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.timestamp");
             event.append(
                 "error.message",
                 json!(format!(
@@ -2905,11 +2723,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_modified_date")?;
-            if event.remove("netskope.alert_v2.modified_date").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.modified_date".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.modified_date");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3000,6 +2814,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("netskope.alert_v2.user_confidence_index") {
@@ -3020,14 +2839,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_user_confidence_index_to_long",
         )?;
-        if event
-            .remove("netskope.alert_v2.user_confidence_index")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.alert_v2.user_confidence_index".into(),
-            });
-        }
+        event.remove("netskope.alert_v2.user_confidence_index");
         event.append(
             "error.message",
             json!(format!(
@@ -3082,15 +2894,15 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -3098,7 +2910,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }
@@ -3141,11 +2953,7 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_userip_to_ip")?;
-            if event.remove("netskope.alert_v2.userip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.alert_v2.userip".into(),
-                });
-            }
+            event.remove("netskope.alert_v2.userip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3398,19 +3206,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("event.action") {
-                if let Some(s) = event.get_string("event.action") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("event.action", Value::Array(parts))?;
-                }
+                split_field(event, "event.action", "event.action", false, |s| {
+                    cached_regex!("\\s+").split(s)
+                })?;
             }
             Ok(())
         })() {
@@ -3560,11 +3358,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_app_session_id_to_long",
         )?;
-        if event.remove("netskope.events_v2.app_session_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.app_session_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.app_session_id");
         event.append(
             "error.message",
             json!(format!(
@@ -3610,14 +3404,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_browser_session_id_to_long",
         )?;
-        if event
-            .remove("netskope.events_v2.browser_session_id")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.browser_session_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.browser_session_id");
         event.append(
             "error.message",
             json!(format!(
@@ -3660,11 +3447,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_cci_to_long")?;
-        if event.remove("netskope.events_v2.cci").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.cci".into(),
-            });
-        }
+        event.remove("netskope.events_v2.cci");
         event.append(
             "error.message",
             json!(format!(
@@ -3710,11 +3493,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_client_bytes_to_long",
         )?;
-        if event.remove("netskope.events_v2.client_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.client_bytes".into(),
-            });
-        }
+        event.remove("netskope.events_v2.client_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -3774,11 +3553,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_client_packets_to_long",
         )?;
-        if event.remove("netskope.events_v2.client_packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.client_packets".into(),
-            });
-        }
+        event.remove("netskope.events_v2.client_packets");
         event.append(
             "error.message",
             json!(format!(
@@ -3838,11 +3613,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_conn_duration_to_long",
         )?;
-        if event.remove("netskope.events_v2.conn_duration").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.conn_duration".into(),
-            });
-        }
+        event.remove("netskope.events_v2.conn_duration");
         event.append(
             "error.message",
             json!(format!(
@@ -3891,11 +3662,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_conn_endtime")?;
-            if event.remove("netskope.events_v2.conn_endtime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.conn_endtime".into(),
-                });
-            }
+            event.remove("netskope.events_v2.conn_endtime");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3945,11 +3712,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_conn_starttime")?;
-            if event.remove("netskope.events_v2.conn_starttime").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.conn_starttime".into(),
-                });
-            }
+            event.remove("netskope.events_v2.conn_starttime");
             event.append(
                 "error.message",
                 json!(format!(
@@ -3996,11 +3759,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_connection_id_to_long",
         )?;
-        if event.remove("netskope.events_v2.connection_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.connection_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.connection_id");
         event.append(
             "error.message",
             json!(format!(
@@ -4046,11 +3805,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_incident_id_to_long",
         )?;
-        if event.remove("netskope.events_v2.dlp_incident_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.dlp_incident_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.dlp_incident_id");
         event.append(
             "error.message",
             json!(format!(
@@ -4096,11 +3851,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_parent_id_to_long",
         )?;
-        if event.remove("netskope.events_v2.dlp_parent_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.dlp_parent_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.dlp_parent_id");
         event.append(
             "error.message",
             json!(format!(
@@ -4146,11 +3897,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_rule_count_to_long",
         )?;
-        if event.remove("netskope.events_v2.dlp_rule_count").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.dlp_rule_count".into(),
-            });
-        }
+        event.remove("netskope.events_v2.dlp_rule_count");
         event.append(
             "error.message",
             json!(format!(
@@ -4197,14 +3944,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_is_unique_count_to_boolean",
         )?;
-        if event
-            .remove("netskope.events_v2.dlp_is_unique_count")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.dlp_is_unique_count".into(),
-            });
-        }
+        event.remove("netskope.events_v2.dlp_is_unique_count");
         event.append(
             "error.message",
             json!(format!(
@@ -4250,14 +3990,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dlp_unique_count_to_long",
         )?;
-        if event
-            .remove("netskope.events_v2.dlp_unique_count")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.dlp_unique_count".into(),
-            });
-        }
+        event.remove("netskope.events_v2.dlp_unique_count");
         event.append(
             "error.message",
             json!(format!(
@@ -4305,11 +4038,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 "_ingest.on_failure_processor_tag",
                 "convert_domain_ip_to_ip",
             )?;
-            if event.remove("netskope.events_v2.domain_ip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.domain_ip".into(),
-                });
-            }
+            event.remove("netskope.events_v2.domain_ip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4374,11 +4103,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dst_geoip_src_to_long",
         )?;
-        if event.remove("netskope.events_v2.dst_geoip_src").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.dst_geoip_src".into(),
-            });
-        }
+        event.remove("netskope.events_v2.dst_geoip_src");
         event.append(
             "error.message",
             json!(format!(
@@ -4503,11 +4228,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("destination.geo.location").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "destination.geo.location".into(),
-                });
-            }
+            event.remove("destination.geo.location");
             Ok(())
         })();
     }
@@ -4576,11 +4297,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_dstip_to_ip")?;
-            if event.remove("netskope.events_v2.dstip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.dstip".into(),
-                });
-            }
+            event.remove("netskope.events_v2.dstip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4645,11 +4362,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_dstport_to_long",
         )?;
-        if event.remove("netskope.events_v2.dstport").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.dstport".into(),
-            });
-        }
+        event.remove("netskope.events_v2.dstport");
         event.append(
             "error.message",
             json!(format!(
@@ -4705,11 +4418,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_end_time")?;
-            if event.remove("netskope.events_v2.end_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.end_time".into(),
-                });
-            }
+            event.remove("netskope.events_v2.end_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -4770,11 +4479,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_file_size_to_long",
         )?;
-        if event.remove("netskope.events_v2.file_size").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.file_size".into(),
-            });
-        }
+        event.remove("netskope.events_v2.file_size");
         event.append(
             "error.message",
             json!(format!(
@@ -4856,11 +4561,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_incident_id_to_long",
         )?;
-        if event.remove("netskope.events_v2.incident_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.incident_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.incident_id");
         event.append(
             "error.message",
             json!(format!(
@@ -4921,14 +4622,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_latest_incident_id_to_long",
         )?;
-        if event
-            .remove("netskope.events_v2.latest_incident_id")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.latest_incident_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.latest_incident_id");
         event.append(
             "error.message",
             json!(format!(
@@ -4992,11 +4686,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_numbytes_to_long",
         )?;
-        if event.remove("netskope.events_v2.numbytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.numbytes".into(),
-            });
-        }
+        event.remove("netskope.events_v2.numbytes");
         event.append(
             "error.message",
             json!(format!(
@@ -5089,11 +4779,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("_ingest.on_failure_message", err.to_string())?;
         event.set("_ingest.on_failure_processor_type", "convert")?;
         event.set("_ingest.on_failure_processor_tag", "convert_pid_to_long")?;
-        if event.remove("netskope.events_v2.pid").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.pid".into(),
-            });
-        }
+        event.remove("netskope.events_v2.pid");
         event.append(
             "error.message",
             json!(format!(
@@ -5167,11 +4853,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_req_cnt_to_long",
         )?;
-        if event.remove("netskope.events_v2.req_cnt").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.req_cnt".into(),
-            });
-        }
+        event.remove("netskope.events_v2.req_cnt");
         event.append(
             "error.message",
             json!(format!(
@@ -5217,11 +4899,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_request_id_to_long",
         )?;
-        if event.remove("netskope.events_v2.request_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.request_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.request_id");
         event.append(
             "error.message",
             json!(format!(
@@ -5267,11 +4945,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_resp_cnt_to_long",
         )?;
-        if event.remove("netskope.events_v2.resp_cnt").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.resp_cnt".into(),
-            });
-        }
+        event.remove("netskope.events_v2.resp_cnt");
         event.append(
             "error.message",
             json!(format!(
@@ -5317,11 +4991,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_response_time_to_long",
         )?;
-        if event.remove("netskope.events_v2.response_time").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.response_time".into(),
-            });
-        }
+        event.remove("netskope.events_v2.response_time");
         event.append(
             "error.message",
             json!(format!(
@@ -5367,11 +5037,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_server_bytes_to_long",
         )?;
-        if event.remove("netskope.events_v2.server_bytes").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.server_bytes".into(),
-            });
-        }
+        event.remove("netskope.events_v2.server_bytes");
         event.append(
             "error.message",
             json!(format!(
@@ -5431,11 +5097,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_server_packets_to_long",
         )?;
-        if event.remove("netskope.events_v2.server_packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.server_packets".into(),
-            });
-        }
+        event.remove("netskope.events_v2.server_packets");
         event.append(
             "error.message",
             json!(format!(
@@ -5495,14 +5157,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_session_duration_to_long",
         )?;
-        if event
-            .remove("netskope.events_v2.session_duration")
-            .is_none()
-        {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.session_duration".into(),
-            });
-        }
+        event.remove("netskope.events_v2.session_duration");
         event.append(
             "error.message",
             json!(format!(
@@ -5598,11 +5253,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_src_geoip_src_to_long",
         )?;
-        if event.remove("netskope.events_v2.src_geoip_src").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.src_geoip_src".into(),
-            });
-        }
+        event.remove("netskope.events_v2.src_geoip_src");
         event.append(
             "error.message",
             json!(format!(
@@ -5727,11 +5378,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            if event.remove("source.geo.location").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "source.geo.location".into(),
-                });
-            }
+            event.remove("source.geo.location");
             Ok(())
         })();
     }
@@ -5755,11 +5402,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_srcport_to_long",
         )?;
-        if event.remove("netskope.events_v2.srcport").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.srcport".into(),
-            });
-        }
+        event.remove("netskope.events_v2.srcport");
         event.append(
             "error.message",
             json!(format!(
@@ -5818,11 +5461,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_srcip_to_ip")?;
-            if event.remove("netskope.events_v2.srcip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.srcip".into(),
-                });
-            }
+            event.remove("netskope.events_v2.srcip");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5893,11 +5532,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_start_time")?;
-            if event.remove("netskope.events_v2.start_time").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.start_time".into(),
-                });
-            }
+            event.remove("netskope.events_v2.start_time");
             event.append(
                 "error.message",
                 json!(format!(
@@ -5954,11 +5589,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set("_ingest.on_failure_processor_tag", "date_timestamp")?;
-            if event.remove("netskope.events_v2.timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.timestamp".into(),
-                });
-            }
+            event.remove("netskope.events_v2.timestamp");
             event.append(
                 "error.message",
                 json!(format!(
@@ -6030,11 +5661,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_total_packets_to_long",
         )?;
-        if event.remove("netskope.events_v2.total_packets").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.total_packets".into(),
-            });
-        }
+        event.remove("netskope.events_v2.total_packets");
         event.append(
             "error.message",
             json!(format!(
@@ -6067,11 +5694,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("network.packets", v)?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("netskope.events_v2.transaction_id") {
@@ -6092,11 +5714,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             "_ingest.on_failure_processor_tag",
             "convert_transaction_id_to_long",
         )?;
-        if event.remove("netskope.events_v2.transaction_id").is_none() {
-            return Err(TransformError::FieldNotFound {
-                path: "netskope.events_v2.transaction_id".into(),
-            });
-        }
+        event.remove("netskope.events_v2.transaction_id");
         event.append(
             "error.message",
             json!(format!(
@@ -6230,6 +5848,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("netskope.events_v2.useragent")
             && event.get_str("netskope.events_v2.useragent") != Some("")
@@ -6241,15 +5864,15 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -6257,7 +5880,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }
@@ -6282,11 +5905,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "convert")?;
             event.set("_ingest.on_failure_processor_tag", "convert_userip_to_ip")?;
-            if event.remove("netskope.events_v2.userip").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "netskope.events_v2.userip".into(),
-                });
-            }
+            event.remove("netskope.events_v2.userip");
             event.append(
                 "error.message",
                 json!(format!(

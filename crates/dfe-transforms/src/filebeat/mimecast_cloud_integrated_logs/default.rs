@@ -287,11 +287,7 @@ impl Transform for Default {
                 )?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("source.ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "source.ip".into(),
-                        });
-                    }
+                    event.remove("source.ip");
                     Ok(())
                 })();
                 event.remove("_ingest.on_failure_message");

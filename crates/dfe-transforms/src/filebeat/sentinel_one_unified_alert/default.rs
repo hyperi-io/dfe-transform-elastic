@@ -743,14 +743,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_detection_time_attacker_ip_to_ip",
                     )?;
-                    if event
-                        .remove("sentinel_one.unified_alert.detection_time.attacker.ip")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "sentinel_one.unified_alert.detection_time.attacker.ip".into(),
-                        });
-                    }
+                    event.remove("sentinel_one.unified_alert.detection_time.attacker.ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -909,14 +902,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_note_exists_to_boolean",
                 )?;
-                if event
-                    .remove("sentinel_one.unified_alert.note_exists")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sentinel_one.unified_alert.note_exists".into(),
-                    });
-                }
+                event.remove("sentinel_one.unified_alert.note_exists");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -965,9 +951,9 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_resolve_data_action_complete_to_boolean",
                 )?;
-                if event.remove("sentinel_one.unified_alert.slo_details.time_to_resolve_data.action_complete").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "sentinel_one.unified_alert.slo_details.time_to_resolve_data.action_complete".into() });
-                        }
+                event.remove(
+                    "sentinel_one.unified_alert.slo_details.time_to_resolve_data.action_complete",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1018,18 +1004,9 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_resolve_data_action_due_to_long",
                 )?;
-                if event
-                    .remove(
-                        "sentinel_one.unified_alert.slo_details.time_to_resolve_data.action_due",
-                    )
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path:
-                            "sentinel_one.unified_alert.slo_details.time_to_resolve_data.action_due"
-                                .into(),
-                    });
-                }
+                event.remove(
+                    "sentinel_one.unified_alert.slo_details.time_to_resolve_data.action_due",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1080,18 +1057,9 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_resolve_data_completion_to_long",
                 )?;
-                if event
-                    .remove(
-                        "sentinel_one.unified_alert.slo_details.time_to_resolve_data.completion",
-                    )
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path:
-                            "sentinel_one.unified_alert.slo_details.time_to_resolve_data.completion"
-                                .into(),
-                    });
-                }
+                event.remove(
+                    "sentinel_one.unified_alert.slo_details.time_to_resolve_data.completion",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1202,15 +1170,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_resolve_data_target_to_long",
                 )?;
-                if event
-                    .remove("sentinel_one.unified_alert.slo_details.time_to_resolve_data.target")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sentinel_one.unified_alert.slo_details.time_to_resolve_data.target"
-                            .into(),
-                    });
-                }
+                event.remove("sentinel_one.unified_alert.slo_details.time_to_resolve_data.target");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1320,9 +1280,9 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_response_data_action_complete_to_boolean",
                 )?;
-                if event.remove("sentinel_one.unified_alert.slo_details.time_to_response_data.action_complete").is_none() {
-                            return Err(TransformError::FieldNotFound { path: "sentinel_one.unified_alert.slo_details.time_to_response_data.action_complete".into() });
-                        }
+                event.remove(
+                    "sentinel_one.unified_alert.slo_details.time_to_response_data.action_complete",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1373,14 +1333,9 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_response_data_action_due_to_long",
                 )?;
-                if event
-                    .remove(
-                        "sentinel_one.unified_alert.slo_details.time_to_response_data.action_due",
-                    )
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound { path: "sentinel_one.unified_alert.slo_details.time_to_response_data.action_due".into() });
-                }
+                event.remove(
+                    "sentinel_one.unified_alert.slo_details.time_to_response_data.action_due",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1431,14 +1386,9 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_response_data_completion_to_long",
                 )?;
-                if event
-                    .remove(
-                        "sentinel_one.unified_alert.slo_details.time_to_response_data.completion",
-                    )
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound { path: "sentinel_one.unified_alert.slo_details.time_to_response_data.completion".into() });
-                }
+                event.remove(
+                    "sentinel_one.unified_alert.slo_details.time_to_response_data.completion",
+                );
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1549,15 +1499,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_slo_details_time_to_response_data_target_to_long",
                 )?;
-                if event
-                    .remove("sentinel_one.unified_alert.slo_details.time_to_response_data.target")
-                    .is_none()
-                {
-                    return Err(TransformError::FieldNotFound {
-                        path: "sentinel_one.unified_alert.slo_details.time_to_response_data.target"
-                            .into(),
-                    });
-                }
+                event.remove("sentinel_one.unified_alert.slo_details.time_to_response_data.target");
                 event.append(
                     "error.message",
                     json!(format!(

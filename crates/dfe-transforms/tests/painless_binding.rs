@@ -55,7 +55,12 @@ fn every_call_site_reports_the_matcher_it_binds_to() {
             .push((site.file.clone(), site.line));
     }
 
-    let unbound: Vec<&Script> = scripts.values().filter(|s| s.binding.is_empty()).collect();
+    // A matcher whose parse recovered nothing declines every event.
+    let declines = |pattern: &String| pattern.ends_with("(None)");
+    let unbound: Vec<&Script> = scripts
+        .values()
+        .filter(|s| s.binding.iter().all(declines))
+        .collect();
     let unbound_sites: usize = unbound.iter().map(|s| s.uses.len()).sum();
     let mut families: BTreeMap<&str, usize> = BTreeMap::new();
     for script in scripts.values() {
@@ -103,6 +108,12 @@ fn every_call_site_reports_the_matcher_it_binds_to() {
          it is often a fallback something else handles, and a RISE can mean \
          the count got truer rather than the code worse. The corpus is the \
          authority on which; this number never is.",
+    );
+    ratchets.check(
+        "unbound_scripts",
+        unbound.len(),
+        "A script no runner takes, so what it writes is lost. Give it one in \
+         `dfe_painless::bespoke`, unless it writes nothing a user would miss.",
     );
     ratchets.save();
 

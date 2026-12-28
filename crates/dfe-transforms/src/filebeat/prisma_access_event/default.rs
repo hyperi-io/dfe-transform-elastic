@@ -3671,19 +3671,13 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get_bool("_temp.dnsResponseIsArray") == Some(true) };
     if _cond {
-        if let Some(s) = event.get_string("cef.extensions.PanOSDNSResponse") {
-            let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                .split(&s)
-                .into_iter()
-                .map(|p| json!(p))
-                .collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("cef.extensions.PanOSDNSResponse", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "cef.extensions.PanOSDNSResponse",
+            "cef.extensions.PanOSDNSResponse",
+            false,
+            |s| cached_regex!(",\\s*").split(s),
+        )?;
     }
 
     let _cond = { event.get_bool("_temp.dnsResponseIsArray") == Some(true) };
@@ -5655,11 +5649,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSInternetAccess") {
@@ -5714,6 +5703,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSIPSecEnabled") {
@@ -8363,11 +8357,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.device.event_class_id") == Some("USERID") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -8418,6 +8407,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSMappingTimeout") {
@@ -10750,15 +10744,13 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 })
     };
     if _cond {
-        if let Some(s) = event.get_string("prisma_access.event.record_type") {
-            let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-            if parts.len() > 1 {
-                while parts.last().and_then(Value::as_str) == Some("") {
-                    parts.pop();
-                }
-            }
-            event.set("_temp.dns_answers", Value::Array(parts))?;
-        }
+        split_field(
+            event,
+            "prisma_access.event.record_type",
+            "_temp.dns_answers",
+            false,
+            |s| bounded_list(s.split(",").map(String::from)),
+        )?;
     }
 
     let _cond = { event.get("_temp.dns_answers").is_some_and(|v| v.is_array()) };
@@ -10828,15 +10820,15 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -10844,7 +10836,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }
@@ -11119,11 +11111,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("prisma_access.event.rule.matched")
         .filter(|v| !painless_is_empty_value(v))
@@ -11170,6 +11157,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSSanctionedStateofApp") {
@@ -13905,11 +13897,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("cef.extensions.deviceCustomFloatingPoint3")
             && event.get_str("cef.extensions.deviceCustomFloatingPoint3") != Some("")
@@ -13979,6 +13966,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("cef.extensions.PanOSType") {
         event.rename("cef.extensions.PanOSType", "prisma_access.event.type")?;
     }
@@ -14099,15 +14091,15 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -14115,7 +14107,7 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }

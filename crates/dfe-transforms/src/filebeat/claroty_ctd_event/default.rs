@@ -244,19 +244,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("event.action") {
-                if let Some(s) = event.get_string("event.action") {
-                    let mut parts: Vec<Value> = cached_regex!("\\s+")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("event.action", Value::Array(parts))?;
-                }
+                split_field(event, "event.action", "event.action", false, |s| {
+                    cached_regex!("\\s+").split(s)
+                })?;
             }
             Ok(())
         })() {
@@ -1301,19 +1291,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("cef.extensions.CtdDestinationHost") {
-                if let Some(s) = event.get_string("cef.extensions.CtdDestinationHost") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("claroty_ctd.event.destination.host", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "cef.extensions.CtdDestinationHost",
+                    "claroty_ctd.event.destination.host",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
             Ok(())
         })() {
@@ -1378,19 +1362,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("cef.extensions.CtdDestinationIp") {
-                if let Some(s) = event.get_string("cef.extensions.CtdDestinationIp") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("claroty_ctd.event.destination.ip", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "cef.extensions.CtdDestinationIp",
+                    "claroty_ctd.event.destination.ip",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
             Ok(())
         })() {
@@ -1513,19 +1491,13 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("cef.extensions.CtdDestinationMac") {
-                if let Some(s) = event.get_string("cef.extensions.CtdDestinationMac") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("claroty_ctd.event.destination.mac", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "cef.extensions.CtdDestinationMac",
+                    "claroty_ctd.event.destination.mac",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
             Ok(())
         })() {
@@ -2640,11 +2612,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdDroppedEntities") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2757,6 +2724,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdExceptions") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5256,11 +5228,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdRdDissectorA") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5361,6 +5328,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdRdDissectorNg") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5949,19 +5921,13 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("cef.extensions.CtdSourceHost") {
-                if let Some(s) = event.get_string("cef.extensions.CtdSourceHost") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("claroty_ctd.event.source.host", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "cef.extensions.CtdSourceHost",
+                    "claroty_ctd.event.source.host",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
             Ok(())
         })() {
@@ -6026,19 +5992,13 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("cef.extensions.CtdSourceIp") {
-                if let Some(s) = event.get_string("cef.extensions.CtdSourceIp") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("claroty_ctd.event.source.ip", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "cef.extensions.CtdSourceIp",
+                    "claroty_ctd.event.source.ip",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
             Ok(())
         })() {
@@ -6161,19 +6121,13 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if event.has_value("cef.extensions.CtdSourceMac") {
-                if let Some(s) = event.get_string("cef.extensions.CtdSourceMac") {
-                    let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("claroty_ctd.event.source.mac", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "cef.extensions.CtdSourceMac",
+                    "claroty_ctd.event.source.mac",
+                    false,
+                    |s| cached_regex!(",\\s*").split(s),
+                )?;
             }
             Ok(())
         })() {

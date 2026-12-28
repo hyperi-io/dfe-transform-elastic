@@ -138,10 +138,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _ = (|| -> Result<()> {
         if let Some(kv_str) = event.get_string("syslog5424_sd") {
             let mut kv_gap = false;
-            for pair in cached_regex!("(?<!\\\\\")(?<=\"); (?=\\w)")
-                .split(&kv_str)
-                .into_iter()
-            {
+            for pair in cached_regex!("(?<!\\\\\")(?<=\"); (?=\\w)").split(&kv_str)? {
                 if pair.is_empty() {
                     kv_gap = true;
                     continue;
@@ -210,7 +207,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _ = (|| -> Result<()> {
             if let Some(kv_str) = event.get_string("syslog5424_sd") {
                 let mut kv_gap = false;
-                for pair in cached_regex!("(?<=\") ").split(&kv_str).into_iter() {
+                for pair in cached_regex!("(?<=\") ").split(&kv_str)? {
                     if pair.is_empty() {
                         kv_gap = true;
                         continue;

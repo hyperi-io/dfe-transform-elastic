@@ -172,11 +172,7 @@ impl Transform for User {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_user_created")?;
-                    if event.remove("okta.created").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.created".into(),
-                        });
-                    }
+                    event.remove("okta.created");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -244,11 +240,7 @@ impl Transform for User {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_user_activated")?;
-                    if event.remove("okta.activated").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.activated".into(),
-                        });
-                    }
+                    event.remove("okta.activated");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -312,11 +304,7 @@ impl Transform for User {
                         "_ingest.on_failure_processor_tag",
                         "date_user_status_changed",
                     )?;
-                    if event.remove("okta.statusChanged").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.statusChanged".into(),
-                        });
-                    }
+                    event.remove("okta.statusChanged");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -384,11 +372,7 @@ impl Transform for User {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_user_last_login")?;
-                    if event.remove("okta.lastLogin").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.lastLogin".into(),
-                        });
-                    }
+                    event.remove("okta.lastLogin");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -456,11 +440,7 @@ impl Transform for User {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_user_last_updated")?;
-                    if event.remove("okta.lastUpdated").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.lastUpdated".into(),
-                        });
-                    }
+                    event.remove("okta.lastUpdated");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -524,11 +504,7 @@ impl Transform for User {
                         "_ingest.on_failure_processor_tag",
                         "date_user_password_changed",
                     )?;
-                    if event.remove("okta.passwordChanged").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.passwordChanged".into(),
-                        });
-                    }
+                    event.remove("okta.passwordChanged");
                     event.append(
                         "error.message",
                         json!(format!(

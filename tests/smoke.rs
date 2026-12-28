@@ -20,7 +20,7 @@ use dfe_transform_elastic::conf::SourceConf;
 use dfe_transform_elastic::config::{Config, ENV_PREFIX};
 use dfe_transform_elastic::envelope::Resolver;
 use dfe_transform_elastic::metrics::TransformMetrics;
-use dfe_transform_elastic::pipeline::{parse_batch, serialise_events, transform_batch_resolved};
+use dfe_transform_elastic::pipeline::{read_record, serialise_events, transform_batch_resolved};
 use dfe_transform_elastic::registry;
 
 /// The file the chart mounts and the image points `--config` at.
@@ -43,9 +43,7 @@ fn shipped_source_event() -> Vec<u8> {
         .expect("the okta fixture has a line");
 
     let beat = serde_json::json!({ "message": line });
-    let mut out = serde_json::to_vec(&beat).expect("the event serialises");
-    out.push(b'\n');
-    out
+    serde_json::to_vec(&beat).expect("the event serialises")
 }
 
 /// The whole startup path, up to the first `recv`.
@@ -60,26 +58,21 @@ fn the_service_starts_on_the_shipped_config() {
 
     let source = &config.source.name;
     let transform = registry::lookup(source).expect("the configured source has a transform");
-    let intake = registry::intake(source).expect("the configured source has an intake");
+    let framing = registry::framing(source).expect("the configured source has a framing");
     let dataset = registry::dataset(source).expect("the configured source has a dataset");
 
     let manager = scalo::metrics::MetricsManager::new("transform_elastic_smoke");
     let _metrics = TransformMetrics::register(&manager, "0.0.0-smoke", "smoke");
 
-    let resolver = Resolver::new(config.source.envelope, intake, dataset);
+    let resolver = Resolver::new(config.source.envelope, framing, dataset);
 
-    let (events, parsed) = parse_batch(&shipped_source_event());
-    assert_eq!(parsed.parsed, 1, "the seeded line must parse");
-    assert_eq!(parsed.bad_lines, 0);
+    let read = read_record(&shipped_source_event()).expect("a record");
+    let event = read.event.expect("the seeded record must parse");
 
-    let (out, outcome, envelopes) =
-        transform_batch_resolved(transform, &resolver, &SourceConf::default(), events);
+    let (out, outcome, _) =
+        transform_batch_resolved(transform, &resolver, &SourceConf::default(), vec![event]);
     assert_eq!(outcome.errored, 0, "the transform raised on a clean event");
     assert_eq!(outcome.emitted, 1);
-    assert!(
-        !envelopes.unaccepted,
-        "the shipped source refused its own envelope"
-    );
 
     // `ecs.version` is stamped on the transform's first line, and the `okta.*`
     // namespace only exists once `message` has been unpacked -- together they

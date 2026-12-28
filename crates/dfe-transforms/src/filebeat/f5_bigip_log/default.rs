@@ -805,15 +805,15 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Ok(ua) = parse_user_agent(&ua_str) {
             event.remove("user_agent");
             event.set("user_agent.original", json!(ua_str))?;
-            if let Some(name) = ua.name {
+            if let Some(name) = &ua.name {
                 event.set("user_agent.name", json!(name))?;
             }
-            if let Some(version) = ua.version {
+            if let Some(version) = &ua.version {
                 event.set("user_agent.version", json!(version))?;
             }
-            if let Some(os_name) = ua.os_name {
+            if let Some(os_name) = &ua.os_name {
                 event.set("user_agent.os.name", json!(os_name))?;
-                if let Some(os_version) = ua.os_version {
+                if let Some(os_version) = &ua.os_version {
                     event.set("user_agent.os.version", json!(os_version))?;
                     event.set(
                         "user_agent.os.full",
@@ -821,7 +821,7 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     )?;
                 }
             }
-            if let Some(device) = ua.device {
+            if let Some(device) = &ua.device {
                 event.set("user_agent.device.name", json!(device))?;
             }
         }
@@ -6058,15 +6058,15 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -6074,7 +6074,7 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }
@@ -7944,15 +7944,15 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Ok(ua) = parse_user_agent(&ua_str) {
                 event.remove("user_agent");
                 event.set("user_agent.original", json!(ua_str))?;
-                if let Some(name) = ua.name {
+                if let Some(name) = &ua.name {
                     event.set("user_agent.name", json!(name))?;
                 }
-                if let Some(version) = ua.version {
+                if let Some(version) = &ua.version {
                     event.set("user_agent.version", json!(version))?;
                 }
-                if let Some(os_name) = ua.os_name {
+                if let Some(os_name) = &ua.os_name {
                     event.set("user_agent.os.name", json!(os_name))?;
-                    if let Some(os_version) = ua.os_version {
+                    if let Some(os_version) = &ua.os_version {
                         event.set("user_agent.os.version", json!(os_version))?;
                         event.set(
                             "user_agent.os.full",
@@ -7960,7 +7960,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         )?;
                     }
                 }
-                if let Some(device) = ua.device {
+                if let Some(device) = &ua.device {
                     event.set("user_agent.device.name", json!(device))?;
                 }
             }
@@ -9206,15 +9206,15 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Ok(ua) = parse_user_agent(&ua_str) {
                     event.remove("user_agent");
                     event.set("user_agent.original", json!(ua_str))?;
-                    if let Some(name) = ua.name {
+                    if let Some(name) = &ua.name {
                         event.set("user_agent.name", json!(name))?;
                     }
-                    if let Some(version) = ua.version {
+                    if let Some(version) = &ua.version {
                         event.set("user_agent.version", json!(version))?;
                     }
-                    if let Some(os_name) = ua.os_name {
+                    if let Some(os_name) = &ua.os_name {
                         event.set("user_agent.os.name", json!(os_name))?;
-                        if let Some(os_version) = ua.os_version {
+                        if let Some(os_version) = &ua.os_version {
                             event.set("user_agent.os.version", json!(os_version))?;
                             event.set(
                                 "user_agent.os.full",
@@ -9222,7 +9222,7 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             )?;
                         }
                     }
-                    if let Some(device) = ua.device {
+                    if let Some(device) = &ua.device {
                         event.set("user_agent.device.name", json!(device))?;
                     }
                 }
@@ -9538,19 +9538,13 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             )?;
         }
         if event.has_value("json.x_forwarded_for_header_value") {
-            if let Some(s) = event.get_string("json.x_forwarded_for_header_value") {
-                let mut parts: Vec<Value> = cached_regex!(",\\s*")
-                    .split(&s)
-                    .into_iter()
-                    .map(|p| json!(p))
-                    .collect();
-                if parts.len() > 1 {
-                    while parts.last().and_then(Value::as_str) == Some("") {
-                        parts.pop();
-                    }
-                }
-                event.set("json.x_forwarded_for_header_value", Value::Array(parts))?;
-            }
+            split_field(
+                event,
+                "json.x_forwarded_for_header_value",
+                "json.x_forwarded_for_header_value",
+                false,
+                |s| cached_regex!(",\\s*").split(s),
+            )?;
         }
         let _cond = { event.get_str("json.x_forwarded_for_header_value") != Some("") };
         if _cond {
@@ -12333,7 +12327,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _ = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("event.original") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(",") {
+                    for pair in bounded_list(kv_str.split(","))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -12380,7 +12374,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(kv_str) = event.get_string("event.original") {
                     let mut kv_gap = false;
-                    for pair in kv_str.split(";") {
+                    for pair in bounded_list(kv_str.split(";"))? {
                         if pair.is_empty() {
                             kv_gap = true;
                             continue;
@@ -13784,15 +13778,15 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Ok(ua) = parse_user_agent(&ua_str) {
                     event.remove("user_agent");
                     event.set("user_agent.original", json!(ua_str))?;
-                    if let Some(name) = ua.name {
+                    if let Some(name) = &ua.name {
                         event.set("user_agent.name", json!(name))?;
                     }
-                    if let Some(version) = ua.version {
+                    if let Some(version) = &ua.version {
                         event.set("user_agent.version", json!(version))?;
                     }
-                    if let Some(os_name) = ua.os_name {
+                    if let Some(os_name) = &ua.os_name {
                         event.set("user_agent.os.name", json!(os_name))?;
-                        if let Some(os_version) = ua.os_version {
+                        if let Some(os_version) = &ua.os_version {
                             event.set("user_agent.os.version", json!(os_version))?;
                             event.set(
                                 "user_agent.os.full",
@@ -13800,7 +13794,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             )?;
                         }
                     }
-                    if let Some(device) = ua.device {
+                    if let Some(device) = &ua.device {
                         event.set("user_agent.device.name", json!(device))?;
                     }
                 }

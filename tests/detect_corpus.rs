@@ -10,8 +10,8 @@
 //! is CLAIMED when the detector names anything, since that sends it to the wrong
 //! table. Both counts only fall, held in `tests/ratchets.json`.
 //!
-//! The corpus is not in a git worktree. Set `DFE_COMPAT_CORPUS` there, or the
-//! test reports that it measured nothing.
+//! The corpus is not in this repository. The private corpus workflow sets
+//! `DFE_COMPAT_CORPUS` to it, and without that the test measures nothing.
 
 #![allow(missing_docs, clippy::expect_used, clippy::panic)]
 
@@ -86,10 +86,7 @@ fn score(lines: &[loader::Line], shape: Shape) -> Score {
 #[test]
 fn the_detector_scores_on_raw_and_parsed_input() {
     let Some(lines) = loader::load() else {
-        println!(
-            "no compat corpus at {}, measured nothing",
-            loader::corpus_root().display()
-        );
+        println!("DFE_COMPAT_CORPUS is not set, measured nothing");
         return;
     };
     let mut ratchets = Ratchets::load(Path::new(env!("CARGO_MANIFEST_DIR")));

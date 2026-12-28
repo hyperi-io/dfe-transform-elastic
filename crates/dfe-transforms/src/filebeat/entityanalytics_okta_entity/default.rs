@@ -174,11 +174,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_user_created")?;
-                        if event.remove("okta.created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.created".into(),
-                            });
-                        }
+                        event.remove("okta.created");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -243,11 +239,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_user_activated")?;
-                        if event.remove("okta.activated").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.activated".into(),
-                            });
-                        }
+                        event.remove("okta.activated");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -309,11 +301,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_user_status_changed",
                         )?;
-                        if event.remove("okta.statusChanged").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.statusChanged".into(),
-                            });
-                        }
+                        event.remove("okta.statusChanged");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -378,11 +366,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_user_last_login")?;
-                        if event.remove("okta.lastLogin").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.lastLogin".into(),
-                            });
-                        }
+                        event.remove("okta.lastLogin");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -448,11 +432,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_user_last_updated")?;
-                        if event.remove("okta.lastUpdated").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.lastUpdated".into(),
-                            });
-                        }
+                        event.remove("okta.lastUpdated");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -513,11 +493,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_user_password_changed",
                         )?;
-                        if event.remove("okta.passwordChanged").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.passwordChanged".into(),
-                            });
-                        }
+                        event.remove("okta.passwordChanged");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1510,11 +1486,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_device_created")?;
-                        if event.remove("okta.created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.created".into(),
-                            });
-                        }
+                        event.remove("okta.created");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1572,11 +1544,7 @@ impl Transform for Default {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set("_ingest.on_failure_processor_tag", "date_device_activated")?;
-                        if event.remove("okta.activated").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.activated".into(),
-                            });
-                        }
+                        event.remove("okta.activated");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1630,11 +1598,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_device_status_changed",
                         )?;
-                        if event.remove("okta.statusChanged").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.statusChanged".into(),
-                            });
-                        }
+                        event.remove("okta.statusChanged");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1696,11 +1660,7 @@ impl Transform for Default {
                             "_ingest.on_failure_processor_tag",
                             "date_device_last_updated",
                         )?;
-                        if event.remove("okta.lastUpdated").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "okta.lastUpdated".into(),
-                            });
-                        }
+                        event.remove("okta.lastUpdated");
                         event.append(
                             "error.message",
                             json!(format!(
@@ -1882,11 +1842,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_device_profile_registered",
                     )?;
-                    if event.remove("okta.profile.registered").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.profile.registered".into(),
-                        });
-                    }
+                    event.remove("okta.profile.registered");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1936,14 +1892,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_device_profile_secure_hardware_present",
                     )?;
-                    if event
-                        .remove("okta.profile.secure_hardware_present")
-                        .is_none()
-                    {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.profile.secure_hardware_present".into(),
-                        });
-                    }
+                    event.remove("okta.profile.secure_hardware_present");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -1990,11 +1939,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_device_profile_managed",
                     )?;
-                    if event.remove("okta.profile.managed").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "okta.profile.managed".into(),
-                        });
-                    }
+                    event.remove("okta.profile.managed");
                     event.append(
                         "error.message",
                         json!(format!(

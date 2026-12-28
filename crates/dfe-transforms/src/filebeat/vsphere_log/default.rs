@@ -255,11 +255,7 @@ impl Transform for Default {
                 event.append("event.type", json!("connection"))?;
                 let _cond = { event.has_value("dns.question.domain") };
                 if _cond {
-                    if event.remove("dns.question.domain").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "dns.question.domain".into(),
-                        });
-                    }
+                    event.remove("dns.question.domain");
                 }
                 // End nested pipeline: "dns"
             }
@@ -670,15 +666,15 @@ impl Transform for Default {
                         if let Ok(ua) = parse_user_agent(&ua_str) {
                             event.remove("user_agent");
                             event.set("user_agent.original", json!(ua_str))?;
-                            if let Some(name) = ua.name {
+                            if let Some(name) = &ua.name {
                                 event.set("user_agent.name", json!(name))?;
                             }
-                            if let Some(version) = ua.version {
+                            if let Some(version) = &ua.version {
                                 event.set("user_agent.version", json!(version))?;
                             }
-                            if let Some(os_name) = ua.os_name {
+                            if let Some(os_name) = &ua.os_name {
                                 event.set("user_agent.os.name", json!(os_name))?;
-                                if let Some(os_version) = ua.os_version {
+                                if let Some(os_version) = &ua.os_version {
                                     event.set("user_agent.os.version", json!(os_version))?;
                                     event.set(
                                         "user_agent.os.full",
@@ -686,7 +682,7 @@ impl Transform for Default {
                                     )?;
                                 }
                             }
-                            if let Some(device) = ua.device {
+                            if let Some(device) = &ua.device {
                                 event.set("user_agent.device.name", json!(device))?;
                             }
                         }
@@ -890,11 +886,7 @@ impl Transform for Default {
 
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                if event.remove("_tmp").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "_tmp".into(),
-                    });
-                }
+                event.remove("_tmp");
                 Ok(())
             })();
 
@@ -918,11 +910,7 @@ impl Transform for Default {
                 event.set("_ingest.on_failure_message", err.to_string())?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    if event.remove("_tmp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "_tmp".into(),
-                        });
-                    }
+                    event.remove("_tmp");
                     Ok(())
                 })();
                 event.append(

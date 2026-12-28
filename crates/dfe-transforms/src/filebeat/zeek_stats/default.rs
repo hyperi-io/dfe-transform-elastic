@@ -172,11 +172,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.stats.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.stats.ts".into(),
-                });
-            }
+            event.remove("zeek.stats.ts");
 
             event.set("event.kind", json!("metric"))?;
 

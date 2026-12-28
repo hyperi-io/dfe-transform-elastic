@@ -11,6 +11,7 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 
@@ -25,7 +26,7 @@ fn process_attachments_to_ecs(event: &mut Event, _params: &Value) {
     };
 
     let mut names: Vec<Value> = Vec::with_capacity(attachments.len());
-    let mut extensions: Vec<Value> = Vec::new();
+    let mut extensions: Unique<Value> = Unique::default();
     let mut ecs: Vec<Value> = Vec::with_capacity(attachments.len());
 
     for attachment in &attachments {
@@ -43,12 +44,7 @@ fn process_attachments_to_ecs(event: &mut Event, _params: &Value) {
             return;
         };
         let extension = extension_of(filename);
-        if let Some(extension) = &extension {
-            let candidate = Value::from(extension.as_str());
-            if !extensions.contains(&candidate) {
-                extensions.push(candidate);
-            }
-        }
+        extensions.extend(extension.as_deref().map(Value::from));
 
         let mut file = Map::new();
         file.insert("name".to_owned(), name.clone());
@@ -65,10 +61,7 @@ fn process_attachments_to_ecs(event: &mut Event, _params: &Value) {
 
     let any = !names.is_empty();
     let _ = event.set("proofpoint.email.attachmentsList", Value::Array(names));
-    let _ = event.set(
-        "proofpoint.email.attachmentsExtensions",
-        Value::Array(extensions),
-    );
+    let _ = event.set("proofpoint.email.attachmentsExtensions", extensions);
     let _ = event.update(ATTACHMENTS, Value::from(if any { "yes" } else { "no" }));
 
     if !event.has("email") {
@@ -82,12 +75,8 @@ fn process_attachments_to_ecs(event: &mut Event, _params: &Value) {
 /// A leading dot is not a separator and a trailing one leaves nothing to take,
 /// which is what the script's two bounds say.
 fn extension_of(filename: &str) -> Option<String> {
-    let chars: Vec<char> = filename.chars().collect();
-    let at = chars.iter().rposition(|ch| *ch == '.')?;
-    if at == 0 || at >= chars.len() - 1 {
-        return None;
-    }
-    Some(chars[at + 1..].iter().collect::<String>().to_lowercase())
+    let (name, extension) = filename.rsplit_once('.')?;
+    (!name.is_empty() && !extension.is_empty()).then(|| extension.to_lowercase())
 }
 
 /// Every `proofpoint_365totalprotection` script this module runs.

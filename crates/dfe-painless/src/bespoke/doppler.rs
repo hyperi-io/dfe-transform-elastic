@@ -11,6 +11,7 @@
 use serde_json::{Map, Value};
 
 use dfe_core::Event;
+use dfe_core::bounds::Unique;
 
 use super::Entry;
 
@@ -30,10 +31,10 @@ fn reshape_secrets(event: &mut Event, _params: &Value) {
     };
 
     let mut out: Vec<Value> = Vec::with_capacity(secrets.len());
-    let mut names: Vec<Value> = Vec::new();
-    let mut projects: Vec<Value> = Vec::new();
-    let mut environments: Vec<Value> = Vec::new();
-    let mut configs: Vec<Value> = Vec::new();
+    let mut names: Unique<Value> = Unique::default();
+    let mut projects: Unique<Value> = Unique::default();
+    let mut environments: Unique<Value> = Unique::default();
+    let mut configs: Unique<Value> = Unique::default();
 
     for secret in &secrets {
         let Some(secret) = secret.as_object() else {
@@ -67,13 +68,10 @@ fn reshape_secrets(event: &mut Event, _params: &Value) {
     // counted against the list beside it.
     let count = out.len();
     let _ = event.set("doppler.secret_read.secrets", Value::Array(out));
-    let _ = event.set("doppler.secret_read.secret_names", Value::Array(names));
-    let _ = event.set("doppler.secret_read.projects", Value::Array(projects));
-    let _ = event.set(
-        "doppler.secret_read.environments",
-        Value::Array(environments),
-    );
-    let _ = event.set("doppler.secret_read.configs", Value::Array(configs));
+    let _ = event.set("doppler.secret_read.secret_names", names);
+    let _ = event.set("doppler.secret_read.projects", projects);
+    let _ = event.set("doppler.secret_read.environments", environments);
+    let _ = event.set("doppler.secret_read.configs", configs);
     let _ = event.set("doppler.secret_read.secret_count", count);
 }
 
@@ -84,15 +82,13 @@ fn expand(
     short: &str,
     full: &str,
     record: &mut Map<String, Value>,
-    collect: Option<&mut Vec<Value>>,
+    collect: Option<&mut Unique<Value>>,
 ) {
     let Some(value) = secret.get(short).filter(|value| !value.is_null()) else {
         return;
     };
     record.insert(full.to_owned(), value.clone());
-    if let Some(collect) = collect
-        && !collect.contains(value)
-    {
+    if let Some(collect) = collect {
         collect.push(value.clone());
     }
 }
@@ -112,7 +108,7 @@ fn promote_added_members(event: &mut Event, _params: &Value) {
         _ => Vec::new(),
     };
 
-    let mut emails: Vec<Value> = Vec::new();
+    let mut emails: Unique<Value> = Unique::default();
     for member in &members {
         let Some(email) = member
             .as_object()
@@ -121,9 +117,7 @@ fn promote_added_members(event: &mut Event, _params: &Value) {
         else {
             continue;
         };
-        if !emails.contains(email) {
-            emails.push(email.clone());
-        }
+        emails.push(email.clone());
     }
 
     if let Some(first) = members.first().filter(|first| first.is_object()) {
@@ -148,7 +142,7 @@ fn promote_added_members(event: &mut Event, _params: &Value) {
     }
 
     if !emails.is_empty() {
-        let _ = event.set("doppler.activity.members_added", Value::Array(emails));
+        let _ = event.set("doppler.activity.members_added", emails);
     }
 }
 

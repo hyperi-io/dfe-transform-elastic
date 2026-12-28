@@ -147,11 +147,7 @@ impl Transform for Default {
                     || !event.has_value("cef.extensions.destinationAddress")
             };
             if _cond {
-                if event.remove("error").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "error".into(),
-                    });
-                }
+                event.remove("error");
             }
 
             let _cond = {

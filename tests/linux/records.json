@@ -1,0 +1,571 @@
+{
+  "audit": [
+    {
+      "name": "a system call",
+      "line": "type=SYSCALL msg=audit(1792627060.962:27084): arch=c000003e syscall=59 success=yes exit=0 a0=7e0a0e3db799 a1=7ffea9f69e00 a2=6522099c1770 a3=8 items=2 ppid=1732 pid=4872 auid=4294967295 uid=33 gid=33 euid=33 suid=33 fsuid=33 egid=33 sgid=33 fsgid=33 tty=(none) ses=4294967295 comm=\"sh\" exe=\"/usr/bin/dash\" subj=unconfined key=\"process_creation\"",
+      "expect": {
+        "auditd.log.record_type": "SYSCALL",
+        "auditd.log.record_types": [
+          "SYSCALL"
+        ],
+        "auditd.log.syscall": "59",
+        "auditd.log.SYSCALL": "execve",
+        "host.architecture": "x86_64",
+        "auditd.log.key": "process_creation",
+        "process.executable": "/usr/bin/dash",
+        "process.name": "sh",
+        "process.pid": 4872,
+        "process.parent.pid": 1732,
+        "user.id": "33",
+        "user.effective.id": "33",
+        "@timestamp": "2026-10-21T23:57:40.962Z"
+      }
+    },
+    {
+      "name": "a command line",
+      "line": "type=EXECVE msg=audit(1792627060.962:27084): argc=4 a0=\"sh\" a1=\"-c\" a2=\"--\" a3=6964203E202F7661722F746D702F7263655F70726F6F662E74787420323E2631",
+      "expect": {
+        "auditd.log.record_type": "EXECVE",
+        "process.args": [
+          "sh",
+          "-c",
+          "--",
+          "id > /var/tmp/rce_proof.txt 2>&1"
+        ],
+        "process.args_count": 4,
+        "event.action": "execve"
+      }
+    },
+    {
+      "name": "a file",
+      "line": "type=PATH msg=audit(1792627060.962:27084): item=0 name=\"/bin/sh\" inode=2753016 dev=08:02 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0",
+      "expect": {
+        "auditd.log.record_type": "PATH",
+        "auditd.log.name": "/bin/sh",
+        "auditd.log.names": [
+          "/bin/sh"
+        ],
+        "auditd.log.nametype": "NORMAL",
+        "user.owner.id": "0"
+      }
+    },
+    {
+      "name": "a denied access",
+      "line": "type=AVC msg=audit(1792627060.962:27085): avc:  denied  { read } for  pid=4872 comm=\"sh\" name=\"shadow\" dev=\"sda1\" ino=2753016 scontext=system_u:system_r:httpd_t:s0 tcontext=system_u:object_r:shadow_t:s0 tclass=file permissive=0",
+      "expect": {
+        "auditd.log.record_type": "AVC",
+        "auditd.log.name": "shadow",
+        "auditd.log.names": [
+          "shadow"
+        ]
+      }
+    },
+    {
+      "name": "a process title",
+      "line": "type=PROCTITLE msg=audit(1792627060.962:27084): proctitle=7368002D63002D2D006964203E202F7661722F746D702F7263655F70726F6F662E74787420323E2631",
+      "expect": {
+        "auditd.log.proctitle": "sh -c -- id > /var/tmp/rce_proof.txt 2>&1"
+      }
+    },
+    {
+      "name": "a refused login",
+      "line": "type=USER_LOGIN msg=audit(1492896301.818:19955): pid=12635 uid=0 auid=4294967295 ses=4294967295 msg='op=login acct=28696E76616C6964207573657229 exe=\"/usr/sbin/sshd\" hostname=? addr=198.51.100.7 terminal=sshd res=failed'",
+      "expect": {
+        "auditd.log.record_type": "USER_LOGIN",
+        "event.action": [
+          "logged-in"
+        ],
+        "event.outcome": "failure",
+        "user.name": "(invalid user)",
+        "source.ip": "198.51.100.7"
+      }
+    }
+  ],
+  "sysmon": [
+    {
+      "name": "a process start",
+      "xml": "<Event><System><Provider Name=\"Linux-Sysmon\" Guid=\"{ff032593-a8d3-4f13-b0d6-01fc615a0f97}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-05-13T13:42:08.489594000Z\"/><EventRecordID>254</EventRecordID><Correlation/><Execution ProcessID=\"3638\" ThreadID=\"3638\"/><Channel>Linux-Sysmon/Operational</Channel><Computer>web1</Computer><Security UserId=\"0\"/></System><EventData><Data Name=\"RuleName\">-</Data><Data Name=\"UtcTime\">2026-05-13 13:42:08.496</Data><Data Name=\"ProcessGuid\">{ec2e9239-7fb0-6a04-a130-e6a71a5c0000}</Data><Data Name=\"ProcessId\">4027</Data><Data Name=\"Image\">/home/ubuntu/exp</Data><Data Name=\"FileVersion\">-</Data><Data Name=\"Description\">-</Data><Data Name=\"Product\">-</Data><Data Name=\"Company\">-</Data><Data Name=\"OriginalFileName\">-</Data><Data Name=\"CommandLine\">./exp &gt; out</Data><Data Name=\"CurrentDirectory\">/home/ubuntu</Data><Data Name=\"User\">ubuntu</Data><Data Name=\"LogonGuid\">{ec2e9239-0000-0000-e803-000000000000}</Data><Data Name=\"LogonId\">1000</Data><Data Name=\"TerminalSessionId\">1</Data><Data Name=\"IntegrityLevel\">no level</Data><Data Name=\"Hashes\">SHA256=80c0b9f35144b298b114e95230ba2ad2ad30c9d90094d77174989ecf61b87c37</Data><Data Name=\"ParentProcessGuid\">{00000000-0000-0000-0000-000000000000}</Data><Data Name=\"ParentProcessId\">3222</Data><Data Name=\"ParentImage\">-</Data><Data Name=\"ParentCommandLine\">-</Data><Data Name=\"ParentUser\">-</Data></EventData></Event>",
+      "decoded": {
+        "channel": "Linux-Sysmon/Operational",
+        "computer_name": "web1",
+        "event_id": "1",
+        "level": "information",
+        "opcode": "Info",
+        "record_id": "254",
+        "task": "1",
+        "version": 5,
+        "provider_guid": "{ff032593-a8d3-4f13-b0d6-01fc615a0f97}",
+        "provider_name": "Linux-Sysmon",
+        "process": {
+          "pid": 3638,
+          "thread": {
+            "id": 3638
+          }
+        },
+        "time_created": "2026-05-13T13:42:08.489Z",
+        "event_data": {
+          "RuleName": "-",
+          "UtcTime": "2026-05-13 13:42:08.496",
+          "ProcessGuid": "{ec2e9239-7fb0-6a04-a130-e6a71a5c0000}",
+          "ProcessId": "4027",
+          "Image": "/home/ubuntu/exp",
+          "FileVersion": "-",
+          "Description": "-",
+          "Product": "-",
+          "Company": "-",
+          "OriginalFileName": "-",
+          "CommandLine": "./exp > out",
+          "CurrentDirectory": "/home/ubuntu",
+          "User": "ubuntu",
+          "LogonGuid": "{ec2e9239-0000-0000-e803-000000000000}",
+          "LogonId": "1000",
+          "TerminalSessionId": "1",
+          "IntegrityLevel": "no level",
+          "Hashes": "SHA256=80c0b9f35144b298b114e95230ba2ad2ad30c9d90094d77174989ecf61b87c37",
+          "ParentProcessGuid": "{00000000-0000-0000-0000-000000000000}",
+          "ParentProcessId": "3222",
+          "ParentImage": "-",
+          "ParentCommandLine": "-",
+          "ParentUser": "-"
+        }
+      },
+      "expect": {
+        "event.code": "1",
+        "event.category": [
+          "process"
+        ],
+        "process.executable": "/home/ubuntu/exp",
+        "process.command_line": "./exp > out",
+        "process.pid": 4027,
+        "process.parent.pid": 3222,
+        "user.name": "ubuntu",
+        "process.hash.sha256": "80c0b9f35144b298b114e95230ba2ad2ad30c9d90094d77174989ecf61b87c37",
+        "winlog.channel": "Linux-Sysmon/Operational",
+        "winlog.computer_name": "web1",
+        "host.name": "web1"
+      }
+    },
+    {
+      "name": "a network connection",
+      "xml": "<Event><System><Provider Name=\"Linux-Sysmon\" Guid=\"{ff032593-a8d3-4f13-b0d6-01fc615a0f97}\"/><EventID>3</EventID><Version>5</Version><Level>4</Level><Task>3</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-05-13T13:42:08.489594000Z\"/><EventRecordID>254</EventRecordID><Correlation/><Execution ProcessID=\"3638\" ThreadID=\"3638\"/><Channel>Linux-Sysmon/Operational</Channel><Computer>web1</Computer><Security UserId=\"0\"/></System><EventData><Data Name=\"RuleName\">-</Data><Data Name=\"UtcTime\">2026-05-13 13:42:08.496</Data><Data Name=\"ProcessGuid\">{ec2e9239-7fb0-6a04-a130-e6a71a5c0000}</Data><Data Name=\"ProcessId\">4027</Data><Data Name=\"Image\">/usr/bin/curl</Data><Data Name=\"User\">root</Data><Data Name=\"Protocol\">tcp</Data><Data Name=\"Initiated\">true</Data><Data Name=\"SourceIsIpv6\">false</Data><Data Name=\"SourceIp\">192.0.2.10</Data><Data Name=\"SourceHostname\">-</Data><Data Name=\"SourcePort\">41000</Data><Data Name=\"SourcePortName\">-</Data><Data Name=\"DestinationIsIpv6\">false</Data><Data Name=\"DestinationIp\">198.51.100.7</Data><Data Name=\"DestinationHostname\">-</Data><Data Name=\"DestinationPort\">443</Data><Data Name=\"DestinationPortName\">-</Data></EventData></Event>",
+      "decoded": {
+        "channel": "Linux-Sysmon/Operational",
+        "computer_name": "web1",
+        "event_id": "3",
+        "level": "information",
+        "opcode": "Info",
+        "record_id": "254",
+        "task": "3",
+        "version": 5,
+        "provider_guid": "{ff032593-a8d3-4f13-b0d6-01fc615a0f97}",
+        "provider_name": "Linux-Sysmon",
+        "process": {
+          "pid": 3638,
+          "thread": {
+            "id": 3638
+          }
+        },
+        "time_created": "2026-05-13T13:42:08.489Z",
+        "event_data": {
+          "RuleName": "-",
+          "UtcTime": "2026-05-13 13:42:08.496",
+          "ProcessGuid": "{ec2e9239-7fb0-6a04-a130-e6a71a5c0000}",
+          "ProcessId": "4027",
+          "Image": "/usr/bin/curl",
+          "User": "root",
+          "Protocol": "tcp",
+          "Initiated": "true",
+          "SourceIsIpv6": "false",
+          "SourceIp": "192.0.2.10",
+          "SourceHostname": "-",
+          "SourcePort": "41000",
+          "SourcePortName": "-",
+          "DestinationIsIpv6": "false",
+          "DestinationIp": "198.51.100.7",
+          "DestinationHostname": "-",
+          "DestinationPort": "443",
+          "DestinationPortName": "-"
+        }
+      },
+      "expect": {
+        "event.code": "3",
+        "destination.ip": "198.51.100.7",
+        "destination.port": 443,
+        "source.ip": "192.0.2.10",
+        "process.executable": "/usr/bin/curl",
+        "user.name": "root"
+      }
+    }
+  ],
+  "merged": [
+    {
+      "name": "an execution",
+      "document": {
+        "@timestamp": "2026-10-21T23:57:40.962Z",
+        "agent": {
+          "type": "auditbeat",
+          "name": "web1",
+          "version": "9.2.0"
+        },
+        "ecs": {
+          "version": "8.0.0"
+        },
+        "host": {
+          "name": "web1"
+        },
+        "service": {
+          "type": "auditd"
+        },
+        "event": {
+          "module": "auditd",
+          "kind": "event",
+          "category": [
+            "process"
+          ],
+          "type": [
+            "start"
+          ],
+          "action": "executed",
+          "outcome": "success"
+        },
+        "tags": [
+          "process_creation"
+        ],
+        "user": {
+          "id": "33",
+          "group": {
+            "id": "33",
+            "name": "www-data"
+          },
+          "name": "www-data",
+          "filesystem": {
+            "id": "33"
+          },
+          "saved": {
+            "id": "33"
+          }
+        },
+        "process": {
+          "pid": 4872,
+          "parent": {
+            "pid": 1732
+          },
+          "name": "sh",
+          "executable": "/usr/bin/dash",
+          "working_directory": "/var/www/app",
+          "title": "sh -c -- id > /var/tmp/rce_proof.txt 2>&1",
+          "args": [
+            "sh",
+            "-c",
+            "--",
+            "id > /var/tmp/rce_proof.txt 2>&1"
+          ]
+        },
+        "file": {
+          "path": "/bin/sh",
+          "inode": "2753016",
+          "mode": "0755",
+          "device": "00:00",
+          "uid": "0",
+          "gid": "0",
+          "owner": "root",
+          "group": "root"
+        },
+        "auditd": {
+          "message_type": "syscall",
+          "sequence": 27084,
+          "result": "success",
+          "summary": {
+            "actor": {
+              "primary": "unset",
+              "secondary": "www-data"
+            },
+            "object": {
+              "primary": "/bin/sh",
+              "type": "file"
+            },
+            "how": "/usr/bin/dash"
+          },
+          "data": {
+            "syscall": "execve",
+            "arch": "x86_64",
+            "exit": "0",
+            "a0": "7e0a0e3db799",
+            "a1": "7ffea9f69e00",
+            "a2": "6522099c1770",
+            "a3": "8",
+            "argc": "4",
+            "tty": "(none)"
+          },
+          "paths": [
+            {
+              "item": "0",
+              "name": "/bin/sh",
+              "inode": "2753016",
+              "dev": "08:02",
+              "mode": "0100755",
+              "ouid": "0",
+              "ogid": "0",
+              "rdev": "00:00",
+              "nametype": "NORMAL"
+            },
+            {
+              "item": "1",
+              "name": "/lib64/ld-linux-x86-64.so.2",
+              "nametype": "NORMAL"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "auditd.log.record_type": "EXECVE",
+        "auditd.log.record_types": [
+          "SYSCALL",
+          "EXECVE",
+          "CWD",
+          "PATH",
+          "PROCTITLE"
+        ],
+        "auditd.log.sequence": 27084,
+        "auditd.log.syscall": "execve",
+        "auditd.log.SYSCALL": "execve",
+        "auditd.log.key": "process_creation",
+        "auditd.log.name": "/bin/sh",
+        "auditd.log.names": [
+          "/bin/sh",
+          "/lib64/ld-linux-x86-64.so.2"
+        ],
+        "auditd.data.a0": "7e0a0e3db799",
+        "process.args": [
+          "sh",
+          "-c",
+          "--",
+          "id > /var/tmp/rce_proof.txt 2>&1"
+        ],
+        "process.args_count": 4,
+        "process.executable": "/usr/bin/dash",
+        "process.name": "sh",
+        "user.id": "33",
+        "user.effective.id": "33",
+        "event.category": [
+          "process"
+        ],
+        "auditd.summary.how": "/usr/bin/dash"
+      }
+    },
+    {
+      "name": "a write to a watched file",
+      "document": {
+        "@timestamp": "2026-10-21T23:57:40.962Z",
+        "agent": {
+          "type": "auditbeat",
+          "name": "web1",
+          "version": "9.2.0"
+        },
+        "host": {
+          "name": "web1"
+        },
+        "event": {
+          "module": "auditd",
+          "dataset": "auditd_manager.auditd"
+        },
+        "data_stream": {
+          "type": "logs",
+          "dataset": "auditd_manager.auditd",
+          "namespace": "default"
+        },
+        "tags": [
+          "preserve_original_event",
+          "auditd_manager-auditd",
+          "etc",
+          "preload"
+        ],
+        "user": {
+          "id": "0",
+          "name": "root"
+        },
+        "process": {
+          "pid": 7,
+          "name": "tee",
+          "executable": "/usr/bin/tee"
+        },
+        "file": {
+          "path": "/etc/ld.so.preload"
+        },
+        "auditd": {
+          "message_type": "syscall",
+          "sequence": 8,
+          "result": "fail",
+          "data": {
+            "syscall": "openat",
+            "exit": "EACCES",
+            "a0": "ffffff9c",
+            "name": "ld.so.preload"
+          },
+          "paths": [
+            {
+              "item": "0",
+              "name": "/etc/",
+              "nametype": "PARENT"
+            },
+            {
+              "item": "1",
+              "name": "/etc/ld.so.preload",
+              "nametype": "CREATE"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "auditd.log.record_type": "PATH",
+        "auditd.log.record_types": [
+          "SYSCALL",
+          "PATH"
+        ],
+        "auditd.log.name": "/etc/ld.so.preload",
+        "auditd.log.names": [
+          "/etc/",
+          "/etc/ld.so.preload",
+          "ld.so.preload"
+        ],
+        "auditd.log.nametype": "CREATE",
+        "auditd.log.key": [
+          "etc",
+          "preload"
+        ],
+        "auditd.log.success": false,
+        "auditd.log.a0": "ffffff9c",
+        "auditd.data.exit": "EACCES",
+        "data_stream.dataset": "auditd.log",
+        "event.action": [
+          "opened-file"
+        ],
+        "user.effective.name": "root"
+      }
+    },
+    {
+      "name": "a rename onto a watched file",
+      "document": {
+        "@timestamp": "2026-10-21T23:57:40.962Z",
+        "agent": {
+          "type": "auditbeat",
+          "name": "web1",
+          "version": "9.2.0"
+        },
+        "host": {
+          "name": "web1"
+        },
+        "event": {
+          "module": "auditd"
+        },
+        "file": {
+          "path": "/tmp/x"
+        },
+        "auditd": {
+          "message_type": "syscall",
+          "sequence": 9,
+          "result": "success",
+          "data": {
+            "syscall": "renameat2",
+            "exit": "0"
+          },
+          "paths": [
+            {
+              "item": "0",
+              "name": "/tmp/",
+              "nametype": "PARENT"
+            },
+            {
+              "item": "1",
+              "name": "/etc/",
+              "nametype": "PARENT"
+            },
+            {
+              "item": "2",
+              "name": "/tmp/x",
+              "nametype": "DELETE"
+            },
+            {
+              "item": "3",
+              "name": "/etc/ld.so.preload",
+              "nametype": "CREATE"
+            },
+            {
+              "item": "4",
+              "name": "(null)",
+              "nametype": "UNKNOWN"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "auditd.log.record_type": "PATH",
+        "auditd.log.name": "/etc/ld.so.preload",
+        "auditd.log.names": [
+          "/tmp/",
+          "/etc/",
+          "/tmp/x",
+          "/etc/ld.so.preload"
+        ],
+        "auditd.log.nametype": "CREATE",
+        "file.path": "/tmp/x"
+      }
+    },
+    {
+      "name": "a refused login",
+      "document": {
+        "@timestamp": "2017-04-22T21:25:01.818Z",
+        "agent": {
+          "type": "auditbeat",
+          "name": "web1",
+          "version": "9.2.0"
+        },
+        "host": {
+          "name": "web1"
+        },
+        "event": {
+          "module": "auditd",
+          "category": [
+            "authentication"
+          ],
+          "action": "logged-in",
+          "outcome": "failure"
+        },
+        "source": {
+          "ip": "198.51.100.7"
+        },
+        "user": {
+          "id": "0",
+          "name": "root"
+        },
+        "process": {
+          "pid": 12635,
+          "executable": "/usr/sbin/sshd"
+        },
+        "auditd": {
+          "message_type": "user_login",
+          "sequence": 19955,
+          "result": "fail",
+          "data": {
+            "acct": "(invalid user)",
+            "op": "login",
+            "terminal": "sshd"
+          }
+        }
+      },
+      "expect": {
+        "auditd.log.record_type": "USER_LOGIN",
+        "auditd.log.record_types": [
+          "USER_LOGIN"
+        ],
+        "event.action": [
+          "logged-in"
+        ],
+        "event.outcome": "failure",
+        "user.name": "(invalid user)",
+        "auditd.log.UID": "root",
+        "source.ip": "198.51.100.7"
+      }
+    }
+  ]
+}

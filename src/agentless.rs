@@ -3,11 +3,9 @@
 
 //! Agentless mode: the source is read off each event instead of configured.
 //!
-//! A batch is split by detected source, each group runs through its source's
-//! transform exactly as agent mode would, and every output event is stamped
-//! `_source` with the source's catalogue label so dfe-loader routes it to that
-//! source's table. Events keep their arrival order within a group, and groups
-//! are emitted in source order.
+//! Each event runs through its detected source's transform exactly as agent mode
+//! would, and goes out stamped `_source` with the source's catalogue label so
+//! dfe-loader routes it to that source's table.
 
 use dfe_runtime::{Event, Transform};
 use metrics::Counter;
@@ -16,20 +14,16 @@ use serde_json::Value;
 use crate::conf::SourceConf;
 use crate::config::{Mode, SourceConfig, Unmatched};
 use crate::detect::{Detector, detectable, label};
-use crate::envelope::{Envelope, EnvelopeSetting, Resolver, detect as detect_envelope};
+use crate::envelope::{self, Envelope, EnvelopeSetting, Resolver, detect as detect_envelope};
 use crate::metrics::TransformMetrics;
-use crate::pipeline::{BatchOutcome, EnvelopeOutcome, transform_batch_resolved};
+use crate::pipeline::{Batch, did_not_unwrap};
 use crate::registry::{self, Framing};
 
-/// Unmatched events under `detect.unmatched: stop`.
-#[derive(Debug, thiserror::Error)]
-#[error("{count} events matched no source marker and source.detect.unmatched is stop: {sample}")]
-pub struct Stopped {
-    /// How many events in the block matched nothing.
-    pub count: usize,
-    /// The start of the first one's text.
-    pub sample: String,
-}
+/// The dead-letter reason under `detect.unmatched: stop`.
+const UNMATCHED: &str = "matched no source marker";
+
+/// What an event with no transform is logged under.
+const NO_TRANSFORM: &str = "unmatched";
 
 /// One source's transform and how its output is labelled.
 struct Target {
@@ -40,44 +34,49 @@ struct Target {
 }
 
 impl Target {
-    fn new(source: &'static str, label: &'static str) -> crate::Result<Self> {
-        let unknown = || crate::Error::UnknownSource(source.to_owned());
+    fn new(name: &'static str, pin: EnvelopeSetting) -> crate::Result<Self> {
+        let source = registry::source(name)?;
+        let label = label(name)
+            .ok_or_else(|| crate::Error::Config(format!("{name} has no catalogue label")))?;
         Ok(Self {
-            transform: registry::lookup(source).ok_or_else(unknown)?,
-            resolver: Resolver::new(
-                EnvelopeSetting::Auto,
-                registry::intake(source).ok_or_else(unknown)?,
-                registry::dataset(source).ok_or_else(unknown)?,
-            ),
+            transform: source.transform,
+            resolver: Resolver::new(pin, source.framing, source.dataset),
             label,
             detected: metrics::counter!("events_detected_total", "source" => label),
         })
     }
 
-    /// Run the group through this source's transform and stamp the label.
+    /// Run the event through this source's transform and stamp the label.
     fn run(
         &self,
+        batch: &mut Batch,
         conf: &SourceConf,
-        events: Vec<Event>,
-    ) -> (Vec<Event>, BatchOutcome, EnvelopeOutcome) {
-        let (mut out, outcome, envelopes) =
-            transform_batch_resolved(self.transform, &self.resolver, conf, events);
-        for event in &mut out {
-            if let Some(fields) = event.as_value_mut().as_object_mut() {
-                fields.insert("_source".into(), Value::from(self.label));
-            }
+        event: Event,
+        taken: Option<Value>,
+    ) -> Option<Result<Event, String>> {
+        let mut result =
+            batch.transform_opened(self.transform, &self.resolver, conf, event, taken)?;
+        if let Ok(event) = &mut result
+            && let Some(fields) = event.as_value_mut().as_object_mut()
+        {
+            fields.insert("_source".into(), Value::from(self.label));
         }
-        (out, outcome, envelopes)
+        Some(result)
     }
 }
 
 /// The detector and the transforms it can hand an event to.
 pub struct Agentless {
     detector: Detector,
-    /// One slot per [`detectable`] source, empty for one `candidates` excludes.
+    /// One slot per [`detectable`] source, empty for one `candidates` excludes, then one per
+    /// source that reads an endpoint's records, which `candidates` never narrows.
     targets: Vec<Option<Target>>,
+    /// The source of each slot after the [`detectable`] ones.
+    readers: Vec<&'static str>,
     unmatched: Unmatched,
     fallback: Option<Target>,
+    /// `source.envelope`, which every event no source claims is unwrapped as.
+    pin: EnvelopeSetting,
     /// `source.conf`, set as `_conf` on every event before its transform runs.
     conf: SourceConf,
     events_unmatched: Counter,
@@ -106,14 +105,12 @@ impl Agentless {
         for &name in detectable() {
             let wanted = source.detect.candidates.is_empty()
                 || source.detect.candidates.iter().any(|c| c == name);
-            targets.push(if wanted {
-                let label = label(name).ok_or_else(|| {
-                    crate::Error::Config(format!("{name} has no catalogue label"))
-                })?;
-                Some(Target::new(name, label)?)
-            } else {
-                None
-            });
+            let target = || Target::new(name, source.envelope);
+            targets.push(wanted.then(target).transpose()?);
+        }
+        let readers: Vec<_> = envelope::readers().map(|r| r.source).collect();
+        for &name in &readers {
+            targets.push(Some(Target::new(name, source.envelope)?));
         }
 
         let fallback = match source.detect.unmatched {
@@ -121,10 +118,7 @@ impl Agentless {
                 let name = registry::sources()
                     .find(|s| *s == source.detect.fallback)
                     .ok_or_else(|| crate::Error::UnknownSource(source.detect.fallback.clone()))?;
-                let label = label(name).ok_or_else(|| {
-                    crate::Error::Config(format!("{name} has no catalogue label"))
-                })?;
-                Some(Target::new(name, label)?)
+                Some(Target::new(name, source.envelope)?)
             }
             Unmatched::Passthrough | Unmatched::Stop => None,
         };
@@ -132,97 +126,81 @@ impl Agentless {
         Ok(Some(Self {
             detector,
             targets,
+            readers,
             unmatched: source.detect.unmatched,
             fallback,
+            pin: source.envelope,
             conf: conf.clone(),
             events_unmatched: metrics.events_unmatched.clone(),
             events_fallback: metrics.events_fallback.clone(),
         }))
     }
 
-    /// Detect, group, transform and label one batch.
-    ///
-    /// # Errors
-    ///
-    /// [`Stopped`] when `unmatched` is `stop` and an event matched nothing.
+    /// Detect the event's source, transform and label it, counted in `batch`
+    /// as [`Batch::transform`] counts it. `scratch` is reused between events.
     pub fn transform(
         &self,
-        events: Vec<Event>,
-    ) -> Result<(Vec<Event>, BatchOutcome, EnvelopeOutcome), Stopped> {
-        let mut scratch = String::new();
-        let mut groups: Vec<Vec<Event>> = (0..self.targets.len()).map(|_| Vec::new()).collect();
-        let mut unmatched = Vec::new();
-        for event in events {
+        batch: &mut Batch,
+        mut event: Event,
+        scratch: &mut String,
+    ) -> Option<Result<Event, String>> {
+        let taken = match envelope::open(&mut event) {
+            Ok(taken) => taken,
+            Err(e) => return Some(Err(batch.failed(NO_TRANSFORM, did_not_unwrap(&e)))),
+        };
+        let found = match envelope::reader(&event) {
+            // An endpoint's record names what it is, so it needs no marker.
+            Some(Ok(reader)) => self
+                .readers
+                .iter()
+                .position(|source| *source == reader.source)
+                .map(|at| detectable().len() + at),
+            // The fallback's pipeline cannot read a record either.
+            Some(Err(reason)) if self.unmatched != Unmatched::Stop => {
+                self.events_unmatched.increment(1);
+                batch.envelopes.unread.add(reason);
+                envelope::keep_read_time(&mut event, taken);
+                return Some(batch.emitted(NO_TRANSFORM, event));
+            }
+            Some(Err(_)) => None,
             // A fetched event carries the provider's own payload, which no
             // syslog marker describes.
-            let found = if is_fetched(&event) {
-                None
-            } else {
-                self.detector.detect_event(&event, &mut scratch)
-            };
-            match found {
-                Some(i) => groups[i].push(event),
-                None => unmatched.push(event),
-            }
-        }
-
-        let mut out = Vec::new();
-        let mut outcome = BatchOutcome::default();
-        let mut envelopes = EnvelopeOutcome::default();
-        let mut add = |(events, o, e): (Vec<Event>, BatchOutcome, EnvelopeOutcome)| {
-            out.extend(events);
-            outcome.emitted += o.emitted;
-            outcome.dropped += o.dropped;
-            outcome.errored += o.errored;
-            outcome.restored += o.restored;
-            envelopes.first = envelopes.first.take().or(e.first);
-            envelopes.contradicted |= e.contradicted;
-            envelopes.unaccepted |= e.unaccepted;
+            None if is_fetched(&event) => None,
+            None => self.detector.detect_event(&event, scratch),
         };
-
-        for (group, target) in groups.into_iter().zip(&self.targets) {
-            if let (false, Some(target)) = (group.is_empty(), target) {
-                target.detected.increment(group.len() as u64);
-                add(target.run(&self.conf, group));
+        match found.and_then(|i| self.targets[i].as_ref()) {
+            Some(target) => {
+                target.detected.increment(1);
+                target.run(batch, &self.conf, event, taken)
             }
+            None => self.unmatched(batch, event, taken),
         }
-        if !unmatched.is_empty() {
-            add(self.unmatched(unmatched)?);
-        }
-        Ok((out, outcome, envelopes))
     }
 
-    /// Events no marker claimed, handled as `detect.unmatched` says.
+    /// An event no marker claimed, handled as `detect.unmatched` says.
     #[cold]
     #[inline(never)]
     fn unmatched(
         &self,
-        mut events: Vec<Event>,
-    ) -> Result<(Vec<Event>, BatchOutcome, EnvelopeOutcome), Stopped> {
-        self.events_unmatched.increment(events.len() as u64);
-        match (&self.fallback, self.unmatched) {
-            (Some(target), _) => {
-                self.events_fallback.increment(events.len() as u64);
-                Ok(target.run(&self.conf, events))
-            }
-            (None, Unmatched::Stop) => Err(Stopped {
-                count: events.len(),
-                sample: sample(&events[0]),
-            }),
-            (None, _) => {
-                let mut outcome = BatchOutcome::default();
-                events.retain_mut(|event| {
-                    if unwrap_receiver(event).is_ok() {
-                        outcome.emitted += 1;
-                        true
-                    } else {
-                        outcome.errored += 1;
-                        false
-                    }
-                });
-                Ok((events, outcome, EnvelopeOutcome::default()))
-            }
+        batch: &mut Batch,
+        mut event: Event,
+        taken: Option<Value>,
+    ) -> Option<Result<Event, String>> {
+        self.events_unmatched.increment(1);
+        if let Some(target) = &self.fallback {
+            self.events_fallback.increment(1);
+            return target.run(batch, &self.conf, event, taken);
         }
+        if self.unmatched == Unmatched::Stop {
+            return Some(Err(batch.failed(NO_TRANSFORM, UNMATCHED.to_owned())));
+        }
+        Some(match unwrap_receiver(&mut event, self.pin) {
+            Ok(()) => {
+                envelope::keep_read_time(&mut event, taken);
+                batch.emitted(NO_TRANSFORM, event)
+            }
+            Err(e) => Err(batch.failed(NO_TRANSFORM, did_not_unwrap(&e))),
+        })
     }
 }
 
@@ -236,23 +214,14 @@ fn is_fetched(event: &Event) -> bool {
 /// Lift a receiver delivery to the Beats layout and drop its `_source`, so the
 /// loader files the row under the sink topic's default table. Any other family
 /// is left exactly as it arrived.
-fn unwrap_receiver(event: &mut Event) -> crate::Result<()> {
+fn unwrap_receiver(event: &mut Event, pin: EnvelopeSetting) -> crate::Result<()> {
     let detected = detect_envelope(event);
-    if detected.family != Envelope::Receiver {
+    if pin.pinned().unwrap_or(detected.family) != Envelope::Receiver {
         return Ok(());
     }
-    Envelope::Receiver.unwrap_into_beats(event, Some(Framing::Body), &detected.variant)?;
+    Envelope::Receiver.unwrap_into_beats(event, Framing::Body, &detected.variant)?;
     event.remove("_source");
     Ok(())
-}
-
-/// The head of what the event says, cut to the bound the log applies to a grok miss.
-fn sample(event: &Event) -> String {
-    let text = event
-        .get_str("_raw")
-        .or_else(|| event.get_str("message"))
-        .unwrap_or_default();
-    crate::pipeline::elided(text).into_owned()
 }
 
 #[cfg(test)]
@@ -263,6 +232,7 @@ mod tests {
 
     use super::*;
     use crate::config::DetectConfig;
+    use crate::envelope::hyperi_agent::Unread;
 
     const ASA: &str = "filebeat.cisco_asa.default";
     const IOS: &str = "filebeat.cisco_ios.default";
@@ -304,67 +274,113 @@ mod tests {
     const IOS_LINE: &str = "%SYS-5-CONFIG_I: Configured from console by admin on vty0";
     const JUNK: &str = "nothing here names a device";
 
+    /// The events that came through, and the batch they made.
+    fn ran(stage: &Agentless, events: Vec<Event>) -> (Vec<Event>, Batch) {
+        let mut batch = Batch::default();
+        let mut scratch = String::new();
+        let out = events
+            .into_iter()
+            .filter_map(|event| stage.transform(&mut batch, event, &mut scratch)?.ok())
+            .collect();
+        (out, batch)
+    }
+
     fn sources_of(events: &[Event]) -> Vec<Option<String>> {
-        let mut found: Vec<_> = events
+        events
             .iter()
             .map(|e| e.get_str("_source").map(str::to_owned))
-            .collect();
-        found.sort();
-        found
+            .collect()
+    }
+
+    #[test]
+    fn an_unmatched_text_log_keeps_the_time_its_shipper_sent() {
+        let record = json!({ "log": JUNK, "date": 1_771_459_200.0, "_source": "main" });
+        let (out, _) = ran(
+            &stage(Unmatched::Passthrough, "", &[]),
+            vec![Event::new(record)],
+        );
+        assert_eq!(
+            out[0].get_str("@timestamp"),
+            Some("2026-02-19T00:00:00.000Z")
+        );
+        assert_eq!(out[0].get("_read_at"), None);
+    }
+
+    #[test]
+    fn a_marker_is_found_wherever_the_line_is() {
+        let agentless = stage(Unmatched::Stop, "", &[]);
+        let events = vec![
+            Event::new(json!({ "_signal": "log", "body": ASA_LINE })),
+            Event::new(json!({ "_raw": null, "message": ASA_LINE })),
+            Event::new(json!({ "_raw": "", "message": ASA_LINE })),
+        ];
+        let (out, _) = ran(&agentless, events);
+        assert_eq!(sources_of(&out), vec![label(ASA).map(str::to_owned); 3]);
+    }
+
+    #[test]
+    fn a_pinned_receiver_unwraps_what_no_marker_names() {
+        let config = SourceConfig {
+            mode: Mode::Agentless,
+            envelope: EnvelopeSetting::Receiver,
+            ..SourceConfig::default()
+        };
+        let metrics = TransformMetrics::register(&MetricsManager::new("test"), "0", "0");
+        let agentless = Agentless::new(&config, &SourceConf::new(&config.conf), &metrics)
+            .expect("the config builds")
+            .expect("agentless mode");
+        let record = json!({ "message": JUNK, "hostname": "fw01", "facility": "local4" });
+        let (out, _) = ran(&agentless, vec![Event::new(record)]);
+        assert_eq!(out[0].get("facility"), None);
+        assert!(out[0].has("log.syslog.facility"));
     }
 
     /// Each row is a stage, three receiver lines, and the `_source` each output
     /// event must carry. `None` is an event left unlabelled for the loader's
-    /// default table, and `Err` is a stop.
+    /// default table, and one that doesn't come out is an error.
     #[test]
-    fn groups_stamps_and_handles_the_unmatched() {
+    fn stamps_each_event_and_handles_the_unmatched() {
         let asa = label(ASA).map(str::to_owned);
         let ios = label(IOS).map(str::to_owned);
         let rows = [
             (
                 "passthrough leaves the stranger unlabelled",
                 stage(Unmatched::Passthrough, "", &[]),
-                Ok(vec![None, asa.clone(), ios.clone()]),
+                vec![asa.clone(), ios.clone(), None],
             ),
             (
                 "fallback labels the stranger as the fallback",
                 stage(Unmatched::Fallback, IOS, &[]),
-                Ok(vec![asa.clone(), ios.clone(), ios.clone()]),
+                vec![asa.clone(), ios.clone(), ios.clone()],
             ),
             (
-                "stop refuses the block",
+                "stop holds back the stranger alone",
                 stage(Unmatched::Stop, "", &[]),
-                Err(()),
+                vec![asa.clone(), ios.clone()],
             ),
             (
                 "a candidates list sends ASA lines to the IOS catch-all",
                 stage(Unmatched::Passthrough, "", &[IOS]),
-                Ok(vec![None, ios.clone(), ios.clone()]),
+                vec![ios.clone(), ios.clone(), None],
             ),
         ];
         for (name, agentless, want) in rows {
             let events = vec![receiver(ASA_LINE), receiver(IOS_LINE), receiver(JUNK)];
-            let got = agentless.transform(events);
-            match (got, want) {
-                (Ok((out, outcome, _)), Ok(mut want)) => {
-                    want.sort();
-                    assert_eq!(sources_of(&out), want, "{name}");
-                    assert_eq!(outcome.total(), 3, "{name}");
-                }
-                (Err(stopped), Err(())) => assert_eq!(stopped.count, 1, "{name}"),
-                (got, want) => panic!("{name}: got {:?}, wanted {want:?}", got.map(|g| g.1)),
-            }
+            let (out, Batch { outcome, .. }) = ran(&agentless, events);
+            assert_eq!(sources_of(&out), want, "{name}");
+            assert_eq!(outcome.errored, 3 - want.len(), "{name}");
+            assert_eq!(outcome.total(), 3, "{name}");
         }
     }
 
-    /// The map reaches the detected source's transform: a nexus line stamped `AEST` parses
-    /// with a `tz_map` and is a pipeline error without one.
+    /// The map reaches the detected source's transform: a nexus line stamped `IST`, which
+    /// names more than one zone, parses with a `tz_map` and is a pipeline error without one.
     #[test]
     fn the_conf_is_set_on_events_a_detected_source_transforms() {
         const NEXUS: &str = "filebeat.cisco_nexus.default";
-        const LINE: &str = "<189>Jun 14 15:10:05 192.0.2.10 6031594: Jun 14 15:10:00.123 AEST: \
+        const LINE: &str = "<189>Jun 14 15:10:05 192.0.2.10 6031594: Jun 14 15:10:00.123 IST: \
                             %ETHPORT-5-IF_UP: Interface Ethernet1/10 is up in mode access";
-        let tz_map = json!({"tz_map": [{"tz_short": "AEST", "tz_long": "Australia/Sydney"}]});
+        let tz_map = json!({"tz_map": [{"tz_short": "IST", "tz_long": "Asia/Kolkata"}]});
         let serde_json::Value::Object(conf) = tz_map else {
             panic!("an object literal");
         };
@@ -390,11 +406,92 @@ mod tests {
                 event
                     .set("_raw", json!(LINE))
                     .expect("an object takes a key");
-                let (out, _, _) = agentless.transform(vec![event]).expect("not stopped");
+                let (out, _) = ran(&agentless, vec![event]);
                 out[0].get_str("event.kind").map(str::to_owned)
             })
             .collect();
         assert_eq!(kinds, [Some("pipeline_error".into()), Some("event".into())]);
+    }
+
+    /// A hyperi-agent record goes to its channel's source beside the syslog lines, whatever
+    /// `candidates` holds, and one no source reads stays whole under every policy but `stop`.
+    #[test]
+    fn a_hyperi_agent_record_is_routed_by_its_channel() {
+        let record = |channel: &str| {
+            json!({
+                "id": "0a1b", "collected": "2026-01-02T03:04:06Z",
+                "host": {"name": "ws01", "os": "windows"},
+                "agent": {"id": "a1", "version": "0.4.0"},
+                "source": {"type": "windows_event_log", "name": "default"},
+                "event": {"system": {"channel": channel, "event_id": 7036}},
+                "_source": "default",
+            })
+        };
+        let system = label("filebeat.system_system.default").map(str::to_owned);
+        let ios = label(IOS).map(str::to_owned);
+        let forwarded = label("filebeat.windows_forwarded.default").map(str::to_owned);
+        let mut gap = record("System");
+        gap["event"] = json!({"message": "events were lost", "gap": true, "channel": "System"});
+        for (name, agentless, passes) in [
+            ("passthrough", stage(Unmatched::Passthrough, "", &[]), true),
+            ("fallback", stage(Unmatched::Fallback, IOS, &[IOS]), true),
+            ("stop", stage(Unmatched::Stop, "", &[]), false),
+        ] {
+            let events = vec![
+                Event::new(record("System")),
+                receiver(IOS_LINE),
+                Event::new(record("Vendor-App/Operational")),
+                Event::new(gap.clone()),
+            ];
+            let (out, batch) = ran(&agentless, events);
+            let mut labels = vec![system.clone(), ios.clone(), forwarded.clone()];
+            labels.extend(passes.then(|| Some("default".to_owned())));
+            assert_eq!(sources_of(&out), labels, "{name}");
+            assert_eq!(out[2].get_str("winlog.event_id"), Some("7036"), "{name}");
+            let counts = (batch.outcome.emitted, batch.outcome.errored);
+            assert_eq!(counts, if passes { (4, 0) } else { (3, 1) }, "{name}");
+            let seen: Vec<_> = batch.envelopes.unread.seen().collect();
+            if passes {
+                assert_eq!(out[3].as_value(), &gap, "{name}");
+                assert_eq!(seen, [(Unread::NoSystem, 1)], "{name}");
+            } else {
+                assert_eq!(seen, [], "{name}");
+            }
+        }
+    }
+
+    /// A line hyperi-agent tailed is detected by its own text, as any shipper's is.
+    #[test]
+    fn a_line_hyperi_agent_tailed_goes_to_its_devices_source() {
+        let agentless = stage(Unmatched::Stop, "", &[ASA, IOS]);
+        let record = json!({
+            "id": "0a1b", "collected": "2026-01-02T03:04:06Z", "_source": "default",
+            "source": {"type": "file", "name": "fw"},
+            "event": {"message": ASA_LINE, "path": "/var/log/fw.log"},
+        });
+        let (out, _) = ran(&agentless, vec![Event::new(record)]);
+        assert_eq!(sources_of(&out), [label(ASA).map(str::to_owned)]);
+        assert_eq!(out[0].get_str("event.code"), Some("302013"));
+    }
+
+    /// A Mac's two streams go to their own sources, whatever `candidates` holds.
+    #[test]
+    fn a_macos_record_is_routed_by_its_stream() {
+        let agentless = stage(Unmatched::Stop, "", &[IOS]);
+        let audit = json!({
+            "time": "2026-01-02T03:04:05Z", "host": "mac01", "key": "example_key_1",
+            "event": "exec", "Image": "/bin/ls", "schema_version": 1, "_source": "default",
+        });
+        let line = r#"{"time":"2026-01-02T03:04:05Z","host":"mac01","key":"syslog","pid":1}"#;
+        let log = json!({
+            "message": line, "_source": "syslog", "hostname": "mac01", "msgid": "syslog",
+        });
+        let (out, batch) = ran(&agentless, vec![Event::new(audit), Event::new(log)]);
+        assert_eq!(batch.outcome.emitted, 2);
+        let mut labels = sources_of(&out);
+        labels.sort_unstable();
+        let want = ["macos-audit", "macos-log"].map(|label| Some(label.to_owned()));
+        assert_eq!(labels, want);
     }
 
     #[test]
@@ -405,8 +502,8 @@ mod tests {
             "_source_fetcher": "okta.system",
             "message": ASA_LINE,
         }));
-        let (out, outcome, _) = agentless.transform(vec![fetched]).expect("passthrough");
-        assert_eq!(outcome.emitted, 1);
+        let (out, batch) = ran(&agentless, vec![fetched]);
+        assert_eq!(batch.outcome.emitted, 1);
         assert_eq!(out[0].get_str("_source"), Some("okta"));
         assert_eq!(out[0].get_str("_source_fetcher"), Some("okta.system"));
     }

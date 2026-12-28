@@ -215,11 +215,7 @@ impl Transform for Default {
                 }
             }
 
-            if event.remove("zeek.ftp.ts").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "zeek.ftp.ts".into(),
-                });
-            }
+            event.remove("zeek.ftp.ts");
 
             dot_expand(event, "zeek.ftp", "data_channel.passive")?;
 

@@ -275,11 +275,7 @@ impl Transform for Default {
                         }))
             };
             if _cond {
-                if event.remove("json.httpMessage.responseHeaders").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.httpMessage.responseHeaders".into(),
-                    });
-                }
+                event.remove("json.httpMessage.responseHeaders");
             }
 
             if event.has_value("json.httpMessage.responseHeaders") {
@@ -300,7 +296,7 @@ impl Transform for Default {
                 if event.has_value("json.httpMessage.responseHeaders") {
                     if let Some(kv_str) = event.get_string("json.httpMessage.responseHeaders") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\r\\n").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\r\\n").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -366,11 +362,7 @@ impl Transform for Default {
                         }))
             };
             if _cond {
-                if event.remove("json.httpMessage.requestHeaders").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json.httpMessage.requestHeaders".into(),
-                    });
-                }
+                event.remove("json.httpMessage.requestHeaders");
             }
 
             if event.has_value("json.httpMessage.requestHeaders") {
@@ -391,7 +383,7 @@ impl Transform for Default {
                 if event.has_value("json.httpMessage.requestHeaders") {
                     if let Some(kv_str) = event.get_string("json.httpMessage.requestHeaders") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\r\\n").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\r\\n").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -621,10 +613,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attackData.ruleActions") {
-                if let Some(s) = event.get_string("json.attackData.ruleActions") {
-                    let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    event.set("json.attackData.ruleActions", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.attackData.ruleActions",
+                    "json.attackData.ruleActions",
+                    true,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             if event.has_value("json.attackData.ruleData") {
@@ -642,10 +637,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attackData.ruleData") {
-                if let Some(s) = event.get_string("json.attackData.ruleData") {
-                    let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    event.set("json.attackData.ruleData", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.attackData.ruleData",
+                    "json.attackData.ruleData",
+                    true,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             if event.has_value("json.attackData.ruleMessages") {
@@ -665,10 +663,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attackData.ruleMessages") {
-                if let Some(s) = event.get_string("json.attackData.ruleMessages") {
-                    let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    event.set("json.attackData.ruleMessages", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.attackData.ruleMessages",
+                    "json.attackData.ruleMessages",
+                    true,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             if event.has_value("json.attackData.ruleSelectors") {
@@ -688,10 +689,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attackData.ruleSelectors") {
-                if let Some(s) = event.get_string("json.attackData.ruleSelectors") {
-                    let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    event.set("json.attackData.ruleSelectors", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.attackData.ruleSelectors",
+                    "json.attackData.ruleSelectors",
+                    true,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             if event.has_value("json.attackData.ruleTags") {
@@ -709,10 +713,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attackData.ruleTags") {
-                if let Some(s) = event.get_string("json.attackData.ruleTags") {
-                    let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    event.set("json.attackData.ruleTags", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.attackData.ruleTags",
+                    "json.attackData.ruleTags",
+                    true,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             if event.has_value("json.attackData.ruleVersions") {
@@ -732,10 +739,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attackData.ruleVersions") {
-                if let Some(s) = event.get_string("json.attackData.ruleVersions") {
-                    let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    event.set("json.attackData.ruleVersions", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.attackData.ruleVersions",
+                    "json.attackData.ruleVersions",
+                    true,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             if event.has_value("json.attackData.rules") {
@@ -753,10 +763,13 @@ impl Transform for Default {
             }
 
             if event.has_value("json.attackData.rules") {
-                if let Some(s) = event.get_string("json.attackData.rules") {
-                    let parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                    event.set("json.attackData.rules", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "json.attackData.rules",
+                    "json.attackData.rules",
+                    true,
+                    |s| bounded_list(s.split(";").map(String::from)),
+                )?;
             }
 
             let _cond = {
@@ -1004,7 +1017,7 @@ impl Transform for Default {
                 if event.has_value("json.userRiskData.risk") {
                     if let Some(kv_str) = event.get_string("json.userRiskData.risk") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\|").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\|").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;
@@ -1035,7 +1048,7 @@ impl Transform for Default {
                 if event.has_value("json.userRiskData.trust") {
                     if let Some(kv_str) = event.get_string("json.userRiskData.trust") {
                         let mut kv_gap = false;
-                        for pair in cached_regex!("\\|").split(&kv_str).into_iter() {
+                        for pair in cached_regex!("\\|").split(&kv_str)? {
                             if pair.is_empty() {
                                 kv_gap = true;
                                 continue;

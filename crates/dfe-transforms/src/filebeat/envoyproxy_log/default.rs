@@ -39,22 +39,14 @@ impl Transform for Default {
             if _cond {
                 // Begin nested pipeline: "json"
                 parse_json_field(event, "message", "json")?;
-                if event.remove("message").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "message".into(),
-                    });
-                }
+                event.remove("message");
                 event.rename("json.message", "message")?;
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     event.rename("json.kubernetes", "kubernetes")?;
                     Ok(())
                 })();
-                if event.remove("json").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "json".into(),
-                    });
-                }
+                event.remove("json");
                 // Begin nested pipeline: "plaintext"
                 // The pipeline's script, emitted as the runtime's equivalent
                 ensure_prefix(
@@ -66,7 +58,7 @@ impl Transform for Default {
                         "ACCESS ".into(),
                     ),
                 );
-                // on_failure: 1 handler(s)
+                // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("temp_message") {
                         if !cached_dissect!("%{envoyproxy.log.log_type} [%{timestamp}] \"%{method} %{path} %{proto}\" %{response_code} %{envoyproxy.log.response_flags} %{bytes_received} %{bytes_sent} %{duration} %{upstream_service_time} \"%{source.address}\" \"%{user_agent.original}\" \"%{envoyproxy.log.request_id}\" \"%{envoyproxy.log.authority}\" \"%{dest}\"%{}", "").extract_into(&input, event)? {
@@ -80,20 +72,11 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "dissect")?;
-                    // The pipeline's script, run by the runtime's equivalent
-                    painless_exec_plan(
-                        event,
-                        compiled_painless!(
-                            "b77af5e77fdaf0a297f47caa210eda7f02c11c7764dee153897994108f7eb2b8",
-                            r#"{"params":null,"known":[]}"#
-                        ),
-                    )?;
-                    event.remove("_ingest.on_failure_message");
-                    event.remove("_ingest.on_failure_processor_type");
-                    event.remove("_ingest.on_failure_processor_tag");
-                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                        event.remove("_ingest");
-                    }
+                    event.remove("temp_message");
+                    return Err(TransformError::ParseError {
+                        path: "_fail".into(),
+                        message: ("not an envoyproxy access log").to_string(),
+                    });
                 }
                 let _cond = { event.has_value("dest") };
                 if _cond {
@@ -141,7 +124,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "95f2db4fdfb0951de6881a6a08e1bcd17f261d9a66a3ddd36bf81422823689dc",
-                            r#"{"params":{"Scale":{"source":"duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                            r#"{"params":{"Scale":{"source":"duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"scale\":1000000}"),
                     )?;
@@ -216,7 +199,7 @@ impl Transform for Default {
                             event,
                             compiled_painless!(
                                 "984c23f5ef0f658e4376ee8f12b661d57a89c540b09b3b49774c37e65cb97385",
-                                r#"{"params":{"Scale":{"source":"upstream_service_time","target":"envoyproxy.log.upstream_service_time","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                                r#"{"params":{"Scale":{"source":"upstream_service_time","target":"envoyproxy.log.upstream_service_time","factor":"scale","end":null}},"known":[]}"#
                             ),
                             cached_params!("{\"scale\":1000000}"),
                         )?;
@@ -258,15 +241,15 @@ impl Transform for Default {
                             if let Ok(ua) = parse_user_agent(&ua_str) {
                                 event.remove("user_agent");
                                 event.set("user_agent.original", json!(ua_str))?;
-                                if let Some(name) = ua.name {
+                                if let Some(name) = &ua.name {
                                     event.set("user_agent.name", json!(name))?;
                                 }
-                                if let Some(version) = ua.version {
+                                if let Some(version) = &ua.version {
                                     event.set("user_agent.version", json!(version))?;
                                 }
-                                if let Some(os_name) = ua.os_name {
+                                if let Some(os_name) = &ua.os_name {
                                     event.set("user_agent.os.name", json!(os_name))?;
-                                    if let Some(os_version) = ua.os_version {
+                                    if let Some(os_version) = &ua.os_version {
                                         event.set("user_agent.os.version", json!(os_version))?;
                                         event.set(
                                             "user_agent.os.full",
@@ -274,7 +257,7 @@ impl Transform for Default {
                                         )?;
                                     }
                                 }
-                                if let Some(device) = ua.device {
+                                if let Some(device) = &ua.device {
                                     event.set("user_agent.device.name", json!(device))?;
                                 }
                             }
@@ -293,31 +276,11 @@ impl Transform for Default {
                 };
                 if _cond {
                     // Begin nested pipeline: "tcp"
-                    if event.remove("upstream_service_time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "upstream_service_time".into(),
-                        });
-                    }
-                    if event.remove("method").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "method".into(),
-                        });
-                    }
-                    if event.remove("user_agent").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "user_agent".into(),
-                        });
-                    }
-                    if event.remove("path").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "path".into(),
-                        });
-                    }
-                    if event.remove("response_code").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "response_code".into(),
-                        });
-                    }
+                    event.remove("upstream_service_time");
+                    event.remove("method");
+                    event.remove("user_agent");
+                    event.remove("path");
+                    event.remove("response_code");
                     event.rename("bytes_received", "destination.bytes")?;
                     if let Some(val) = event.get("destination.bytes") {
                         let converted = convert_value(val, "long").map_err(|message| {
@@ -347,31 +310,21 @@ impl Transform for Default {
                 event.remove("upstream_service_time");
                 let _cond = { event.get_str("source.address") == Some("-") };
                 if _cond {
-                    if event.remove("source.address").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "source.address".into(),
-                        });
-                    }
+                    event.remove("source.address");
                 }
                 let _cond = { event.get_str("envoyproxy.log.response_flags") == Some("-") };
                 if _cond {
-                    if event.remove("envoyproxy.log.response_flags").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "envoyproxy.log.response_flags".into(),
-                        });
-                    }
+                    event.remove("envoyproxy.log.response_flags");
                 }
                 let _cond = { event.has_value("envoyproxy.log.response_flags") };
                 if _cond {
-                    if let Some(s) = event.get_string("envoyproxy.log.response_flags") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("envoyproxy.log.response_flags", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "envoyproxy.log.response_flags",
+                        "envoyproxy.log.response_flags",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 let _cond = { event.has_value("destination.address") };
                 if _cond {
@@ -417,7 +370,7 @@ impl Transform for Default {
                         "ACCESS ".into(),
                     ),
                 );
-                // on_failure: 1 handler(s)
+                // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(input) = event.get_string("temp_message") {
                         if !cached_dissect!("%{envoyproxy.log.log_type} [%{timestamp}] \"%{method} %{path} %{proto}\" %{response_code} %{envoyproxy.log.response_flags} %{bytes_received} %{bytes_sent} %{duration} %{upstream_service_time} \"%{source.address}\" \"%{user_agent.original}\" \"%{envoyproxy.log.request_id}\" \"%{envoyproxy.log.authority}\" \"%{dest}\"%{}", "").extract_into(&input, event)? {
@@ -431,20 +384,11 @@ impl Transform for Default {
                 })() {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "dissect")?;
-                    // The pipeline's script, run by the runtime's equivalent
-                    painless_exec_plan(
-                        event,
-                        compiled_painless!(
-                            "b77af5e77fdaf0a297f47caa210eda7f02c11c7764dee153897994108f7eb2b8",
-                            r#"{"params":null,"known":[]}"#
-                        ),
-                    )?;
-                    event.remove("_ingest.on_failure_message");
-                    event.remove("_ingest.on_failure_processor_type");
-                    event.remove("_ingest.on_failure_processor_tag");
-                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                        event.remove("_ingest");
-                    }
+                    event.remove("temp_message");
+                    return Err(TransformError::ParseError {
+                        path: "_fail".into(),
+                        message: ("not an envoyproxy access log").to_string(),
+                    });
                 }
                 let _cond = { event.has_value("dest") };
                 if _cond {
@@ -492,7 +436,7 @@ impl Transform for Default {
                         event,
                         compiled_painless!(
                             "95f2db4fdfb0951de6881a6a08e1bcd17f261d9a66a3ddd36bf81422823689dc",
-                            r#"{"params":{"Scale":{"source":"duration","target":"event.duration","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                            r#"{"params":{"Scale":{"source":"duration","target":"event.duration","factor":"scale","end":null}},"known":[]}"#
                         ),
                         cached_params!("{\"scale\":1000000}"),
                     )?;
@@ -567,7 +511,7 @@ impl Transform for Default {
                             event,
                             compiled_painless!(
                                 "984c23f5ef0f658e4376ee8f12b661d57a89c540b09b3b49774c37e65cb97385",
-                                r#"{"params":{"Scale":{"source":"upstream_service_time","target":"envoyproxy.log.upstream_service_time","factor":"scale","rounded":true,"end":null}},"known":[]}"#
+                                r#"{"params":{"Scale":{"source":"upstream_service_time","target":"envoyproxy.log.upstream_service_time","factor":"scale","end":null}},"known":[]}"#
                             ),
                             cached_params!("{\"scale\":1000000}"),
                         )?;
@@ -609,15 +553,15 @@ impl Transform for Default {
                             if let Ok(ua) = parse_user_agent(&ua_str) {
                                 event.remove("user_agent");
                                 event.set("user_agent.original", json!(ua_str))?;
-                                if let Some(name) = ua.name {
+                                if let Some(name) = &ua.name {
                                     event.set("user_agent.name", json!(name))?;
                                 }
-                                if let Some(version) = ua.version {
+                                if let Some(version) = &ua.version {
                                     event.set("user_agent.version", json!(version))?;
                                 }
-                                if let Some(os_name) = ua.os_name {
+                                if let Some(os_name) = &ua.os_name {
                                     event.set("user_agent.os.name", json!(os_name))?;
-                                    if let Some(os_version) = ua.os_version {
+                                    if let Some(os_version) = &ua.os_version {
                                         event.set("user_agent.os.version", json!(os_version))?;
                                         event.set(
                                             "user_agent.os.full",
@@ -625,7 +569,7 @@ impl Transform for Default {
                                         )?;
                                     }
                                 }
-                                if let Some(device) = ua.device {
+                                if let Some(device) = &ua.device {
                                     event.set("user_agent.device.name", json!(device))?;
                                 }
                             }
@@ -644,31 +588,11 @@ impl Transform for Default {
                 };
                 if _cond {
                     // Begin nested pipeline: "tcp"
-                    if event.remove("upstream_service_time").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "upstream_service_time".into(),
-                        });
-                    }
-                    if event.remove("method").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "method".into(),
-                        });
-                    }
-                    if event.remove("user_agent").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "user_agent".into(),
-                        });
-                    }
-                    if event.remove("path").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "path".into(),
-                        });
-                    }
-                    if event.remove("response_code").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "response_code".into(),
-                        });
-                    }
+                    event.remove("upstream_service_time");
+                    event.remove("method");
+                    event.remove("user_agent");
+                    event.remove("path");
+                    event.remove("response_code");
                     event.rename("bytes_received", "destination.bytes")?;
                     if let Some(val) = event.get("destination.bytes") {
                         let converted = convert_value(val, "long").map_err(|message| {
@@ -698,31 +622,21 @@ impl Transform for Default {
                 event.remove("upstream_service_time");
                 let _cond = { event.get_str("source.address") == Some("-") };
                 if _cond {
-                    if event.remove("source.address").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "source.address".into(),
-                        });
-                    }
+                    event.remove("source.address");
                 }
                 let _cond = { event.get_str("envoyproxy.log.response_flags") == Some("-") };
                 if _cond {
-                    if event.remove("envoyproxy.log.response_flags").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "envoyproxy.log.response_flags".into(),
-                        });
-                    }
+                    event.remove("envoyproxy.log.response_flags");
                 }
                 let _cond = { event.has_value("envoyproxy.log.response_flags") };
                 if _cond {
-                    if let Some(s) = event.get_string("envoyproxy.log.response_flags") {
-                        let mut parts: Vec<Value> = s.split(",").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("envoyproxy.log.response_flags", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "envoyproxy.log.response_flags",
+                        "envoyproxy.log.response_flags",
+                        false,
+                        |s| bounded_list(s.split(",").map(String::from)),
+                    )?;
                 }
                 let _cond = { event.has_value("destination.address") };
                 if _cond {
@@ -923,11 +837,7 @@ impl Transform for Default {
                 ),
             )?;
 
-            if event.remove("timestamp").is_none() {
-                return Err(TransformError::FieldNotFound {
-                    path: "timestamp".into(),
-                });
-            }
+            event.remove("timestamp");
 
             // The pipeline's script, emitted as the runtime's equivalent
             drop_empty(

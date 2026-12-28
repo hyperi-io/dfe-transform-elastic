@@ -20,7 +20,7 @@ publish.workspace = true
 workspace = true
 
 [features]
-testutil = []
+testutil = ["dep:regex"]
 # Generator-time only: the service never enables it.
 codegen = ["dfe-painless/codegen"]
 
@@ -35,17 +35,19 @@ serde_json = { workspace = true }
 chrono = { workspace = true }
 maxminddb = { workspace = true }
 tracing = { workspace = true }
-parking_lot = { workspace = true }
+murmur3 = { workspace = true }
 quick_cache = { workspace = true }
 sha1 = { workspace = true }
 sha2 = { workspace = true }
 base64 = { workspace = true }
-regex = { workspace = true }
+regex = { workspace = true, optional = true }
+# The compiled form of each grok pattern, held to a limit.
+regex-automata = ">=0.4.19, <0.5"
 
 [dev-dependencies]
 tempfile = { workspace = true }
 criterion = { workspace = true }
-# `benches/json_parse.rs` only (docs/architecture.md#event-model).
+# `benches/json_parse.rs` only (docs/transform.md#interfaces).
 simd-json = { workspace = true }
 
 # Here, not in dfe-transforms, so the bench builds in minutes.
@@ -66,9 +68,4 @@ harness = false
 # One `convert` processor call, per target type.
 [[bench]]
 name = "convert"
-harness = false
-
-# One `user_agent` processor call, per kind of client.
-[[bench]]
-name = "user_agent"
 harness = false

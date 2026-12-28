@@ -77,11 +77,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_created_at")?;
-                    if event.remove("github.created_at").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "github.created_at".into(),
-                        });
-                    }
+                    event.remove("github.created_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -129,11 +125,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_@timestamp")?;
-                    if event.remove("github.@timestamp").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "github.@timestamp".into(),
-                        });
-                    }
+                    event.remove("github.@timestamp");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -239,11 +231,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_repository_public_to_boolean",
                 )?;
-                if event.remove("github.repository_public").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "github.repository_public".into(),
-                    });
-                }
+                event.remove("github.repository_public");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -379,11 +367,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "convert")?;
                     event.set("_ingest.on_failure_processor_tag", "convert_actor_ip_to_ip")?;
-                    if event.remove("github.actor_ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "github.actor_ip".into(),
-                        });
-                    }
+                    event.remove("github.actor_ip");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -430,15 +414,15 @@ impl Transform for Default {
                     if let Ok(ua) = parse_user_agent(&ua_str) {
                         event.remove("user_agent");
                         event.set("user_agent.original", json!(ua_str))?;
-                        if let Some(name) = ua.name {
+                        if let Some(name) = &ua.name {
                             event.set("user_agent.name", json!(name))?;
                         }
-                        if let Some(version) = ua.version {
+                        if let Some(version) = &ua.version {
                             event.set("user_agent.version", json!(version))?;
                         }
-                        if let Some(os_name) = ua.os_name {
+                        if let Some(os_name) = &ua.os_name {
                             event.set("user_agent.os.name", json!(os_name))?;
-                            if let Some(os_version) = ua.os_version {
+                            if let Some(os_version) = &ua.os_version {
                                 event.set("user_agent.os.version", json!(os_version))?;
                                 event.set(
                                     "user_agent.os.full",
@@ -446,7 +430,7 @@ impl Transform for Default {
                                 )?;
                             }
                         }
-                        if let Some(device) = ua.device {
+                        if let Some(device) = &ua.device {
                             event.set("user_agent.device.name", json!(device))?;
                         }
                     }
@@ -538,11 +522,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_active_to_boolean",
                 )?;
-                if event.remove("github.active").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "github.active".into(),
-                    });
-                }
+                event.remove("github.active");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -590,11 +570,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_actor_is_bot_to_boolean",
                 )?;
-                if event.remove("github.actor_is_bot").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "github.actor_is_bot".into(),
-                    });
-                }
+                event.remove("github.actor_is_bot");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -642,11 +618,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_audit_log_stream_enabled_to_boolean",
                 )?;
-                if event.remove("github.audit_log_stream_enabled").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "github.audit_log_stream_enabled".into(),
-                    });
-                }
+                event.remove("github.audit_log_stream_enabled");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -820,11 +792,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_transport_protocol_to_long",
                 )?;
-                if event.remove("github.transport_protocol").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "github.transport_protocol".into(),
-                    });
-                }
+                event.remove("github.transport_protocol");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -894,11 +862,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_message", err.to_string())?;
                     event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set("_ingest.on_failure_processor_tag", "date_data_started_at")?;
-                    if event.remove("github.data.started_at").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "github.data.started_at".into(),
-                        });
-                    }
+                    event.remove("github.data.started_at");
                     event.append(
                         "error.message",
                         json!(format!(
@@ -983,11 +947,7 @@ impl Transform for Default {
                     "_ingest.on_failure_processor_tag",
                     "convert_public_repo_to_boolean",
                 )?;
-                if event.remove("github.public_repo").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "github.public_repo".into(),
-                    });
-                }
+                event.remove("github.public_repo");
                 event.append(
                     "error.message",
                     json!(format!(
@@ -1037,11 +997,7 @@ impl Transform for Default {
                         "_ingest.on_failure_processor_tag",
                         "convert_actor_location_ip_to_ip",
                     )?;
-                    if event.remove("github.actor_location.ip").is_none() {
-                        return Err(TransformError::FieldNotFound {
-                            path: "github.actor_location.ip".into(),
-                        });
-                    }
+                    event.remove("github.actor_location.ip");
                     event.append(
                         "error.message",
                         json!(format!(

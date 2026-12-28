@@ -867,19 +867,9 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if event.has_value("json.detail") {
-                    if let Some(s) = event.get_string("json.detail") {
-                        let mut parts: Vec<Value> = cached_regex!("(?<!\\\\),")
-                            .split(&s)
-                            .into_iter()
-                            .map(|p| json!(p))
-                            .collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("json.detail", Value::Array(parts))?;
-                    }
+                    split_field(event, "json.detail", "json.detail", false, |s| {
+                        cached_regex!("(?<!\\\\),").split(s)
+                    })?;
                 }
                 Ok(())
             })() {

@@ -23,7 +23,10 @@
 
 use serde_json::{Map, Value};
 
+use dfe_core::bounds::bounded_list;
 use dfe_core::event::Event;
+
+use crate::helpers::members_for;
 
 /// The `params` tables this needs, by the names the script gives them.
 struct Tables<'a> {
@@ -154,7 +157,7 @@ fn aces(section: &str) -> impl Iterator<Item = &str> {
 
 /// `<grantee> :<type> ([<perm>, <perm>])`, and the grantee for `related.user`.
 fn render_ace(ace: &str, tables: &Tables<'_>) -> (Option<String>, String) {
-    let fields: Vec<&str> = ace.split(';').collect();
+    let fields: Vec<&str> = ace.split(';').take(6).collect();
 
     let grantee = fields.get(5).and_then(|sid| translate_sid(sid, tables));
     let kind = fields
@@ -205,19 +208,23 @@ fn permissions(mask: &str, tables: &Tables<'_>) -> Vec<String> {
         return named;
     }
 
-    // `.{1,2}` -- pairs, and a lone trailing character is a group of one.
-    let letters: Vec<char> = mask.chars().collect();
-    letters
-        .chunks(2)
-        .map(|pair| {
-            let key: String = pair.iter().collect();
-            tables
-                .permissions
-                .and_then(|table| table.get(&key))
-                .and_then(Value::as_str)
-                .map_or_else(|| "null".to_string(), str::to_string)
-        })
-        .collect()
+    let named = letter_pairs(mask).map(|key| {
+        tables
+            .permissions
+            .and_then(|table| table.get(&key))
+            .and_then(Value::as_str)
+            .map_or_else(|| "null".to_string(), str::to_string)
+    });
+    bounded_list(named).unwrap_or_else(|_| vec![mask.to_string()])
+}
+
+/// `.{1,2}` over a mask: its characters in pairs, a lone last one on its own.
+pub(crate) fn letter_pairs(mask: &str) -> impl Iterator<Item = String> + '_ {
+    let mut letters = mask.chars();
+    std::iter::from_fn(move || {
+        let pair: String = letters.by_ref().take(2).collect();
+        (!pair.is_empty()).then_some(pair)
+    })
 }
 
 /// A SID's description, or the SID itself where the tables do not name it.
@@ -247,7 +254,10 @@ fn translate_sid(sid: &str, tables: &Tables<'_>) -> Option<String> {
 
 /// `SidList` split on spaces, and each entry's description beside it.
 fn split_sid_list(event: &mut Event, sids: &str, tables: &Tables<'_>) {
-    let entries: Vec<&str> = sids.split(' ').collect();
+    let target = "winlog.event_data.SidList";
+    let Some(entries) = members_for(event, target, sids.split(' ')) else {
+        return;
+    };
     let described: Vec<Value> = entries
         .iter()
         .map(|entry| {
@@ -260,7 +270,7 @@ fn split_sid_list(event: &mut Event, sids: &str, tables: &Tables<'_>) {
         .collect();
 
     let _ = event.set(
-        "winlog.event_data.SidList",
+        target,
         Value::Array(
             entries
                 .into_iter()

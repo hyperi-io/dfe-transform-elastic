@@ -55,11 +55,7 @@ impl Transform for Default {
                     event.set("_ingest.on_failure_processor_tag", "time_created_date")?;
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
-                        if event.remove("winlog.time_created").is_none() {
-                            return Err(TransformError::FieldNotFound {
-                                path: "winlog.time_created".into(),
-                            });
-                        }
+                        event.remove("winlog.time_created");
                         Ok(())
                     })();
                     event.append(
@@ -224,36 +220,24 @@ impl Transform for Default {
             })();
 
             if event.has_value("winlog.event_data.Detection_User") {
-                if let Some(s) = event.get_string("winlog.event_data.Detection_User") {
-                    let mut parts: Vec<Value> = cached_regex!("\\\\")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_temp.user_parts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.Detection_User",
+                    "_temp.user_parts",
+                    false,
+                    |s| cached_regex!("\\\\").split(s),
+                )?;
             }
 
             let _cond = { event.has_value("winlog.event_data.User") };
             if _cond {
-                if let Some(s) = event.get_string("winlog.event_data.User") {
-                    let mut parts: Vec<Value> = cached_regex!("\\\\")
-                        .split(&s)
-                        .into_iter()
-                        .map(|p| json!(p))
-                        .collect();
-                    if parts.len() > 1 {
-                        while parts.last().and_then(Value::as_str) == Some("") {
-                            parts.pop();
-                        }
-                    }
-                    event.set("_temp.user_parts", Value::Array(parts))?;
-                }
+                split_field(
+                    event,
+                    "winlog.event_data.User",
+                    "_temp.user_parts",
+                    false,
+                    |s| cached_regex!("\\\\").split(s),
+                )?;
             }
 
             let _cond = {
@@ -328,15 +312,13 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if event.has_value("winlog.event_data.Path") {
-                    if let Some(s) = event.get_string("winlog.event_data.Path") {
-                        let mut parts: Vec<Value> = s.split(";").map(|p| json!(p)).collect();
-                        if parts.len() > 1 {
-                            while parts.last().and_then(Value::as_str) == Some("") {
-                                parts.pop();
-                            }
-                        }
-                        event.set("windows_defender.evidence_paths", Value::Array(parts))?;
-                    }
+                    split_field(
+                        event,
+                        "winlog.event_data.Path",
+                        "windows_defender.evidence_paths",
+                        false,
+                        |s| bounded_list(s.split(";").map(String::from)),
+                    )?;
                 }
                 Ok(())
             })();

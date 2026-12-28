@@ -6,14 +6,14 @@
 // License:   BUSL-1.1
 // Copyright: (c) 2026 HYPERI PTY LIMITED
 
-//! One Kafka record as the service takes it: an NDJSON body of Beats events, parsed into events,
-//! each unwrapped and transformed by its source's pipeline, then serialised one payload an event.
-//! The consume, the produce and the dead-letter paths are outside every arm.
+//! Kafka records as the service takes them, one Beats event each: read, unwrapped and transformed
+//! by the source's pipeline, then serialised one payload an event. The consume, the produce and
+//! the dead-letter paths are outside every arm.
 //!
 //! Each step returns the bytes and the records it made, so teardown's sum is N times the bytes of
-//! one step. The parse arm returns the body's length and the transform arm the events it emitted,
-//! so the two judge the work done rather than a re-serialised copy. Setup checks the warm-up
-//! step's events against what each fixture line must become.
+//! one step. The parse arm returns the records' length and the transform arm the events it
+//! emitted, so the two judge the work done rather than a re-serialised copy. Setup checks the
+//! warm-up step's events against what each fixture line must become.
 
 #![allow(
     clippy::panic,
@@ -26,9 +26,7 @@ use dfe_runtime::Event;
 use dfe_runtime::transform::Transform;
 use dfe_transform_elastic::conf::SourceConf;
 use dfe_transform_elastic::envelope::{EnvelopeSetting, Resolver};
-use dfe_transform_elastic::pipeline::{
-    parse_batch, serialise_events_with_oversize, transform_batch_resolved,
-};
+use dfe_transform_elastic::pipeline::{read_record, serialise_events, transform_batch_resolved};
 use dfe_transform_elastic::registry;
 
 /// The source the arms run, as the config names it.
@@ -90,10 +88,9 @@ pub fn total(bytes: u64, n: usize) -> u64 {
     bytes * n as u64
 }
 
-/// A batch's body and the source's parts, built outside the count.
+/// A batch's records and the source's parts, built outside the count.
 pub struct Batch {
-    body: Vec<u8>,
-    copies: Vec<Bytes>,
+    records: Vec<Bytes>,
     transform: &'static (dyn Transform + Sync),
     resolver: Resolver,
     conf: SourceConf,
@@ -101,55 +98,57 @@ pub struct Batch {
 }
 
 impl Batch {
-    /// The body of `lines`, one a line, and the transform and envelope resolver of [`SOURCE`].
+    /// A record of each of `lines`, and the transform and envelope resolver of [`SOURCE`].
     ///
     /// # Panics
     ///
     /// When the source isn't registered.
     pub fn new(lines: &[Vec<u8>]) -> Self {
-        let mut body = Vec::new();
-        for line in lines {
-            body.extend_from_slice(line);
-            body.push(b'\n');
-        }
-        let (Some(transform), Some(intake), Some(dataset)) = (
+        let (Some(transform), Some(framing), Some(dataset)) = (
             registry::lookup(SOURCE),
-            registry::intake(SOURCE),
+            registry::framing(SOURCE),
             registry::dataset(SOURCE),
         ) else {
             panic!("{SOURCE} is not registered");
         };
         Self {
-            body,
-            copies: lines.iter().cloned().map(Bytes::from).collect(),
+            records: lines.iter().cloned().map(Bytes::from).collect(),
             transform,
-            resolver: Resolver::new(EnvelopeSetting::Auto, intake, dataset),
+            resolver: Resolver::new(EnvelopeSetting::Auto, framing, dataset),
             conf: SourceConf::default(),
             out: Vec::with_capacity(lines.len()),
         }
     }
 }
 
+impl Batch {
+    /// Each record as the event it holds.
+    fn events(&self) -> Vec<Event> {
+        let read = |record: &Bytes| read_record(record)?.event.ok();
+        self.records.iter().filter_map(read).collect()
+    }
+}
+
 /// The copy each arm opens with, which no transform change touches.
 pub fn copy_step(batch: &mut Batch) -> (u64, u64) {
     batch.out.clear();
-    for copy in &batch.copies {
-        batch.out.push(Bytes::copy_from_slice(copy));
+    for record in &batch.records {
+        batch.out.push(Bytes::copy_from_slice(record));
     }
-    let bytes = batch.out.iter().map(|line| line.len() as u64 + 1).sum();
+    let bytes = batch.out.iter().map(|record| record.len() as u64).sum();
     (bytes, batch.out.len() as u64)
 }
 
-/// The body parsed into events.
+/// The records parsed into events.
 pub fn parse_step(batch: &mut Batch) -> (u64, u64) {
-    let (events, outcome) = parse_batch(&batch.body);
-    std::hint::black_box(events);
-    (batch.body.len() as u64, outcome.parsed as u64)
+    let events = std::hint::black_box(batch.events());
+    let bytes = batch.records.iter().map(|record| record.len() as u64).sum();
+    (bytes, events.len() as u64)
 }
 
 /// The events unwrapped and transformed, `emitted` of them.
 pub fn transform_step(batch: &mut Batch) -> (u64, u64) {
-    let (events, _) = parse_batch(&batch.body);
+    let events = batch.events();
     let (out, outcome, _): (Vec<Event>, _, _) =
         transform_batch_resolved(batch.transform, &batch.resolver, &batch.conf, events);
     std::hint::black_box(out);
@@ -158,12 +157,12 @@ pub fn transform_step(batch: &mut Batch) -> (u64, u64) {
 
 /// The transformed events serialised, one payload each.
 pub fn serialise_step(batch: &mut Batch) -> (u64, u64) {
-    let (events, _) = parse_batch(&batch.body);
+    let events = batch.events();
     let (out, _, _) =
         transform_batch_resolved(batch.transform, &batch.resolver, &batch.conf, events);
-    let serialised = serialise_events_with_oversize(&out, MAX_MESSAGE_BYTES);
-    let bytes = serialised.payloads.iter().map(|p| p.len() as u64).sum();
-    (bytes, serialised.payloads.len() as u64)
+    let (payloads, _) = serialise_events(&out, MAX_MESSAGE_BYTES);
+    let bytes = payloads.iter().map(|p| p.len() as u64).sum();
+    (bytes, payloads.len() as u64)
 }
 
 /// The length of each payload the source makes of `lines`, in order.
@@ -173,9 +172,9 @@ pub fn serialise_step(batch: &mut Batch) -> (u64, u64) {
 )]
 pub fn payload_lengths(lines: &[Vec<u8>]) -> Vec<usize> {
     let batch = Batch::new(lines);
-    let (events, _) = parse_batch(&batch.body);
+    let events = batch.events();
     let (out, _, _) =
         transform_batch_resolved(batch.transform, &batch.resolver, &batch.conf, events);
-    let serialised = serialise_events_with_oversize(&out, MAX_MESSAGE_BYTES);
-    serialised.payloads.iter().map(Vec::len).collect()
+    let (payloads, _) = serialise_events(&out, MAX_MESSAGE_BYTES);
+    payloads.iter().map(Vec::len).collect()
 }

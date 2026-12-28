@@ -266,11 +266,7 @@ impl Transform for Default {
                         })
             };
             if _cond {
-                if event.remove("qualys_vmdr.user_activity").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "qualys_vmdr.user_activity".into(),
-                    });
-                }
+                event.remove("qualys_vmdr.user_activity");
             }
 
             let _cond = {
@@ -284,11 +280,7 @@ impl Transform for Default {
                     })
             };
             if _cond {
-                if event.remove("qualys_vmdr").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "qualys_vmdr".into(),
-                    });
-                }
+                event.remove("qualys_vmdr");
             }
 
             event.remove("cloud");

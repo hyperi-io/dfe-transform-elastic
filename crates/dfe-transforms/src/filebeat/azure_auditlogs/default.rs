@@ -119,7 +119,7 @@ impl Transform for Default {
                     event,
                     compiled_painless!(
                         "ff4f5b3c2365d54abef9026c6f030175528b58e8e63b09cf6bec2e3cef929f3b",
-                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","rounded":false,"end":null}},"known":[]}"#
+                        r#"{"params":{"Scale":{"source":"event.duration","target":"event.duration","factor":"param_nano","end":null}},"known":[]}"#
                     ),
                     cached_params!("{\"param_nano\":1000000}"),
                 )?;

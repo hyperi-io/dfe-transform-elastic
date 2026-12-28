@@ -58,11 +58,7 @@ impl Transform for Flows {
 
             let _cond = { event.has_value("cisco_meraki.firewall.rule") };
             if _cond {
-                if event.remove("cisco_meraki.firewall.pattern").is_none() {
-                    return Err(TransformError::FieldNotFound {
-                        path: "cisco_meraki.firewall.pattern".into(),
-                    });
-                }
+                event.remove("cisco_meraki.firewall.pattern");
             }
 
             if event.has_value("source.mac") {

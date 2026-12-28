@@ -79,38 +79,43 @@ pub(crate) fn lifetime(text: &str) -> Option<(char, i64)> {
     (0..=longest).contains(&count).then_some((unit, count))
 }
 
-/// Date `target` forward from the timestamp at `base` by the configured
-/// lifetime, or by 90 days and a complaint where that is not a lifetime.
+/// The lifetime at `setting`, or 90 days and a complaint where that is not one.
 ///
-/// `ti_anomali` and `ti_otx` carry one script between them, differing in the
-/// two paths. Java throws on `xd`, which loses the date, so that takes the
-/// default here as an unknown unit does.
-pub(crate) fn expire_from(event: &mut Event, base: &str, target: &str) {
-    let Some(configured) = event.get_str(CONFIGURED) else {
-        return;
-    };
-    let span = lifetime(configured);
-    let (unit, count) = span.unwrap_or(('d', DEFAULT_DAYS));
-    let Some(expiry) = event
-        .get_str(base)
-        .and_then(|from| iso8601_plus(from, unit, count, 0))
-    else {
-        return;
-    };
-    if span.is_none() {
+/// Java throws on `xd`, which loses the date, so that takes the default here as an
+/// unknown unit does.
+pub(crate) fn configured_lifetime(event: &mut Event, setting: &str) -> Option<(char, i64)> {
+    let configured = event.get_as_string(setting)?;
+    Some(lifetime(&configured).unwrap_or_else(|| {
+        let name = setting.trim_start_matches("_conf.");
         let _ = event.append(
             "error.message",
-            "invalid ioc_expiration_duration: using default 90 days",
+            format!("invalid {name}: using default {DEFAULT_DAYS} days"),
         );
+        ('d', DEFAULT_DAYS)
+    }))
+}
+
+/// Date `target` forward from the timestamp at `base` by the configured lifetime.
+///
+/// `ti_anomali` and `ti_otx` carry one script between them, differing in the two
+/// paths.
+pub(crate) fn expire_from(event: &mut Event, base: &str, target: &str) {
+    let Some((unit, count)) = configured_lifetime(event, CONFIGURED) else {
+        return;
+    };
+    if let Some(expiry) = event
+        .get_str(base)
+        .and_then(|from| iso8601_plus(from, unit, count, 0))
+    {
+        let _ = event.set(target, expiry);
     }
-    let _ = event.set(target, expiry);
 }
 
 /// Where the integration's own lifetime setting is read from.
 pub(crate) const CONFIGURED: &str = "_conf.ioc_expiration_duration";
 
 /// The days an indicator lasts where the setting is not a lifetime.
-pub(crate) const DEFAULT_DAYS: i64 = 90;
+const DEFAULT_DAYS: i64 = 90;
 
 /// One indicator type and the shelf life it earns.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
