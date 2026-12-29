@@ -108,7 +108,7 @@ pub use crate::painless_time_order_flag::{TimeOrderFlag, time_order_flag};
 pub use crate::painless_totals::{SumTotals, Total, sum_totals};
 pub use crate::painless_typed_member_rename::{MemberType, TypedMemberRename, typed_member_rename};
 
-pub use crate::date_formats::{parse_date, parse_date_out};
+pub use crate::date_formats::{parse_date, parse_date_or_error, parse_date_out};
 
 pub use crate::codegen_api::{
     RegisteredDomainResult, append_templated, community_id_v1, condition_eq, convert_value,

@@ -34,6 +34,10 @@ pub enum TransformError {
     #[error("parse error at '{path}': {message}")]
     ParseError { path: String, message: String },
 
+    /// A `date` processor's `timezone` names a region that does not exist.
+    #[error("Unknown time-zone ID: {zone}")]
+    UnknownTimeZone { zone: String },
+
     /// No grok pattern matched the field's value.
     ///
     /// Elasticsearch's own wording, verbatim: a pipeline's `on_failure`
