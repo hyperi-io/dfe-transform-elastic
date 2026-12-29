@@ -1,0 +1,1 @@
+{"object":"bucket","start_time":1767225600,"end_time":1767312000,"results":[{"object":"organization.usage.images.result","images":3,"num_model_requests":2,"size":"1024x1024","source":"image.generation","project_id":"proj_example01","user_id":"user_example01","api_key_id":"key_example01","model":"dall-e-3"}]}

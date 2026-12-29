@@ -16,8 +16,8 @@ from the upstreams below. `o365/botsv3-o365audit.log` is the BOTS v3 records aga
 |---|---|---|
 | [splunk/botsv1](https://github.com/splunk/botsv1), [splunk/botsv3](https://github.com/splunk/botsv3) | CC0 1.0 | `fortinet/*`, `o365/botsv3-*` |
 | [Azure/Azure-Sentinel](https://github.com/Azure/Azure-Sentinel) | MIT, (c) Microsoft | `cisco_meraki/meraki-syslog.log` |
-| [OTRF/Security-Datasets](https://github.com/OTRF/Security-Datasets) | MIT, (c) 2021 Open Threat Research Forge | `azure/otrf-*`, `o365/otrf-*` |
-| [panther-labs/panther-analysis](https://github.com/panther-labs/panther-analysis) | Apache-2.0 | `azure/panther-*`, `crowdstrike/*`, `cisco_umbrella/*`, `o365/panther-*`, `okta/*` |
+| [OTRF/Security-Datasets](https://github.com/OTRF/Security-Datasets) | MIT, (c) 2021 Open Threat Research Forge | `azure/otrf-*`, `o365/otrf-*`, `linux_endpoint/*`, `system_application/*`, `system_system/*` |
+| [panther-labs/panther-analysis](https://github.com/panther-labs/panther-analysis) | Apache-2.0 | `azure/panther-*`, `crowdstrike/*`, `cisco_umbrella/*`, `o365/panther-*`, `okta/*`, `osquery_manager_result/*` |
 | [OpenSOC/opensoc](https://github.com/OpenSOC/opensoc) | Apache-2.0 | `panw/opensoc-*` |
 | [apache/metron](https://github.com/apache/metron) | Apache-2.0 | `panw/metron-*` |
 | [logstash-plugins/logstash-patterns-core](https://github.com/logstash-plugins/logstash-patterns-core) | Apache-2.0 | `cisco_asa/*` |

@@ -28,7 +28,7 @@ use serde_json::{Map, Value, json};
 
 /// The committed samples: the directory, the file name's start, the module that reads them and
 /// where its agent input puts a record.
-const FIXTURES: [(&str, &str, &str, &str); 19] = [
+const FIXTURES: [(&str, &str, &str, &str); 31] = [
     (
         "synthetic/azure",
         "activitylogs",
@@ -78,15 +78,71 @@ const FIXTURES: [(&str, &str, &str, &str); 19] = [
     ("unencumbered/o365", "", "o365", "o365audit"),
     ("unencumbered/okta", "", "okta", "message"),
     ("unencumbered/panw", "", "panw", "message"),
+    ("synthetic/aws_awshealth", "", "aws_awshealth", "message"),
+    (
+        "synthetic/gcp_vertexai_prompt_response_logs",
+        "",
+        "gcp_vertexai_prompt_response_logs",
+        "message",
+    ),
+    ("synthetic/macos_audit", "", "macos_audit", "message"),
+    ("synthetic/macos_log", "", "macos_log", "message"),
+    (
+        "synthetic/openai_audio_speeches",
+        "",
+        "openai_audio_speeches",
+        "message",
+    ),
+    (
+        "synthetic/openai_audio_transcriptions",
+        "",
+        "openai_audio_transcriptions",
+        "message",
+    ),
+    (
+        "synthetic/openai_code_interpreter_sessions",
+        "",
+        "openai_code_interpreter_sessions",
+        "message",
+    ),
+    (
+        "synthetic/openai_completions",
+        "",
+        "openai_completions",
+        "message",
+    ),
+    (
+        "synthetic/openai_embeddings",
+        "",
+        "openai_embeddings",
+        "message",
+    ),
+    ("synthetic/openai_images", "", "openai_images", "message"),
+    (
+        "synthetic/openai_moderations",
+        "",
+        "openai_moderations",
+        "message",
+    ),
+    (
+        "synthetic/openai_vector_stores",
+        "",
+        "openai_vector_stores",
+        "message",
+    ),
 ];
 
 /// The other committed sample directories, each read by the module of its own name.
-const SAME_NAME: [&str; 5] = [
+const SAME_NAME: [&str; 9] = [
     "cisco_ios",
     "cisco_meraki",
     "cisco_nexus",
     "crowdstrike",
     "fortinet",
+    "linux_endpoint",
+    "osquery_manager_result",
+    "system_application",
+    "system_system",
 ];
 
 /// Keys a capture has beside its record: the agent's metadata and the settings.
@@ -154,9 +210,11 @@ const RAW_XML: &str = "Raw Windows XML sent in `message` has no reader, so it st
 const XML_BODY: &str = "Raw Windows XML in an OpenTelemetry body is read, which the agent's line here isn't, and XML cut short is a dead letter.";
 const HASHED_TIME: &str =
     "The `_id` is hashed from `@timestamp`, which OTLP writes to the nanosecond.";
+const OWN_DOCUMENT: &str = "The source reads its collector's own document, so an object's fields stay at the top with no `message`.";
+const NAMED_SOURCE: &str = "A macOS line is laid out by the source the delivery names, and the agent's line here names none.";
 
 /// The sources that differ from the agent, by cause and the ways of sending them.
-const DIFFERS: [(&str, &str, &str); 46] = [
+const DIFFERS: [(&str, &str, &str); 56] = [
     (
         XML_BODY,
         "otlp",
@@ -235,12 +293,12 @@ const DIFFERS: [(&str, &str, &str); 46] = [
     (
         OTLP_OBJECT,
         "fluent otlp",
-        "akamai_siem axonius_application axonius_compute axonius_identity axonius_network axonius_storage axonius_ticket azure_application_gateway azure_eventhub barracuda_cloudgen_firewall_log beyondinsight_password_safe_session cato_networks_audit cisco_umbrella crowdstrike_identity_protection_timeline elasticsearch_audit envoyproxy_log mimecast_siem_logs.v1_pipeline mimecast_siem_logs.v2_pipeline okta salesforce_login splunk_alert tetragon_log ti_mandiant_advantage_threat_intelligence",
+        "akamai_siem axonius_application axonius_compute axonius_identity axonius_network axonius_storage axonius_ticket azure_application_gateway azure_eventhub barracuda_cloudgen_firewall_log beyondinsight_password_safe_session cato_networks_audit cisco_umbrella crowdstrike_identity_protection_timeline elasticsearch_audit envoyproxy_log mimecast_siem_logs.v1_pipeline mimecast_siem_logs.v2_pipeline okta osquery_manager_result salesforce_login splunk_alert system_application tetragon_log ti_mandiant_advantage_threat_intelligence",
     ),
     (
         OTLP_OBJECT,
         "otlp",
-        "akamai_siem axonius_application axonius_compute axonius_identity axonius_network axonius_storage axonius_ticket azure_application_gateway azure_eventhub barracuda_cloudgen_firewall_log beyondinsight_password_safe_session cato_networks_audit cisco_umbrella crowdstrike_identity_protection_timeline elasticsearch_audit envoyproxy_log mimecast_siem_logs.v1_pipeline mimecast_siem_logs.v2_pipeline okta salesforce_login splunk_alert tetragon_log ti_mandiant_advantage_threat_intelligence",
+        "akamai_siem axonius_application axonius_compute axonius_identity axonius_network axonius_storage axonius_ticket azure_application_gateway azure_eventhub barracuda_cloudgen_firewall_log beyondinsight_password_safe_session cato_networks_audit cisco_umbrella crowdstrike_identity_protection_timeline elasticsearch_audit envoyproxy_log mimecast_siem_logs.v1_pipeline mimecast_siem_logs.v2_pipeline okta osquery_manager_result salesforce_login splunk_alert system_application tetragon_log ti_mandiant_advantage_threat_intelligence",
     ),
     (OWN_TIME, "fluent forward", "aws_lambda_logs"),
     (OWN_TIME, "fluent http", "aws_lambda_logs"),
@@ -263,6 +321,24 @@ const DIFFERS: [(&str, &str, &str); 46] = [
         "fluent otlp",
         "system_security windows_powershell windows_powershell_operational windows_sysmon_operational",
     ),
+    (
+        OWN_DOCUMENT,
+        "fetched",
+        "aws_awshealth gcp_vertexai_prompt_response_logs osquery_manager_result system_application system_system",
+    ),
+    (
+        OWN_DOCUMENT,
+        "http record",
+        "aws_awshealth gcp_vertexai_prompt_response_logs osquery_manager_result system_application system_system",
+    ),
+    (NAMED_SOURCE, "carried", "macos_audit macos_log"),
+    (NAMED_SOURCE, "fetched", "macos_audit macos_log"),
+    (NAMED_SOURCE, "fluent forward", "macos_audit macos_log"),
+    (NAMED_SOURCE, "fluent http", "macos_audit macos_log"),
+    (NAMED_SOURCE, "http line", "macos_audit macos_log"),
+    (NAMED_SOURCE, "http record", "macos_audit macos_log"),
+    (NAMED_SOURCE, "hyperi-agent", "macos_audit macos_log"),
+    (NAMED_SOURCE, "syslog", "macos_audit macos_log"),
 ];
 
 /// Where a delivery gives more events than the agent's, or fewer, by design.
