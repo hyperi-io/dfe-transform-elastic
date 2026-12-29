@@ -222,8 +222,8 @@ impl Transform for Default {
                     if let Some(input) =
                         event.get_string("mysqlenterprise.audit.general_data.query")
                     {
-                        // Grok pattern: (?i)(?:CREATE|DROP)\\s+USER(?:\\s+IF\\s+(?:NOT\\s+)?EXISTS)?\\s+(?:(?:(?P<__quote>['\"`]))(?P<user_target_name>(?:(?~\\k<__quote>)))(?:(?:\\k<__quote>))|(?P<user_target_name>(?:(?:[^\\s@;]*+))))(?:@(?:(?:(?P<__quote>['\"`]))(?P<user_target_domain>(?:(?~\\k<__quote>)))(?:(?:\\k<__quote>))|(?P<user_target_domain>(?:(?:[^\\s@;]*+)))))?
-                        if !cached_grok_mapped!("(?i)(?:CREATE|DROP)\\s+USER(?:\\s+IF\\s+(?:NOT\\s+)?EXISTS)?\\s+(?:(?:(?P<__quote>['\"`]))(?P<user_target_name>(?:(?~\\k<__quote>)))(?:(?:\\k<__quote>))|(?P<user_target_name>(?:(?:[^\\s@;]*+))))(?:@(?:(?:(?P<__quote>['\"`]))(?P<user_target_domain>(?:(?~\\k<__quote>)))(?:(?:\\k<__quote>))|(?P<user_target_domain>(?:(?:[^\\s@;]*+)))))?", [("user_target_name", "user.target.name"), ("user_target_name", "user.target.name"), ("user_target_domain", "user.target.domain"), ("user_target_domain", "user.target.domain")]).extract_into(&input, event)? {
+                        // Grok pattern: (?i)(?:CREATE|DROP)\\s+USER(?:\\s+IF\\s+(?:NOT\\s+)?EXISTS)?\\s+(?:(?:(?P<__quote>['\"`]))(?P<user_target_name>(?:(?~\\k<__quote>)))(?:(?:\\k<__quote>))|(?P<user_target_name>(?:(?:[^\\s@;]*+))))(?:@(?:(?:(?P<__quote2>['\"`]))(?P<user_target_domain>(?:(?~\\k<__quote2>)))(?:(?:\\k<__quote2>))|(?P<user_target_domain>(?:(?:[^\\s@;]*+)))))?
+                        if !cached_grok_mapped!("(?i)(?:CREATE|DROP)\\s+USER(?:\\s+IF\\s+(?:NOT\\s+)?EXISTS)?\\s+(?:(?:(?P<__quote>['\"`]))(?P<user_target_name>(?:(?~\\k<__quote>)))(?:(?:\\k<__quote>))|(?P<user_target_name>(?:(?:[^\\s@;]*+))))(?:@(?:(?:(?P<__quote2>['\"`]))(?P<user_target_domain>(?:(?~\\k<__quote2>)))(?:(?:\\k<__quote2>))|(?P<user_target_domain>(?:(?:[^\\s@;]*+)))))?", [("user_target_name", "user.target.name"), ("user_target_name", "user.target.name"), ("user_target_domain", "user.target.domain"), ("user_target_domain", "user.target.domain")]).extract_into(&input, event)? {
                         return Err(TransformError::GrokNoMatch { value: input });
                     }
                     }
@@ -232,6 +232,7 @@ impl Transform for Default {
             }
 
             event.remove("__quote");
+            event.remove("__quote2");
 
             let _cond = { event.has_value("user.target") };
             if _cond {

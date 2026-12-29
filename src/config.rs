@@ -163,11 +163,15 @@ pub struct KafkaSection {
 pub const DLQ_TOPIC: &str = "dfe_transform_dlq";
 
 /// scalo's DLQ defaults with one fixed topic, because its per-destination routing
-/// would name a `.dlq` topic after each source topic that nothing creates.
+/// would name a `.dlq` topic after each source topic that nothing creates, and
+/// the payload cut to one size on every backend.
 #[must_use]
 pub fn default_dlq() -> scalo::dlq::DlqConfig {
     #[cfg_attr(not(feature = "kafka"), allow(unused_mut))]
-    let mut dlq = scalo::dlq::DlqConfig::default();
+    let mut dlq = scalo::dlq::DlqConfig {
+        max_payload_bytes: Some(scalo::dlq::DEFAULT_MAX_PAYLOAD_BYTES),
+        ..scalo::dlq::DlqConfig::default()
+    };
     #[cfg(feature = "kafka")]
     {
         dlq.kafka.routing = scalo::dlq::DlqRouting::Common;

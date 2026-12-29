@@ -165,6 +165,16 @@
       "group": "platform"
     },
     {
+      "name": "dlq_entries_deleted_total",
+      "type": "counter",
+      "description": "Dead letters in rotated files the backend deleted, by the limit that did",
+      "unit": "",
+      "labels": [
+        "limit"
+      ],
+      "group": "platform"
+    },
+    {
       "name": "dlq_entries_written",
       "type": "gauge",
       "description": "Lines the file backend's current file holds",
@@ -474,6 +484,17 @@
       "unit": "",
       "labels": [
         "result"
+      ],
+      "group": "platform"
+    },
+    {
+      "name": "tls_certificate_expiry_timestamp_seconds",
+      "type": "gauge",
+      "description": "Unix time the first of a listener's certificates expires, for the chain it serves (server) and its client CAs (client_ca)",
+      "unit": "seconds",
+      "labels": [
+        "listener",
+        "certificate"
       ],
       "group": "platform"
     },
@@ -1044,12 +1065,13 @@
     {
       "name": "pipeline_delivery_guarantee",
       "type": "gauge",
-      "description": "Delivery guarantee the pipeline gives (1 = active), with the reason, and the listener when the app names one",
+      "description": "Delivery guarantee the pipeline gives (1 = active), with the reason, and the listener and source when the app names them",
       "unit": "",
       "labels": [
         "guarantee",
         "reason",
-        "listener"
+        "listener",
+        "source"
       ],
       "group": "platform"
     },
@@ -1076,8 +1098,18 @@
     {
       "name": "transport_ack_held_bytes",
       "type": "gauge",
-      "description": "Payload bytes whose source acknowledgement is held until delivery",
+      "description": "Record bytes whose source acknowledgement is held until delivery",
       "unit": "bytes",
+      "labels": [
+        "transport"
+      ],
+      "group": "platform"
+    },
+    {
+      "name": "transport_ack_oldest_held_seconds",
+      "type": "gauge",
+      "description": "Age of the oldest record whose source acknowledgement is held, 0 with none",
+      "unit": "seconds",
       "labels": [
         "transport"
       ],
@@ -1242,7 +1274,7 @@
     {
       "name": "dlq_payload_truncated_total",
       "type": "counter",
-      "description": "Dead letters whose payload was cut to max_payload_bytes",
+      "description": "Dead letter writes whose payload was cut to max_payload_bytes or for Kafka",
       "unit": "",
       "labels": [],
       "group": "platform"

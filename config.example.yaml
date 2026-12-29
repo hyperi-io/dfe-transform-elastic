@@ -69,10 +69,12 @@ geoip:
     data_dir: /var/lib/dfe/geoip
     max_age_days: 30
     max_database_bytes: 536870912
+    download_timeout_secs: 600
 dlq:
   enabled: true
   mode: cascade
   queue_capacity: 10000
+  max_queued_bytes: 67108864
   batch_size: 256
   flush_interval_ms: 100
   max_payload_bytes: 524288
