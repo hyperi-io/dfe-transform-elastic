@@ -3,8 +3,8 @@
 
 //! Broker test infrastructure.
 //!
-//! A live broker is used when one is reachable. Otherwise the run's one shared
-//! broker, from scalo's `shared_kafka`, which the first test process starts
+//! `KAFKA_BROKERS` names a live broker, and one that does not answer fails the
+//! test. With none named, the run's one shared broker, from scalo's `shared_kafka`, which the first test process starts
 //! and the run removes when it ends. A test that stops its broker, or needs
 //! broker settings of its own, holds one alone. A suite that silently skips
 //! all of these reports green while testing nothing, so in CI the absence of
@@ -225,16 +225,23 @@ impl Broker {
     }
 }
 
-/// A live broker from `KAFKA_BROKERS`, if it answers a TCP connect.
+/// The broker `KAFKA_BROKERS` names, which has to answer a TCP connect.
 fn live_brokers() -> Option<String> {
     use std::net::ToSocketAddrs;
 
-    let brokers = std::env::var("KAFKA_BROKERS").ok()?;
-    let first = brokers.split(',').next().unwrap_or(&brokers);
-    let addr = first.to_socket_addrs().ok()?.next()?;
-    std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(3))
+    let brokers = std::env::var("KAFKA_BROKERS")
         .ok()
-        .map(|_| brokers)
+        .filter(|b| !b.trim().is_empty())?;
+    let answers = brokers
+        .split(',')
+        .filter_map(|broker| broker.trim().to_socket_addrs().ok())
+        .flatten()
+        .any(|addr| std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(3)).is_ok());
+    assert!(
+        answers,
+        "KAFKA_BROKERS names {brokers}, which does not answer"
+    );
+    Some(brokers)
 }
 
 /// A host port in [`HOST_PORTS`] that nothing is listening on, starting at an

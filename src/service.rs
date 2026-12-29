@@ -124,6 +124,12 @@ pub struct ScalingSignals {
 /// [`crate::Error::Transport`] if either side cannot be created or fails in a
 /// way no retry can fix.
 pub async fn run(config: Config, runtime: ServiceRuntime) -> crate::Result<()> {
+    tracing::info!(
+        version = env!("CARGO_PKG_VERSION"),
+        workers = tokio::runtime::Handle::current().metrics().num_workers(),
+        "transform service starting"
+    );
+
     // The credentials are Kafka's and are read from the environment, so the
     // check runs for whichever side is on the bus and not at all when both
     // sides are direct.
