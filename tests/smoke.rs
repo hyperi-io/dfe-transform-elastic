@@ -16,10 +16,6 @@
 // A test asserts by panicking; the workspace lints ban that in library code.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::io::{BufRead, BufReader, Read};
-use std::process::{Command, Stdio};
-use std::time::Duration;
-
 use dfe_runtime::Event;
 use dfe_transform_elastic::conf::SourceConf;
 use dfe_transform_elastic::config::{Config, ENV_PREFIX};
@@ -111,8 +107,13 @@ fn a_geoip_lookup_without_a_database_is_empty_rather_than_fatal() {
 }
 
 /// A one-core limit still leaves a worker free beside a blocked one.
+#[cfg(feature = "kafka")]
 #[test]
 fn the_runtime_has_at_least_two_workers() {
+    use std::io::{BufRead, BufReader, Read};
+    use std::process::{Command, Stdio};
+    use std::time::Duration;
+
     let mut child = Command::new(env!("CARGO_BIN_EXE_dfe-transform-elastic"))
         .args(["--log-format", "json", "--log-level", "info"])
         .args(["--metrics-addr", "127.0.0.1:0", "--config"])
@@ -120,6 +121,9 @@ fn the_runtime_has_at_least_two_workers() {
         .arg("run")
         .env("TOKIO_WORKER_THREADS", "1")
         .env("DFE_TRANSFORM_ELASTIC_VERSION_CHECK__ENABLED", "false")
+        .env("DFE_TRANSFORM_ELASTIC_GEOIP__ENABLED", "false")
+        .env("DFE_TRANSFORM_ELASTIC_DLQ__ENABLED", "false")
+        .env_remove("RUST_LOG")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()

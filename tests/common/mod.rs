@@ -231,17 +231,15 @@ fn live_brokers() -> Option<String> {
 
     let brokers = std::env::var("KAFKA_BROKERS")
         .ok()
-        .filter(|b| !b.is_empty())?;
-    let first = brokers.split(',').next().unwrap_or(&brokers);
-    let answers = first.to_socket_addrs().and_then(|mut addrs| {
-        let addr = addrs
-            .next()
-            .ok_or_else(|| std::io::Error::other("no address"))?;
-        std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(3))
-    });
+        .filter(|b| !b.trim().is_empty())?;
+    let answers = brokers
+        .split(',')
+        .filter_map(|broker| broker.trim().to_socket_addrs().ok())
+        .flatten()
+        .any(|addr| std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(3)).is_ok());
     assert!(
-        answers.is_ok(),
-        "KAFKA_BROKERS names {brokers}, which does not answer: {answers:?}"
+        answers,
+        "KAFKA_BROKERS names {brokers}, which does not answer"
     );
     Some(brokers)
 }
