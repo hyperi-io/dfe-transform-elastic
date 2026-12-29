@@ -233,6 +233,8 @@ scalo = { version = ">=2.15.1, <3", features = [
     "yaml",
     # BatchEngine and its pipeline builder, which runs the service loop.
     "worker-batch",
+    # A runtime that never has fewer than two workers.
+    "runtime",
 ] }
 
 # The handle types MetricsManager returns. scalo re-exports the manager, not this crate.

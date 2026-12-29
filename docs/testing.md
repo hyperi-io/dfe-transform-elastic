@@ -133,4 +133,4 @@ Nextest is required (`test.rust.nextest` in `.hyperi-ci.yaml`): the memory tests
 
 The Kafka tests share one broker per run, on the image scalo pins as `test_support::KAFKA_IMAGE`. The first test process starts it through scalo's `shared_kafka`, the rest join it by name, and it is removed when the run's nextest process exits, locally and in CI alike. A test that stops the broker, or tests a record ceiling, starts one alone (`start_alone`), and `tests/kafka_tls.rs` starts scalo's `TlsBroker`. Each is removed when its test ends. The TLS test sets `OPENSSL_CONF` for its own clients and the service, as the image does, since scalo rejects a Kafka TLS client without that floor file.
 
-A broker listed in `KAFKA_BROKERS` replaces the shared one where one answers. The tests that start their own don't read it. Without Docker the tests skip locally and fail in CI.
+A broker listed in `KAFKA_BROKERS` replaces the shared one, and one that does not answer fails the test. The tests that start their own don't read it. Without Docker the tests skip locally and fail in CI.
