@@ -971,3 +971,13 @@ async fn container_is_named_and_labelled() {
         "{name} is not traceable by name or label: {names}"
     );
 }
+
+/// A named cluster is the one broker a test uses.
+#[tokio::test]
+#[should_panic(expected = "does not answer")]
+async fn a_named_broker_is_never_swapped_for_a_container() {
+    temp_env::async_with_vars([("KAFKA_BROKERS", Some("127.0.0.1:1"))], async {
+        let _ = common::Broker::ensure("named").await;
+    })
+    .await;
+}

@@ -15,8 +15,7 @@ static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 // A build at the x86-64-v3 floor refuses an older CPU with a message instead of SIGILL.
 scalo::require_cpu_floor!();
 
-#[tokio::main]
-async fn main() {
+fn main() {
     let app = App::parse();
 
     // The listing and emit subcommands need neither config nor a runtime, so
@@ -25,7 +24,14 @@ async fn main() {
         std::process::exit(code);
     }
 
-    if let Err(e) = Box::pin(scalo::cli::run_app(app)).await {
+    let runtime = match scalo::runtime::multi_thread().build() {
+        Ok(runtime) => runtime,
+        Err(e) => {
+            eprintln!("fatal: runtime: {e}");
+            std::process::exit(1);
+        }
+    };
+    if let Err(e) = runtime.block_on(Box::pin(scalo::cli::run_app(app))) {
         eprintln!("fatal: {e}");
         std::process::exit(1);
     }

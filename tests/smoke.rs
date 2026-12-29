@@ -16,6 +16,10 @@
 // A test asserts by panicking; the workspace lints ban that in library code.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use std::io::{BufRead, BufReader, Read};
+use std::process::{Command, Stdio};
+use std::time::Duration;
+
 use dfe_runtime::Event;
 use dfe_transform_elastic::conf::SourceConf;
 use dfe_transform_elastic::config::{Config, ENV_PREFIX};
@@ -104,6 +108,56 @@ fn a_geoip_lookup_without_a_database_is_empty_rather_than_fatal() {
         fields.is_empty(),
         "a private address must enrich to nothing"
     );
+}
+
+/// A one-core limit still leaves a worker free beside a blocked one.
+#[test]
+fn the_runtime_has_at_least_two_workers() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_dfe-transform-elastic"))
+        .args(["--log-format", "json", "--log-level", "info"])
+        .args(["--metrics-addr", "127.0.0.1:0", "--config"])
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/config.example.yaml"))
+        .arg("run")
+        .env("TOKIO_WORKER_THREADS", "1")
+        .env("DFE_TRANSFORM_ELASTIC_VERSION_CHECK__ENABLED", "false")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("the built binary runs");
+
+    let (lines, received) = std::sync::mpsc::channel();
+    let streams: [Box<dyn Read + Send>; 2] = [
+        Box::new(child.stdout.take().expect("stdout is piped")),
+        Box::new(child.stderr.take().expect("stderr is piped")),
+    ];
+    for stream in streams {
+        let lines = lines.clone();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stream).lines().map_while(Result::ok) {
+                if lines.send(line).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+    drop(lines);
+
+    let mut log = Vec::new();
+    while let Ok(line) = received.recv_timeout(Duration::from_secs(30)) {
+        let starting = line.contains("transform service starting");
+        log.push(line);
+        if starting {
+            break;
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+
+    let start = log
+        .iter()
+        .find(|l| l.contains("transform service starting"))
+        .unwrap_or_else(|| panic!("no start line: {log:#?}"));
+    assert!(start.contains("\"workers\":2"), "{start}");
 }
 
 /// The account and host of a MySQL `CREATE USER` can each be quoted their own way.
