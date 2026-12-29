@@ -2881,6 +2881,12 @@ static TRANSFORMS: &[(&str, &(dyn Transform + Sync), Framing, &str)] = &[
         "hpe_aruba_cx.log",
     ),
     (
+        "filebeat.hyperi_compliance.default",
+        &macos::LaidOut("filebeat.hyperi_compliance.default"),
+        Framing::Body,
+        "hyperi.compliance",
+    ),
+    (
         "filebeat.ibm_qradar_offense.default",
         &filebeat::ibm_qradar_offense::default::Default,
         Framing::Body,

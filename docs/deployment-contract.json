@@ -105,7 +105,6 @@
       "max_queued_bytes": 67108864,
       "batch_size": 256,
       "flush_interval_ms": 100,
-      "max_payload_bytes": 524288,
       "file": {
         "enabled": true,
         "path": "/var/spool/scalo/dlq",
@@ -239,7 +238,6 @@
           "max_queued_bytes": 67108864,
           "batch_size": 256,
           "flush_interval_ms": 100,
-          "max_payload_bytes": 524288,
           "file": {
             "enabled": true,
             "path": "/var/spool/scalo/dlq",
@@ -1120,8 +1118,7 @@
               "null"
             ],
             "format": "uint",
-            "minimum": 0,
-            "default": 524288
+            "minimum": 0
           },
           "file": {
             "description": "File backend configuration.",
@@ -4282,6 +4279,12 @@
         {
           "kind": "service",
           "name": "filebeat.hpe_aruba_cx_log.default",
+          "description": "Compiled transform.",
+          "maturity": "beta"
+        },
+        {
+          "kind": "service",
+          "name": "filebeat.hyperi_compliance.default",
           "description": "Compiled transform.",
           "maturity": "beta"
         },

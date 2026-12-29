@@ -196,6 +196,7 @@ const AGENT_DATASETS: &[&str] = &[
     "hadoop.node_manager",
     "hashicorp_vault.metrics",
     "hid_bravura_monitor.winlog",
+    "hyperi.compliance",
     "ibmmq.qmgr",
     "istio.istiod_metrics",
     "istio.proxy_metrics",

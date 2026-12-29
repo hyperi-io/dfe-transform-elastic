@@ -144,6 +144,7 @@ impl Agentless {
         mut event: Event,
         scratch: &mut String,
     ) -> Option<Result<Event, String>> {
+        let came = envelope::kept(&event, None);
         let taken = match envelope::open(&mut event) {
             Ok(taken) => taken,
             Err(e) => return Some(Err(batch.failed(NO_TRANSFORM, did_not_unwrap(&e)))),
@@ -159,7 +160,7 @@ impl Agentless {
             Some(Err(reason)) if self.unmatched != Unmatched::Stop => {
                 self.events_unmatched.increment(1);
                 batch.envelopes.unread.add(reason);
-                envelope::keep_read_time(&mut event, taken);
+                envelope::pass_on(&mut event, came, taken, None);
                 return Some(batch.emitted(NO_TRANSFORM, event));
             }
             Some(Err(_)) => None,

@@ -163,15 +163,11 @@ pub struct KafkaSection {
 pub const DLQ_TOPIC: &str = "dfe_transform_dlq";
 
 /// scalo's DLQ defaults with one fixed topic, because its per-destination routing
-/// would name a `.dlq` topic after each source topic that nothing creates, and
-/// the payload cut to one size on every backend.
+/// would name a `.dlq` topic after each source topic that nothing creates.
 #[must_use]
 pub fn default_dlq() -> scalo::dlq::DlqConfig {
     #[cfg_attr(not(feature = "kafka"), allow(unused_mut))]
-    let mut dlq = scalo::dlq::DlqConfig {
-        max_payload_bytes: Some(scalo::dlq::DEFAULT_MAX_PAYLOAD_BYTES),
-        ..scalo::dlq::DlqConfig::default()
-    };
+    let mut dlq = scalo::dlq::DlqConfig::default();
     #[cfg(feature = "kafka")]
     {
         dlq.kafka.routing = scalo::dlq::DlqRouting::Common;
@@ -186,7 +182,31 @@ fn deserialize_dlq<'de, D>(deserializer: D) -> Result<scalo::dlq::DlqConfig, D::
 where
     D: serde::Deserializer<'de>,
 {
-    read_over(&default_dlq(), deserializer)
+    use serde::de::{DeserializeSeed as _, Error as _};
+
+    let mut merged = dlq_slots().map_err(D::Error::custom)?;
+    Overlay(&mut merged).deserialize(deserializer)?;
+    if merged["max_payload_bytes"] == UNSET
+        && let Some(fields) = merged.as_object_mut()
+    {
+        fields.remove("max_payload_bytes");
+    }
+    serde_json::from_value(merged).map_err(D::Error::custom)
+}
+
+/// Holds the slot of a limit nobody set, which `null` would turn into one.
+const UNSET: &str = "unset";
+
+/// [`default_dlq`] with a slot for every key, including the one serde leaves
+/// out while unset.
+fn dlq_slots() -> serde_json::Result<serde_json::Value> {
+    let mut slots = serde_json::to_value(default_dlq())?;
+    if let Some(fields) = slots.as_object_mut() {
+        fields
+            .entry("max_payload_bytes")
+            .or_insert_with(|| UNSET.into());
+    }
+    Ok(slots)
 }
 
 /// Read a section over `defaults`, so a key it leaves out keeps theirs. An empty

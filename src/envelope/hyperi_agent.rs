@@ -21,7 +21,7 @@ use dfe_runtime::Event;
 use dfe_runtime::date_formats::parse_date;
 use serde_json::{Map, Value, json};
 
-use super::{linux, macos};
+use super::{compliance, linux, macos};
 pub(super) use attributes::is_ours;
 use task_names::{is_task, opcode_name, task_name};
 
@@ -226,14 +226,39 @@ fn record_type(keys: &Map<String, Value>) -> Option<&str> {
     keys.get("source")?.get("type")?.as_str()
 }
 
-/// The source that reads `event`, or `None` where the agent did not write it.
-pub(super) fn reader(keys: &Map<String, Value>) -> Option<Result<&'static Reader, Unread>> {
-    if variant(keys)? == BATCH {
-        return Some(Err(Unread::UnsplitBatch));
-    }
+/// The Windows event of a record that holds one.
+pub(super) fn windows_body(keys: &Map<String, Value>) -> Option<&Value> {
+    let kind = record_type(keys)?;
+    keys.get("event").filter(|_| kind == WINDOWS_EVENT_LOG)
+}
+
+/// The detected variant of `keys` and the source that reads it, or `None` where the agent did not
+/// write it. A compliance record is looked for only where `reads_records` says to.
+pub(super) fn claim(
+    keys: &Map<String, Value>,
+    reads_records: bool,
+) -> Option<(Cow<'static, str>, Result<&'static Reader, Unread>)> {
+    let variant = variant(keys)?;
+    let found = if variant == BATCH {
+        Err(Unread::UnsplitBatch)
+    } else {
+        reader(keys, reads_records)?
+    };
+    Some((variant, found))
+}
+
+/// The source that reads the agent's record in `keys`.
+fn reader(
+    keys: &Map<String, Value>,
+    reads_records: bool,
+) -> Option<Result<&'static Reader, Unread>> {
     let body = keys.get("event")?;
-    if record_type(keys) == Some(WINDOWS_EVENT_LOG) {
-        return Some(channel_reader(body));
+    if let Some(body) = windows_body(keys) {
+        let ours = reads_records.then(|| compliance::of_windows_body(body));
+        return Some(ours.flatten().map_or_else(|| channel_reader(body), Ok));
+    }
+    if reads_records && let Some(found) = body.as_object().and_then(compliance::of_body) {
+        return Some(found);
     }
     if let Some(reader) = body.as_object().and_then(macos::of_body) {
         return Some(Ok(reader));
@@ -299,7 +324,45 @@ fn is_any_line(record: &Map<String, Value>) -> bool {
     let line = || record.get("event")?.get("message")?.as_str();
     record_type(record).is_some_and(|kind| !attributes::NO_MESSAGE.contains(&kind))
         && line().is_some()
-        && matches!(reader(record), Some(Err(Unread::UnknownType)))
+        // A record that does not match its contract stays as it came.
+        && !is_compliance(record)
+        && matches!(reader(record, false), Some(Err(Unread::UnknownType)))
+}
+
+/// Whether what the agent read is a compliance record.
+fn is_compliance(record: &Map<String, Value>) -> bool {
+    record
+        .get("event")
+        .and_then(Value::as_object)
+        .is_some_and(compliance::is_record)
+}
+
+/// Whether an opened `event` is a record of the agent's that holds a compliance record.
+pub(super) fn holds_record(event: &Event) -> bool {
+    let record = event.as_value().as_object();
+    record.is_some_and(|record| record_type(record).is_some() && is_compliance(record))
+}
+
+/// Whether the agent sent `keys` in a form [`open`] changes, and it may hold a compliance record.
+/// With `any`, whatever it holds.
+pub(super) fn may_hold_record(keys: &Map<String, Value>, any: bool) -> bool {
+    if keys.get("appname").is_some_and(|name| name == APP_NAME) {
+        return any
+            || match said(keys) {
+                Some(text) => text.contains(r#""class_uid""#),
+                None => keys
+                    .get("json")
+                    .and_then(Value::as_object)
+                    .is_some_and(is_compliance),
+            };
+    }
+    any && record_type(keys).is_some() || attributes::may_hold_record(keys, any)
+}
+
+/// The text of a syslog message, or `None` where it is blank.
+fn said(keys: &Map<String, Value>) -> Option<&str> {
+    let text = keys.get("message")?.as_str()?;
+    (!text.trim().is_empty()).then_some(text)
 }
 
 /// Whether [`open`] laid out `record` as a line.
@@ -311,21 +374,28 @@ pub(super) fn is_line(record: &Map<String, Value>) -> bool {
             .is_some_and(|kind| kind == APP_NAME)
 }
 
-/// Open a record sent over syslog, where it is the JSON text of the message.
+/// Open a record sent over syslog: the JSON text of `message`, or the object under `json` where
+/// the receiver parsed it.
 ///
-/// The `_` keys beside the message are the receiver's and stay. The record's own, less `_tags`,
-/// go: the receiver never read them, so none of them may pick the table or the tenant.
+/// The `_` keys beside it are the receiver's and stay. The record's own, less `_tags`, go: the
+/// receiver never read them, so none of them may pick the table or the tenant.
 fn open_message(event: &mut Event) -> crate::Result<()> {
     if event.get_str("appname") != Some(APP_NAME) {
         return Ok(());
     }
-    let Some(text) = event
-        .get_str("message")
-        .filter(|text| text.starts_with('{'))
-    else {
+    let Some(keys) = event.as_value().as_object() else {
         return Ok(());
     };
-    let mut record = Event::from_json(text)?;
+    let mut record = match said(keys) {
+        Some(text) if text.starts_with('{') => Event::from_json(text)?,
+        Some(_) => return Ok(()),
+        None => match keys.get("json") {
+            Some(Value::Object(parsed)) if record_type(parsed).is_some() => {
+                Event::new(Value::Object(parsed.clone()))
+            }
+            _ => return Ok(()),
+        },
+    };
     let (Some(record), Some(delivery)) = (
         record.as_value_mut().as_object_mut(),
         event.as_value_mut().as_object_mut(),
@@ -392,8 +462,11 @@ pub(super) fn unwrap(event: &mut Event) -> crate::Result<()> {
         out.insert("@timestamp".into(), time);
     }
 
+    let mut record_body = None;
     if windows {
         put_windows(&mut out, &mut ecs, body);
+    } else if compliance::is_record(&body) {
+        record_body = Some(body);
     } else if macos::of_body(&body).is_some() {
         let (record, line) = macos::record_in(body)?;
         put_line(&mut out, &mut own, line);
@@ -404,6 +477,9 @@ pub(super) fn unwrap(event: &mut Event) -> crate::Result<()> {
     }
     out.insert("event".into(), Value::Object(ecs));
     out.insert(OWN.into(), Value::Object(own));
+    if let Some(body) = record_body {
+        compliance::lay_out_body(&mut out, body);
+    }
     *record = out;
     Ok(())
 }
@@ -1024,29 +1100,44 @@ pub(super) mod tests {
             event["_org_id"] = json!("acme");
             event
         };
+        // With autoparse on, the receiver sends a JSON message as an object under `json`.
+        let parsed = |text: &str| {
+            let mut event = sent(text);
+            event.as_object_mut().unwrap().shift_remove("message");
+            event["json"] = serde_json::from_str(text).unwrap();
+            event
+        };
         for case in cases() {
             let (https, _) = run(&case.source, case.record.clone());
             let mut record = case.record;
             record["_source"] = json!("another");
             record["_org_id"] = json!("another");
             record["_tags"] = tag("linux.audit");
-            let (syslog, unread) = run(&case.source, sent(&record.to_string()));
-            assert_eq!(unread, [], "{}", case.name);
-            assert_eq!(syslog.get_str("_source"), Some("endpoints"));
-            assert_eq!(syslog.get_str("_org_id"), Some("acme"));
-            assert_eq!(syslog.get("_tags"), Some(&tag("linux.audit")));
-            let mut left = fields(&syslog);
-            left.retain(|path, _| !path.starts_with('_'));
-            assert_eq!(left, fields(&https), "{}", case.name);
-
             let text = record.to_string();
+            for (form, event) in [("text", sent(&text)), ("parsed", parsed(&text))] {
+                let name = format!("{} as {form}", case.name);
+                let (syslog, unread) = run(&case.source, event);
+                assert_eq!(unread, [], "{name}");
+                assert_eq!(syslog.get_str("_source"), Some("endpoints"), "{name}");
+                assert_eq!(syslog.get_str("_org_id"), Some("acme"), "{name}");
+                assert_eq!(syslog.get("_tags"), Some(&tag("linux.audit")), "{name}");
+                let mut left = fields(&syslog);
+                left.retain(|path, _| !path.starts_with('_'));
+                assert_eq!(left, fields(&https), "{name}");
+            }
+
             let mut cut = Event::new(sent(&text[..text.len() - 1]));
             open(&mut cut).expect_err("cut short");
         }
-        for text in ["agent started", r#"{"level": "info"}"#] {
-            let mut own = Event::new(sent(text));
+        for event in [
+            sent("agent started"),
+            sent(r#"{"level": "info"}"#),
+            parsed(r#"{"level": "info"}"#),
+            parsed("[1]"),
+        ] {
+            let mut own = Event::new(event.clone());
             open(&mut own).unwrap();
-            assert_eq!(own.as_value(), &sent(text));
+            assert_eq!(own.as_value(), &event);
         }
     }
 

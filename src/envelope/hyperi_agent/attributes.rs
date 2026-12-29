@@ -10,7 +10,7 @@ use dfe_runtime::prelude::bounded_list;
 use dfe_runtime::{Event, OBJECT_BYTES, charge};
 use serde_json::{Map, Value, json};
 
-use super::super::{RECEIVER_KEYS, otlp};
+use super::super::{RECEIVER_KEYS, compliance, otlp};
 use super::{APP_NAME, put};
 
 /// The attributes every record of the agent's has.
@@ -80,6 +80,19 @@ pub(in crate::envelope) fn is_ours(row: &Map<String, Value>) -> bool {
         && OWN.iter().all(|name| said("attributes", name).is_some())
         && said("resource", "service.name") == Some(APP_NAME)
         && said("resource", "service.version").is_some()
+}
+
+/// Whether `row`, an OTLP log in either of dfe-receiver's modes, is the agent's and claims to be a
+/// compliance record. With `any`, whatever it is.
+pub(super) fn may_hold_record(row: &Map<String, Value>, any: bool) -> bool {
+    let said = row.get("attributes").or_else(|| row.get("LogAttributes"));
+    said.and_then(Value::as_object).is_some_and(|said| {
+        said.contains_key("hyperi.source.type")
+            && (any
+                || said.contains_key("event.class_uid")
+                    && (said.get("event.metadata.product.vendor_name"))
+                        .is_some_and(|vendor| vendor == "HyperI"))
+    })
 }
 
 /// Rewrite `row`, an OTLP log, as the agent's own record, where the agent sent it.
@@ -204,6 +217,17 @@ fn event(
         Value::String(text) => Some(text),
         body => Some(body.to_string()),
     };
+    let is_compliance = flat.contains_key("class_uid")
+        && flat
+            .get("metadata.product.vendor_name")
+            .is_some_and(|vendor| vendor == "HyperI");
+    // The whole event is the body of one whose `message` is missing or is no text.
+    if is_compliance
+        && let Some(Value::Object(whole)) = text.as_deref().and_then(otlp::object)
+        && compliance::is_record(&whole)
+    {
+        return Ok((whole, None));
+    }
     if NO_MESSAGE.contains(&kind)
         && !flat.is_empty()
         && let Some(Value::Object(whole)) = text.as_deref().and_then(otlp::object)
@@ -214,6 +238,7 @@ fn event(
     let mut event = Map::new();
     for (name, value) in flat {
         let value = match name.as_str() {
+            path if is_compliance => compliance::typed(path, &value).unwrap_or(value),
             "data" => value.as_str().and_then(otlp::list).unwrap_or(value),
             name if NUMBERS.contains(&name) => number(&value).unwrap_or(value),
             _ => value,

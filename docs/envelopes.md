@@ -10,7 +10,7 @@ Unwrap envelope is the step in [dfe-transform-elastic](architecture.md) that rea
 | Endpoints | None of its own |
 | Metrics | On `:9090/metrics`, listed below |
 
-The code is in [the repository](https://github.com/hyperi-io/dfe-transform-elastic), and each release assembles the thin chart from `src/deployment.rs`. `source.envelope` is `auto` (the default), `beats`, `receiver` or `fetcher`, as in [config.example.yaml](../config.example.yaml). hyperi-agent's and edge-integration-macos's records are detected under `auto` and have no pin. The metrics are under [Key metrics](#key-metrics).
+The code is in [the repository](https://github.com/hyperi-io/dfe-transform-elastic), and each release assembles the thin chart from `src/deployment.rs`. `source.envelope` is `auto` (the default), `beats`, `receiver` or `fetcher`, as in [config.example.yaml](../config.example.yaml). hyperi-agent's, edge-integration-macos's and [compliance records](#compliance-records) are detected under `auto` and have no pin. The metrics are under [Key metrics](#key-metrics).
 
 ```mermaid
 ---
@@ -184,7 +184,7 @@ dfe-receiver's default `otlp.mode`, `hyperdx`, writes `Body`, `LogAttributes` an
 
 ## hyperi-agent records
 
-A `hyperi_agent` record is one log event hyperi-agent read off a host. Any source takes the line of a file it tailed. 16 sources take a record that names its own kind: the Windows channels, the Linux audit log, a [Linux host's](#linux-records) audit and Sysmon records and a Mac's [two streams](#macos-records). `src/envelope/hyperi_agent.rs` turns it into the document the winlog or log input writes:
+A `hyperi_agent` record is one log event hyperi-agent read off a host. Any source takes the line of a file it tailed. 17 sources take a record that names its own kind: the Windows channels, the Linux audit log, a [Linux host's](#linux-records) audit and Sysmon records, a Mac's [two streams](#macos-records) and [compliance records](#compliance-records). `src/envelope/hyperi_agent.rs` turns it into the document the winlog or log input writes:
 
 | Record | Lands in |
 |---|---|
@@ -198,7 +198,7 @@ A `hyperi_agent` record is one log event hyperi-agent read off a host. Any sourc
 | Any other top-level key, such as `threat`, `tags` and `fields` | Where it was |
 
 - A record is known by `collected`, `id`, a text `source.type` and an `event` object. The agent can leave out `agent` and `host`. A Windows event with no `host` takes its name from `event.system.computer`, and a macOS one from its own `host`.
-- Over syslog the record is the JSON text of a message from `hyperi-agent`. The receiver's `_` keys beside it stay, and the record's own go, less `_tags`, because the receiver never checked them and `_org_id` picks the tenant.
+- Over syslog the record is a message from `hyperi-agent`, as JSON text or under `json` where the receiver parsed it. The receiver's `_` keys beside it stay, and the record's own go, less `_tags`, because the receiver never checked them and `_org_id` picks the tenant.
 - Over OTLP the log's body is the event's message, or the whole event as JSON where it has none, and each other field is an attribute. `src/envelope/hyperi_agent/attributes.rs` puts the record back, in either of the receiver's OTLP modes. A record is known by `service.name` of `hyperi-agent` and a `service.version` in the resource, and the attributes `log.record.uid`, `hyperi.collected`, `hyperi.source.type` and `hyperi.source.name`.
 - An OTLP body that is JSON is still the message. It is the whole event only from a source that has events with no message (`windows_event_log`, `journald`, `unified_log` and `hyperi_audit`), and only where the attributes under `event.` are the same values.
 - What a collector on the way added to an OTLP record stays in `attributes` and `resource`, and any other OTLP field with a value where it was. The severity is left out where the event has a level, because the agent makes it from that.
@@ -360,9 +360,37 @@ An `edge_integration_macos` record is one Endpoint Security event or one unified
 
 Of the 70 SigmaHQ `process_creation` rules for macOS, 69 read only fields an `exec` record has. The other reads `OriginalFileName`, which a Mac doesn't record.
 
+## Compliance records
+
+A compliance record is a check, a scan summary or a product record from hyperi-agent or an edge integration, as hyperi-agent's `compliance/schema/` defines it. `filebeat.hyperi_compliance.default` reads it as `data_stream.dataset` `hyperi.compliance`, and `src/envelope/compliance.rs` lays it out.
+
+| Arrives as | The record is |
+|---|---|
+| JSON over HTTPS | The top level |
+| A `hyperi_agent` record | `event`, or the first data value of a `HyperI-Compliance` Windows event |
+| Syslog from `hyperi-tls`, or from `hyperi-audit` with a `msgid` of `hyperi_report` | The text of `message`, or the object under `json` |
+| Winlogbeat | `winlog.event_data.param1` |
+| A forwarded Windows event, or another shipper's XML of it | The event's first data value |
+
+| Record | Lands in |
+|---|---|
+| `time`, `message`, `severity_id` | `@timestamp`, `message`, `event.severity` |
+| `device.hostname`, `uid`, `os.name`, `os.type` | `host.name`, `host.id`, `host.os.name`, `host.os.type` |
+| `finding_info.uid` | `compliance.finding_uid` |
+| `metadata.product` of a check or summary, `app` of a product record | `compliance.product.name` and `version`, and `agent.type` and `agent.version` where nothing else named an agent |
+| `class_uid`, `activity_id`, `activity_name` | The same names under `compliance` |
+| `compliance`, `profile`, `target`, `check`, `report` | `compliance.*`, with `profile`, `target`, `check` and `report` under it |
+
+- `event.kind` is `state` and `event.category` is `["configuration"]`.
+- A check's `event.outcome` is `success` for a pass or a warning, `failure` for a fail and `unknown` for the rest. A summary and a product record have none.
+- Empty text is left out where the schema allows it. So are `type_uid`, `category_uid`, `class_name`, `compliance.status`, `finding_info.title`, `metadata.version`, `report.schema`, `app.vendor_name`, `app.url_string` and, of a product record, `metadata.product`.
+- A record that doesn't match goes out as it came, counted under `unknown_type`. The check covers the types, the required fields and the numbers the contract allows, not the schema's patterns.
+- A field the contract doesn't have never fails a record. The record's text goes to `event.original` and the event is tagged `preserve_original_event`. A record that is the whole event also keeps the field in place, unless the record lands with that path.
+- `windows_forwarded` takes the channel's events as any Windows event, so only `hyperi_compliance` reads them as records.
+
 ## Scaling and failure
 
-A pinned `source.envelope` unwraps every event as that family. An event that looks like another is counted on `envelope_contradicted_total`. `receiver` also takes the Windows, Linux and macOS records that name their own kind, because dfe-receiver delivers those too.
+A pinned `source.envelope` unwraps every event as that family. An event that looks like another is counted on `envelope_contradicted_total`. `receiver` also takes the Windows, Linux, macOS and compliance records that name their own kind, because dfe-receiver delivers those too.
 
 ## Key metrics
 

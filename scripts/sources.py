@@ -31,6 +31,7 @@ LAID_OUT_INTAKES = {
     "beats",
     "edge_integration_linux",
     "edge_integration_macos",
+    "compliance",
     "hyperi_agent",
     "receiver",
 }

@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use crate::conf::SourceConf;
 use crate::envelope::hyperi_agent::UnreadCounts;
-use crate::envelope::{Delivery, Resolution, Resolver, endpoint, keep_read_time};
+use crate::envelope::{Delivery, Resolution, Resolver, endpoint, kept, pass_on};
 
 /// What a batch produced.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -326,6 +326,8 @@ impl Batch {
         let unwrapped = match route {
             Route::Fixed(delivery) => delivery.unwrap_for_pipeline(&mut event, carried),
             Route::PerEvent(resolver) => {
+                let dataset = Some(resolver.dataset);
+                let came = kept(&event, dataset);
                 let taken = match crate::envelope::open(&mut event) {
                     Ok(taken) => taken.or(carried),
                     Err(e) => {
@@ -337,7 +339,7 @@ impl Batch {
                 if let Some(reason) = unread {
                     self.envelopes.note(resolution);
                     self.envelopes.unread.add(reason);
-                    keep_read_time(&mut event, taken);
+                    pass_on(&mut event, came, taken, dataset);
                     return Some(self.emitted(transform.name(), event));
                 }
                 let applied = resolution.delivery.unwrap_for_pipeline(&mut event, taken);

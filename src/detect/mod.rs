@@ -22,7 +22,7 @@ use dfe_runtime::event::Event;
 use scalo::grippo::strmatch::{self, SignatureScratch, SignatureSet};
 use serde_json::Value;
 
-use crate::envelope::{linux, macos};
+use crate::envelope::{compliance, linux, macos};
 use markers::{CEF, SIGNATURES};
 use signatures::Signature;
 
@@ -32,6 +32,7 @@ use signatures::Signature;
 pub fn label(variant: &str) -> Option<&'static str> {
     labels::label(variant)
         .or_else(|| macos::label(variant))
+        .or_else(|| compliance::label(variant))
         .or_else(|| linux::label(variant))
 }
 
