@@ -1,0 +1,1 @@
+{"object":"bucket","start_time":1767225600,"end_time":1767312000,"results":[{"object":"organization.usage.embeddings.result","input_tokens":512,"num_model_requests":4,"project_id":"proj_example01","user_id":"user_example01","api_key_id":"key_example01","model":"text-embedding-3-small"}]}

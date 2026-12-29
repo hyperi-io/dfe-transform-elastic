@@ -1,0 +1,1 @@
+{"time":"2026-03-04T05:06:07.000001Z","host":"mac.example.com","key":"syslog","process":"sshd","processImagePath":"/usr/sbin/sshd","pid":812,"uid":0,"subsystem":"com.openssh.sshd","category":"auth","level":"Default","message":"Accepted publickey for alice from 192.0.2.7"}

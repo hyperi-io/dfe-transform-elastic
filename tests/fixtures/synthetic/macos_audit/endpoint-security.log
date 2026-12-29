@@ -1,0 +1,1 @@
+{"time":"2026-03-04T05:06:07.000001Z","host":"mac.example.com","key":"example_key","event":"exec","Image":"/usr/bin/true","CommandLine":"/usr/bin/true","ParentImage":"/bin/zsh","uid":501,"ruid":501,"pid":4211,"ppid":4190,"signing_id":"com.apple.true","seq":1,"schema_version":1}

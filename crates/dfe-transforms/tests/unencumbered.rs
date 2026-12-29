@@ -21,12 +21,12 @@ const SAMPLES: &str = concat!(
     "/../../tests/fixtures/unencumbered"
 );
 
-/// Sample directories with no transform, and none planned: they are here
-/// because the upstream corpus carries them, not because a source needs them.
+/// Sample directories with no transform here: the service's envelope lays out
+/// `linux_endpoint`, and none is planned for the others.
 ///
 /// Declared here rather than as an arm above `transform_for`'s `_` catch-all,
 /// where the arm would be dead and any unmapped directory would pass.
-const UNMAPPED: &[&str] = &["cisco_asa", "cisco_umbrella"];
+const UNMAPPED: &[&str] = &["cisco_asa", "cisco_umbrella", "linux_endpoint"];
 
 /// The transform each sample directory feeds. A directory with no entry here
 /// and no place on [`UNMAPPED`] is a sample nothing consumes, which
@@ -42,6 +42,9 @@ fn transform_for(source: &str) -> Option<&'static dyn Transform> {
         "o365" => &filebeat::o365::default::Default,
         "okta" => &filebeat::okta::default::Default,
         "panw" => &filebeat::panw::default::Default,
+        "osquery_manager_result" => &filebeat::osquery_manager_result::default::Default,
+        "system_application" => &filebeat::system_application::default::Default,
+        "system_system" => &filebeat::system_system::default::Default,
         _ => return None,
     })
 }
