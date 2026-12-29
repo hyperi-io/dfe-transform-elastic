@@ -10,9 +10,7 @@
 use dfe_runtime::Event;
 use serde_json::{Map, Value, json};
 
-use super::hyperi_agent::{
-    Reader, is_name, keyword, put, put_origin, put_time, put_windows, reader_of,
-};
+use super::hyperi_agent::{is_name, keyword, put, put_origin, put_time, put_windows};
 use super::{RECEIVER_KEYS, TRANSPORTS, apply_transport, event_xml, linux, nxlog, read_time};
 
 /// How a shipper sent an event.
@@ -89,13 +87,9 @@ fn xml_in(value: &Value) -> Option<&str> {
     is_windows.then_some(text)
 }
 
-/// The shipper's own name for its input, or `None` where `keys` is no Windows event of theirs.
-pub(super) fn variant(keys: &Map<String, Value>) -> Option<&'static str> {
-    Form::of(keys).map(|(form, _)| form.input())
-}
-
-/// The source that reads the event in `keys`, by its channel.
-pub(super) fn reader(keys: &Map<String, Value>) -> Option<&'static Reader> {
+/// The shipper's own name for its input and the channel of its event, or `None` where `keys` is no
+/// Windows event of theirs.
+pub(super) fn claim(keys: &Map<String, Value>) -> Option<(&'static str, &str)> {
     let (form, text) = Form::of(keys)?;
     let channel = if form.is_xml() {
         // XML escapes a `<` inside a value, so the first tag is the event's own.
@@ -104,7 +98,7 @@ pub(super) fn reader(keys: &Map<String, Value>) -> Option<&'static Reader> {
     } else {
         text
     };
-    Some(reader_of(channel))
+    Some((form.input(), channel))
 }
 
 /// Rewrite a shipper's record as the winlog input's document of the same event.
@@ -454,8 +448,8 @@ mod tests {
     use quick_xml::escape::escape;
 
     use super::*;
-    use crate::envelope::hyperi_agent::AUDITD;
     use crate::envelope::hyperi_agent::tests::{Case, cases, fields, run};
+    use crate::envelope::hyperi_agent::{AUDITD, reader_of};
     use crate::envelope::otlp;
 
     const FORWARDED: &str = "filebeat.windows_forwarded.default";
@@ -677,7 +671,7 @@ mod tests {
     fn both_otlp_modes_give_the_same_document() {
         let mut read = 0;
         for otlp::tests::Sent { name, row, generic } in otlp::tests::sent() {
-            if variant(generic.as_object().unwrap()).is_none() {
+            if claim(generic.as_object().unwrap()).is_none() {
                 continue;
             }
             read += 1;
@@ -765,7 +759,8 @@ mod tests {
 
                 let mut opened = Event::new(sent.clone());
                 otlp::open(&mut opened);
-                let own = reader(opened.as_value().as_object().unwrap()).unwrap();
+                let (_, channel) = claim(opened.as_value().as_object().unwrap()).unwrap();
+                let own = reader_of(channel);
                 for source in [own.source, FORWARDED] {
                     let (out, _) = said(source, sent.clone());
                     let name = format!("{shipper} through {source}: {:?}", out.get_str("message"));
@@ -948,6 +943,18 @@ mod tests {
             (json!({"System": linux}), None),
             (json!({"body": linux}), None),
             (json!({"message": windows}), None),
+            // dfe-receiver's forwarded event is its own shape, not a shipper's.
+            (
+                json!({
+                    "message": windows,
+                    "winlog": {"computer_name": "WS01", "channel": channel,
+                        "provider_name": "Microsoft-Windows-Sysmon", "event_id": "1",
+                        "record_id": "7"},
+                    "wec": {"subscription": "windows", "host": "ws01.corp.example.com",
+                        "sign_in": "kerberos", "host_match": "name"},
+                }),
+                None,
+            ),
             // Another program's XML.
             (json!({"body": "<EventList><Event/></EventList>"}), None),
             (json!({"body": "<Event><System/></Event>"}), None),
@@ -962,7 +969,7 @@ mod tests {
             (json!({}), None),
         ] {
             let keys = record.as_object().unwrap();
-            let found = variant(keys).zip(reader(keys).map(|reader| reader.source));
+            let found = claim(keys).map(|(input, channel)| (input, reader_of(channel).source));
             assert_eq!(found, want, "{record}");
         }
     }

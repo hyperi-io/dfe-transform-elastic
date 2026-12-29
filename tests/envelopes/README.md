@@ -33,6 +33,7 @@ The `beats` envelopes are under `beats/`, written for this repository from the k
 | `fetcher` | dfe-fetcher | `_source_fetcher` |
 | `hyperi_agent` | hyperi-agent | `collected`, `id`, `source.type` and an `event` object |
 | `edge_integration_macos` | edge-integration-macos | text at `time`, `host` and `key`, with `event` and `schema_version` or a `key` it writes |
+| `compliance` | hyperi-agent's compliance records as the edge integrations send them | `class_uid` with HyperI as `metadata.product.vendor_name`, as the event, its syslog line or its Windows event |
 | `windows_event` | Fluent Bit's `winevtlog` and OpenTelemetry's `windows_event_log` | An event's XML at `System` or `body`, or `EventRecordID` with `ProviderName` and `Channel`, or under `body` alone `record_id` with `channel` and an `event_id` object |
 
 `beats` is the family name the code uses for everything in the Elastic wrapper, agent

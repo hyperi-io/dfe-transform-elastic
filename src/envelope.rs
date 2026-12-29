@@ -28,7 +28,7 @@
 //!
 //! [`Envelope::HyperiAgent`] is a record hyperi-agent read off a host: a Windows event or an
 //! audit line, put in the document the winlog or log input writes. Over syslog the record is the
-//! text of the message, which [`open`] takes out first.
+//! message, as text or parsed by the receiver, which [`open`] takes out first.
 //!
 //! [`linux`] reads a host's audit records and Sysmon events out of any of these.
 //!
@@ -37,6 +37,9 @@
 //!
 //! [`Envelope::EdgeIntegrationMacos`] is a record a Mac's own audit pipeline sent, laid out in
 //! ECS. hyperi-agent can carry the same record, and it is laid out the same way.
+//!
+//! [`Envelope::Compliance`] is a compliance record of hyperi-agent or an edge integration, laid
+//! out in ECS by [`compliance`].
 //!
 //! Which one it is comes from [`detect`], read off each event.
 //! `source.envelope` in the config pins it instead, for the shapes that carry
@@ -50,6 +53,7 @@ use serde_json::{Map, Value, json};
 use crate::detect::render_structured;
 use crate::registry::Framing;
 
+pub mod compliance;
 mod event_xml;
 mod fetcher;
 pub mod hyperi_agent;
@@ -306,6 +310,9 @@ pub enum Envelope {
     /// edge-integration-macos JSON: one record of its own, or the text of a
     /// syslog message. Always detected, never pinned.
     EdgeIntegrationMacos,
+    /// A compliance record of hyperi-agent or an edge integration: the record itself, its
+    /// syslog message or a Windows event that holds it. Always detected, never pinned.
+    Compliance,
     /// A Windows event from Fluent Bit's `winevtlog` input or OpenTelemetry's
     /// `windows_event_log` receiver. Always detected, never pinned.
     WindowsEvent,
@@ -322,6 +329,7 @@ impl Envelope {
             Self::HyperiAgent => "hyperi_agent",
             Self::EdgeIntegrationMacos => "edge_integration_macos",
             Self::WindowsEvent => "windows_event",
+            Self::Compliance => "compliance",
         }
     }
 
@@ -352,6 +360,7 @@ impl Envelope {
             Self::HyperiAgent => hyperi_agent::unwrap(event),
             Self::EdgeIntegrationMacos => macos::unwrap(event),
             Self::WindowsEvent => windows::unwrap(event),
+            Self::Compliance => compliance::unwrap(event),
         }
     }
 
@@ -368,6 +377,7 @@ impl Envelope {
             Self::Receiver | Self::WindowsEvent => "dfe-receiver",
             Self::Fetcher => "dfe-fetcher",
             Self::HyperiAgent => "hyperi-agent",
+            Self::Compliance => "hyperi-compliance",
             Self::EdgeIntegrationMacos => "edge-integration-macos",
         }
     }
@@ -398,6 +408,68 @@ pub struct Detected {
 /// carry a field of that name itself.
 #[must_use]
 pub fn detect(event: &Event) -> Detected {
+    identify(event, true).0
+}
+
+/// An event that names its own kind.
+struct Named {
+    family: Envelope,
+    variant: Cow<'static, str>,
+    /// The source that reads it, or why none does.
+    found: Result<&'static Reader, Unread>,
+}
+
+/// What `keys` is, where it names its own kind. A compliance record is looked for only where
+/// `reads_records` says to.
+fn named(keys: &Map<String, Value>, reads_records: bool) -> Option<Named> {
+    let of = |family| {
+        move |(variant, found)| Named {
+            family,
+            variant,
+            found,
+        }
+    };
+    // Ahead of `_source`, which the receiver puts on a record too. Its `host` and
+    // `source` would then read as Splunk HEC's.
+    if let Some(claim) = hyperi_agent::claim(keys, reads_records) {
+        return Some(of(Envelope::HyperiAgent)(claim));
+    }
+    if reads_records && let Some(claim) = compliance::claim(keys) {
+        return Some(of(Envelope::Compliance)(claim));
+    }
+    if let Some(claim) = macos::claim(keys) {
+        return Some(of(Envelope::EdgeIntegrationMacos)(claim));
+    }
+    let (input, channel) = windows::claim(keys)?;
+    if reads_records && let Some(claim) = compliance::claim_shipped(keys, channel) {
+        return Some(of(Envelope::Compliance)(claim));
+    }
+    let found = Ok(hyperi_agent::reader_of(channel));
+    Some(of(Envelope::WindowsEvent)((Cow::Borrowed(input), found)))
+}
+
+/// [`detect`], and for an event that names its own kind the source that reads it.
+fn identify(
+    event: &Event,
+    reads_records: bool,
+) -> (Detected, Option<Result<&'static Reader, Unread>>) {
+    let named = event
+        .as_value()
+        .as_object()
+        .filter(|keys| !keys.contains_key(FETCHER_SOURCE))
+        .and_then(|keys| named(keys, reads_records));
+    match named {
+        Some(Named {
+            family,
+            variant,
+            found,
+        }) => (Detected { family, variant }, Some(found)),
+        None => (detect_wrapper(event), None),
+    }
+}
+
+/// [`detect`] for an event that does not name its own kind.
+fn detect_wrapper(event: &Event) -> Detected {
     let Some(keys) = event.as_value().as_object() else {
         return Detected {
             family: Envelope::Beats,
@@ -415,26 +487,6 @@ pub fn detect(event: &Event) -> Detected {
 
     if keys.contains_key(FETCHER_SOURCE) {
         return owned(Envelope::Fetcher, FETCHER_SOURCE);
-    }
-    // Ahead of `_source`, which the receiver puts on a record too. Its `host` and
-    // `source` would then read as Splunk HEC's.
-    if let Some(variant) = hyperi_agent::variant(keys) {
-        return Detected {
-            family: Envelope::HyperiAgent,
-            variant,
-        };
-    }
-    if let Some(variant) = macos::variant(keys) {
-        return Detected {
-            family: Envelope::EdgeIntegrationMacos,
-            variant,
-        };
-    }
-    if let Some(input) = windows::variant(keys) {
-        return Detected {
-            family: Envelope::WindowsEvent,
-            variant: Cow::Borrowed(input),
-        };
     }
     if let Some(source) = keys.get("_source") {
         // A routing rule may have replaced the transport's name with a catalogue
@@ -628,6 +680,13 @@ impl Delivery {
         } else {
             self.envelope
                 .unwrap_into_beats(event, self.framing, &self.variant)?;
+        }
+
+        // A Windows event of the integration is a record to its own source alone.
+        if compliance::reads(self.dataset)
+            && let Some(document) = event.as_value_mut().as_object_mut()
+        {
+            compliance::lay_out_winlog(document);
         }
 
         // A Beats or Agent document the receiver forwards keeps its own agent,
@@ -945,6 +1004,34 @@ pub fn open(event: &mut Event) -> crate::Result<Option<Value>> {
     Ok(lift_log_line(event))
 }
 
+/// `event` as it came, where [`open`] can change one that holds a compliance record or came to the
+/// source of them, `dataset`. One that nothing reads goes out untouched.
+pub(crate) fn kept(event: &Event, dataset: Option<&str>) -> Option<Value> {
+    let keys = event.as_value().as_object()?;
+    let any = dataset.is_some_and(compliance::reads);
+    if !hyperi_agent::may_hold_record(keys, any) {
+        return None;
+    }
+    let mut came = keys.clone();
+    // Dropped by `open` too.
+    came.shift_remove("_read_at");
+    Some(Value::Object(came))
+}
+
+/// Leave an unread `event` as it goes out: as it `came`, or opened with the read time `taken` of it.
+pub(crate) fn pass_on(
+    event: &mut Event,
+    came: Option<Value>,
+    taken: Option<Value>,
+    dataset: Option<&str>,
+) {
+    let any = dataset.is_some_and(compliance::reads);
+    match came.filter(|_| any || hyperi_agent::holds_record(event)) {
+        Some(came) => *event = Event::new(came),
+        None => keep_read_time(event, taken),
+    }
+}
+
 /// Give an event the read time its shipper sent, unless it holds a time.
 pub(crate) fn keep_read_time(event: &mut Event, read_at: Option<Value>) {
     if let Some(time) = read_at.filter(|time| !time.is_null()) {
@@ -1005,14 +1092,14 @@ pub fn reader(event: &Event) -> Option<Result<&'static Reader, Unread>> {
     if keys.contains_key(FETCHER_SOURCE) {
         return None;
     }
-    hyperi_agent::reader(keys)
-        .or_else(|| macos::reader(keys))
-        .or_else(|| windows::reader(keys).map(Ok))
+    named(keys, true).map(|named| named.found)
 }
 
 /// Every source [`reader`] can name.
 pub fn readers() -> impl Iterator<Item = &'static Reader> {
-    hyperi_agent::readers().chain(macos::READERS)
+    hyperi_agent::readers()
+        .chain(macos::READERS)
+        .chain([&compliance::READER])
 }
 
 /// The catalogue label of the source of `dataset`, where every record it reads is a host's own and
@@ -1022,25 +1109,33 @@ pub(crate) fn endpoint(dataset: &str) -> Option<&'static str> {
     crate::detect::label(reader.source)
 }
 
-/// The data stream `event` belongs to when the source of `dataset` takes it.
+/// The data stream `event`, which `found` reads, belongs to when the source of `dataset` takes it.
 ///
 /// # Errors
 ///
 /// Why that source does not read it.
-fn stream_of(event: &Event, dataset: &'static str) -> Result<&'static str, Unread> {
-    match reader(event) {
-        Some(Err(reason)) => Err(reason),
+fn stream_of(
+    event: &Event,
+    found: Result<&'static Reader, Unread>,
+    dataset: &'static str,
+) -> Result<&'static str, Unread> {
+    match found {
+        Err(reason) => Err(reason),
         // Either macOS source reads both of a Mac's streams.
-        Some(Ok(reader)) if macos::reads(dataset) && macos::reads(reader.dataset) => {
-            Ok(reader.dataset)
-        }
-        Some(Ok(reader)) if linux::reads(dataset) && *reader == hyperi_agent::AUDITD => Ok(dataset),
-        Some(Ok(reader))
+        Ok(reader) if macos::reads(dataset) && macos::reads(reader.dataset) => Ok(reader.dataset),
+        Ok(reader) if linux::reads(dataset) && *reader == hyperi_agent::AUDITD => Ok(dataset),
+        Ok(reader)
             if reader.dataset != dataset && (dataset != FORWARDED || reader.channel.is_none()) =>
         {
-            Err(Unread::OtherSource)
+            // The channel's own source has no other reason to refuse one.
+            let is_ours = compliance::reads(dataset) && compliance::is_windows_event(event);
+            Err(if is_ours {
+                Unread::UnknownType
+            } else {
+                Unread::OtherSource
+            })
         }
-        _ => Ok(dataset),
+        Ok(_) => Ok(dataset),
     }
 }
 
@@ -1058,7 +1153,10 @@ pub fn resolve(
     framing: Framing,
     dataset: &'static str,
 ) -> Resolution {
-    let detected = first.map(detect);
+    // A Windows source takes the integration's channel as it takes any other.
+    let identified = first.map(|event| identify(event, dataset != FORWARDED));
+    let (detected, found) = identified.unzip();
+    let found = found.flatten();
     let variant = detected
         .as_ref()
         .map_or(Cow::Borrowed(BARE), |d| d.variant.clone());
@@ -1067,30 +1165,32 @@ pub fn resolve(
     let mut stream = dataset;
     let family = detected.as_ref().map_or(Envelope::Beats, |d| d.family);
     // The receiver delivers these too, and each says what it is.
-    let is_named = matches!(
-        family,
-        Envelope::HyperiAgent | Envelope::EdgeIntegrationMacos | Envelope::WindowsEvent
-    );
     let pinned = setting
         .pinned()
-        .filter(|pinned| !is_named || *pinned != Envelope::Receiver);
+        .filter(|pinned| found.is_none() || *pinned != Envelope::Receiver);
+    let is_named = found.is_some() && pinned.is_none();
     let (envelope, contradicted) = if let Some(pinned) = pinned {
         (pinned, detected.is_some() && family != pinned)
     } else {
-        if let (true, Some(event)) = (is_named, first) {
-            match stream_of(event, dataset) {
+        if let (Some(found), Some(event)) = (found, first) {
+            match stream_of(event, found, dataset) {
                 Ok(own) => stream = own,
                 Err(reason) => unread = Some(reason),
             }
-        } else if linux::reads(dataset)
-            // A fetched line is found once the delivery has unwrapped it.
-            && family != Envelope::Fetcher
-            && !first.is_some_and(linux::is_record)
-        {
-            unread = Some(Unread::UnknownType);
         }
         (family, false)
     };
+    if !is_named
+        && (linux::reads(dataset)
+            && pinned.is_none()
+            // A fetched line is found once the delivery has unwrapped it.
+            && envelope != Envelope::Fetcher
+            && !first.is_some_and(linux::is_record)
+            // Every record its source reads names itself.
+            || compliance::reads(dataset) && first.is_some())
+    {
+        unread = Some(Unread::UnknownType);
+    }
 
     Resolution {
         delivery: Delivery {

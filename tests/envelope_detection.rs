@@ -39,6 +39,7 @@ impl Fixture {
             "fetcher" => Envelope::Fetcher,
             "hyperi_agent" => Envelope::HyperiAgent,
             "edge_integration_macos" => Envelope::EdgeIntegrationMacos,
+            "compliance" => Envelope::Compliance,
             "windows_event" => Envelope::WindowsEvent,
             other => panic!("{}: unknown family `{other}`", self.name()),
         }
@@ -142,6 +143,24 @@ fn the_beats_shapes_load() {
         beats.len(),
         root.display()
     );
+}
+
+#[test]
+fn every_family_has_a_fixture() {
+    for family in [
+        Envelope::Beats,
+        Envelope::Receiver,
+        Envelope::Fetcher,
+        Envelope::HyperiAgent,
+        Envelope::EdgeIntegrationMacos,
+        Envelope::Compliance,
+        Envelope::WindowsEvent,
+    ] {
+        assert!(
+            fixtures().iter().any(|f| f.family("shape") == family),
+            "no fixture of {family:?}"
+        );
+    }
 }
 
 /// The whole point: every shape a producer writes detects as the fixture says.

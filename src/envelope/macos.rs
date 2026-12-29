@@ -124,7 +124,7 @@ const FEWEST_KEYS: usize = 4;
 
 /// The reader of a record that arrived with no agent around it, or `None` where the integration
 /// did not send it.
-pub(super) fn reader(keys: &Map<String, Value>) -> Option<Result<&'static Reader, Unread>> {
+fn reader(keys: &Map<String, Value>) -> Option<Result<&'static Reader, Unread>> {
     if let Some(first) = first_of_batch(keys) {
         return of_object(first).map(|_| Err(Unread::UnsplitBatch));
     }
@@ -139,14 +139,18 @@ pub(super) fn reader(keys: &Map<String, Value>) -> Option<Result<&'static Reader
     found.map(Ok)
 }
 
-/// The integration's name for the stream a record is from, as the detected variant.
-pub(super) fn variant(keys: &Map<String, Value>) -> Option<Cow<'static, str>> {
-    Some(Cow::Borrowed(match reader(keys)? {
+/// The integration's name for the stream a record is from, as the detected variant, and its reader.
+pub(super) fn claim(
+    keys: &Map<String, Value>,
+) -> Option<(Cow<'static, str>, Result<&'static Reader, Unread>)> {
+    let found = reader(keys)?;
+    let variant = match found {
         Ok(reader) if *reader == LOG => "syslog",
         Ok(_) => "audit",
         Err(Unread::UnsplitBatch) => BATCH,
         Err(_) => super::UNNAMED,
-    }))
+    };
+    Some((Cow::Borrowed(variant), found))
 }
 
 /// Rewrite a record that arrived with no agent around it as an ECS document.

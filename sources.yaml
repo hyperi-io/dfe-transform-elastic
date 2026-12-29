@@ -8,6 +8,11 @@
 
 # No Elastic integration reads these as they arrive, so the envelope lays each record out itself.
 laid_out:
+  hyperi_compliance:
+    dataset: hyperi.compliance
+    intakes: [compliance, hyperi_agent]
+    framing: body
+
   linux_endpoint:
     dataset: endpoint.linux
     intakes: [beats, edge_integration_linux, hyperi_agent, receiver]

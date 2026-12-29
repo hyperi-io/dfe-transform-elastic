@@ -205,13 +205,26 @@ mod tests {
         assert_eq!(config.dlq.mode, scalo::dlq::DlqMode::KafkaOnly);
     }
 
+    #[test]
+    fn the_dead_letter_payload_limit_is_unset_unless_a_block_sets_it() {
+        for (body, want) in [
+            ("", None),
+            ("dlq:\n  enabled: true\n", None),
+            ("dlq:\n  max_payload_bytes: null\n", Some(usize::MAX)),
+            ("dlq:\n  max_payload_bytes: 100\n", Some(100)),
+        ] {
+            let config = load_file(&format!("{FILE_BASE}{body}")).expect("the file loads");
+            assert_eq!(config.dlq.max_payload_bytes, want, "{body:?}");
+        }
+    }
+
     /// The overlay reads a key only where the defaults serialise one.
     #[cfg(feature = "kafka")]
     #[test]
     fn every_dlq_field_has_a_slot_in_the_defaults() {
         let schema =
             serde_json::to_value(schemars::schema_for!(scalo::dlq::DlqConfig)).expect("a schema");
-        let defaults = serde_json::to_value(crate::config::default_dlq()).expect("the defaults");
+        let defaults = crate::config::dlq_slots().expect("the defaults");
         for (section, held) in [
             (&schema, &defaults),
             (&schema["$defs"]["FileDlqConfig"], &defaults["file"]),

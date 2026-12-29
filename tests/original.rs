@@ -110,7 +110,7 @@ fn shells() -> BTreeSet<&'static str> {
 
 /// The sources whose pipelines keep an unread line in one field of their own,
 /// from any shipper.
-const KEPT_ELSEWHERE: [(&str, &str); 9] = [
+const KEPT_ELSEWHERE: [(&str, &str); 11] = [
     ("aws_billing_cur", "aws_billing.cur.bill.type"),
     (
         "cisco_secure_email_gateway_log",
@@ -119,6 +119,9 @@ const KEPT_ELSEWHERE: [(&str, &str); 9] = [
     ("citrix_adc_log", "citrix_adc.log.message"),
     ("cyberark_pta_events", "event.reason"),
     ("gcp_audit", "gcp.audit.notification"),
+    // What holds no record goes out as sent.
+    ("hyperi_compliance", "body"),
+    ("hyperi_compliance", "_dfe_fetcher_raw_line"),
     // A record it doesn't read goes out as sent.
     ("linux_endpoint", "body"),
     ("tenable_ot_security_assets", "tenable_ot_security.assets"),
@@ -402,7 +405,7 @@ fn no_source_loses_a_line_no_pattern_matches() {
                     || KEPT_ELSEWHERE.iter().any(|(name, path)| {
                         let kept = *name == source && holds(at(path));
                         if kept {
-                            used.borrow_mut().insert(*name);
+                            used.borrow_mut().insert((*name, *path));
                         }
                         kept
                     })
@@ -472,8 +475,7 @@ fn no_source_loses_a_line_no_pattern_matches() {
             }
         }
         assert!(problems.is_empty(), "{problems:#?}");
-        let listed = KEPT_ELSEWHERE.map(|(name, _)| name);
-        assert_eq!(used.into_inner(), BTreeSet::from(listed));
+        assert_eq!(used.into_inner(), BTreeSet::from(KEPT_ELSEWHERE));
     });
 }
 
@@ -504,7 +506,7 @@ fn a_record_sent_as_json_keeps_the_receivers_fields() {
         json!({ "_org_id": "own", "_source": "main", "_timestamp_received": 1 }),
         json!({ "_source": "main" }),
     ];
-    let events: Vec<(Value, Value)> = bases
+    let mut events: Vec<(Value, Value)> = bases
         .iter()
         .flat_map(|base| {
             [record.clone(), Value::String(record.to_string())].map(|message| {
@@ -514,7 +516,50 @@ fn a_record_sent_as_json_keeps_the_receivers_fields() {
             })
         })
         .collect();
+    // A compliance record is read, so it goes by HTTPS and by syslog with every stamp set.
+    let fixture: Value = serde_json::from_str(include_str!("envelopes/compliance/record.json"))
+        .expect("fixture parses");
+    let mut ours = fixture["event"].clone();
+    let fields = ours.as_object_mut().expect("an object");
+    fields.remove("_source");
+    // The fetcher's stamps name another delivery.
+    let mut stamped = bases[0].clone();
+    let receiver = stamped.as_object_mut().expect("an object");
+    receiver.remove("_source_fetcher");
+    receiver.remove("_timestamp_fetcher");
+    let mut direct = stamped.clone();
+    for (key, value) in fields.iter() {
+        direct[key] = value.clone();
+    }
+    for key in STAMPS {
+        ours[key] = json!("inside");
+    }
+    let mut line = stamped.clone();
+    line["appname"] = json!("hyperi-tls");
+    line["message"] = Value::String(ours.to_string());
+    let compliance = [direct, line];
+    events.extend(
+        compliance
+            .iter()
+            .map(|event| (stamped.clone(), event.clone())),
+    );
     on_big_stack(move || {
+        for event in &compliance {
+            let name = "filebeat.hyperi_compliance.default";
+            let resolver = Resolver::new(
+                EnvelopeSetting::Auto,
+                registry::framing(name).expect("registered"),
+                registry::dataset(name).expect("registered"),
+            );
+            let (out, _, _) = transform_batch_resolved(
+                registry::lookup(name).expect("registered"),
+                &resolver,
+                &SourceConf::default(),
+                vec![dfe_runtime::Event::new(event.clone())],
+            );
+            assert_eq!(out.len(), 1, "{event}");
+            assert_eq!(out[0].get_str("compliance.control"), Some("tls-versions"));
+        }
         for name in registry::sources() {
             let resolver = Resolver::new(
                 EnvelopeSetting::Auto,

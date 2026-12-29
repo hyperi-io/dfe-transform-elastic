@@ -1,0 +1,25 @@
+{
+  "provenance": {
+    "file": "hyperi-agent compliance/schema/record.schema.json",
+    "producer": "edge-integration-linux, syslog through dfe-receiver",
+    "note": "The record as the text of a message tagged hyperi-tls."
+  },
+  "shape": {
+    "family": "compliance",
+    "variant": "syslog"
+  },
+  "detect": {
+    "family": "compliance",
+    "variant": "syslog"
+  },
+  "event": {
+    "message": "{\"activity_id\":1,\"category_uid\":2,\"class_name\":\"Compliance Finding\",\"class_uid\":2003,\"type_uid\":200301,\"time\":\"2026-01-02T03:04:05Z\",\"severity_id\":1,\"message\":\"nginx takes only what cnsa2 allows\",\"metadata\":{\"version\":\"1.10.0\",\"product\":{\"name\":\"edge-integration-linux\",\"vendor_name\":\"HyperI\",\"version\":\"0.0.0-test\"}},\"device\":{\"hostname\":\"web1.example.com\",\"uid\":\"11111111111111111111111111111111\",\"os\":{\"name\":\"Ubuntu 24.04\",\"type\":\"linux\"}},\"finding_info\":{\"uid\":\"web1.example.com/1111/nginx/tls-versions\",\"title\":\"nginx TLS versions\"},\"compliance\":{\"control\":\"tls-versions\",\"standards\":[\"cnsa2\"],\"status_id\":1,\"status\":\"Pass\",\"status_code\":\"met\",\"status_detail\":\"\"},\"profile\":{\"name\":\"cnsa2\",\"version\":\"1\",\"hash\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"target\":{\"id\":\"nginx\",\"name\":\"nginx\",\"kind\":\"service\",\"version\":\"1.24.0\",\"path\":\"/etc/nginx/nginx.conf\",\"role\":\"server\"},\"check\":{\"found\":\"TLSv1.3\",\"wanted\":\"TLSv1.3\",\"outside\":\"\",\"until\":\"\",\"method\":\"config\",\"live\":\"\"},\"report\":{\"schema\":1,\"reason\":\"start\",\"scan_uid\":\"scan-1\",\"checker_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}",
+    "facility": "local6",
+    "severity": "info",
+    "hostname": "web1.example.com",
+    "timestamp": "2026-01-02T03:04:08Z",
+    "appname": "hyperi-tls",
+    "msgid": "-",
+    "_source": "syslog"
+  }
+}

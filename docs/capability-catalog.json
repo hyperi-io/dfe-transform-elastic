@@ -2861,6 +2861,12 @@
       },
       {
         "kind": "service",
+        "name": "filebeat.hyperi_compliance.default",
+        "description": "Compiled transform.",
+        "maturity": "beta"
+      },
+      {
+        "kind": "service",
         "name": "filebeat.ibm_qradar_offense.default",
         "description": "Compiled transform.",
         "maturity": "beta"

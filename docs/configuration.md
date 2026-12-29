@@ -124,7 +124,7 @@ Against a broker or topic with a lower `message.max.bytes` (a stock Kafka broker
 
 ## A record that fails goes to the DLQ as it came
 
-Every failed record goes to the DLQ `dlq` configures: one that isn't JSON, won't unwrap, transform or serialise, or is too large for the sink. The dead letter holds the record it came in up to `dlq.max_payload_bytes` (512 KiB), with the error as the reason. A record the sink rejects after the send goes as it was sent.
+Every failed record goes to the DLQ `dlq` configures: one that isn't JSON, won't unwrap, transform or serialise, or is too large for the sink. The dead letter holds the record it came in, with the error as the reason. Kafka gets its first 512 KiB and a dead-letter file the whole of it, unless `dlq.max_payload_bytes` sets one size for both. A record the sink rejects after the send goes as it was sent.
 
 With a transport on `bus` the DLQ is the `dfe_transform_dlq` topic on the sink's brokers, or the source's where only the source is on the bus. A write the topic rejects, or doesn't acknowledge in time, goes to NDJSON files under `/var/spool/scalo/dlq`, on the `dlq` volume the chart mounts at 1Gi. With both transports `direct` there is no Kafka client and the files are the only place, so startup rejects `mode: kafka_only`.
 
