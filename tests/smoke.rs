@@ -16,12 +16,14 @@
 // A test asserts by panicking; the workspace lints ban that in library code.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use dfe_runtime::Event;
 use dfe_transform_elastic::conf::SourceConf;
 use dfe_transform_elastic::config::{Config, ENV_PREFIX};
 use dfe_transform_elastic::envelope::Resolver;
 use dfe_transform_elastic::metrics::TransformMetrics;
 use dfe_transform_elastic::pipeline::{read_record, serialise_events, transform_batch_resolved};
 use dfe_transform_elastic::registry;
+use serde_json::json;
 
 /// The file the chart mounts and the image points `--config` at.
 fn shipped_config() -> Config {
@@ -102,4 +104,38 @@ fn a_geoip_lookup_without_a_database_is_empty_rather_than_fatal() {
         fields.is_empty(),
         "a private address must enrich to nothing"
     );
+}
+
+/// The account and host of a MySQL `CREATE USER` can each be quoted their own way.
+#[test]
+fn a_mysql_account_is_read_whichever_way_each_half_is_quoted() {
+    let transform =
+        registry::lookup("filebeat.mysql_enterprise_audit.default").expect("registered");
+    for account in [
+        "'app'@'db.example.com'",
+        "`app`@\"db.example.com\"",
+        "app@'db.example.com'",
+        "'app'@db.example.com",
+    ] {
+        let line = json!({
+            "timestamp": "2026-12-01 03:04:05",
+            "class": "general",
+            "general_data": {
+                "sql_command": "create_user",
+                "query": format!("CREATE USER IF NOT EXISTS {account} IDENTIFIED BY <secret>"),
+            },
+        });
+        let mut event = Event::new(json!({ "message": line.to_string() }));
+        transform
+            .transform(&mut event)
+            .expect("the line transforms");
+
+        assert_eq!(event.get_str("user.target.name"), Some("app"), "{account}");
+        assert_eq!(
+            event.get_str("user.target.domain"),
+            Some("db.example.com"),
+            "{account}"
+        );
+        assert!(!event.has("__quote") && !event.has("__quote2"), "{account}");
+    }
 }
