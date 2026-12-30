@@ -804,8 +804,7 @@ mod tests {
         use scalo::deployment::test_support::memory_quantity_bytes;
 
         let c = contract();
-        let total = crate::config::Config::default()
-            .dlq
+        let total = crate::config::default_dlq()
             .file
             .to_writer_config()
             .write
