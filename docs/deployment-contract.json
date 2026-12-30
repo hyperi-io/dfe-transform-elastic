@@ -8130,7 +8130,7 @@
     {
       "name": "dlq",
       "path": "/var/spool/scalo/dlq",
-      "size_limit": "1Gi",
+      "size_limit": "2Gi",
       "size": "1Gi"
     }
   ],
