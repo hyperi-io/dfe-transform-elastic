@@ -121,15 +121,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("misp.event.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "misp.event.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "misp.event.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -168,15 +167,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("misp.event.publish_timestamp") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("misp.event.publish_timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "misp.event.publish_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "misp.event.publish_timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("misp.event.publish_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -246,15 +244,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("misp.attribute.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("misp.attribute.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "misp.attribute.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "misp.attribute.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("misp.attribute.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -298,17 +295,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("misp.context.attribute.timestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => {
-                                event.set("misp.context.attribute.timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "misp.context.attribute.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "misp.context.attribute.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("misp.context.attribute.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -351,15 +345,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("misp.object.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("misp.object.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "misp.object.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "misp.object.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("misp.object.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

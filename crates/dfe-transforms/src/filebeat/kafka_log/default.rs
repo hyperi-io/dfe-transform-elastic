@@ -101,15 +101,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("kafka.log.timestamp") {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss,SSS"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "kafka.log.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "kafka.log.timestamp",
+                            &date_str,
+                            &["yyyy-MM-dd HH:mm:ss,SSS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -137,20 +136,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("kafka.log.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "kafka.log.timestamp",
                             &date_str,
                             &["yyyy-MM-dd HH:mm:ss,SSS"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "kafka.log.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

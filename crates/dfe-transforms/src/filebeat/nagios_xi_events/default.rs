@@ -101,15 +101,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.entry_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.entry_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.entry_time",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -130,15 +129,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.entry_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss.SSSXXX"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.event.entry_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.entry_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.entry_time",
+                        &date_str,
+                        &["yyyy-MM-dd'T'HH:mm:ss.SSSXXX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.event.entry_time", parsed)?;
                 }
                 Ok(())
             })();

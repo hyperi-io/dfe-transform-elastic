@@ -164,17 +164,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.acquisition_date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("spycloud.breach_catalog.acquisition_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.acquisition_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.acquisition_date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("spycloud.breach_catalog.acquisition_date", parsed)?;
             }
             Ok(())
         })() {
@@ -10313,15 +10310,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.breach_date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("spycloud.breach_catalog.date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.breach_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.breach_date", &date_str, &["ISO8601"], None, None)?;
+                event.set("spycloud.breach_catalog.date", parsed)?;
             }
             Ok(())
         })() {
@@ -10477,15 +10468,9 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.public_date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("spycloud.breach_catalog.public_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.public_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.public_date", &date_str, &["ISO8601"], None, None)?;
+                event.set("spycloud.breach_catalog.public_date", parsed)?;
             }
             Ok(())
         })() {
@@ -10597,17 +10582,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.spycloud_publish_date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("spycloud.breach_catalog.spycloud_publish_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.spycloud_publish_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.spycloud_publish_date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("spycloud.breach_catalog.spycloud_publish_date", parsed)?;
             }
             Ok(())
         })() {

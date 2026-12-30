@@ -193,15 +193,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("crowdstrike.event.UTCTimestamp") {
-            match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "crowdstrike.event.UTCTimestamp".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "crowdstrike.event.UTCTimestamp",
+                &date_str,
+                &["UNIX_MS"],
+                Some("UTC"),
+                None,
+            )?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
@@ -213,15 +212,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("crowdstrike.event.UTCTimestamp") {
-            match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "crowdstrike.event.UTCTimestamp".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "crowdstrike.event.UTCTimestamp",
+                &date_str,
+                &["UNIX"],
+                Some("UTC"),
+                None,
+            )?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
@@ -233,15 +231,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("crowdstrike.metadata.eventCreationTime") {
-            match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                Some(parsed) => event.set("event.created", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "crowdstrike.metadata.eventCreationTime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "crowdstrike.metadata.eventCreationTime",
+                &date_str,
+                &["UNIX"],
+                Some("UTC"),
+                None,
+            )?;
+            event.set("event.created", parsed)?;
         }
     }
 
@@ -253,15 +250,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("crowdstrike.metadata.eventCreationTime") {
-            match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                Some(parsed) => event.set("event.created", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "crowdstrike.metadata.eventCreationTime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "crowdstrike.metadata.eventCreationTime",
+                &date_str,
+                &["UNIX_MS"],
+                Some("UTC"),
+                None,
+            )?;
+            event.set("event.created", parsed)?;
         }
     }
 
@@ -381,17 +377,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("crowdstrike.event.SignalStartTimestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX", "UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("crowdstrike.event.SignalStartTimestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.SignalStartTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.SignalStartTimestamp",
+                        &date_str,
+                        &["UNIX", "UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("crowdstrike.event.SignalStartTimestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -427,17 +420,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.SignalEndTimestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX", "UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("crowdstrike.event.SignalEndTimestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.SignalEndTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.SignalEndTimestamp",
+                        &date_str,
+                        &["UNIX", "UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("crowdstrike.event.SignalEndTimestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -474,17 +464,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("crowdstrike.event.SignalUpdatedTimestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX", "UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("crowdstrike.event.SignalUpdatedTimestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.SignalUpdatedTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.SignalUpdatedTimestamp",
+                        &date_str,
+                        &["UNIX", "UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("crowdstrike.event.SignalUpdatedTimestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -510,100 +497,40 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event
-                    .get("crowdstrike.event.ThreatgraphIndicators")
-                    .cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "crowdstrike.event.ThreatgraphIndicators", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.SignalAssociationTimestamp")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.SignalAssociationTimestamp",
+                            &date_str,
+                            &["UNIX", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.SignalAssociationTimestamp", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 2 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.SignalAssociationTimestamp")
-                            {
-                                match parse_date_out(&date_str, &["UNIX", "UNIX_MS"], None, None) {
-                                    Some(parsed) => event
-                                        .set("_ingest._value.SignalAssociationTimestamp", parsed)?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.SignalAssociationTimestamp"
-                                                .into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_threatgraph_indicators_signal_association_timestamp",
-                            )?;
-                            event.remove("_ingest._value.SignalAssociationTimestamp");
-                            event.append("error.message", json!(format!("Processor \"{}\" with tag \"{}\" in pipeline \"{}\" failed with message \"{}\"", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "crowdstrike.event.ThreatgraphIndicators",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_threatgraph_indicators_signal_association_timestamp",
                     )?;
+                    event.remove("_ingest._value.SignalAssociationTimestamp");
+                    event.append("error.message", json!(format!("Processor \"{}\" with tag \"{}\" in pipeline \"{}\" failed with message \"{}\"", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
@@ -1084,15 +1011,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessStartTime") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("process.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.ProcessStartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.ProcessStartTime",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("process.start", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1598,15 +1524,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.EventTimestamp") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("crowdstrike.event.EventTimestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.EventTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.EventTimestamp",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("crowdstrike.event.EventTimestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1646,15 +1571,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("crowdstrike.event.SessionStartTimestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.SessionStartTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.SessionStartTimestamp",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1696,15 +1620,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.SessionEndTimestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.SessionEndTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.SessionEndTimestamp",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1988,15 +1911,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessStartTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessStartTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.start", parsed)?;
             }
         }
         let _cond = {
@@ -2007,15 +1929,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessStartTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessStartTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.start", parsed)?;
             }
         }
         let _cond = {
@@ -2026,15 +1947,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessEndTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessEndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessEndTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.end", parsed)?;
             }
         }
         let _cond = {
@@ -2045,15 +1965,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessEndTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessEndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessEndTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.end", parsed)?;
             }
         }
         let _cond = {
@@ -2237,11 +2156,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "detection_summary"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.get_str("crowdstrike.metadata.eventType") == Some("EppDetectionSummaryEvent") };
     if _cond {
@@ -2358,104 +2272,59 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("crowdstrike.event.FilesAccessed").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+                foreach_array(event, "crowdstrike.event.FilesAccessed", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.Timestamp") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.Timestamp",
+                                &date_str,
+                                &["UNIX"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.Timestamp", parsed)?;
                         }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.Timestamp")
-                                {
-                                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                                        Some(parsed) => {
-                                            event.set("_ingest._value.Timestamp", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.Timestamp".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_crowdstrike_filesaccessed_timestamp",
-                                )?;
-                                // ignore_failure: true
-                                let _ = (|| -> Result<()> {
-                                    event.remove("_ingest._value.Timestamp");
-                                    Ok(())
-                                })();
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
-                            "crowdstrike.event.FilesAccessed",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert_crowdstrike_filesaccessed_timestamp",
                         )?;
+                        // ignore_failure: true
+                        let _ = (|| -> Result<()> {
+                            event.remove("_ingest._value.Timestamp");
+                            Ok(())
+                        })();
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -2467,104 +2336,59 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("crowdstrike.event.FilesWritten").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+                foreach_array(event, "crowdstrike.event.FilesWritten", |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.Timestamp") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.Timestamp",
+                                &date_str,
+                                &["UNIX"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.Timestamp", parsed)?;
                         }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.Timestamp")
-                                {
-                                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                                        Some(parsed) => {
-                                            event.set("_ingest._value.Timestamp", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.Timestamp".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_crowdstrike_fileswritten_timestamp",
-                                )?;
-                                // ignore_failure: true
-                                let _ = (|| -> Result<()> {
-                                    event.remove("_ingest._value.Timestamp");
-                                    Ok(())
-                                })();
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
-                            "crowdstrike.event.FilesWritten",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "convert_crowdstrike_fileswritten_timestamp",
                         )?;
+                        // ignore_failure: true
+                        let _ = (|| -> Result<()> {
+                            event.remove("_ingest._value.Timestamp");
+                            Ok(())
+                        })();
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -2583,15 +2407,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessStartTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessStartTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.start", parsed)?;
             }
         }
         let _cond = {
@@ -2602,15 +2425,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessStartTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessStartTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.start", parsed)?;
             }
         }
         let _cond = {
@@ -2621,15 +2443,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessEndTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessEndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessEndTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.end", parsed)?;
             }
         }
         let _cond = {
@@ -2640,15 +2461,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessEndTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("process.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ProcessEndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ProcessEndTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("process.end", parsed)?;
             }
         }
         let _cond = {
@@ -2833,6 +2653,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "epp_detection_summary"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.get_str("crowdstrike.metadata.eventType") == Some("MobileDetectionSummaryEvent") };
     if _cond {
@@ -2853,15 +2678,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ContextTimeStamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ContextTimeStamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ContextTimeStamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         let _cond = {
@@ -2872,15 +2696,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ContextTimeStamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ContextTimeStamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ContextTimeStamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         if event.has_value("crowdstrike.event.MobileDetectionId") {
@@ -3082,15 +2905,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentStartTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.IncidentStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.IncidentStartTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = {
@@ -3101,15 +2923,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentStartTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.IncidentStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.IncidentStartTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = {
@@ -3120,15 +2941,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentEndTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.IncidentEndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.IncidentEndTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = {
@@ -3139,15 +2959,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentEndTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.IncidentEndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.IncidentEndTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         if event.has_value("crowdstrike.event.FalconHostLink") {
@@ -3566,15 +3385,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTimeEpoch") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTimeEpoch".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTimeEpoch",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = {
@@ -3585,15 +3403,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTimeEpoch") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTimeEpoch".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTimeEpoch",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = { event.has_value("event.start") };
@@ -3639,15 +3456,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTimeEpoch") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTimeEpoch".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTimeEpoch",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = {
@@ -3658,15 +3474,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTimeEpoch") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTimeEpoch".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTimeEpoch",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = { event.has_value("crowdstrike.event.Techniques") };
@@ -3877,15 +3692,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ContextTimeStamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ContextTimeStamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ContextTimeStamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         let _cond = {
@@ -3896,15 +3710,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ContextTimeStamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ContextTimeStamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ContextTimeStamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         let _cond = { event.has_value("crowdstrike.event.AccountCreationTimeStamp") };
@@ -3946,17 +3759,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("crowdstrike.event.AccountCreationTimeStamp")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => {
-                        event.set("crowdstrike.event.AccountCreationTimeStamp", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.AccountCreationTimeStamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.AccountCreationTimeStamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("crowdstrike.event.AccountCreationTimeStamp", parsed)?;
             }
         }
         let _cond = {
@@ -3969,17 +3779,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("crowdstrike.event.AccountCreationTimeStamp")
             {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => {
-                        event.set("crowdstrike.event.AccountCreationTimeStamp", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.AccountCreationTimeStamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.AccountCreationTimeStamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("crowdstrike.event.AccountCreationTimeStamp", parsed)?;
             }
         }
         let _cond = { event.has_value("crowdstrike.event.StartTime") };
@@ -4019,15 +3826,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = {
@@ -4038,15 +3844,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = { event.has_value("crowdstrike.event.EndTime") };
@@ -4086,15 +3891,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = {
@@ -4105,15 +3909,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = { event.has_value("crowdstrike.event.TargetEndpointHostName") };
@@ -4247,15 +4050,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.MatchedTimestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.MatchedTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.MatchedTimestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         let _cond = {
@@ -4266,15 +4068,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.MatchedTimestamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.MatchedTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.MatchedTimestamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         let _cond = {
@@ -4285,15 +4086,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ItemPostedTimestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ItemPostedTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ItemPostedTimestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         let _cond = {
@@ -4304,15 +4104,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ItemPostedTimestamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ItemPostedTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ItemPostedTimestamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         // End nested pipeline: "recon_notification_summary"
@@ -4418,15 +4217,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = {
@@ -4437,15 +4235,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = { event.has_value("crowdstrike.event.EndTime") };
@@ -4485,15 +4282,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = {
@@ -4504,15 +4300,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = { event.has_value("event.start") };
@@ -4524,11 +4319,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "identity_protection_incident"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         ["CSPMIOAStreamingEvent", "CSPMSearchStreamingEvent"].contains(
             &event
@@ -4617,15 +4407,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.Timestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.Timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.Timestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         let _cond = {
@@ -4636,15 +4425,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.Timestamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.Timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.Timestamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         let _cond = {
@@ -4655,15 +4443,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EventCreatedTimestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EventCreatedTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EventCreatedTimestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         let _cond = {
@@ -4674,15 +4461,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EventCreatedTimestamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EventCreatedTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EventCreatedTimestamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         let _cond = {
@@ -4701,15 +4487,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ResourceCreateTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("crowdstrike.event.ResourceCreateTime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ResourceCreateTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ResourceCreateTime",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("crowdstrike.event.ResourceCreateTime", parsed)?;
             }
         }
         let _cond = {
@@ -4721,15 +4506,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.ResourceCreateTime") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("crowdstrike.event.ResourceCreateTime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ResourceCreateTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ResourceCreateTime",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("crowdstrike.event.ResourceCreateTime", parsed)?;
             }
         }
         let _cond = { event.has_value("crowdstrike.event.Tactic") };
@@ -5236,15 +5020,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTimestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTimestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         let _cond = {
@@ -5255,15 +5038,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTimestamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.StartTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.StartTimestamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
         }
         event.set("message", json!("Remote response session started."))?;
@@ -5323,15 +5105,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTimestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTimestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         let _cond = {
@@ -5342,15 +5123,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         };
         if _cond {
             if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTimestamp") {
-                match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.EndTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.EndTimestamp",
+                    &date_str,
+                    &["UNIX"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
         }
         event.set("message", json!("Remote response session ended."))?;
@@ -5376,15 +5156,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("crowdstrike.event.ExecutionMetadata.ExecutionStart")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ExecutionMetadata.ExecutionStart".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ExecutionMetadata.ExecutionStart",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         let _cond = {
@@ -5397,15 +5176,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("crowdstrike.event.ExecutionMetadata.SearchWindowStart")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ExecutionMetadata.SearchWindowStart".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ExecutionMetadata.SearchWindowStart",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         let _cond = {
@@ -5418,15 +5196,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("crowdstrike.event.ExecutionMetadata.SearchWindowEnd")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "crowdstrike.event.ExecutionMetadata.SearchWindowEnd".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "crowdstrike.event.ExecutionMetadata.SearchWindowEnd",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         if event.has_value("crowdstrike.event.ExecutionMetadata.ExecutionDuration") {
@@ -5624,6 +5401,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("source.ip") {
         if let Some(ip_str) = event.get_string("source.ip") {
             let ip_str = ip_str.to_string();

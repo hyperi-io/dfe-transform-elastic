@@ -250,7 +250,8 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.system.starttime") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.system.starttime",
                         &date_str,
                         &[
                             "EEE MMM dd HH:mm:ss yyyy",
@@ -260,15 +261,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("citrix_adc.system.start.time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.system.starttime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("citrix_adc.system.start.time", parsed)?;
                 }
                 Ok(())
             })();

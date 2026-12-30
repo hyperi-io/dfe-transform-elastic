@@ -94,7 +94,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("apache.error.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "apache.error.timestamp",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ss.SSSSSS Z",
@@ -103,15 +104,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "apache.error.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -140,7 +134,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("apache.error.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "apache.error.timestamp",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ss.SSSSSS Z",
@@ -149,15 +144,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "apache.error.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

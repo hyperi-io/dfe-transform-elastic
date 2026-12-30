@@ -311,15 +311,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.alertInfo.createdAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.alertInfo.createdAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.alertInfo.createdAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -573,17 +572,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.alertInfo.updatedAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("sentinel_one.alert.info.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.alertInfo.updatedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.alertInfo.updatedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sentinel_one.alert.info.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -933,17 +929,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.alertInfo.reportedAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("sentinel_one.alert.info.reported_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.alertInfo.reportedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.alertInfo.reportedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sentinel_one.alert.info.reported_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1338,15 +1331,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.sourceParentProcessInfo.pidStarttime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("process.parent.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.sourceParentProcessInfo.pidStarttime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.sourceParentProcessInfo.pidStarttime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("process.parent.start", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1552,15 +1544,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.sourceProcessInfo.pidStarttime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("process.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.sourceProcessInfo.pidStarttime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.sourceProcessInfo.pidStarttime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("process.start", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1626,15 +1617,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.targetProcessInfo.tgtFileCreatedAt")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("file.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.targetProcessInfo.tgtFileCreatedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.targetProcessInfo.tgtFileCreatedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("file.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1795,15 +1785,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.targetProcessInfo.tgtFileModifiedAt")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("file.mtime", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.targetProcessInfo.tgtFileModifiedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.targetProcessInfo.tgtFileModifiedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("file.mtime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1891,17 +1880,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.targetProcessInfo.tgtProcessStartTime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("sentinel_one.alert.target.process.start_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.targetProcessInfo.tgtProcessStartTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.targetProcessInfo.tgtProcessStartTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sentinel_one.alert.target.process.start_time", parsed)?;
                     }
                     Ok(())
                 })() {

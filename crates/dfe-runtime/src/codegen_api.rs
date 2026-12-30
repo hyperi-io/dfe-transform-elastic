@@ -1173,29 +1173,6 @@ pub fn kv_put(event: &mut Event, path: &str, value: impl AsRef<str>) -> Result<(
     }
 }
 
-/// Remove a PowerShell event's `texts`, once the pipeline has read their fields out.
-///
-/// Windows writes the text in the host's language and the pipeline looks for English, so where
-/// `label` was not found nothing was read. The text is then all the event says, and it stays as
-/// it was sent.
-///
-/// # Errors
-///
-/// Propagates a failure to put a text back.
-pub fn remove_read_texts(event: &mut Event, label: &str, texts: &[&str]) -> Result<()> {
-    let sent = texts.first().is_some_and(|text| event.has_value(text));
-    let unread = sent && !event.has_value(label);
-    for path in texts {
-        let Some(text) = event.remove(path).filter(|_| unread) else {
-            continue;
-        };
-        // The pipeline split it into lines on the way.
-        let whole = join_values(&text, "\n").map(Value::from);
-        event.set(path, whole.unwrap_or(text))?;
-    }
-    Ok(())
-}
-
 /// Elastic's string processors: `lowercase`, `uppercase` and `trim`.
 ///
 /// Each is an `AbstractStringProcessor` there, and every one of them walks a

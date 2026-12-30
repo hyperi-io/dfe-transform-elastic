@@ -292,15 +292,17 @@ impl Transform for User {
                     if let Some(date_str) = event.get_as_string(
                         "entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time",
                     ) {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

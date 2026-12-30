@@ -30,13 +30,6 @@ impl Transform for Default {
                     return Ok(outcome);
                 }
             }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_3(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
             Ok(TransformResult::Continue)
         })(event);
 
@@ -253,15 +246,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.lastUpdateDateTime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.lastUpdateDateTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.lastUpdateDateTime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -337,15 +329,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.createdDateTime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("m365_defender.alert.created_datetime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.createdDateTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.createdDateTime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("m365_defender.alert.created_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -395,17 +386,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.lastActivityDateTime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("m365_defender.alert.last_activity_datetime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.lastActivityDateTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.lastActivityDateTime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("m365_defender.alert.last_activity_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -534,17 +522,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.firstActivityDateTime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("m365_defender.alert.first_activity_datetime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.firstActivityDateTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.firstActivityDateTime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("m365_defender.alert.first_activity_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -769,97 +754,37 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.evidence").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "json.evidence", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.createdDateTime") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.createdDateTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created_datetime", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.createdDateTime")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.created_datetime", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.createdDateTime".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_foreach_evidence_createdDateTime",
-                        )?;
-                        event.remove("_ingest._value.createdDateTime");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "json.evidence",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_foreach_evidence_createdDateTime",
                 )?;
+                event.remove("_ingest._value.createdDateTime");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
@@ -1090,15 +1015,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.resolvedDateTime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("m365_defender.alert.resolved_datetime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.resolvedDateTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.resolvedDateTime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("m365_defender.alert.resolved_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -1171,97 +1095,37 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.evidence").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "json.evidence", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.receivedDateTime") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.receivedDateTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.received_datetime", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.receivedDateTime")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.received_datetime", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.receivedDateTime".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_foreach_evidence_receivedDateTime",
-                        )?;
-                        event.remove("_ingest._value.receivedDateTime");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "json.evidence",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_foreach_evidence_receivedDateTime",
                 )?;
+                event.remove("_ingest._value.receivedDateTime");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
@@ -2298,97 +2162,37 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.evidence").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "json.evidence", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.firstSeenDateTime") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.firstSeenDateTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.first_seen_datetime", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.firstSeenDateTime")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.first_seen_datetime", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.firstSeenDateTime".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_foreach_firstSeenDateTime",
-                        )?;
-                        event.remove("_ingest._value.firstSeenDateTime");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "json.evidence",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_foreach_firstSeenDateTime",
                 )?;
+                event.remove("_ingest._value.firstSeenDateTime");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
@@ -2404,11 +2208,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "json.evidence", |event| {
@@ -2646,6 +2445,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "json.evidence", |event| {
@@ -3773,98 +3577,39 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.evidence").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "json.evidence", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) =
+                    event.get_as_string("_ingest._value.parentProcessCreationDateTime")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.parentProcessCreationDateTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.parent_process.creation_datetime", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.parentProcessCreationDateTime")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set(
-                                    "_ingest._value.parent_process.creation_datetime",
-                                    parsed,
-                                )?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.parentProcessCreationDateTime".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_foreach_evidence_parentProcessCreationDateTime",
-                        )?;
-                        event.remove("_ingest._value.parentProcessCreationDateTime");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "json.evidence",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_foreach_evidence_parentProcessCreationDateTime",
                 )?;
+                event.remove("_ingest._value.parentProcessCreationDateTime");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
@@ -3938,97 +3683,39 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.evidence").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "json.evidence", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) =
+                    event.get_as_string("_ingest._value.processCreationDateTime")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.processCreationDateTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.process.creation_datetime", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.processCreationDateTime")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.process.creation_datetime", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.processCreationDateTime".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_foreach_evidence_processCreationDateTime",
-                        )?;
-                        event.remove("_ingest._value.processCreationDateTime");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "json.evidence",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_foreach_evidence_processCreationDateTime",
                 )?;
+                event.remove("_ingest._value.processCreationDateTime");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = { event.get("json.evidence").is_some_and(|v| v.is_array()) };
@@ -4567,11 +4254,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.remove("m365_defender.alert.tenant_id");
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("m365_defender.alert.evidence")

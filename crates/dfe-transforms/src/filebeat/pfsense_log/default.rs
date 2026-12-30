@@ -56,35 +56,28 @@ impl Transform for Default {
             let _cond = { event.has_value("_tmp.timestamp8601") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp8601") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp8601".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "_tmp.timestamp8601",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("event.timezone") && event.has_value("_tmp.timestamp") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp.timestamp",
                         &date_str,
                         &["MMM  d HH:mm:ss", "MMM d HH:mm:ss", "MMM dd HH:mm:ss"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -175,45 +168,42 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("pfsense.icmp.otime") {
-                        match parse_date_out(&date_str, &["UNIX", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "pfsense.icmp.otime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "pfsense.icmp.otime",
+                            &date_str,
+                            &["UNIX", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })();
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("pfsense.icmp.rtime") {
-                        match parse_date_out(&date_str, &["UNIX", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "pfsense.icmp.rtime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "pfsense.icmp.rtime",
+                            &date_str,
+                            &["UNIX", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })();
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("pfsense.icmp.ttime") {
-                        match parse_date_out(&date_str, &["UNIX", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "pfsense.icmp.ttime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "pfsense.icmp.ttime",
+                            &date_str,
+                            &["UNIX", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })();
@@ -671,20 +661,14 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("haproxy.request_date") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "haproxy.request_date",
                             &date_str,
                             &["dd/MMM/yyyy:HH:mm:ss.SSS", "MMM dd HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "haproxy.request_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                 }
                 let _cond = {
@@ -692,20 +676,14 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("haproxy.request_date") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "haproxy.request_date",
                             &date_str,
                             &["dd/MMM/yyyy:HH:mm:ss.SSS", "MMM dd HH:mm:ss"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "haproxy.request_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                 }
                 event.remove("haproxy.request_date");

@@ -140,22 +140,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("beyondtrust_isi.incident.timestamp")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "beyondtrust_isi.incident.timestamp",
                             &date_str,
                             &["ISO8601", "MM/dd/yyyy HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("beyondtrust_isi.incident.timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "beyondtrust_isi.incident.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("beyondtrust_isi.incident.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

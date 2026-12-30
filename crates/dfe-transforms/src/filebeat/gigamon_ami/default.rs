@@ -874,7 +874,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gigamon.ami.ts") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "gigamon.ami.ts",
                     &date_str,
                     &[
                         "EEE MMM dd HH:mm:ss yyyy",
@@ -884,15 +885,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("gigamon.ami.ts", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gigamon.ami.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("gigamon.ami.ts", parsed)?;
             }
             Ok(())
         })() {
@@ -932,7 +926,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gigamon.ami.start_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "gigamon.ami.start_time",
                     &date_str,
                     &[
                         "yyyy:MM:dd HH:mm:ss.SSS",
@@ -943,15 +938,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("gigamon.ami.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gigamon.ami.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("gigamon.ami.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -994,7 +982,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gigamon.ami.end_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "gigamon.ami.end_time",
                     &date_str,
                     &[
                         "yyyy:MM:dd HH:mm:ss.SSS",
@@ -1005,15 +994,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("gigamon.ami.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gigamon.ami.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("gigamon.ami.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -1056,15 +1038,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gigamon.ami.flow_start_sec") {
-                match parse_date_out(&date_str, &["yyyy:MM:dd HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("gigamon.ami.flow_start_sec", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gigamon.ami.flow_start_sec".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gigamon.ami.flow_start_sec",
+                    &date_str,
+                    &["yyyy:MM:dd HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("gigamon.ami.flow_start_sec", parsed)?;
             }
             Ok(())
         })() {
@@ -1107,15 +1088,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gigamon.ami.flow_end_sec") {
-                match parse_date_out(&date_str, &["yyyy:MM:dd HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("gigamon.ami.flow_end_sec", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gigamon.ami.flow_end_sec".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gigamon.ami.flow_end_sec",
+                    &date_str,
+                    &["yyyy:MM:dd HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("gigamon.ami.flow_end_sec", parsed)?;
             }
             Ok(())
         })() {
@@ -1158,15 +1138,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gigamon.ami.ssl_validity_not_before") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("gigamon.ami.ssl_validity_not_before", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gigamon.ami.ssl_validity_not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gigamon.ami.ssl_validity_not_before",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("gigamon.ami.ssl_validity_not_before", parsed)?;
             }
             Ok(())
         })() {
@@ -1209,15 +1188,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gigamon.ami.ssl_validity_not_after") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("gigamon.ami.ssl_validity_not_after", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gigamon.ami.ssl_validity_not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gigamon.ami.ssl_validity_not_after",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("gigamon.ami.ssl_validity_not_after", parsed)?;
             }
             Ok(())
         })() {
@@ -2607,11 +2585,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("gigamon.ami.tcp_rtt_mean") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -2705,6 +2678,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("gigamon.ami.tcp_rtt_app_max") };
     if _cond {
         // on_failure: 2 handler(s)

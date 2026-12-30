@@ -217,15 +217,14 @@ impl Transform for Userid {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("panw.panos.factorcompletiontime") {
-                        match parse_date_out(&date_str, &["yyyy/MM/dd HH:mm:ss"], None, None) {
-                            Some(parsed) => event.set("panw.panos.factorcompletiontime", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.factorcompletiontime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "panw.panos.factorcompletiontime",
+                            &date_str,
+                            &["yyyy/MM/dd HH:mm:ss"],
+                            None,
+                            None,
+                        )?;
+                        event.set("panw.panos.factorcompletiontime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -257,20 +256,14 @@ impl Transform for Userid {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("panw.panos.factorcompletiontime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "panw.panos.factorcompletiontime",
                             &date_str,
                             &["yyyy/MM/dd HH:mm:ss"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("panw.panos.factorcompletiontime", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.factorcompletiontime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("panw.panos.factorcompletiontime", parsed)?;
                     }
                     Ok(())
                 })() {

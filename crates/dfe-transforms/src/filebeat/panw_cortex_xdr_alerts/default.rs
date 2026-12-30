@@ -164,15 +164,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         let _cond = { event.has_value("panw_cortex.xdr.events.event_timestamp") };
         if _cond {
             if let Some(date_str) = event.get_as_string("panw_cortex.xdr.events.event_timestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw_cortex.xdr.events.event_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "panw_cortex.xdr.events.event_timestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
         }
         let _cond = { event.has_value("panw_cortex.xdr.events.agent_host_boot_time") };
@@ -180,59 +179,53 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("panw_cortex.xdr.events.agent_host_boot_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("panw_cortex.xdr.events.agent_host_boot_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw_cortex.xdr.events.agent_host_boot_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "panw_cortex.xdr.events.agent_host_boot_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("panw_cortex.xdr.events.agent_host_boot_time", parsed)?;
             }
         }
         let _cond = { event.has_value("panw_cortex.xdr.detection_timestamp") };
         if _cond {
             if let Some(date_str) = event.get_as_string("panw_cortex.xdr.detection_timestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw_cortex.xdr.detection_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "panw_cortex.xdr.detection_timestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
         }
         let _cond = { event.has_value("panw_cortex.xdr.end_match_attempt_ts") };
         if _cond {
             if let Some(date_str) = event.get_as_string("panw_cortex.xdr.end_match_attempt_ts") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("panw_cortex.xdr.end_match_attempt_ts", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw_cortex.xdr.end_match_attempt_ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "panw_cortex.xdr.end_match_attempt_ts",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("panw_cortex.xdr.end_match_attempt_ts", parsed)?;
             }
         }
         let _cond = { event.has_value("panw_cortex.xdr.local_insert_ts") };
         if _cond {
             if let Some(date_str) = event.get_as_string("panw_cortex.xdr.local_insert_ts") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("panw_cortex.xdr.local_insert_ts", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw_cortex.xdr.local_insert_ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "panw_cortex.xdr.local_insert_ts",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("panw_cortex.xdr.local_insert_ts", parsed)?;
             }
         }
         if event.has_value("panw_cortex.xdr.name") {
@@ -1002,15 +995,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.event_timestamp.0") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.event_timestamp.0".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.event_timestamp.0",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1058,17 +1050,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("panw_cortex.xdr.agent_host_boot_time.0")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("panw_cortex.xdr.agent_host_boot_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.agent_host_boot_time.0".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.agent_host_boot_time.0",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.agent_host_boot_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1110,15 +1099,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.detection_timestamp") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("panw_cortex.xdr.detection_timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.detection_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.detection_timestamp",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.detection_timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1168,17 +1156,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.end_match_attempt_ts")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("panw_cortex.xdr.end_match_attempt_ts", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.end_match_attempt_ts".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.end_match_attempt_ts",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.end_match_attempt_ts", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1220,15 +1205,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.local_insert_ts") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("panw_cortex.xdr.local_insert_ts", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.local_insert_ts".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.local_insert_ts",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.local_insert_ts", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1270,15 +1254,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.last_modified_ts") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("panw_cortex.xdr.last_modified_ts", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.last_modified_ts".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.last_modified_ts",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.last_modified_ts", parsed)?;
                 }
                 Ok(())
             })() {

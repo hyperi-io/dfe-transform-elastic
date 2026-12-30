@@ -279,7 +279,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.datetime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.datetime",
                             &date_str,
                             &[
                                 "E MMM dd HH:mm:ss yyyy",
@@ -289,15 +290,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("zscaler_zia.tunnel.datetime", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("zscaler_zia.tunnel.datetime", parsed)?;
                     }
                     Ok(())
                 })() {

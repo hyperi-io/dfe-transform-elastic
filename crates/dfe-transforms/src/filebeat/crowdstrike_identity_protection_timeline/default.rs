@@ -621,17 +621,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("crowdstrike.idp.timeline.timestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("crowdstrike.idp.timeline.timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "crowdstrike.idp.timeline.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "crowdstrike.idp.timeline.timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("crowdstrike.idp.timeline.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -679,17 +676,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("crowdstrike.idp.timeline.start_time")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("crowdstrike.idp.timeline.start_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "crowdstrike.idp.timeline.start_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "crowdstrike.idp.timeline.start_time",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("crowdstrike.idp.timeline.start_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -736,17 +730,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("crowdstrike.idp.timeline.end_time")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("crowdstrike.idp.timeline.end_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "crowdstrike.idp.timeline.end_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "crowdstrike.idp.timeline.end_time",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("crowdstrike.idp.timeline.end_time", parsed)?;
                     }
                     Ok(())
                 })() {

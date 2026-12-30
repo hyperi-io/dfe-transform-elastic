@@ -39,15 +39,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.ModifiedTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.ModifiedTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.ModifiedTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -80,15 +79,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.CreationTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.CreationTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.CreationTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -481,15 +479,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("x509.not_after") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("x509.not_after", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "x509.not_after".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "x509.not_after",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("x509.not_after", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -520,15 +517,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("x509.not_before") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("x509.not_before", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "x509.not_before".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "x509.not_before",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("x509.not_before", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -110,17 +110,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.created_at") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("sublime_security.audit.created_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.created_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sublime_security.audit.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -217,17 +214,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.created_by.created_at") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("sublime_security.audit.created_by.created_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.created_by.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.created_by.created_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sublime_security.audit.created_by.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -272,17 +266,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.created_by.deleted_at") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("sublime_security.audit.created_by.deleted_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.created_by.deleted_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.created_by.deleted_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sublime_security.audit.created_by.deleted_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -587,17 +578,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.created_by.updated_at") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("sublime_security.audit.created_by.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.created_by.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.created_by.updated_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sublime_security.audit.created_by.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {

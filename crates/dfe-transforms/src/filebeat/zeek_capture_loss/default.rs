@@ -39,15 +39,14 @@ impl Transform for Default {
             event.set("ecs.version", json!("8.17.0"))?;
 
             if let Some(date_str) = event.get_as_string("zeek.capture_loss.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.capture_loss.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.capture_loss.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.set("event.kind", json!("metric"))?;

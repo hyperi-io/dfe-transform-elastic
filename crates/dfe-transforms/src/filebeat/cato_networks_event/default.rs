@@ -2008,15 +2008,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.time") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("cato_networks.event.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed =
+                            parse_date_or_error("json.time", &date_str, &["UNIX_MS"], None, None)?;
+                        event.set("cato_networks.event.time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -2064,15 +2058,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.time_str") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("cato_networks.event.time_str", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.time_str".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.time_str",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("cato_networks.event.time_str", parsed)?;
                     }
                     Ok(())
                 })() {

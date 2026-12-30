@@ -71,17 +71,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("jupiter_one.asset.entity._created_on")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("jupiter_one.asset.entity._created_on", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "jupiter_one.asset.entity._created_on".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "jupiter_one.asset.entity._created_on",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("jupiter_one.asset.entity._created_on", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -125,17 +122,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("jupiter_one.asset.entity._end_on")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("jupiter_one.asset.entity._end_on", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "jupiter_one.asset.entity._end_on".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "jupiter_one.asset.entity._end_on",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("jupiter_one.asset.entity._end_on", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -180,17 +174,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("jupiter_one.asset.entity._begin_on")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("jupiter_one.asset.entity._begin_on", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "jupiter_one.asset.entity._begin_on".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "jupiter_one.asset.entity._begin_on",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("jupiter_one.asset.entity._begin_on", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -235,17 +226,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("jupiter_one.asset.properties.created_on")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("jupiter_one.asset.properties.created_on", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "jupiter_one.asset.properties.created_on".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "jupiter_one.asset.properties.created_on",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("jupiter_one.asset.properties.created_on", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -290,17 +278,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("jupiter_one.asset.properties.updated_on")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("jupiter_one.asset.properties.updated_on", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "jupiter_one.asset.properties.updated_on".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "jupiter_one.asset.properties.updated_on",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("jupiter_one.asset.properties.updated_on", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -736,17 +721,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("jupiter_one.asset.properties.approved_on")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("jupiter_one.asset.properties.approved_on", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "jupiter_one.asset.properties.approved_on".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "jupiter_one.asset.properties.approved_on",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("jupiter_one.asset.properties.approved_on", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -790,17 +772,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("jupiter_one.asset.properties.reported_on")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("jupiter_one.asset.properties.reported_on", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "jupiter_one.asset.properties.reported_on".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "jupiter_one.asset.properties.reported_on",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("jupiter_one.asset.properties.reported_on", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -844,17 +823,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("jupiter_one.asset.properties.detected_on")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("jupiter_one.asset.properties.detected_on", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "jupiter_one.asset.properties.detected_on".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "jupiter_one.asset.properties.detected_on",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("jupiter_one.asset.properties.detected_on", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -898,16 +874,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("jupiter_one.asset.properties.published_on")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event
-                                    .set("jupiter_one.asset.properties.published_on", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "jupiter_one.asset.properties.published_on".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "jupiter_one.asset.properties.published_on",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("jupiter_one.asset.properties.published_on", parsed)?;
                         }
                         Ok(())
                     })() {

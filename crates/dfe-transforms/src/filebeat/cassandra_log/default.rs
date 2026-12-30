@@ -64,15 +64,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("cassandra.log.timestamp") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss,SSS"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cassandra.log.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cassandra.log.timestamp",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss,SSS"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             // ignore_failure: true

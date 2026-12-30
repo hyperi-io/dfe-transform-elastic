@@ -89,15 +89,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.when") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("sophos_central.alert.when", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.when".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed =
+                            parse_date_or_error("json.when", &date_str, &["ISO8601"], None, None)?;
+                        event.set("sophos_central.alert.when", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -125,15 +119,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("sophos_central.alert.when") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "sophos_central.alert.when".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "sophos_central.alert.when",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -161,15 +154,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.created_at") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("sophos_central.alert.created_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.created_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -622,17 +614,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.inserted_at") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.inserted_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.inserted_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.inserted_at",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.inserted_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -979,16 +968,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.threat_id.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event
-                                .set("sophos_central.alert.data.threat_id.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.threat_id.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.threat_id.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.threat_id.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1121,17 +1108,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.threat_id.time") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.threat_id.time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.threat_id.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.threat_id.time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.threat_id.time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1159,17 +1143,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.threat_id.date") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.threat_id.date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.threat_id.date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.threat_id.date",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.threat_id.date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1197,17 +1178,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.threat_id.timeSecond") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.threat_id.time_sec", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.threat_id.timeSecond".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.threat_id.timeSecond",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.threat_id.time_sec", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1243,16 +1221,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.user_match_id.timestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event
-                                .set("sophos_central.alert.data.user_match_id.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.user_match_id.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.user_match_id.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.user_match_id.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1385,17 +1361,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.user_match_id.time") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.user_match_id.time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.user_match_id.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.user_match_id.time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.user_match_id.time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1423,17 +1396,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.user_match_id.date") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.user_match_id.date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.user_match_id.date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.user_match_id.date",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.user_match_id.date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1463,16 +1433,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.data.user_match_id.timeSecond")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event
-                                .set("sophos_central.alert.data.user_match_id.time_sec", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.user_match_id.timeSecond".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.user_match_id.timeSecond",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.user_match_id.time_sec", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1500,17 +1468,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.created_at") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.created_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.created_at",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1666,17 +1631,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.data.make_actionable_at") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("sophos_central.alert.data.make_actionable_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.make_actionable_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.make_actionable_at",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sophos_central.alert.data.make_actionable_at", parsed)?;
                     }
                     Ok(())
                 })() {

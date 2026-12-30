@@ -198,20 +198,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.createdAt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.createdAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("aws.guardduty.created_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.createdAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("aws.guardduty.created_at", parsed)?;
             }
             Ok(())
         })() {
@@ -1111,23 +1105,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.resource.ecsClusterDetails.taskDetails.startedAt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.resource.ecsClusterDetails.taskDetails.startedAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.resource.ecs_cluster_details.task_details.started_at",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.resource.ecsClusterDetails.taskDetails.startedAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.resource.ecs_cluster_details.task_details.started_at",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1172,23 +1160,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.resource.ecsClusterDetails.taskDetails.createdAt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.resource.ecsClusterDetails.taskDetails.createdAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.resource.ecs_cluster_details.task_details.created_at",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.resource.ecsClusterDetails.taskDetails.createdAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.resource.ecs_cluster_details.task_details.created_at",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1257,23 +1239,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.resource.eksClusterDetails.createdAt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.resource.eksClusterDetails.createdAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.resource.eks_cluster_details.created_at",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.resource.eksClusterDetails.createdAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.resource.eks_cluster_details.created_at",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1380,23 +1356,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.resource.instanceDetails.launchTime")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.resource.instanceDetails.launchTime",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.resource.instance_details.launch_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.resource.instanceDetails.launchTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.resource.instance_details.launch_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2502,91 +2472,25 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.resource.s3BucketDetails").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "json.resource.s3BucketDetails", |event| {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.createdAt") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.createdAt",
+                        &date_str,
+                        &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created_at", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.createdAt") {
-                            match parse_date_out(
-                                &date_str,
-                                &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.created_at", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.createdAt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "json.resource.s3BucketDetails",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            })();
+            Ok(())
+        })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("json.resource.s3BucketDetails")
@@ -2733,6 +2637,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("json.service.action.awsApiCallAction.callerType") {
         event.rename(
             "json.service.action.awsApiCallAction.callerType",
@@ -4141,23 +4050,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.service.ebsVolumeScanDetails.scanCompletedAt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.service.ebsVolumeScanDetails.scanCompletedAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.service.ebs_volume_scan_details.scan.completed_at",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.service.ebsVolumeScanDetails.scanCompletedAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.service.ebs_volume_scan_details.scan.completed_at",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4696,23 +4599,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.service.ebsVolumeScanDetails.scanStartedAt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.service.ebsVolumeScanDetails.scanStartedAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.service.ebs_volume_scan_details.scan.started_at",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.service.ebsVolumeScanDetails.scanStartedAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.service.ebs_volume_scan_details.scan.started_at",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4755,20 +4652,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.service.eventFirstSeen") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.service.eventFirstSeen",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("aws.guardduty.service.event.first_seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.service.eventFirstSeen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("aws.guardduty.service.event.first_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -4797,20 +4688,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.service.eventLastSeen") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.service.eventLastSeen",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("aws.guardduty.service.event.last_seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.service.eventLastSeen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("aws.guardduty.service.event.last_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -4982,11 +4867,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("json.service.runtimeDetails.context.modifiedAt") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -4994,23 +4874,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.service.runtimeDetails.context.modifiedAt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.service.runtimeDetails.context.modifiedAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.service.runtime_details.context.modified_at",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.service.runtimeDetails.context.modifiedAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.service.runtime_details.context.modified_at",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -5208,6 +5082,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("aws.guardduty.service.runtime_details.process.executable_sha256") };
     if _cond {
@@ -5328,23 +5207,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.service.runtimeDetails.process.startTime")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.service.runtimeDetails.process.startTime",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws.guardduty.service.runtime_details.process.start_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.service.runtimeDetails.process.startTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws.guardduty.service.runtime_details.process.start_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -5520,20 +5393,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.updatedAt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.updatedAt",
                     &date_str,
                     &["ISO8601", "UNIX", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("aws.guardduty.updated_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.updatedAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("aws.guardduty.updated_at", parsed)?;
             }
             Ok(())
         })() {

@@ -205,15 +205,14 @@ impl Transform for Default {
             event.remove("first_char");
 
             if let Some(date_str) = event.get_as_string("istio.access.start_time") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "istio.access.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "istio.access.start_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("istio.access.start_time");

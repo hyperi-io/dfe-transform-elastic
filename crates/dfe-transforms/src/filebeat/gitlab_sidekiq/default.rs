@@ -115,15 +115,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gitlab.sidekiq.time") {
-                match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gitlab.sidekiq.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gitlab.sidekiq.time",
+                    &date_str,
+                    &["ISO8601"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -221,15 +220,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gitlab.sidekiq.created_at") {
-                match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gitlab.sidekiq.created_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gitlab.sidekiq.created_at",
+                    &date_str,
+                    &["ISO8601"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.start", parsed)?;
             }
             Ok(())
         })() {
@@ -276,15 +274,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gitlab.sidekiq.enqueued_at") {
-                match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                    Some(parsed) => event.set("gitlab.sidekiq.enqueued_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gitlab.sidekiq.enqueued_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gitlab.sidekiq.enqueued_at",
+                    &date_str,
+                    &["ISO8601"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("gitlab.sidekiq.enqueued_at", parsed)?;
             }
             Ok(())
         })() {
@@ -362,15 +359,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gitlab.sidekiq.completed_at") {
-                match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gitlab.sidekiq.completed_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gitlab.sidekiq.completed_at",
+                    &date_str,
+                    &["ISO8601"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.end", parsed)?;
             }
             Ok(())
         })() {
@@ -2593,11 +2589,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("gitlab.sidekiq.db_primary_wal_cached_count") {
@@ -2645,6 +2636,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("gitlab.sidekiq.db_primary_wal_count") {
@@ -5246,11 +5242,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event
@@ -5305,6 +5296,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("gitlab.sidekiq.job_size_bytes") {
@@ -6870,15 +6866,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gitlab.sidekiq.retried_at") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("gitlab.sidekiq.retried_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gitlab.sidekiq.retried_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gitlab.sidekiq.retried_at",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("gitlab.sidekiq.retried_at", parsed)?;
             }
             Ok(())
         })() {
@@ -7047,15 +7042,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("gitlab.sidekiq.scheduled_at") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("gitlab.sidekiq.scheduled_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "gitlab.sidekiq.scheduled_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "gitlab.sidekiq.scheduled_at",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("gitlab.sidekiq.scheduled_at", parsed)?;
             }
             Ok(())
         })() {

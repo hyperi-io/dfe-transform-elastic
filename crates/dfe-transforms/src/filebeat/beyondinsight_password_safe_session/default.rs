@@ -81,17 +81,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("beyondinsight_password_safe.session.start_time")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("beyondinsight_password_safe.session.start_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondinsight_password_safe.session.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondinsight_password_safe.session.start_time",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondinsight_password_safe.session.start_time", parsed)?;
                 }
             }
 
@@ -100,17 +97,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("beyondinsight_password_safe.session.end_time")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("beyondinsight_password_safe.session.end_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondinsight_password_safe.session.end_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondinsight_password_safe.session.end_time",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondinsight_password_safe.session.end_time", parsed)?;
                 }
             }
 

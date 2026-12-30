@@ -89,7 +89,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ti_flashpoint.alert.created_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.alert.created_at",
                             &date_str,
                             &[
                                 "UNIX",
@@ -101,15 +102,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("ti_flashpoint.alert.created_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.alert.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ti_flashpoint.alert.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -153,7 +147,8 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ti_flashpoint.alert.generated_at")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.alert.generated_at",
                             &date_str,
                             &[
                                 "UNIX",
@@ -165,17 +160,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.alert.generated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.alert.generated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ti_flashpoint.alert.generated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -220,7 +206,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ti_flashpoint.alert.resource.sort_date")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.alert.resource.sort_date",
                             &date_str,
                             &[
                                 "UNIX",
@@ -232,17 +219,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.alert.resource.sort_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.alert.resource.sort_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ti_flashpoint.alert.resource.sort_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -288,7 +266,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ti_flashpoint.alert.resource.created_at.date_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.alert.resource.created_at.date_time",
                             &date_str,
                             &[
                                 "UNIX",
@@ -300,18 +279,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.alert.resource.created_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.alert.resource.created_at.date_time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ti_flashpoint.alert.resource.created_at", parsed)?;
                     }
                     Ok(())
                 })() {

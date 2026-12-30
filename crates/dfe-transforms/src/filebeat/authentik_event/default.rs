@@ -859,15 +859,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("authentik.event.created") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("authentik.event.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "authentik.event.created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "authentik.event.created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("authentik.event.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -926,15 +925,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("authentik.event.expires") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("authentik.event.expires", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "authentik.event.expires".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "authentik.event.expires",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("authentik.event.expires", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -1820,15 +1820,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_temp_.timestamp_usec") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_temp_.timestamp_usec".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "_temp_.timestamp_usec",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1924,15 +1923,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("google_workspace.gmail.message_info.spam_info.classification_timestamp_usec") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("google_workspace.gmail.message_info.spam_info.classification_timestamp_usec", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.gmail.message_info.spam_info.classification_timestamp_usec".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error("google_workspace.gmail.message_info.spam_info.classification_timestamp_usec", &date_str, &["UNIX_MS"], None, None)?;
+                    event.set("google_workspace.gmail.message_info.spam_info.classification_timestamp_usec", parsed)?;
                 }
                     Ok(())
                 })() {
@@ -2022,15 +2014,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("google_workspace.gmail.message_info.structured_policy_log_info.exchange_journal_info.timestamp") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("google_workspace.gmail.message_info.structured_policy_log_info.exchange_journal_info.timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.gmail.message_info.structured_policy_log_info.exchange_journal_info.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error("google_workspace.gmail.message_info.structured_policy_log_info.exchange_journal_info.timestamp", &date_str, &["UNIX_MS"], None, None)?;
+                    event.set("google_workspace.gmail.message_info.structured_policy_log_info.exchange_journal_info.timestamp", parsed)?;
                 }
                     Ok(())
                 })() {

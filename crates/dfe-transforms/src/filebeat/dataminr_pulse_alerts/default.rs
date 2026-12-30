@@ -65,15 +65,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.alertTimestamp") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.alertTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.alertTimestamp",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -187,15 +186,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.publicPost.timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set("event.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.publicPost.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.publicPost.timestamp",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.created", parsed)?;
                     }
                     Ok(())
                 })() {

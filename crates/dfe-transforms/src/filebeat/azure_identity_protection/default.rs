@@ -65,7 +65,8 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("azure.identityprotection.time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.identityprotection.time",
                         &date_str,
                         &[
                             "M/d/yyyy h:mm:ss a XXX",
@@ -76,15 +77,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.identityprotection.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -318,7 +312,8 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("azure.identityprotection.properties.lastUpdatedDateTime")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.identityprotection.properties.lastUpdatedDateTime",
                         &date_str,
                         &[
                             "ISO8601",
@@ -329,19 +324,11 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "azure.identityprotection.properties.last_updated_datetime",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.identityprotection.properties.lastUpdatedDateTime"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "azure.identityprotection.properties.last_updated_datetime",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })();
@@ -353,7 +340,8 @@ impl Transform for Default {
                 if let Some(date_str) = event
                     .get_as_string("azure.identityprotection.properties.riskLastUpdatedDateTime")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.identityprotection.properties.riskLastUpdatedDateTime",
                         &date_str,
                         &[
                             "ISO8601",
@@ -364,19 +352,11 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "azure.identityprotection.properties.risk_last_updated_datetime",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.identityprotection.properties.riskLastUpdatedDateTime"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "azure.identityprotection.properties.risk_last_updated_datetime",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })();
@@ -507,7 +487,8 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("azure.identityprotection.properties.activityDateTime")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.identityprotection.properties.activityDateTime",
                         &date_str,
                         &[
                             "ISO8601",
@@ -518,18 +499,11 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "azure.identityprotection.properties.activity_datetime",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.identityprotection.properties.activityDateTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "azure.identityprotection.properties.activity_datetime",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })();
@@ -541,7 +515,8 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("azure.identityprotection.properties.detectedDateTime")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.identityprotection.properties.detectedDateTime",
                         &date_str,
                         &[
                             "ISO8601",
@@ -552,18 +527,11 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "azure.identityprotection.properties.detected_datetime",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.identityprotection.properties.detectedDateTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "azure.identityprotection.properties.detected_datetime",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })();

@@ -66,15 +66,14 @@ impl Transform for IncidentSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentStartTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.IncidentStartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.IncidentStartTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
@@ -86,15 +85,14 @@ impl Transform for IncidentSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentStartTime") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.IncidentStartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.IncidentStartTime",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
@@ -106,15 +104,14 @@ impl Transform for IncidentSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentEndTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.IncidentEndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.IncidentEndTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 
@@ -126,15 +123,14 @@ impl Transform for IncidentSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.IncidentEndTime") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.IncidentEndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.IncidentEndTime",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 

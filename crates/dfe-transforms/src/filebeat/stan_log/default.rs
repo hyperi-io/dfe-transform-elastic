@@ -194,15 +194,14 @@ impl Transform for Default {
             event.rename("@timestamp", "event.created")?;
 
             if let Some(date_str) = event.get_as_string("stan.log.timestamp") {
-                match parse_date_out(&date_str, &["yyyy/MM/dd HH:mm:ss.SSSSSS"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "stan.log.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "stan.log.timestamp",
+                    &date_str,
+                    &["yyyy/MM/dd HH:mm:ss.SSSSSS"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("stan.log.timestamp");

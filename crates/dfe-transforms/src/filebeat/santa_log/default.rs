@@ -268,15 +268,9 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("_tmp.timestamp", &date_str, &["ISO8601"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -299,15 +293,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("santa.disk.appearance") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("santa.disk.appearance", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "santa.disk.appearance".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "santa.disk.appearance",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("santa.disk.appearance", parsed)?;
                     }
                     Ok(())
                 })();

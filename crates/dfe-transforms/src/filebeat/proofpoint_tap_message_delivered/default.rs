@@ -61,15 +61,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.messageTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.messageTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.messageTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -954,89 +953,29 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    {
-                        // A foreach walks a LIST or an OBJECT: over an object Elastic
-                        // binds `_ingest._key` per entry, which is what a target of
-                        // `<field>.{{{_ingest._key}}}` reads.
-                        let subject = event
-                            .get("proofpoint_tap.message_delivered.threat_info_map")
-                            .cloned();
-                        let keyed = matches!(subject, Some(Value::Object(_)));
-                        let entries: Vec<(Option<String>, Value)> = match subject {
-                            Some(Value::Array(items)) => {
-                                items.into_iter().map(|v| (None, v)).collect()
-                            }
-                            Some(Value::Object(fields)) => {
-                                fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                            }
-                            _ => Vec::new(),
-                        };
-                        if !entries.is_empty() {
-                            // A NESTED loop borrows the same slots, so the enclosing
-                            // entry is saved and put back afterwards.
-                            let enclosing = event.get("_ingest._value").cloned();
-                            let enclosing_key = event.get("_ingest._key").cloned();
-                            let mut list = Vec::with_capacity(entries.len());
-                            let mut fields = Map::new();
-                            for (key, item) in entries {
-                                if let Some(key) = key.as_deref() {
-                                    event.set("_ingest._key", Value::String(key.to_string()))?;
+                    foreach_array(
+                        event,
+                        "proofpoint_tap.message_delivered.threat_info_map",
+                        |event| {
+                            // ignore_failure: true
+                            let _ = (|| -> Result<()> {
+                                if let Some(date_str) =
+                                    event.get_as_string("_ingest._value.threatTime")
+                                {
+                                    let parsed = parse_date_or_error(
+                                        "_ingest._value.threatTime",
+                                        &date_str,
+                                        &["ISO8601"],
+                                        None,
+                                        None,
+                                    )?;
+                                    event.set("_ingest._value.threat.time", parsed)?;
                                 }
-                                event.set("_ingest._value", item)?;
-                                // ignore_failure: true
-                                let _ = (|| -> Result<()> {
-                                    if let Some(date_str) =
-                                        event.get_as_string("_ingest._value.threatTime")
-                                    {
-                                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                            Some(parsed) => {
-                                                event.set("_ingest._value.threat.time", parsed)?
-                                            }
-                                            None => {
-                                                return Err(TransformError::ParseError {
-                                                    path: "_ingest._value.threatTime".into(),
-                                                    message: format!(
-                                                        "unable to parse date [{date_str}]"
-                                                    ),
-                                                });
-                                            }
-                                        }
-                                    }
-                                    Ok(())
-                                })();
-                                let left = event.remove("_ingest._value");
-                                match key {
-                                    // An entry the body renamed AWAY is gone from the
-                                    // object, which is how a foreach lifts fields up.
-                                    Some(key) => {
-                                        if let Some(value) = left {
-                                            fields.insert(key, value);
-                                        }
-                                    }
-                                    None => list.push(left.unwrap_or(Value::Null)),
-                                }
-                            }
-                            match enclosing {
-                                Some(previous) => {
-                                    event.set("_ingest._value", previous)?;
-                                }
-                                None => {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            if let Some(previous) = enclosing_key {
-                                event.set("_ingest._key", previous)?;
-                            }
-                            event.set(
-                                "proofpoint_tap.message_delivered.threat_info_map",
-                                if keyed {
-                                    Value::Object(fields)
-                                } else {
-                                    Value::Array(list)
-                                },
-                            )?;
-                        }
-                    }
+                                Ok(())
+                            })();
+                            Ok(())
+                        },
+                    )?;
                     Ok(())
                 })();
             }

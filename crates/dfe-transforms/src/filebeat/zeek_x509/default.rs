@@ -213,15 +213,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.x509.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.x509.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.x509.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.x509.ts");
@@ -402,15 +401,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.x509.certificate.valid.from") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.x509.certificate.valid.from") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.x509.certificate.valid.from", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.x509.certificate.valid.from".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.x509.certificate.valid.from",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.x509.certificate.valid.from", parsed)?;
                 }
             }
 
@@ -426,15 +424,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.x509.certificate.valid.until") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.x509.certificate.valid.until") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.x509.certificate.valid.until", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.x509.certificate.valid.until".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.x509.certificate.valid.until",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.x509.certificate.valid.until", parsed)?;
                 }
             }
 

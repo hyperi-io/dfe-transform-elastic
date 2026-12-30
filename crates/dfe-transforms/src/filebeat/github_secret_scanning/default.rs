@@ -132,15 +132,14 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.secret_scanning.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.secret_scanning.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.secret_scanning.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -150,30 +149,28 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.secret_scanning.updated_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.secret_scanning.updated_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.secret_scanning.updated_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("github.secret_scanning.resolved_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.secret_scanning.resolved_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.secret_scanning.resolved_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.secret_scanning.resolved_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

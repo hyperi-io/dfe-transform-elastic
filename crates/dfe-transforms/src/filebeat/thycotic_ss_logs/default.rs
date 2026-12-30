@@ -596,15 +596,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cef.extensions.deviceReceiptTime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("thycotic_ss.event.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cef.extensions.deviceReceiptTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cef.extensions.deviceReceiptTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("thycotic_ss.event.time", parsed)?;
                     }
                     Ok(())
                 })() {

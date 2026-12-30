@@ -391,15 +391,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("hackerone.report.attributes.last_activity_at")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "hackerone.report.attributes.last_activity_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "hackerone.report.attributes.last_activity_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -411,15 +410,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("hackerone.report.attributes.created_at")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "hackerone.report.attributes.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "hackerone.report.attributes.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -430,15 +428,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("hackerone.report.attributes.created_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("event.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "hackerone.report.attributes.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "hackerone.report.attributes.created_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.created", parsed)?;
                     }
                     Ok(())
                 })();
@@ -451,15 +448,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("hackerone.report.attributes.created_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "hackerone.report.attributes.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "hackerone.report.attributes.created_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.start", parsed)?;
                     }
                     Ok(())
                 })();
@@ -472,15 +468,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("hackerone.report.attributes.last_activity_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("event.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "hackerone.report.attributes.last_activity_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "hackerone.report.attributes.last_activity_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.end", parsed)?;
                     }
                     Ok(())
                 })();

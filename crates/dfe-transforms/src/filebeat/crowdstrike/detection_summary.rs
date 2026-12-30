@@ -34,15 +34,14 @@ impl Transform for DetectionSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessStartTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("process.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.ProcessStartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.ProcessStartTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("process.start", parsed)?;
                 }
             }
 
@@ -54,15 +53,14 @@ impl Transform for DetectionSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessStartTime") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("process.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.ProcessStartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.ProcessStartTime",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("process.start", parsed)?;
                 }
             }
 
@@ -74,15 +72,14 @@ impl Transform for DetectionSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessEndTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("process.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.ProcessEndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.ProcessEndTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("process.end", parsed)?;
                 }
             }
 
@@ -94,15 +91,14 @@ impl Transform for DetectionSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.ProcessEndTime") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("process.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.ProcessEndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.ProcessEndTime",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("process.end", parsed)?;
                 }
             }
 

@@ -134,7 +134,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.incident.event.accurate_for_datetime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.event.accurate_for_datetime",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -143,17 +144,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.incident.event.accurate_for_datetime", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.event.accurate_for_datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.event.accurate_for_datetime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -209,7 +201,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.incident.accurate_for_datetime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.accurate_for_datetime",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -218,17 +211,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.incident.accurate_for_datetime", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.accurate_for_datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.accurate_for_datetime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -284,7 +268,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.incident.alert_state.alert_created_at")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.alert_state.alert_created_at",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -293,16 +278,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("axonius.incident.alert_state.alert_created_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.alert_state.alert_created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.alert_state.alert_created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -358,7 +335,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.incident.alert_state.alert_high_since")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.alert_state.alert_high_since",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -367,16 +345,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("axonius.incident.alert_state.alert_high_since", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.alert_state.alert_high_since".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.alert_state.alert_high_since", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -424,7 +394,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.incident.alert_state.alert_last_seen")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.alert_state.alert_last_seen",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -433,17 +404,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.incident.alert_state.alert_last_seen", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.alert_state.alert_last_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.alert_state.alert_last_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -608,7 +570,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.incident.alert_state.alert_status_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.alert_state.alert_status_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -617,16 +580,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("axonius.incident.alert_state.alert_status_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.alert_state.alert_status_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.alert_state.alert_status_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -703,7 +658,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.incident.fetch_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.fetch_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -712,15 +668,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.incident.fetch_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.fetch_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.fetch_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -764,7 +713,8 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.incident.first_fetch_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.incident.first_fetch_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -773,17 +723,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.incident.first_fetch_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.incident.first_fetch_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.incident.first_fetch_time", parsed)?;
                     }
                     Ok(())
                 })() {

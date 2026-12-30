@@ -43,15 +43,14 @@ impl Transform for Default {
             let _cond = { event.has_value("_temp_.raw_date") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_temp_.raw_date") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_temp_.raw_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "_temp_.raw_date",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -279,7 +278,8 @@ impl Transform for Default {
             let _cond = { event.has_value("fortinet.edr.first_seen") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("fortinet.edr.first_seen") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "fortinet.edr.first_seen",
                         &date_str,
                         &[
                             "ISO8601",
@@ -291,15 +291,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("fortinet.edr.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "fortinet.edr.first_seen".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("fortinet.edr.first_seen", parsed)?;
                 }
             }
 
@@ -313,7 +306,8 @@ impl Transform for Default {
             let _cond = { event.has_value("fortinet.edr.last_seen") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("fortinet.edr.last_seen") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "fortinet.edr.last_seen",
                         &date_str,
                         &[
                             "ISO8601",
@@ -325,15 +319,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("fortinet.edr.last_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "fortinet.edr.last_seen".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("fortinet.edr.last_seen", parsed)?;
                 }
             }
 

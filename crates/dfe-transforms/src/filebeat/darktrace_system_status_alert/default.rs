@@ -81,22 +81,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.last_updated") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.last_updated",
                             &date_str,
                             &["ISO8601", "UNIX", "UNIX_MS", "MMM dd HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("darktrace.system_status_alert.last_updated", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.last_updated".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("darktrace.system_status_alert.last_updated", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -422,21 +414,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.last_updated_status") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.last_updated_status",
                             &date_str,
                             &["ISO8601", "UNIX", "UNIX_MS", "MMM dd HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("darktrace.system_status_alert.last_updated_status", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.last_updated_status".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("darktrace.system_status_alert.last_updated_status", parsed)?;
                     }
                     Ok(())
                 })() {

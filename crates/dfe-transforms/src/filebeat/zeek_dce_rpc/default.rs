@@ -118,15 +118,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.dce_rpc.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.dce_rpc.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.dce_rpc.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.dce_rpc.ts");

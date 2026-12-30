@@ -41,15 +41,14 @@ impl Transform for Default {
             let _cond = { event.has_value("tencent_cloud.cos.__TIMESTAMP__") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("tencent_cloud.cos.__TIMESTAMP__") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tencent_cloud.cos.__TIMESTAMP__".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "tencent_cloud.cos.__TIMESTAMP__",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -88,20 +87,14 @@ impl Transform for Default {
             let _cond = { event.has_value("tencent_cloud.cos.eventTime") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("tencent_cloud.cos.eventTime") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "tencent_cloud.cos.eventTime",
                         &date_str,
                         &["yyyy-MM-dd'T'HH:mm:ss'Z'", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tencent_cloud.cos.eventTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 

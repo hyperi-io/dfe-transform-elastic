@@ -896,7 +896,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.lastAdReportDate") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.lastAdReportDate",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -907,15 +908,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.lastAdReportDate", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.lastAdReportDate".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.lastAdReportDate", parsed)?;
         }
     }
 
@@ -925,7 +919,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.created") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.created",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -936,15 +931,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.created", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.created".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.created", parsed)?;
         }
     }
 
@@ -954,7 +942,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.detectionTime") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.detectionTime",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -965,15 +954,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.detectionTime", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.detectionTime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.detectionTime", parsed)?;
         }
     }
 
@@ -983,7 +965,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.detection_time") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.detection_time",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -994,15 +977,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.detection_time", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.detection_time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.detection_time", parsed)?;
         }
     }
 
@@ -1012,7 +988,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.detected_on") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.detected_on",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1023,15 +1000,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.detected_on", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.detected_on".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.detected_on", parsed)?;
         }
     }
 
@@ -1041,7 +1011,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.last_blocked") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.last_blocked",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1052,15 +1023,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.last_blocked", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.last_blocked".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.last_blocked", parsed)?;
         }
     }
 
@@ -1070,7 +1034,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.signature_update") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.signature_update",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1081,15 +1046,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.signature_update", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.signature_update".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.signature_update", parsed)?;
         }
     }
 
@@ -1099,7 +1057,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.timestamp") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.timestamp",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1110,15 +1069,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.timestamp".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.timestamp", parsed)?;
         }
     }
 
@@ -1128,7 +1080,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.date") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.date",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1139,15 +1092,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.date", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.date".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.date", parsed)?;
         }
     }
 
@@ -1157,7 +1103,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.startDate") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.startDate",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1168,15 +1115,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.startDate", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.startDate".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.startDate", parsed)?;
         }
     }
 
@@ -1186,7 +1126,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.endDate") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.endDate",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1197,15 +1138,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.endDate", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.endDate".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.endDate", parsed)?;
         }
     }
 
@@ -1215,7 +1149,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("bitdefender.event.end_subscription_date") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "bitdefender.event.end_subscription_date",
                 &date_str,
                 &[
                     "yyyy-MM-dd'T'HH:' 'mm:ss.SSS'Z'",
@@ -1226,15 +1161,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("bitdefender.event.end_subscription_date", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "bitdefender.event.end_subscription_date".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("bitdefender.event.end_subscription_date", parsed)?;
         }
     }
 
@@ -2376,11 +2304,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("bitdefender.event.file_hash")
             && event.get_str("bitdefender.event.file_hash") != Some("")
@@ -2549,6 +2472,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("process.pid", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("bitdefender.event.process_info_path")
         .filter(|v| !painless_is_empty_value(v))

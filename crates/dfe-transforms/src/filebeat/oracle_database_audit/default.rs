@@ -256,20 +256,14 @@ impl Transform for Default {
             event.remove("@timestamp");
 
             if let Some(date_str) = event.get_as_string("tmp_timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "tmp_timestamp",
                     &date_str,
                     &["EEE MMM [ d][dd] HH:mm:ss uuuu XXX"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "tmp_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             if let Some(input) = event.get_string("tmp_timestamp") {

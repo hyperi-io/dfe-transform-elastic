@@ -34,27 +34,25 @@ impl Transform for Default {
             event.append_unique("event.type", json!("info"))?;
 
             if let Some(date_str) = event.get_as_string("json.timestamp") {
-                match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             if let Some(date_str) = event.get_as_string("json.receiveTimestamp") {
-                match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                    Some(parsed) => event.set("event.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.receiveTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.receiveTimestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("event.created", parsed)?;
             }
 
             if event.has_value("json.logName") {

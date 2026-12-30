@@ -337,16 +337,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.arrivalTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("cyberark_epm.policyaudit_raw_event.arrival_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.arrivalTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.arrivalTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("cyberark_epm.policyaudit_raw_event.arrival_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -702,18 +700,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.firstEventDate") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "cyberark_epm.policyaudit_raw_event.first_event_date",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.firstEventDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.firstEventDate",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "cyberark_epm.policyaudit_raw_event.first_event_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -930,18 +927,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.lastEventDate") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "cyberark_epm.policyaudit_raw_event.last_event_date",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.lastEventDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.lastEventDate",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("cyberark_epm.policyaudit_raw_event.last_event_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1031,18 +1024,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.modificationTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "cyberark_epm.policyaudit_raw_event.modification_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.modificationTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.modificationTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "cyberark_epm.policyaudit_raw_event.modification_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

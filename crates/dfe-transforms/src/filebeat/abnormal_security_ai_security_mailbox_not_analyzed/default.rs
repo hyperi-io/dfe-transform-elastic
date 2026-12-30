@@ -135,15 +135,14 @@ impl Transform for Default {
                     if let Some(date_str) = event.get_as_string(
                         "abnormal_security.ai_security_mailbox_not_analyzed.reported_time",
                     ) {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                path: "abnormal_security.ai_security_mailbox_not_analyzed.reported_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "abnormal_security.ai_security_mailbox_not_analyzed.reported_time",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

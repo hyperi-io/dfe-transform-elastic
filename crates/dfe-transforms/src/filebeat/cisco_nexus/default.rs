@@ -205,7 +205,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("temp.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "temp.timestamp",
                             &date_str,
                             &[
                                 "yyyy MMM d HH:mm:ss zzz",
@@ -229,15 +230,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "temp.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -280,7 +274,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("temp.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "temp.timestamp",
                             &date_str,
                             &[
                                 "yyyy MMM d HH:mm:ss zzz",
@@ -304,15 +299,8 @@ impl Transform for Default {
                             ],
                             event.get_str("temp.date_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "temp.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -356,7 +344,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cisco_nexus.log.syslog_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "cisco_nexus.log.syslog_time",
                             &date_str,
                             &[
                                 "MMM  d HH:mm:ss",
@@ -368,15 +357,8 @@ impl Transform for Default {
                             ],
                             event.get_str("temp.date_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("cisco_nexus.log.syslog_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cisco_nexus.log.syslog_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("cisco_nexus.log.syslog_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -420,7 +402,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cisco_nexus.log.syslog_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "cisco_nexus.log.syslog_time",
                             &date_str,
                             &[
                                 "MMM  d HH:mm:ss",
@@ -432,15 +415,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("cisco_nexus.log.syslog_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cisco_nexus.log.syslog_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("cisco_nexus.log.syslog_time", parsed)?;
                     }
                     Ok(())
                 })() {

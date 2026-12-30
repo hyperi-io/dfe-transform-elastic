@@ -92,30 +92,18 @@ impl Transform for Default {
             let _cond = { event.has_value("stix.created") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("stix.created") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "stix.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("stix.created", &date_str, &["ISO8601"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("stix.modified") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("stix.modified") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("threat.indicator.last_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "stix.modified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("stix.modified", &date_str, &["ISO8601"], None, None)?;
+                    event.set("threat.indicator.last_seen", parsed)?;
                 }
             }
 
@@ -129,15 +117,14 @@ impl Transform for Default {
             let _cond = { event.has_value("stix.valid_from") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("stix.valid_from") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "stix.valid_from".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "stix.valid_from",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("threat.indicator.first_seen", parsed)?;
                 }
             }
 
@@ -191,15 +178,14 @@ impl Transform for Default {
             let _cond = { event.has_value("stix.valid_until") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("stix.valid_until") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("stix.ioc_expiration_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "stix.valid_until".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "stix.valid_until",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("stix.ioc_expiration_date", parsed)?;
                 }
             }
 
@@ -283,15 +269,14 @@ impl Transform for Default {
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("stix.ioc_expiration_date") {
-                    match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                        Some(parsed) => event.set("stix.ioc_expiration_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "stix.ioc_expiration_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "stix.ioc_expiration_date",
+                        &date_str,
+                        &["ISO8601", "UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("stix.ioc_expiration_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1800,45 +1785,27 @@ impl Transform for Default {
                                 let _cond = { event.has_value("_tmp.not_after") };
                                 if _cond {
                                     if let Some(date_str) = event.get_as_string("_tmp.not_after") {
-                                        match parse_date_out(
+                                        let parsed = parse_date_or_error(
+                                            "_tmp.not_after",
                                             &date_str,
                                             &["ISO8601", "yyyy-MM-dd HH:mm:ssz"],
                                             None,
                                             None,
-                                        ) {
-                                            Some(parsed) => event
-                                                .set("threat.indicator.x509.not_after", parsed)?,
-                                            None => {
-                                                return Err(TransformError::ParseError {
-                                                    path: "_tmp.not_after".into(),
-                                                    message: format!(
-                                                        "unable to parse date [{date_str}]"
-                                                    ),
-                                                });
-                                            }
-                                        }
+                                        )?;
+                                        event.set("threat.indicator.x509.not_after", parsed)?;
                                     }
                                 }
                                 let _cond = { event.has_value("_tmp.not_before") };
                                 if _cond {
                                     if let Some(date_str) = event.get_as_string("_tmp.not_before") {
-                                        match parse_date_out(
+                                        let parsed = parse_date_or_error(
+                                            "_tmp.not_before",
                                             &date_str,
                                             &["ISO8601", "yyyy-MM-dd HH:mm:ssz"],
                                             None,
                                             None,
-                                        ) {
-                                            Some(parsed) => event
-                                                .set("threat.indicator.x509.not_before", parsed)?,
-                                            None => {
-                                                return Err(TransformError::ParseError {
-                                                    path: "_tmp.not_before".into(),
-                                                    message: format!(
-                                                        "unable to parse date [{date_str}]"
-                                                    ),
-                                                });
-                                            }
-                                        }
+                                        )?;
+                                        event.set("threat.indicator.x509.not_before", parsed)?;
                                     }
                                 }
                                 event.remove("_tmp");

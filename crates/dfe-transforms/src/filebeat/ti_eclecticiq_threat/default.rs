@@ -230,7 +230,8 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.meta.ingest_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.meta.ingest_time",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss.SSSSSSz",
@@ -240,15 +241,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.meta.ingest_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
             }
 
@@ -259,7 +253,8 @@ impl Transform for Default {
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.meta.estimated_threat_start_time")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.meta.estimated_threat_start_time",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss.SSSSSSz",
@@ -269,15 +264,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.meta.estimated_threat_start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
@@ -287,7 +275,8 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.meta.estimated_threat_end_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.meta.estimated_threat_end_time",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss.SSSSSSz",
@@ -297,20 +286,14 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.meta.estimated_threat_end_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 
             if let Some(date_str) = event.get_as_string("json.timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.timestamp",
                     &date_str,
                     &[
                         "yyyy-MM-dd HH:mm:ss.SSSSSSz",
@@ -320,15 +303,8 @@ impl Transform for Default {
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             let _cond = {
@@ -355,7 +331,8 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.meta.estimated_observed_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.meta.estimated_observed_time",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss.SSSSSSz",
@@ -365,15 +342,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.meta.estimated_observed_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("threat.indicator.first_seen", parsed)?;
                 }
             }
 
@@ -925,7 +895,8 @@ impl Transform for Default {
             let _cond = { event.get_str("json.diff") == Some("del") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.timestamp",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss.SSSSSSz",
@@ -935,15 +906,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("eclecticiq.threat.deleted_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("eclecticiq.threat.deleted_at", parsed)?;
                 }
             }
 

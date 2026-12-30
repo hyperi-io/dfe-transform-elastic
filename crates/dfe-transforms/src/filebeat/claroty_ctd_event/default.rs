@@ -1059,20 +1059,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.CtdCveModifiedDate") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.CtdCveModifiedDate",
                     &date_str,
                     &["dd MMM yyyy", "MMM dd yyyy HH:mm:ss", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("claroty_ctd.event.cve.modified_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.CtdCveModifiedDate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("claroty_ctd.event.cve.modified_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1124,20 +1118,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.CtdCvePublishDate") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.CtdCvePublishDate",
                     &date_str,
                     &["dd MMM yyyy", "MMM dd yyyy HH:mm:ss", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("claroty_ctd.event.cve.publish_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.CtdCvePublishDate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("claroty_ctd.event.cve.publish_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2670,20 +2658,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.CtdEndOfLifeDate") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.CtdEndOfLifeDate",
                     &date_str,
                     &["dd MMM yyyy", "MMM dd yyyy HH:mm:ss", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("claroty_ctd.event.end_of_life_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.CtdEndOfLifeDate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("claroty_ctd.event.end_of_life_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2724,11 +2706,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdExceptions") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2779,6 +2756,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("cef.extensions.CtdExternalId") {
         event.rename(
             "cef.extensions.CtdExternalId",
@@ -3098,20 +3080,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.CtdLastManaged") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.CtdLastManaged",
                     &date_str,
                     &["dd MMM yyyy", "MMM dd yyyy HH:mm:ss", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("claroty_ctd.event.last_managed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.CtdLastManaged".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("claroty_ctd.event.last_managed", parsed)?;
             }
             Ok(())
         })() {
@@ -5328,11 +5304,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdRdDissectorNg") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5383,6 +5354,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("cef.extensions.CtdRdPreprocessing") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5494,15 +5470,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.CtdRealTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("claroty_ctd.event.real_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.CtdRealTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.CtdRealTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("claroty_ctd.event.real_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5744,22 +5719,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cef.extensions.CtdSignatureLastUpdatedByClaroty")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.CtdSignatureLastUpdatedByClaroty",
                     &date_str,
                     &["dd MMM yyy, HH:mm", "MMM dd yyyy HH:mm:ss", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("claroty_ctd.event.signature.last_updated", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.CtdSignatureLastUpdatedByClaroty".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("claroty_ctd.event.signature.last_updated", parsed)?;
             }
             Ok(())
         })() {
@@ -6697,20 +6664,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.CtdTimeGenerated") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.CtdTimeGenerated",
                     &date_str,
                     &["MMM dd yyyy HH:mm:ss", "ISO8601", "M/dd/yyyy HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("claroty_ctd.event.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.CtdTimeGenerated".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("claroty_ctd.event.time", parsed)?;
             }
             Ok(())
         })() {

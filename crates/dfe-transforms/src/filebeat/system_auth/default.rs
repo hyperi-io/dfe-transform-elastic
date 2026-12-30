@@ -1191,20 +1191,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("system.auth.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "system.auth.timestamp",
                         &date_str,
                         &["MMM  d HH:mm:ss", "MMM dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "system.auth.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1233,20 +1227,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("system.auth.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "system.auth.timestamp",
                         &date_str,
                         &["MMM  d HH:mm:ss", "MMM dd HH:mm:ss", "ISO8601"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "system.auth.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2595,20 +2583,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("system.auth.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "system.auth.timestamp",
                         &date_str,
                         &["MMM  d HH:mm:ss", "MMM dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "system.auth.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2637,20 +2619,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("system.auth.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "system.auth.timestamp",
                         &date_str,
                         &["MMM  d HH:mm:ss", "MMM dd HH:mm:ss", "ISO8601"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "system.auth.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {

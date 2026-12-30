@@ -171,75 +171,50 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.ntp.ts") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ntp.ts") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ntp.ts".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.ntp.ts",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("zeek.ntp.ref_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ntp.ref_time") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("zeek.ntp.ref_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ntp.ref_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("zeek.ntp.ref_time", &date_str, &["UNIX"], None, None)?;
+                    event.set("zeek.ntp.ref_time", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("zeek.ntp.org_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ntp.org_time") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("zeek.ntp.org_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ntp.org_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("zeek.ntp.org_time", &date_str, &["UNIX"], None, None)?;
+                    event.set("zeek.ntp.org_time", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("zeek.ntp.rec_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ntp.rec_time") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("zeek.ntp.rec_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ntp.rec_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("zeek.ntp.rec_time", &date_str, &["UNIX"], None, None)?;
+                    event.set("zeek.ntp.rec_time", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("zeek.ntp.xmt_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ntp.xmt_time") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("zeek.ntp.xmt_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ntp.xmt_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("zeek.ntp.xmt_time", &date_str, &["UNIX"], None, None)?;
+                    event.set("zeek.ntp.xmt_time", parsed)?;
                 }
             }
 

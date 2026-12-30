@@ -40,15 +40,9 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.eventTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.eventTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.eventTime", &date_str, &["ISO8601"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -194,19 +188,17 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("json.userIdentity.sessionContext.attributes.creationDate")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set(
-                            "aws.cloudtrail.user_identity.session_context.creation_date",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.userIdentity.sessionContext.attributes.creationDate"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.userIdentity.sessionContext.attributes.creationDate",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "aws.cloudtrail.user_identity.session_context.creation_date",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })();
@@ -745,15 +737,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.digestStartTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("aws.cloudtrail.digest.start_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.digestStartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.digestStartTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws.cloudtrail.digest.start_time", parsed)?;
                 }
                 Ok(())
             })();
@@ -761,15 +752,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.digestEndTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.digestEndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.digestEndTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -777,15 +767,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.digestEndTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("aws.cloudtrail.digest.end_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.digestEndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.digestEndTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws.cloudtrail.digest.end_time", parsed)?;
                 }
                 Ok(())
             })();
@@ -799,17 +788,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.newestEventTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws.cloudtrail.digest.newest_event_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.newestEventTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.newestEventTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws.cloudtrail.digest.newest_event_time", parsed)?;
                 }
                 Ok(())
             })();
@@ -817,17 +803,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.oldestEventTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws.cloudtrail.digest.oldest_event_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.oldestEventTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.oldestEventTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws.cloudtrail.digest.oldest_event_time", parsed)?;
                 }
                 Ok(())
             })();

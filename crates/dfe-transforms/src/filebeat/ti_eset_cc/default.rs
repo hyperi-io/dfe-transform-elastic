@@ -50,30 +50,18 @@ impl Transform for Default {
             let _cond = { event.has_value("eti.created") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("eti.created") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "eti.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("eti.created", &date_str, &["ISO8601"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("eti.modified") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("eti.modified") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("threat.indicator.last_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "eti.modified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("eti.modified", &date_str, &["ISO8601"], None, None)?;
+                    event.set("threat.indicator.last_seen", parsed)?;
                 }
             }
 
@@ -87,15 +75,14 @@ impl Transform for Default {
             let _cond = { event.has_value("eti.valid_until") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("eti.valid_until") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("eset.valid_until", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "eti.valid_until".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "eti.valid_until",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("eset.valid_until", parsed)?;
                 }
             }
 

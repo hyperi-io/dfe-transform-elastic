@@ -141,15 +141,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.smtp.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.smtp.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.smtp.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.smtp.ts");
@@ -157,20 +156,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.smtp.date") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.smtp.date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "zeek.smtp.date",
                         &date_str,
                         &["EEE, d MMM yyyy HH:mm:ss Z", "d MMM yyyy HH:mm:ss Z"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("zeek.smtp.date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.smtp.date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("zeek.smtp.date", parsed)?;
                 }
             }
 

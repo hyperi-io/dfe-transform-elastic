@@ -345,15 +345,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.meeting.start_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("event.start", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.meeting.start_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.meeting.start_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("event.start", parsed)?;
                         }
                         Ok(())
                     })();
@@ -365,15 +364,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("zoom.participant.sharing_details.date_time")
                         {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.participant.sharing_details.date_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.participant.sharing_details.date_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -390,15 +388,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.participant.date_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.participant.date_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.participant.date_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -408,15 +405,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.participant.join_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.participant.join_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.participant.join_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -426,15 +422,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.participant.leave_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.participant.leave_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.participant.leave_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -444,15 +439,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.time_stamp") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.time_stamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.time_stamp",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -546,15 +540,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.time_stamp") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.time_stamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.time_stamp",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -766,15 +759,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.chat_message.timestamp") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.chat_message.timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.chat_message.timestamp",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -788,15 +780,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.chat_message.date_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.chat_message.date_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.chat_message.date_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -847,15 +838,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.chat_channel.timestamp") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.chat_channel.timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.chat_channel.timestamp",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -872,15 +862,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.chat_channel.date_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.chat_channel.date_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.chat_channel.date_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -966,15 +955,14 @@ impl Transform for Default {
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.phone.ringing_start_time")
                         {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.phone.ringing_start_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.phone.ringing_start_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -986,15 +974,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("zoom.phone.connected_start_time")
                         {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.phone.connected_start_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.phone.connected_start_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1008,15 +995,14 @@ impl Transform for Default {
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.phone.answer_start_time")
                         {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.phone.answer_start_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.phone.answer_start_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1034,15 +1020,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.phone.call_end_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.phone.call_end_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.phone.call_end_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1052,15 +1037,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.phone.date_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.phone.date_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.phone.date_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1294,15 +1278,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.time_stamp") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.time_stamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.time_stamp",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1364,16 +1347,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("zoom.recording.recording_file.recording_start")
                         {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.recording.recording_file.recording_start"
-                                            .into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.recording.recording_file.recording_start",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1522,15 +1503,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.time_stamp") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.time_stamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.time_stamp",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1548,15 +1528,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.user.date_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.user.date_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.user.date_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1938,15 +1917,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.time_stamp") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.time_stamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.time_stamp",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1956,15 +1934,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.webinar.start_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.webinar.start_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.webinar.start_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1974,15 +1951,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.participant.join_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.participant.join_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.participant.join_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -1992,15 +1968,14 @@ impl Transform for Default {
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("zoom.participant.leave_time") {
-                            match parse_date_out(&date_str, &["ISO_INSTANT"], None, None) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "zoom.participant.leave_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "zoom.participant.leave_time",
+                                &date_str,
+                                &["ISO_INSTANT"],
+                                None,
+                                None,
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })();

@@ -56,27 +56,25 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("openai.vector_stores.start_time") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("openai.base.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "openai.vector_stores.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "openai.vector_stores.start_time",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("openai.base.start_time", parsed)?;
             }
 
             if let Some(date_str) = event.get_as_string("openai.vector_stores.end_time") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("openai.base.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "openai.vector_stores.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "openai.vector_stores.end_time",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("openai.base.end_time", parsed)?;
             }
 
             if let Some(v) = event.get("openai.base.start_time").cloned() {

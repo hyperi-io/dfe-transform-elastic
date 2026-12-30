@@ -2173,7 +2173,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.last_enrichment_run") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.last_enrichment_run",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -2182,15 +2183,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.last_enrichment_run", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.last_enrichment_run".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.last_enrichment_run", parsed)?;
             }
             Ok(())
         })() {
@@ -2796,11 +2790,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.remove("_ingest");
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("axonius.application.paid_users") {
@@ -2847,6 +2836,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.remove("_ingest");
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("axonius.application.recommendations")
@@ -3939,7 +3933,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("axonius.application.event.accurate_for_datetime")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.event.accurate_for_datetime",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -3948,17 +3943,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("axonius.application.event.accurate_for_datetime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.event.accurate_for_datetime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.event.accurate_for_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -4025,7 +4011,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.accurate_for_datetime")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.accurate_for_datetime",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -4034,17 +4021,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("axonius.application.accurate_for_datetime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.accurate_for_datetime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.accurate_for_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -4680,7 +4658,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.created") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.created",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -4689,15 +4668,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.created", parsed)?;
             }
             Ok(())
         })() {
@@ -5306,7 +5278,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.fetch_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.fetch_time",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -5315,15 +5288,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.fetch_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.fetch_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.fetch_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5366,7 +5332,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.first_fetch_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.first_fetch_time",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -5375,15 +5342,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.first_fetch_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.first_fetch_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.first_fetch_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5426,7 +5386,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.first_seen") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.first_seen",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -5435,15 +5396,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.first_seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.first_seen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.first_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -6320,7 +6274,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.last_access") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.last_access",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -6329,15 +6284,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.last_access", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.last_access".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.last_access", parsed)?;
             }
             Ok(())
         })() {
@@ -6380,7 +6328,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.last_seen") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.last_seen",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -6389,15 +6338,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.last_seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.last_seen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.last_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -6440,7 +6382,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.application.last_used") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.application.last_used",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -6449,15 +6392,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.application.last_used", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.application.last_used".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.application.last_used", parsed)?;
             }
             Ok(())
         })() {
@@ -6540,11 +6476,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("axonius.application.not_fetched_count") {
@@ -6652,6 +6583,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("axonius.application.permissions.users_amount") {
@@ -8558,7 +8494,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.application.action.timestamp")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.application.action.timestamp",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -8567,17 +8504,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("axonius.application.action.timestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.application.action.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.application.action.timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -9165,11 +9093,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_business_applications"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("axonius.application.asset_type") == Some("expenses") };
     if _cond {
         // Begin nested pipeline: "pipeline_expenses"
@@ -9276,7 +9199,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.application.transaction_time")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.application.transaction_time",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -9285,17 +9209,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("axonius.application.transaction_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.application.transaction_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.application.transaction_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -9375,6 +9290,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_expenses"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("axonius.application.asset_type") == Some("licenses") };
     if _cond {
         // Begin nested pipeline: "pipeline_licenses"
@@ -9388,7 +9308,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("axonius.application.actual_renewal_date")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.application.actual_renewal_date",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -9397,17 +9318,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("axonius.application.actual_renewal_date", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.application.actual_renewal_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.application.actual_renewal_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -9558,7 +9470,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.application.end_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.application.end_date",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -9567,15 +9480,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("axonius.application.end_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.application.end_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.application.end_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -10066,7 +9972,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.application.start_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.application.start_date",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -10075,15 +9982,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("axonius.application.start_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.application.start_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.application.start_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -10208,7 +10108,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("axonius.application.approval_status_meta.last_modified")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.application.approval_status_meta.last_modified",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -10217,19 +10118,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "axonius.application.approval_status_meta.last_modified",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.application.approval_status_meta.last_modified"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "axonius.application.approval_status_meta.last_modified",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -10272,106 +10165,41 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("axonius.application.installed_software").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "axonius.application.installed_software", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.end_of_life") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.end_of_life",
+                            &date_str,
+                            &[
+                                "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                                "yyyy-MM-dd",
+                                "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.end_of_life", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.end_of_life")
-                            {
-                                match parse_date_out(
-                                    &date_str,
-                                    &[
-                                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                                        "yyyy-MM-dd",
-                                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                                    ],
-                                    None,
-                                    None,
-                                ) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.end_of_life", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.end_of_life".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_installed_software_end_of_life",
-                            )?;
-                            event.remove("_ingest._value.end_of_life");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "axonius.application.installed_software",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_installed_software_end_of_life",
                     )?;
+                    event.remove("_ingest._value.end_of_life");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -10379,106 +10207,41 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("axonius.application.installed_software").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "axonius.application.installed_software", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.end_of_support") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.end_of_support",
+                            &date_str,
+                            &[
+                                "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                                "yyyy-MM-dd",
+                                "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.end_of_support", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.end_of_support")
-                            {
-                                match parse_date_out(
-                                    &date_str,
-                                    &[
-                                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                                        "yyyy-MM-dd",
-                                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                                    ],
-                                    None,
-                                    None,
-                                ) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.end_of_support", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.end_of_support".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_installed_software_end_of_support",
-                            )?;
-                            event.remove("_ingest._value.end_of_support");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "axonius.application.installed_software",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_installed_software_end_of_support",
                     )?;
+                    event.remove("_ingest._value.end_of_support");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -10600,106 +10363,41 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("axonius.application.installed_software").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "axonius.application.installed_software", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_used_date") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_used_date",
+                            &date_str,
+                            &[
+                                "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                                "yyyy-MM-dd",
+                                "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last_used_date", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.last_used_date")
-                            {
-                                match parse_date_out(
-                                    &date_str,
-                                    &[
-                                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                                        "yyyy-MM-dd",
-                                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                                    ],
-                                    None,
-                                    None,
-                                ) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.last_used_date", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.last_used_date".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_installed_software_last_used_date",
-                            )?;
-                            event.remove("_ingest._value.last_used_date");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "axonius.application.installed_software",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_installed_software_last_used_date",
                     )?;
+                    event.remove("_ingest._value.last_used_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event.has_value("axonius.application.last_used_date")
@@ -10709,7 +10407,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.application.last_used_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.application.last_used_date",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -10718,15 +10417,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("axonius.application.last_used_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.application.last_used_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.application.last_used_date", parsed)?;
                 }
                 Ok(())
             })() {

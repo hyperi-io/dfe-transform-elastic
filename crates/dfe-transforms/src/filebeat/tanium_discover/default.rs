@@ -60,20 +60,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.UpdatedAt") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.UpdatedAt",
                             &date_str,
                             &["yyyy-MM-dd' 'HH:mm:ss' 'v", "ISO8601"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("tanium.discover.updated_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.UpdatedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("tanium.discover.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -238,22 +232,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.LastDiscoveredAt") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.LastDiscoveredAt",
                             &date_str,
                             &["yyyy-MM-dd' 'HH:mm:ss' 'v", "ISO8601"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("tanium.discover.last.discovered_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.LastDiscoveredAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("tanium.discover.last.discovered_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -295,20 +281,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.CreatedAt") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.CreatedAt",
                             &date_str,
                             &["yyyy-MM-dd' 'HH:mm:ss' 'v", "ISO8601"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("tanium.discover.created_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.CreatedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("tanium.discover.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -547,20 +527,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.LastManagedAt") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.LastManagedAt",
                             &date_str,
                             &["yyyy-MM-dd' 'HH:mm:ss' 'v", "ISO8601"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("tanium.discover.last.managed_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.LastManagedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("tanium.discover.last.managed_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -791,22 +765,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.FirstManagedAt") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.FirstManagedAt",
                             &date_str,
                             &["yyyy-MM-dd' 'HH:mm:ss' 'v", "ISO8601"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("tanium.discover.first_managed_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.FirstManagedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("tanium.discover.first_managed_at", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -66,15 +66,14 @@ impl Transform for Default {
             let _cond = { event.has_value("json.created_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -535,15 +534,9 @@ impl Transform for Default {
             let _cond = { event.has_value("json.from_date") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.from_date") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("anthropic.audit.from_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.from_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.from_date", &date_str, &["ISO8601"], None, None)?;
+                    event.set("anthropic.audit.from_date", parsed)?;
                 }
             }
 
@@ -1008,15 +1001,9 @@ impl Transform for Default {
             let _cond = { event.has_value("json.to_date") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.to_date") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("anthropic.audit.to_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.to_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.to_date", &date_str, &["ISO8601"], None, None)?;
+                    event.set("anthropic.audit.to_date", parsed)?;
                 }
             }
 

@@ -318,15 +318,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("o365audit.CreationTime") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.CreationTime") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.CreationTime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "o365audit.CreationTime",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
@@ -1421,15 +1420,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.SharePointMetaData.LastModifiedTime")
         {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("file.mtime", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.SharePointMetaData.LastModifiedTime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "o365audit.SharePointMetaData.LastModifiedTime",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set("file.mtime", parsed)?;
         }
     }
 
@@ -2424,90 +2422,79 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("o365audit.EndTimeUtc") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.EndTimeUtc") {
-            match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                Some(parsed) => event.set("o365audit.EndTimeUtc", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.EndTimeUtc".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "o365audit.EndTimeUtc",
+                &date_str,
+                &["ISO8601"],
+                Some("UTC"),
+                None,
+            )?;
+            event.set("o365audit.EndTimeUtc", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.LastUpdateTimeUtc") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.LastUpdateTimeUtc") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.LastUpdateTimeUtc", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.LastUpdateTimeUtc".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "o365audit.LastUpdateTimeUtc",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set("o365audit.LastUpdateTimeUtc", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.StartTimeUtc") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.StartTimeUtc") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.StartTimeUtc", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.StartTimeUtc".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "o365audit.StartTimeUtc",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set("o365audit.StartTimeUtc", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.StartTime") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.StartTime") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.StartTime", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.StartTime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("o365audit.StartTime", &date_str, &["ISO8601"], None, None)?;
+            event.set("o365audit.StartTime", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.FilteringDate") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.FilteringDate") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.FilteringDate", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.FilteringDate".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "o365audit.FilteringDate",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set("o365audit.FilteringDate", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.RescanResult.Timestamp") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.RescanResult.Timestamp") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.RescanResult.Timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.RescanResult.Timestamp".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "o365audit.RescanResult.Timestamp",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set("o365audit.RescanResult.Timestamp", parsed)?;
         }
     }
 
@@ -2603,93 +2590,58 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("o365audit.Data.at") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.Data.at") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.Data.at", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.Data.at".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("o365audit.Data.at", &date_str, &["ISO8601"], None, None)?;
+            event.set("o365audit.Data.at", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.Data.md") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.Data.md") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.Data.md", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.Data.md".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("o365audit.Data.md", &date_str, &["ISO8601"], None, None)?;
+            event.set("o365audit.Data.md", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.Data.te") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.Data.te") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "o365audit.Data.te",
                 &date_str,
                 &["ISO8601", "yyyy-MM-dd HH:mm:ss'Z'"],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("o365audit.Data.te", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.Data.te".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("o365audit.Data.te", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.Data.ts") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.Data.ts") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "o365audit.Data.ts",
                 &date_str,
                 &["ISO8601", "yyyy-MM-dd HH:mm:ss'Z'"],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("o365audit.Data.ts", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.Data.ts".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("o365audit.Data.ts", parsed)?;
         }
     }
 
     let _cond = { event.has_value("o365audit.Data.ttdt") };
     if _cond {
         if let Some(date_str) = event.get_as_string("o365audit.Data.ttdt") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("o365audit.Data.ttdt", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "o365audit.Data.ttdt".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("o365audit.Data.ttdt", &date_str, &["ISO8601"], None, None)?;
+            event.set("o365audit.Data.ttdt", parsed)?;
         }
     }
 
@@ -2751,6 +2703,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("o365audit.Data.tsd") && event.get_str("o365audit.Data.tsd") != Some("")
     };

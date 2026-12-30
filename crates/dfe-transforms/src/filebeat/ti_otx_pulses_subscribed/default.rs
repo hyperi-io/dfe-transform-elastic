@@ -95,15 +95,9 @@ impl Transform for Default {
             let _cond = { event.has_value("otx.created") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("otx.created") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("otx.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "otx.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("otx.created", &date_str, &["ISO8601"], None, None)?;
+                    event.set("otx.created", parsed)?;
                 }
             }
 
@@ -117,15 +111,9 @@ impl Transform for Default {
             let _cond = { event.has_value("otx.expiration") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("otx.expiration") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("otx.expiration", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "otx.expiration".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("otx.expiration", &date_str, &["ISO8601"], None, None)?;
+                    event.set("otx.expiration", parsed)?;
                 }
             }
 
@@ -212,30 +200,28 @@ impl Transform for Default {
             let _cond = { event.has_value("otx.pulse.created") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("otx.pulse.created") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("otx.pulse.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "otx.pulse.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "otx.pulse.created",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("otx.pulse.created", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("otx.pulse.modified") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("otx.pulse.modified") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("otx.pulse.modified", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "otx.pulse.modified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "otx.pulse.modified",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("otx.pulse.modified", parsed)?;
                 }
             }
 

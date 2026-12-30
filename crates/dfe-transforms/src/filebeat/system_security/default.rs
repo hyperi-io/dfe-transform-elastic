@@ -130,22 +130,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("winlog.event_data.ClientCreationTime")
                         {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "winlog.event_data.ClientCreationTime",
                                 &date_str,
                                 &["ISO8601", "yyyy-MM-dd HH:mm:ss.n Z z"],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("winlog.event_data.ClientCreationTime", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "winlog.event_data.ClientCreationTime".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("winlog.event_data.ClientCreationTime", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -1423,15 +1415,14 @@ impl Transform for Default {
                 // on_failure: 3 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("winlog.time_created") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "winlog.time_created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "winlog.time_created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

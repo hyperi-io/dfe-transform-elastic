@@ -60,18 +60,17 @@ impl Transform for Default {
                 if let Some(date_str) = event.get_as_string(
                     "kafka.controller.kafka_controller.last_applied_record_timestamp_epoch",
                 ) {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set(
-                            "kafka.controller.kafka_controller.last_applied_record_timestamp",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kafka.controller.kafka_controller.last_applied_record_timestamp_epoch".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "kafka.controller.kafka_controller.last_applied_record_timestamp_epoch",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "kafka.controller.kafka_controller.last_applied_record_timestamp",
+                        parsed,
+                    )?;
                 }
             }
 

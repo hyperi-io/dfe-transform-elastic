@@ -261,20 +261,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.raw_timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.raw_timestamp",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.raw_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.raw_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.raw_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -311,95 +305,34 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("splunk.alert.time").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("splunk.alert.time").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "splunk.alert.time", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value",
+                        &date_str,
+                        &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value") {
-                            match parse_date_out(
-                                &date_str,
-                                &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_Time")?;
-                        event.remove("_ingest._value");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_Time")?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "splunk.alert.time",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -412,15 +345,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.time") {
-                match parse_date_out(&date_str, &["MM/dd/yy HH:mm:ss", "HH:mm:ss"], None, None) {
-                    Some(parsed) => event.set("splunk.alert.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "splunk.alert.time",
+                    &date_str,
+                    &["MM/dd/yy HH:mm:ss", "HH:mm:ss"],
+                    None,
+                    None,
+                )?;
+                event.set("splunk.alert.time", parsed)?;
             }
             Ok(())
         })() {
@@ -512,20 +444,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.Last_Login_Time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.Last_Login_Time",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.Last_Login_Time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.Last_Login_Time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.Last_Login_Time", parsed)?;
             }
             Ok(())
         })() {
@@ -609,95 +535,34 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     let _cond = { event.get("splunk.alert.Time").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("splunk.alert.Time").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "splunk.alert.Time", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value",
+                        &date_str,
+                        &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value") {
-                            match parse_date_out(
-                                &date_str,
-                                &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_Time")?;
-                        event.remove("_ingest._value");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_Time")?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "splunk.alert.Time",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -710,20 +575,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.Time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.Time",
                     &date_str,
                     &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.Time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.Time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.Time", parsed)?;
             }
             Ok(())
         })() {
@@ -860,20 +719,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.activity_timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.activity_timestamp",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.activity_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.activity_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.activity_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1007,20 +860,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.breach_date") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.breach_date",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.breach_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.breach_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.breach_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1247,20 +1094,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.creation_timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.creation_timestamp",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.creation_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.creation_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.creation_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1363,20 +1204,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.ctime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.ctime",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.ctime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.ctime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.ctime", parsed)?;
             }
             Ok(())
         })() {
@@ -2396,20 +2231,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.ef_received_at") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.ef_received_at",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.ef_received_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.ef_received_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.ef_received_at", parsed)?;
             }
             Ok(())
         })() {
@@ -2460,112 +2289,46 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("splunk.alert.eventtime")
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("splunk.alert.eventtime").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "splunk.alert.eventtime", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value",
+                        &date_str,
+                        &[
+                            "MM/dd/yy HH:mm:ss",
+                            "HH:mm:ss",
+                            "ISO8601",
+                            "epoch_millis",
+                            "epoch_second",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value") {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "MM/dd/yy HH:mm:ss",
-                                    "HH:mm:ss",
-                                    "ISO8601",
-                                    "epoch_millis",
-                                    "epoch_second",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_Time")?;
-                        event.remove("_ingest._value");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_Time")?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "splunk.alert.eventtime",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -2578,20 +2341,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.eventtime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.eventtime",
                     &date_str,
                     &["ISO8601", "epoch_millis", "epoch_second"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.eventtime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.eventtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.eventtime", parsed)?;
             }
             Ok(())
         })() {
@@ -2778,20 +2535,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.firstTime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.firstTime",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.firstTime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.firstTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.firstTime", parsed)?;
             }
             Ok(())
         })() {
@@ -2910,20 +2661,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.gef_meta.timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.gef_meta.timestamp",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.gef_meta.timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.gef_meta.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.gef_meta.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -2961,6 +2706,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if let Some(val) = event.get("splunk.alert.host") {
@@ -3203,20 +2953,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert._indextime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert._indextime",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert._indextime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert._indextime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert._indextime", parsed)?;
             }
             Ok(())
         })() {
@@ -3378,95 +3122,34 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("splunk.alert.info_max_time").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "splunk.alert.info_max_time", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value",
+                        &date_str,
+                        &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value") {
-                            match parse_date_out(
-                                &date_str,
-                                &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_Time")?;
-                        event.remove("_ingest._value");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_Time")?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "splunk.alert.info_max_time",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -3479,20 +3162,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.info_max_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.info_max_time",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.info_max_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.info_max_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.info_max_time", parsed)?;
             }
             Ok(())
         })() {
@@ -3515,95 +3192,34 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("splunk.alert.info_min_time").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "splunk.alert.info_min_time", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value",
+                        &date_str,
+                        &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value") {
-                            match parse_date_out(
-                                &date_str,
-                                &["MM/dd/yy HH:mm:ss", "HH:mm:ss", "ISO8601", "epoch_second"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_Time")?;
-                        event.remove("_ingest._value");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_Time")?;
+                event.remove("_ingest._value");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
                 }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "splunk.alert.info_min_time",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -3616,20 +3232,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.info_min_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.info_min_time",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.info_min_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.info_min_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.info_min_time", parsed)?;
             }
             Ok(())
         })() {
@@ -3656,20 +3266,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.info_search_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.info_search_time",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.info_search_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.info_search_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.info_search_time", parsed)?;
             }
             Ok(())
         })() {
@@ -3714,20 +3318,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.insertion_epoch_timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.insertion_epoch_timestamp",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.insertion_epoch_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.insertion_epoch_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.insertion_epoch_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -3893,20 +3491,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.isotimestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.isotimestamp",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.isotimestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.isotimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.isotimestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -3951,7 +3543,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.lastTime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.lastTime",
                     &date_str,
                     &[
                         "MM/dd/yyyy HH:mm:ss",
@@ -3962,15 +3555,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.lastTime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.lastTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.lastTime", parsed)?;
             }
             Ok(())
         })() {
@@ -4015,20 +3601,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.last_seen") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.last_seen",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.last_seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.last_seen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.last_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -4272,20 +3852,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.orig_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.orig_time",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.orig_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.orig_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.orig_time", parsed)?;
             }
             Ok(())
         })() {
@@ -4638,20 +4212,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.raw_event_inserted_at") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.raw_event_inserted_at",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.raw_event_inserted_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.raw_event_inserted_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.raw_event_inserted_at", parsed)?;
             }
             Ok(())
         })() {
@@ -4915,11 +4483,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("splunk.alert.signature_id") {
         if let Some(val) = event.get("splunk.alert.signature_id") {
             let converted =
@@ -5304,20 +4867,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert.src_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert.src_time",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert.src_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert.src_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert.src_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5566,20 +5123,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("splunk.alert._time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "splunk.alert._time",
                     &date_str,
                     &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("splunk.alert._time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "splunk.alert._time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("splunk.alert._time", parsed)?;
             }
             Ok(())
         })() {
@@ -5727,6 +5278,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("splunk.alert.true_type_id") {
         if let Some(val) = event.get("splunk.alert.true_type_id") {
             let converted =

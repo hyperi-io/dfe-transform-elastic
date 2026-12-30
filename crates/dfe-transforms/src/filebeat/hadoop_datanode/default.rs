@@ -152,17 +152,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("hadoop.datanode.temp.LastVolumeFailureDate")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("hadoop.datanode.last_volume_failure_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "hadoop.datanode.temp.LastVolumeFailureDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "hadoop.datanode.temp.LastVolumeFailureDate",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("hadoop.datanode.last_volume_failure_date", parsed)?;
                     }
                     Ok(())
                 })();

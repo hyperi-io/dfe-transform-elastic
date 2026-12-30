@@ -239,18 +239,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.data.attributes.creation_date")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set(
-                                "gti.malicious_network_infrastructure.attributes.creation_date",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.data.attributes.creation_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.data.attributes.creation_date",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "gti.malicious_network_infrastructure.attributes.creation_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -313,15 +312,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.data.attributes.first_submission_date")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("gti.malicious_network_infrastructure.attributes.first_submission_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.data.attributes.first_submission_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "json.data.attributes.first_submission_date",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "gti.malicious_network_infrastructure.attributes.first_submission_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -445,15 +446,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.data.attributes.last_analysis_date")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("gti.malicious_network_infrastructure.attributes.last_analysis_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.data.attributes.last_analysis_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "json.data.attributes.last_analysis_date",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "gti.malicious_network_infrastructure.attributes.last_analysis_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -598,15 +601,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.data.attributes.last_modification_date")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("gti.malicious_network_infrastructure.attributes.last_modification_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.data.attributes.last_modification_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "json.data.attributes.last_modification_date",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("gti.malicious_network_infrastructure.attributes.last_modification_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -666,15 +668,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.data.attributes.last_submission_date")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("gti.malicious_network_infrastructure.attributes.last_submission_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.data.attributes.last_submission_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "json.data.attributes.last_submission_date",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "gti.malicious_network_infrastructure.attributes.last_submission_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

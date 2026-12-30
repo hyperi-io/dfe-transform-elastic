@@ -73,15 +73,14 @@ impl Transform for Default {
             )?;
 
             if let Some(date_str) = event.get_as_string("_temp.timestamp") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss.SSSX"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "_temp.timestamp",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss.SSSX"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             if let Some(v) = event.get("@timestamp").cloned() {

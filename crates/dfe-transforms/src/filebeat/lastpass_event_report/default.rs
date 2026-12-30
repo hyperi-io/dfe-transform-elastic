@@ -808,7 +808,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.Time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.Time",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -818,15 +819,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("lastpass.event_report.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.Time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("lastpass.event_report.time", parsed)?;
                     }
                     Ok(())
                 })() {

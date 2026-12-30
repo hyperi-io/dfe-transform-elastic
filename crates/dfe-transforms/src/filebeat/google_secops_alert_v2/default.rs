@@ -186,15 +186,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("google_secops.alert_v2.created_time") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("google_secops.alert_v2.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "google_secops.alert_v2.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.created_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("google_secops.alert_v2.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -665,15 +664,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("google_secops.alert_v2.detection_time") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("google_secops.alert_v2.detection_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "google_secops.alert_v2.detection_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.detection_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("google_secops.alert_v2.detection_time", parsed)?;
             }
             Ok(())
         })() {
@@ -844,18 +842,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("google_secops.alert_v2.event.metadata.event_timestamp")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "google_secops.alert_v2.event.metadata.event_timestamp",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "google_secops.alert_v2.event.metadata.event_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.event.metadata.event_timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "google_secops.alert_v2.event.metadata.event_timestamp",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -903,18 +900,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("google_secops.alert_v2.event.metadata.ingested_timestamp")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "google_secops.alert_v2.event.metadata.ingested_timestamp",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "google_secops.alert_v2.event.metadata.ingested_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.event.metadata.ingested_timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "google_secops.alert_v2.event.metadata.ingested_timestamp",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2648,99 +2644,43 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if event.has_value("google_secops.alert_v2.event.security_result") {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event
-                    .get("google_secops.alert_v2.event.security_result")
-                    .cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.first_discovered_time")
-                            {
-                                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.first_discovered_time", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.first_discovered_time".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_event_security_result_first_discovered_time",
+            foreach_array(
+                event,
+                "google_secops.alert_v2.event.security_result",
+                |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.first_discovered_time")
+                        {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.first_discovered_time",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
                             )?;
-                            event.remove("_ingest._value.first_discovered_time");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
+                            event.set("_ingest._value.first_discovered_time", parsed)?;
                         }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_event_security_result_first_discovered_time",
+                        )?;
+                        event.remove("_ingest._value.first_discovered_time");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                             event.remove("_ingest");
                         }
                     }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "google_secops.alert_v2.event.security_result",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                    Ok(())
+                },
+            )?;
         }
     }
 
@@ -3003,11 +2943,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("google_secops.alert_v2.event.src.mac")
@@ -3165,6 +3100,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("source.user.id", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("google_secops.alert_v2.event.src.user.userid") };
     if _cond {
         event.append_unique(
@@ -3285,19 +3225,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("google_secops.alert_v2.event.target.file.last_modification_time")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "google_secops.alert_v2.event.target.file.last_modification_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "google_secops.alert_v2.event.target.file.last_modification_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.event.target.file.last_modification_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "google_secops.alert_v2.event.target.file.last_modification_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3666,20 +3604,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("google_secops.alert_v2.event.target.process.file.first_seen_time")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "google_secops.alert_v2.event.target.process.file.first_seen_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "google_secops.alert_v2.event.target.process.file.first_seen_time"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.event.target.process.file.first_seen_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "google_secops.alert_v2.event.target.process.file.first_seen_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3729,18 +3664,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "google_secops.alert_v2.event.target.process.file.last_modification_time",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "google_secops.alert_v2.event.target.process.file.last_modification_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "google_secops.alert_v2.event.target.process.file.last_modification_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.event.target.process.file.last_modification_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "google_secops.alert_v2.event.target.process.file.last_modification_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3986,17 +3920,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("google_secops.alert_v2.time_window.end_time")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("google_secops.alert_v2.time_window.end_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "google_secops.alert_v2.time_window.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.time_window.end_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("google_secops.alert_v2.time_window.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -4052,17 +3983,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("google_secops.alert_v2.time_window.start_time")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("google_secops.alert_v2.time_window.start_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "google_secops.alert_v2.time_window.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "google_secops.alert_v2.time_window.start_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("google_secops.alert_v2.time_window.start_time", parsed)?;
             }
             Ok(())
         })() {

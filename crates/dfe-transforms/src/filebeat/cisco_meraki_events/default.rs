@@ -87,15 +87,9 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("json.occurredAt") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.occurredAt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.occurredAt", &date_str, &["ISO8601"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
 
             if let Some(v) = event.get("json.organizationId").cloned() {

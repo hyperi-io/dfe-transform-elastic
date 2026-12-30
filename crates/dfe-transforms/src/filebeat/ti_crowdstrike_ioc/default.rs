@@ -262,15 +262,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.created_on") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("ti_crowdstrike.ioc.created_on", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.created_on".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.created_on",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_crowdstrike.ioc.created_on", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -540,15 +539,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.deleted_at") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                            Some(parsed) => event.set("ti_crowdstrike.ioc.deleted_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.deleted_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.deleted_at",
+                            &date_str,
+                            &["ISO8601", "UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_crowdstrike.ioc.deleted_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -629,15 +627,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.modified_on") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("ti_crowdstrike.ioc.modified_on", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.modified_on".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.modified_on",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_crowdstrike.ioc.modified_on", parsed)?;
                     }
                     Ok(())
                 })() {

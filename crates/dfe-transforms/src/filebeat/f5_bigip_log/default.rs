@@ -96,15 +96,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.EOCTimestamp") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("f5_bigip.log.eoc.timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.EOCTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.EOCTimestamp", &date_str, &["UNIX"], None, None)?;
+                event.set("f5_bigip.log.eoc.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -5588,7 +5582,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.event_timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.event_timestamp",
                         &date_str,
                         &[
                             "yyyy-MM-dd:HH:mm.SSSz",
@@ -5597,15 +5592,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("f5_bigip.log.event.timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.event_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.event.timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6460,15 +6448,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.req_start_time") {
-                    match parse_date_out(&date_str, &["yyyy/MM/dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.req.start_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.req_start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.req_start_time",
+                        &date_str,
+                        &["yyyy/MM/dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.req.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6509,15 +6496,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.res_start_time") {
-                    match parse_date_out(&date_str, &["yyyy/MM/dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.res.start_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.res_start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.res_start_time",
+                        &date_str,
+                        &["yyyy/MM/dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.res.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6625,20 +6611,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.date_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.date_time",
                         &date_str,
                         &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("f5_bigip.log.date_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.date_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.date_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -7725,15 +7705,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.f5telemetry_timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.telemetry.timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.f5telemetry_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.f5telemetry_timestamp",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.telemetry.timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -8360,16 +8339,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.date_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss", "ISO8601"], None, None)
-                    {
-                        Some(parsed) => event.set("f5_bigip.log.date_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.date_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.date_time",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.date_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -9058,15 +9035,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.policy_apply_date") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.policy.apply_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.policy_apply_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.policy_apply_date",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.policy.apply_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -9714,15 +9690,9 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.epoch_time") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.epoch_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.epoch_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.epoch_time", &date_str, &["UNIX"], None, None)?;
+                    event.set("f5_bigip.log.epoch_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -10029,98 +9999,52 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
         let _cond = { event.has_value("f5_bigip.log.asm_attack_signatures") };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("f5_bigip.log.asm_attack_signatures").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "f5_bigip.log.asm_attack_signatures", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.createDateTime") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.createDateTime",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.create_date_time", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 2 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.createDateTime")
-                            {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.create_date_time", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.createDateTime".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "convert_createDateTime",
-                            )?;
-                            event.remove("_ingest._value.createDateTime");
-                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "f5_bigip.log.asm_attack_signatures",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "convert_createDateTime")?;
+                    event.remove("_ingest._value.createDateTime");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
                     )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = { event.has_value("f5_bigip.log.asm_attack_signatures") };
         if _cond {
@@ -10748,15 +10672,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.system.gtmConfigTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.gtm_config_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.system.gtmConfigTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.system.gtmConfigTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.gtm_config_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -10821,15 +10744,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.system.lastAfmDeploy") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.last_afm_deploy", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.system.lastAfmDeploy".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.system.lastAfmDeploy",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.last_afm_deploy", parsed)?;
                 }
                 Ok(())
             })() {
@@ -10873,15 +10795,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.system.lastAsmChange") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.last_asm_change", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.system.lastAsmChange".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.system.lastAsmChange",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.last_asm_change", parsed)?;
                 }
                 Ok(())
             })() {
@@ -10925,22 +10846,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.telemetryServiceInfo.cycleEnd") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.telemetryServiceInfo.cycleEnd",
                         &date_str,
                         &["EEE, dd MMM yyyy HH:mm:ss z", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("f5_bigip.log.telemetry_service_info.cycle_end", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.telemetryServiceInfo.cycleEnd".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.telemetry_service_info.cycle_end", parsed)?;
                 }
                 Ok(())
             })() {
@@ -10985,22 +10898,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.telemetryServiceInfo.cycleStart")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.telemetryServiceInfo.cycleStart",
                         &date_str,
                         &["EEE, dd MMM yyyy HH:mm:ss z", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("f5_bigip.log.telemetry_service_info.cycle_start", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.telemetryServiceInfo.cycleStart".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.telemetry_service_info.cycle_start", parsed)?;
                 }
                 Ok(())
             })() {
@@ -11106,15 +11011,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.system.ltmConfigTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.ltm_config_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.system.ltmConfigTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.system.ltmConfigTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.ltm_config_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -11396,15 +11300,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.system.systemTimestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("f5_bigip.log.system_timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.system.systemTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.system.systemTimestamp",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("f5_bigip.log.system_timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -12085,22 +11988,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("f5_bigip.log.telemetryServiceInfo.cycleEnd")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "f5_bigip.log.telemetryServiceInfo.cycleEnd",
                         &date_str,
                         &["EEE, dd MMM yyyy HH:mm:ss z", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("f5_bigip.log.telemetry_service_info.cycle_end", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "f5_bigip.log.telemetryServiceInfo.cycleEnd".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.telemetry_service_info.cycle_end", parsed)?;
                 }
                 Ok(())
             })() {
@@ -12153,22 +12048,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("f5_bigip.log.telemetryServiceInfo.cycleStart")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "f5_bigip.log.telemetryServiceInfo.cycleStart",
                         &date_str,
                         &["EEE, dd MMM yyyy HH:mm:ss z", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("f5_bigip.log.telemetry_service_info.cycle_start", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "f5_bigip.log.telemetryServiceInfo.cycleStart".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.telemetry_service_info.cycle_start", parsed)?;
                 }
                 Ok(())
             })() {
@@ -13070,22 +12957,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("kv.configuration_date_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "kv.configuration_date_time",
                         &date_str,
                         &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("f5_bigip.log.configuration_date_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kv.configuration_date_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.configuration_date_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -13155,20 +13034,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("kv.date_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "kv.date_time",
                         &date_str,
                         &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("f5_bigip.log.date_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kv.date_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.date_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -13966,22 +13839,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("kv.previous_request_date_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "kv.previous_request_date_time",
                         &date_str,
                         &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("f5_bigip.log.previous.request_date_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kv.previous_request_date_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.previous.request_date_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -14048,20 +13913,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("kv.request_date_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "kv.request_date_time",
                         &date_str,
                         &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("f5_bigip.log.request.date_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kv.request_date_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.request.date_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -14260,20 +14119,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("kv.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "kv.timestamp",
                         &date_str,
                         &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("f5_bigip.log.timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kv.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("f5_bigip.log.timestamp", parsed)?;
                 }
                 Ok(())
             })() {

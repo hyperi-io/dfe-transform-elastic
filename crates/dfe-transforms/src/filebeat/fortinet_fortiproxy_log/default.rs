@@ -166,20 +166,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
 
     if let Some(date_str) = event.get_as_string("_temp_.timestamp") {
-        match parse_date_out(
+        let parsed = parse_date_or_error(
+            "_temp_.timestamp",
             &date_str,
             &["yyyy-MM-dd HH:mm:ss Z", "yyyy-MM-dd HH:mm:ss"],
             None,
             None,
-        ) {
-            Some(parsed) => event.set("@timestamp", parsed)?,
-            None => {
-                return Err(TransformError::ParseError {
-                    path: "_temp_.timestamp".into(),
-                    message: format!("unable to parse date [{date_str}]"),
-                });
-            }
-        }
+        )?;
+        event.set("@timestamp", parsed)?;
     }
 
     event.remove("_fields_.date");
@@ -413,15 +407,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("_fields_.eventtime") {
-            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                Some(parsed) => event.set("_fields_.eventtime", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "_fields_.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("_fields_.eventtime", &date_str, &["UNIX_MS"], None, None)?;
+            event.set("_fields_.eventtime", parsed)?;
         }
     }
 
@@ -435,15 +423,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("_fields_.eventtime") {
-            match parse_date_out(&date_str, &["UNIX"], None, None) {
-                Some(parsed) => event.set("_fields_.eventtime", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "_fields_.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("_fields_.eventtime", &date_str, &["UNIX"], None, None)?;
+            event.set("_fields_.eventtime", parsed)?;
         }
     }
 
@@ -458,20 +440,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("_fields_.eventtime") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "_fields_.eventtime",
                 &date_str,
                 &["UNIX_MS"],
                 event.get_str("event.timezone"),
                 None,
-            ) {
-                Some(parsed) => event.set("_fields_.eventtime", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "_fields_.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("_fields_.eventtime", parsed)?;
         }
     }
 
@@ -486,15 +462,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("_fields_.eventtime") {
-            match parse_date_out(&date_str, &["UNIX"], event.get_str("event.timezone"), None) {
-                Some(parsed) => event.set("_fields_.eventtime", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "_fields_.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "_fields_.eventtime",
+                &date_str,
+                &["UNIX"],
+                event.get_str("event.timezone"),
+                None,
+            )?;
+            event.set("_fields_.eventtime", parsed)?;
         }
     }
 

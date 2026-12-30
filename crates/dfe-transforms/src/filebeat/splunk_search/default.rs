@@ -172,20 +172,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("splunk.search._time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "splunk.search._time",
                             &date_str,
                             &["ISO8601", "epoch_second", "MM/dd/yy HH:mm:ss", "HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("splunk.search._time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "splunk.search._time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("splunk.search._time", parsed)?;
                     }
                     Ok(())
                 })() {

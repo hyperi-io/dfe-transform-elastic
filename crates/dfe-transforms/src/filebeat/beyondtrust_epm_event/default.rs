@@ -6535,17 +6535,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.client.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.client.not_after", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.client.not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.client.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.client.not_after", parsed)?;
             }
             Ok(())
         })() {
@@ -6599,17 +6596,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.client.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.client.not_before", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.client.not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.client.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.client.not_before", parsed)?;
             }
             Ok(())
         })() {
@@ -6860,17 +6854,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.client.x509.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.client.x509.not_after", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.client.x509.not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.client.x509.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.client.x509.not_after", parsed)?;
             }
             Ok(())
         })() {
@@ -6924,17 +6915,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.client.x509.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.client.x509.not_before", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.client.x509.not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.client.x509.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.client.x509.not_before", parsed)?;
             }
             Ok(())
         })() {
@@ -7503,17 +7491,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.server.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.server.not_after", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.server.not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.server.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.server.not_after", parsed)?;
             }
             Ok(())
         })() {
@@ -7567,17 +7552,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.server.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.server.not_before", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.server.not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.server.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.server.not_before", parsed)?;
             }
             Ok(())
         })() {
@@ -7799,17 +7781,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.server.x509.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.server.x509.not_after", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.server.x509.not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.server.x509.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.server.x509.not_after", parsed)?;
             }
             Ok(())
         })() {
@@ -7863,17 +7842,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.tls.server.x509.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.tls.server.x509.not_before", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.tls.server.x509.not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.tls.server.x509.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.tls.server.x509.not_before", parsed)?;
             }
             Ok(())
         })() {
@@ -8885,99 +8861,37 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("beyondtrust_epm.event.threat.enrichments")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "beyondtrust_epm.event.threat.enrichments", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.matched.occurred") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.matched.occurred",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.matched.occurred", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.matched.occurred")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.matched.occurred", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.matched.occurred".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_threat_enrichments_matched_occurred",
-                        )?;
-                        event.remove("_ingest._value.matched.occurred");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "beyondtrust_epm.event.threat.enrichments",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_threat_enrichments_matched_occurred",
                 )?;
+                event.remove("_ingest._value.matched.occurred");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -9183,18 +9097,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.file.accessed")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.file.accessed",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.accessed",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.file.accessed",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -9366,18 +9279,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "beyondtrust_epm.event.threat.indicator.file.code_signature.timestamp",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.file.code_signature.timestamp",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                path: "beyondtrust_epm.event.threat.indicator.file.code_signature.timestamp".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.code_signature.timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.file.code_signature.timestamp",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -9551,18 +9463,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.file.created")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.file.created",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.created",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.file.created",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -9616,17 +9527,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.file.ctime")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.threat.indicator.file.ctime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.file.ctime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.ctime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.threat.indicator.file.ctime", parsed)?;
             }
             Ok(())
         })() {
@@ -9723,19 +9631,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.file.elf.creation_date")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.file.elf.creation_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.file.elf.creation_date"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.elf.creation_date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.file.elf.creation_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -10556,17 +10462,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.file.mtime")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.threat.indicator.file.mtime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.file.mtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.mtime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.threat.indicator.file.mtime", parsed)?;
             }
             Ok(())
         })() {
@@ -10951,19 +10854,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.file.x509.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.file.x509.not_after",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.file.x509.not_after"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.x509.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.file.x509.not_after",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -11018,19 +10919,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.file.x509.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.file.x509.not_before",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.file.x509.not_before"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.file.x509.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.file.x509.not_before",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -11377,17 +11276,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.first_seen")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.threat.indicator.first_seen", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.first_seen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.first_seen",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.threat.indicator.first_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -11750,17 +11646,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.last_seen")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.threat.indicator.last_seen", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.last_seen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.last_seen",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.threat.indicator.last_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -11821,17 +11714,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.modified_at")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.threat.indicator.modified_at", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.modified_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.modified_at",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.threat.indicator.modified_at", parsed)?;
             }
             Ok(())
         })() {
@@ -11928,11 +11818,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("threat.indicator.port", v)?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("beyondtrust_epm.event.threat.indicator.provider")
         .filter(|v| !painless_is_empty_value(v))
@@ -12179,6 +12064,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("threat.indicator.url.path", v)?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("beyondtrust_epm.event.threat.indicator.url.port") {
@@ -12456,18 +12346,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.x509.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.x509.not_after",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.x509.not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.x509.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.x509.not_after",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -12521,18 +12410,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.threat.indicator.x509.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.threat.indicator.x509.not_before",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.threat.indicator.x509.not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.threat.indicator.x509.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.threat.indicator.x509.not_before",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -14286,17 +14174,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.dll.code_signature.timestamp")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.dll.code_signature.timestamp", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.dll.code_signature.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.dll.code_signature.timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.dll.code_signature.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -14655,15 +14540,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.file.accessed") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("beyondtrust_epm.event.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.accessed",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -14824,18 +14708,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.file.code_signature.timestamp")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.file.code_signature.timestamp",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.code_signature.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.code_signature.timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.file.code_signature.timestamp",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -14998,15 +14881,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.file.created") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("beyondtrust_epm.event.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.created",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -15055,15 +14937,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.file.ctime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("beyondtrust_epm.event.file.ctime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.ctime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.ctime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.file.ctime", parsed)?;
             }
             Ok(())
         })() {
@@ -15156,17 +15037,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.file.elf.creation_date")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.file.elf.creation_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.elf.creation_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.elf.creation_date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.file.elf.creation_date", parsed)?;
             }
             Ok(())
         })() {
@@ -16021,15 +15899,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.file.mtime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("beyondtrust_epm.event.file.mtime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.mtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.mtime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.file.mtime", parsed)?;
             }
             Ok(())
         })() {
@@ -16406,17 +16283,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.file.x509.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.file.x509.not_after", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.x509.not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.x509.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.file.x509.not_after", parsed)?;
             }
             Ok(())
         })() {
@@ -16470,17 +16344,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.file.x509.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.file.x509.not_before", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.file.x509.not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.file.x509.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.file.x509.not_before", parsed)?;
             }
             Ok(())
         })() {
@@ -16842,11 +16713,6 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("package.install_scope", v)?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("beyondtrust_epm.event.package.installed")
             && event.get_str("beyondtrust_epm.event.package.installed") != Some("")
@@ -16855,15 +16721,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.package.installed") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("beyondtrust_epm.event.package.installed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.package.installed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.package.installed",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.package.installed", parsed)?;
             }
             Ok(())
         })() {
@@ -16992,6 +16857,11 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("package.type", v)?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("beyondtrust_epm.event.package.version")
         .filter(|v| !painless_is_empty_value(v))
@@ -17462,17 +17332,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.HostedFile.accessed")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.process.HostedFile.accessed", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.HostedFile.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.HostedFile.accessed",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.process.HostedFile.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -17569,27 +17436,24 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         // on_failure: 2 handler(s)
-        if let Err(err) =
-            (|| -> Result<()> {
-                if let Some(date_str) = event.get_as_string(
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event
+                .get_as_string("beyondtrust_epm.event.process.HostedFile.code_signature.timestamp")
+            {
+                let parsed = parse_date_or_error(
                     "beyondtrust_epm.event.process.HostedFile.code_signature.timestamp",
-                ) {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set(
-                            "beyondtrust_epm.event.process.HostedFile.code_signature.timestamp",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                path: "beyondtrust_epm.event.process.HostedFile.code_signature.timestamp".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                        }
-                    }
-                }
-                Ok(())
-            })()
-        {
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.process.HostedFile.code_signature.timestamp",
+                    parsed,
+                )?;
+            }
+            Ok(())
+        })() {
             event.set("_ingest.on_failure_message", err.to_string())?;
             event.set("_ingest.on_failure_processor_type", "date")?;
             event.set(
@@ -17739,17 +17603,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.HostedFile.created")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.process.HostedFile.created", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.HostedFile.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.HostedFile.created",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.process.HostedFile.created", parsed)?;
             }
             Ok(())
         })() {
@@ -17796,17 +17657,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.HostedFile.ctime")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.process.HostedFile.ctime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.HostedFile.ctime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.HostedFile.ctime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.process.HostedFile.ctime", parsed)?;
             }
             Ok(())
         })() {
@@ -17854,19 +17712,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.HostedFile.elf.creation_date")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.process.HostedFile.elf.creation_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.HostedFile.elf.creation_date"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.HostedFile.elf.creation_date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.process.HostedFile.elf.creation_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -18358,17 +18214,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.HostedFile.mtime")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.process.HostedFile.mtime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.HostedFile.mtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.HostedFile.mtime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.process.HostedFile.mtime", parsed)?;
             }
             Ok(())
         })() {
@@ -18483,18 +18336,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.HostedFile.x509.not_after")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.process.HostedFile.x509.not_after",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.HostedFile.x509.not_after".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.HostedFile.x509.not_after",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.process.HostedFile.x509.not_after",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -18541,18 +18393,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.HostedFile.x509.not_before")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.process.HostedFile.x509.not_before",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.HostedFile.x509.not_before".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.HostedFile.x509.not_before",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.process.HostedFile.x509.not_before",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -18866,18 +18717,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.code_signature.timestamp")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "beyondtrust_epm.event.process.code_signature.timestamp",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.code_signature.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.code_signature.timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "beyondtrust_epm.event.process.code_signature.timestamp",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19083,17 +18933,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("beyondtrust_epm.event.process.elf.creation_date")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("beyondtrust_epm.event.process.elf.creation_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.elf.creation_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.elf.creation_date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.process.elf.creation_date", parsed)?;
             }
             Ok(())
         })() {
@@ -20122,15 +19969,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.process.end") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("beyondtrust_epm.event.process.end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.end".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.end",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.process.end", parsed)?;
             }
             Ok(())
         })() {
@@ -20382,11 +20228,6 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             event.remove("_ingest");
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("beyondtrust_epm.event.process.entry_meta.source.geo.location.lon") {
@@ -20581,6 +20422,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("beyondtrust_epm.event.process.entry_meta.source.nat.port") {
@@ -21866,15 +21712,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.process.start") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("beyondtrust_epm.event.process.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "beyondtrust_epm.event.process.start".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "beyondtrust_epm.event.process.start",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("beyondtrust_epm.event.process.start", parsed)?;
             }
             Ok(())
         })() {
@@ -26048,17 +25893,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("beyondtrust_epm.event.email.delivery_timestamp")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("beyondtrust_epm.event.email.delivery_timestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.email.delivery_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.email.delivery_timestamp",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.email.delivery_timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26151,16 +25993,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("beyondtrust_epm.event.email.origination_timestamp")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event
-                            .set("beyondtrust_epm.event.email.origination_timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.email.origination_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.email.origination_timestamp",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.email.origination_timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -27473,17 +27313,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("beyondtrust_epm.event.event.ReceivedAt")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("beyondtrust_epm.event.event.ReceivedAt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.event.ReceivedAt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.event.ReceivedAt",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.event.ReceivedAt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -27554,15 +27391,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.event.created") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("beyondtrust_epm.event.event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.event.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.event.created",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.event.created", parsed)?;
                 }
                 Ok(())
             })() {
@@ -27665,15 +27501,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.event.end") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("beyondtrust_epm.event.event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.event.end".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.event.end",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.event.end", parsed)?;
                 }
                 Ok(())
             })() {
@@ -27760,17 +27595,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.event.ingested")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("beyondtrust_epm.event.event.ingested", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.event.ingested".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.event.ingested",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.event.ingested", parsed)?;
                 }
                 Ok(())
             })() {
@@ -28060,15 +27892,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.event.start") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("beyondtrust_epm.event.event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.event.start".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.event.start",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.event.start", parsed)?;
                 }
                 Ok(())
             })() {
@@ -28572,15 +28403,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("beyondtrust_epm.event.@timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("beyondtrust_epm.event.timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondtrust_epm.event.@timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondtrust_epm.event.@timestamp",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("beyondtrust_epm.event.timestamp", parsed)?;
                 }
                 Ok(())
             })() {

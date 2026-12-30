@@ -18,35 +18,49 @@ impl Transform for Default {
         let outcome = (|event: &mut dfe_runtime::Event| -> Result<TransformResult> {
             {
                 let mut ran_to_end = false;
-                let outcome = steps_10(event, &mut ran_to_end)?;
+                let outcome = steps_3(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
             }
             {
                 let mut ran_to_end = false;
-                let outcome = steps_11(event, &mut ran_to_end)?;
+                let outcome = steps_4(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
             }
             {
                 let mut ran_to_end = false;
-                let outcome = steps_12(event, &mut ran_to_end)?;
+                let outcome = steps_5(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
             }
             {
                 let mut ran_to_end = false;
-                let outcome = steps_13(event, &mut ran_to_end)?;
+                let outcome = steps_6(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
             }
             {
                 let mut ran_to_end = false;
-                let outcome = steps_14(event, &mut ran_to_end)?;
+                let outcome = steps_7(event, &mut ran_to_end)?;
+                if !ran_to_end {
+                    return Ok(outcome);
+                }
+            }
+            {
+                let mut ran_to_end = false;
+                let outcome = steps_8(event, &mut ran_to_end)?;
+                if !ran_to_end {
+                    return Ok(outcome);
+                }
+            }
+            {
+                let mut ran_to_end = false;
+                let outcome = steps_9(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
@@ -101,5259 +115,6 @@ impl Transform for Default {
 // `terminate` leaves `ran_to_end` false, and its caller returns the outcome.
 
 fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.idp.has_mfa") {
-                    if let Some(val) = event.get("_ingest._value.actor.idp.has_mfa") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.idp.has_mfa".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.idp.has_mfa", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_idp_has_mfa_to_boolean",
-                )?;
-                event.remove("_ingest._value.actor.idp.has_mfa");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.idp.state_id") {
-                if let Some(val) = event.get("_ingest._value.actor.idp.state_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.idp.state_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.idp.state_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.process.auid") {
-                if let Some(val) = event.get("_ingest._value.actor.process.auid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.process.auid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.process.auid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.process.egid") {
-                if let Some(val) = event.get("_ingest._value.actor.process.egid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.process.egid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.process.egid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.process.euid") {
-                if let Some(val) = event.get("_ingest._value.actor.process.euid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.process.euid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.process.euid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.process.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.actor.process.created_time_dt", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.process.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_process_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.actor.process.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.process.created_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.actor.process.created_time", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.process.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_process_created_time",
-                        )?;
-                        event.remove("_ingest._value.actor.process.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.process.integrity_id") {
-                if let Some(val) = event.get("_ingest._value.actor.process.integrity_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.process.integrity_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.process.integrity_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.process.namespace_pid") {
-                    if let Some(val) = event.get("_ingest._value.actor.process.namespace_pid") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.process.namespace_pid".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.process.namespace_pid", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_process_namespace_pid_to_long",
-                )?;
-                event.remove("_ingest._value.actor.process.namespace_pid");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.process.pid") {
-                    if let Some(val) = event.get("_ingest._value.actor.process.pid") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.process.pid".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.process.pid", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_process_pid_to_long",
-                )?;
-                event.remove("_ingest._value.actor.process.pid");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.process.terminated_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set(
-                                    "_ingest._value.actor.process.terminated_time_dt",
-                                    parsed,
-                                )?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.process.terminated_time_dt"
-                                            .into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_process_terminated_time_dt",
-                        )?;
-                        event.remove("_ingest._value.actor.process.terminated_time_dt");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.process.terminated_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.actor.process.terminated_time", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.process.terminated_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_process_terminated_time",
-                        )?;
-                        event.remove("_ingest._value.actor.process.terminated_time");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.process.tid") {
-                if let Some(val) = event.get("_ingest._value.actor.process.tid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.process.tid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.process.tid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.session.count") {
-                    if let Some(val) = event.get("_ingest._value.actor.session.count") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.session.count".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.session.count", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_session_count_to_long",
-                )?;
-                event.remove("_ingest._value.actor.session.count");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.session.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.actor.session.created_time_dt", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.session.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_session_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.actor.session.created_time_dt");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.session.created_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.actor.session.created_time", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.session.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_session_created_time",
-                        )?;
-                        event.remove("_ingest._value.actor.session.created_time");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.session.expiration_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set(
-                                    "_ingest._value.actor.session.expiration_time_dt",
-                                    parsed,
-                                )?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.session.expiration_time_dt"
-                                            .into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_session_expiration_time_dt",
-                        )?;
-                        event.remove("_ingest._value.actor.session.expiration_time_dt");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.actor.session.expiration_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.actor.session.expiration_time", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.actor.session.expiration_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_actor_session_expiration_time",
-                        )?;
-                        event.remove("_ingest._value.actor.session.expiration_time");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.session.is_mfa") {
-                    if let Some(val) = event.get("_ingest._value.actor.session.is_mfa") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.session.is_mfa".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.session.is_mfa", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_session_is_mfa_to_boolean",
-                )?;
-                event.remove("_ingest._value.actor.session.is_mfa");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.session.is_remote") {
-                    if let Some(val) = event.get("_ingest._value.actor.session.is_remote") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.session.is_remote".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.session.is_remote", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_session_is_remote_to_boolean",
-                )?;
-                event.remove("_ingest._value.actor.session.is_remote");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.session.is_vpn") {
-                    if let Some(val) = event.get("_ingest._value.actor.session.is_vpn") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.session.is_vpn".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.session.is_vpn", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_session_is_vpn_to_boolean",
-                )?;
-                event.remove("_ingest._value.actor.session.is_vpn");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.user.has_mfa") {
-                    if let Some(val) = event.get("_ingest._value.actor.user.has_mfa") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.user.has_mfa".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.user.has_mfa", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_user_has_mfa_to_boolean",
-                )?;
-                event.remove("_ingest._value.actor.user.has_mfa");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.user.risk_level_id") {
-                if let Some(val) = event.get("_ingest._value.actor.user.risk_level_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.user.risk_level_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.user.risk_level_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.actor.user.risk_score") {
-                    if let Some(val) = event.get("_ingest._value.actor.user.risk_score") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.actor.user.risk_score".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.actor.user.risk_score", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_actor_user_risk_score_to_long",
-                )?;
-                event.remove("_ingest._value.actor.user.risk_score");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.actor.user.type_id") {
-                if let Some(val) = event.get("_ingest._value.actor.user.type_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.actor.user.type_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.actor.user.type_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.api.response.code") {
-                    if let Some(val) = event.get("_ingest._value.api.response.code") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.api.response.code".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.api.response.code", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_api_response_code_to_long",
-                )?;
-                event.remove("_ingest._value.api.response.code");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.connection_info.boundary_id") {
-                if let Some(val) = event.get("_ingest._value.connection_info.boundary_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.connection_info.boundary_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.connection_info.boundary_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.connection_info.direction_id") {
-                if let Some(val) = event.get("_ingest._value.connection_info.direction_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.connection_info.direction_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.connection_info.direction_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.connection_info.protocol_num") {
-                    if let Some(val) = event.get("_ingest._value.connection_info.protocol_num") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.connection_info.protocol_num".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.connection_info.protocol_num", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_connection_info_protocol_num_to_long",
-                )?;
-                event.remove("_ingest._value.connection_info.protocol_num");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.connection_info.protocol_ver_id") {
-                if let Some(val) = event.get("_ingest._value.connection_info.protocol_ver_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.connection_info.protocol_ver_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.connection_info.protocol_ver_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.connection_info.tcp_flags") {
-                    if let Some(val) = event.get("_ingest._value.connection_info.tcp_flags") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.connection_info.tcp_flags".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.connection_info.tcp_flags", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_connection_info_tcp_flags_to_long",
-                )?;
-                event.remove("_ingest._value.connection_info.tcp_flags");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.src_endpoint.intermediate_ips") {
-                    if let Some(val) = event.get("_ingest._value.src_endpoint.intermediate_ips") {
-                        let converted = convert_value(val, "ip").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.src_endpoint.intermediate_ips".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.src_endpoint.intermediate_ips", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_src_endpoint_intermediate_ips_size_to_ip",
-                )?;
-                event.remove("_ingest._value.src_endpoint.intermediate_ips");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.src_endpoint.ip") {
-                    if let Some(val) = event.get("_ingest._value.src_endpoint.ip") {
-                        let converted = convert_value(val, "ip").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.src_endpoint.ip".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.src_endpoint.ip", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_src_endpoint_ip_size_to_ip",
-                )?;
-                event.remove("_ingest._value.src_endpoint.ip");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.src_endpoint.mac") {
-                    gsub_field(
-                        event,
-                        "_ingest._value.src_endpoint.mac",
-                        "_ingest._value.src_endpoint.mac",
-                        cached_regex!("[:.]"),
-                        "-",
-                    )?;
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "gsub")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "gsub_evidences_src_endpoint_mac",
-                )?;
-                event.remove("_ingest._value.src_endpoint.mac");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.src_endpoint.mac") {
-                    map_strings(
-                        event,
-                        "_ingest._value.src_endpoint.mac",
-                        "_ingest._value.src_endpoint.mac",
-                        str::to_uppercase,
-                    )?;
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "uppercase")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "uppercase_evidences_src_endpoint_mac",
-                )?;
-                event.remove("_ingest._value.src_endpoint.mac");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.src_endpoint.namespace_pid") {
-                    if let Some(val) = event.get("_ingest._value.src_endpoint.namespace_pid") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.src_endpoint.namespace_pid".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.src_endpoint.namespace_pid", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_src_endpoint_namespace_pid_to_long",
-                )?;
-                event.remove("_ingest._value.src_endpoint.namespace_pid");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.src_endpoint.port") {
-                    if let Some(val) = event.get("_ingest._value.src_endpoint.port") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.src_endpoint.port".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.src_endpoint.port", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_src_endpoint_port_to_long",
-                )?;
-                event.remove("_ingest._value.src_endpoint.port");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.src_endpoint.type_id") {
-                if let Some(val) = event.get("_ingest._value.src_endpoint.type_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.src_endpoint.type_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.src_endpoint.type_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.process.auid") {
-                if let Some(val) = event.get("_ingest._value.process.auid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.process.auid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.process.auid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.process.egid") {
-                if let Some(val) = event.get("_ingest._value.process.egid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.process.egid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.process.egid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.process.euid") {
-                if let Some(val) = event.get("_ingest._value.process.euid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.process.euid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.process.euid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.process.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.process.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.process.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_process_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.process.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.process.created_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.process.created_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.process.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_process_created_time",
-                        )?;
-                        event.remove("_ingest._value.process.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.process.integrity_id") {
-                if let Some(val) = event.get("_ingest._value.process.integrity_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.process.integrity_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.process.integrity_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.process.namespace_pid") {
-                    if let Some(val) = event.get("_ingest._value.process.namespace_pid") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.process.namespace_pid".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.process.namespace_pid", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_process_namespace_pid_to_long",
-                )?;
-                event.remove("_ingest._value.process.namespace_pid");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.process.pid") {
-                    if let Some(val) = event.get("_ingest._value.process.pid") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.process.pid".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.process.pid", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_evidences_process_pid_to_long",
-                )?;
-                event.remove("_ingest._value.process.pid");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.process.terminated_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.process.terminated_time_dt", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.process.terminated_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_process_terminated_time_dt",
-                        )?;
-                        event.remove("_ingest._value.process.terminated_time_dt");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.evidences").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.process.terminated_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.process.terminated_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.process.terminated_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_evidences_process_terminated_time",
-                        )?;
-                        event.remove("_ingest._value.process.terminated_time");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.evidences",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.process.tid") {
-                if let Some(val) = event.get("_ingest._value.process.tid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.process.tid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.process.tid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.query.opcode_id") {
-                if let Some(val) = event.get("_ingest._value.query.opcode_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.query.opcode_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.query.opcode_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.query.packet_uid") {
-                if let Some(val) = event.get("_ingest._value.query.packet_uid") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.query.packet_uid".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.query.packet_uid", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.evidences")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.evidences", |event| {
-            if event.has_value("_ingest._value.verdict_id") {
-                if let Some(val) = event.get("_ingest._value.verdict_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.verdict_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.verdict_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.classification_ids") {
-                if let Some(val) = event.get("_ingest._value.classification_ids") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.classification_ids".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.classification_ids", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.cves") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.cves").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.created_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.created_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.created_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_cves_created_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.created_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.cves",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.cves") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.cves").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.created_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.created_time", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.created_time".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_cves_created_time",
-                                        )?;
-                                        event.remove("_ingest._value.created_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.cves",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.cves") {
-                foreach_array(event, "_ingest._value.cves", |event| {
-                    if event.has_value("_ingest._value.cvss") {
-                        foreach_array(event, "_ingest._value.cvss", |event| {
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.base_score") {
-                                    if let Some(val) = event.get("_ingest._value.base_score") {
-                                        let converted =
-                                            convert_value(val, "float").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.base_score".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.base_score", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_malware_cves_cvss_base_score_to_float",
-                                )?;
-                                event.remove("_ingest._value.base_score");
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            Ok(())
-                        })?;
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.cves") {
-                foreach_array(event, "_ingest._value.cves", |event| {
-                    if event.has_value("_ingest._value.cvss") {
-                        foreach_array(event, "_ingest._value.cvss", |event| {
-                            // on_failure: 2 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if event.has_value("_ingest._value.overall_score") {
-                                    if let Some(val) = event.get("_ingest._value.overall_score") {
-                                        let converted =
-                                            convert_value(val, "float").map_err(|message| {
-                                                TransformError::ParseError {
-                                                    path: "_ingest._value.overall_score".into(),
-                                                    message,
-                                                }
-                                            })?;
-                                        event.set("_ingest._value.overall_score", converted)?;
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "convert")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "convert_malware_cves_cvss_overall_score_to_float",
-                                )?;
-                                event.remove("_ingest._value.overall_score");
-                                event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            Ok(())
-                        })?;
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.cves") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.cves").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.modified_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.modified_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.modified_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_cves_modified_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.modified_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.cves",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.cves") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.cves").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.modified_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.modified_time", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.modified_time".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_cves_modified_time",
-                                        )?;
-                                        event.remove("_ingest._value.modified_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.cves",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.files") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.files").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.accessed_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.accessed_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.accessed_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_files_accessed_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.accessed_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.files",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.files") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.files").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.accessed_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.accessed_time", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.accessed_time".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_files_accessed_time",
-                                        )?;
-                                        event.remove("_ingest._value.accessed_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.files",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.attributes") {
-                            if let Some(val) = event.get("_ingest._value.attributes") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.attributes".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.attributes", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_malware_files_attributes_to_long",
-                        )?;
-                        event.remove("_ingest._value.attributes");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    if event.has_value("_ingest._value.confidentiality_id") {
-                        if let Some(val) = event.get("_ingest._value.confidentiality_id") {
-                            let converted = convert_value(val, "string").map_err(|message| {
-                                TransformError::ParseError {
-                                    path: "_ingest._value.confidentiality_id".into(),
-                                    message,
-                                }
-                            })?;
-                            event.set("_ingest._value.confidentiality_id", converted)?;
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.files") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.files").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.created_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.created_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.created_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_files_created_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.created_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.files",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.files") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.files").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.created_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.created_time", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.created_time".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_files_created_time",
-                                        )?;
-                                        event.remove("_ingest._value.created_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.files",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    if event.has_value("_ingest._value.drive_type_id") {
-                        if let Some(val) = event.get("_ingest._value.drive_type_id") {
-                            let converted = convert_value(val, "string").map_err(|message| {
-                                TransformError::ParseError {
-                                    path: "_ingest._value.drive_type_id".into(),
-                                    message,
-                                }
-                            })?;
-                            event.set("_ingest._value.drive_type_id", converted)?;
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.is_deleted") {
-                            if let Some(val) = event.get("_ingest._value.is_deleted") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.is_deleted".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.is_deleted", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_malware_files_is_deleted_to_boolean",
-                        )?;
-                        event.remove("_ingest._value.is_deleted");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.is_encrypted") {
-                            if let Some(val) = event.get("_ingest._value.is_encrypted") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.is_encrypted".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.is_encrypted", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_malware_files_is_encrypted_to_boolean",
-                        )?;
-                        event.remove("_ingest._value.is_encrypted");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.is_system") {
-                            if let Some(val) = event.get("_ingest._value.is_system") {
-                                let converted =
-                                    convert_value(val, "boolean").map_err(|message| {
-                                        TransformError::ParseError {
-                                            path: "_ingest._value.is_system".into(),
-                                            message,
-                                        }
-                                    })?;
-                                event.set("_ingest._value.is_system", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_malware_files_is_system_to_boolean",
-                        )?;
-                        event.remove("_ingest._value.is_system");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.files") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.files").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.modified_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.modified_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.modified_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_files_modified_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.modified_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.files",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.malware").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.files") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.files").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.modified_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.modified_time", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.modified_time".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_malware_files_modified_time",
-                                        )?;
-                                        event.remove("_ingest._value.modified_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.files",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.malware",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.size") {
-                            if let Some(val) = event.get("_ingest._value.size") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.size".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.size", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_malware_files_size_to_long",
-                        )?;
-                        event.remove("_ingest._value.size");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.files") {
-                foreach_array(event, "_ingest._value.files", |event| {
-                    if event.has_value("_ingest._value.type_id") {
-                        if let Some(val) = event.get("_ingest._value.type_id") {
-                            let converted = convert_value(val, "string").map_err(|message| {
-                                TransformError::ParseError {
-                                    path: "_ingest._value.type_id".into(),
-                                    message,
-                                }
-                            })?;
-                            event.set("_ingest._value.type_id", converted)?;
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.num_infected") {
-                    if let Some(val) = event.get("_ingest._value.num_infected") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.num_infected".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.num_infected", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_malware_num_infected_to_long",
-                )?;
-                event.remove("_ingest._value.num_infected");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.malware")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.malware", |event| {
-            if event.has_value("_ingest._value.severity_id") {
-                if let Some(val) = event.get("_ingest._value.severity_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.severity_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.severity_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("aws_securityhub.finding.osint")
@@ -5552,106 +313,41 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created_time_dt") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_created_time_dt",
                 )?;
+                event.remove("_ingest._value.created_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -5659,93 +355,37 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created_time", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created_time", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_created_time",
-                        )?;
-                        event.remove("_ingest._value.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_created_time",
                 )?;
+                event.remove("_ingest._value.created_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -6106,106 +746,41 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.expiration_time_dt") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.expiration_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.expiration_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.expiration_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.expiration_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.expiration_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_expiration_time_dt",
-                        )?;
-                        event.remove("_ingest._value.expiration_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_expiration_time_dt",
                 )?;
+                event.remove("_ingest._value.expiration_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -6213,97 +788,37 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.expiration_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.expiration_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.expiration_time", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.expiration_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.expiration_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.expiration_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_expiration_time",
-                        )?;
-                        event.remove("_ingest._value.expiration_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_expiration_time",
                 )?;
+                event.remove("_ingest._value.expiration_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -6311,106 +826,42 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.file.accessed_time_dt")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.file.accessed_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.file.accessed_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.file.accessed_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.file.accessed_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.file.accessed_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_file_accessed_time_dt",
-                        )?;
-                        event.remove("_ingest._value.file.accessed_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_file_accessed_time_dt",
                 )?;
+                event.remove("_ingest._value.file.accessed_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -6418,97 +869,37 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.file.accessed_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.file.accessed_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.file.accessed_time", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.file.accessed_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.file.accessed_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.file.accessed_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_file_accessed_time",
-                        )?;
-                        event.remove("_ingest._value.file.accessed_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_file_accessed_time",
                 )?;
+                event.remove("_ingest._value.file.accessed_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -6594,106 +985,41 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.file.created_time_dt") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.file.created_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.file.created_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.file.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.file.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.file.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_file_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.file.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_file_created_time_dt",
                 )?;
+                event.remove("_ingest._value.file.created_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -6701,97 +1027,37 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.file.created_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.file.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.file.created_time", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.file.created_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.file.created_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.file.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_file_created_time",
-                        )?;
-                        event.remove("_ingest._value.file.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_file_created_time",
                 )?;
+                event.remove("_ingest._value.file.created_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -6991,106 +1257,42 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.file.modified_time_dt")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.file.modified_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.file.modified_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.file.modified_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.file.modified_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.file.modified_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_file_modified_time_dt",
-                        )?;
-                        event.remove("_ingest._value.file.modified_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_file_modified_time_dt",
                 )?;
+                event.remove("_ingest._value.file.modified_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -7098,97 +1300,37 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.file.modified_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.file.modified_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.file.modified_time", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.file.modified_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.file.modified_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.file.modified_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_file_modified_time",
-                        )?;
-                        event.remove("_ingest._value.file.modified_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_file_modified_time",
                 )?;
+                event.remove("_ingest._value.file.modified_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -7579,117 +1721,47 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("aws_securityhub.finding.osint")
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified_time_dt") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.modified_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.modified_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_modified_time_dt",
-                        )?;
-                        event.remove("_ingest._value.modified_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_modified_time_dt",
                 )?;
+                event.remove("_ingest._value.modified_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -7697,96 +1769,37 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified_time", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.modified_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.modified_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_modified_time",
-                        )?;
-                        event.remove("_ingest._value.modified_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_modified_time",
                 )?;
+                event.remove("_ingest._value.modified_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -8023,174 +2036,48 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.signatures") {
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.signatures") {
+                foreach_array(event, "_ingest._value.signatures", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.created_time_dt")
                         {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.signatures").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.created_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.created_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.created_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_signatures_created_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.created_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.signatures",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.created_time_dt",
+                                &date_str,
+                                &[
+                                    "ISO8601",
+                                    "UNIX_MS",
+                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                ],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.created_time_dt", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_osint_signatures_created_time_dt",
+                        )?;
+                        event.remove("_ingest._value.created_time_dt");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -8198,167 +2085,42 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.signatures") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.signatures").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.created_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.created_time", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.created_time".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_signatures_created_time",
-                                        )?;
-                                        event.remove("_ingest._value.created_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.signatures",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.signatures") {
+                foreach_array(event, "_ingest._value.signatures", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.created_time",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.created_time", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_osint_signatures_created_time",
+                        )?;
+                        event.remove("_ingest._value.created_time");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -8434,37 +2196,96 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.uploaded_time_dt") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.uploaded_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.uploaded_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_uploaded_time_dt",
+                )?;
+                event.remove("_ingest._value.uploaded_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+            Ok(())
+        })?;
+    }
+    let _cond = {
+        event
+            .get("aws_securityhub.finding.osint")
+            .is_some_and(|v| v.is_array())
+    };
+    if _cond {
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.uploaded_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.uploaded_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.uploaded_time", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_uploaded_time",
+                )?;
+                event.remove("_ingest._value.uploaded_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+            Ok(())
+        })?;
+    }
+    let _cond = {
+        event
+            .get("aws_securityhub.finding.osint")
+            .is_some_and(|v| v.is_array())
+    };
+    if _cond {
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.vulnerabilities") {
+                foreach_array(event, "_ingest._value.vulnerabilities", |event| {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) =
-                            event.get_as_string("_ingest._value.uploaded_time_dt")
+                            event.get_as_string("_ingest._value.exploit_last_seen_time_dt")
                         {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.exploit_last_seen_time_dt",
                                 &date_str,
                                 &[
                                     "ISO8601",
@@ -8473,17 +2294,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 ],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.uploaded_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.uploaded_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("_ingest._value.exploit_last_seen_time_dt", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -8491,9 +2303,9 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
                             "_ingest.on_failure_processor_tag",
-                            "date_osint_uploaded_time_dt",
+                            "date_osint_vulnerabilities_exploit_last_seen_time_dt",
                         )?;
-                        event.remove("_ingest._value.uploaded_time_dt");
+                        event.remove("_ingest._value.exploit_last_seen_time_dt");
                         event.remove("_ingest.on_failure_message");
                         event.remove("_ingest.on_failure_processor_type");
                         event.remove("_ingest.on_failure_processor_tag");
@@ -8501,39 +2313,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -8541,46 +2325,22 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.vulnerabilities") {
+                foreach_array(event, "_ingest._value.vulnerabilities", |event| {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.uploaded_time")
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.exploit_last_seen_time")
                         {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.uploaded_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.uploaded_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.exploit_last_seen_time",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.exploit_last_seen_time", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -8588,9 +2348,9 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
                             "_ingest.on_failure_processor_tag",
-                            "date_osint_uploaded_time",
+                            "date_osint_vulnerabilities_exploit_last_seen_time",
                         )?;
-                        event.remove("_ingest._value.uploaded_time");
+                        event.remove("_ingest._value.exploit_last_seen_time");
                         event.remove("_ingest.on_failure_message");
                         event.remove("_ingest.on_failure_processor_type");
                         event.remove("_ingest.on_failure_processor_tag");
@@ -8598,39 +2358,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -8638,171 +2370,48 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.vulnerabilities") {
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.vulnerabilities") {
+                foreach_array(event, "_ingest._value.vulnerabilities", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.first_seen_time_dt")
                         {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.vulnerabilities").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) = event.get_as_string(
-                                            "_ingest._value.exploit_last_seen_time_dt",
-                                        ) {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.exploit_last_seen_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                path: "_ingest._value.exploit_last_seen_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_vulnerabilities_exploit_last_seen_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.exploit_last_seen_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.vulnerabilities",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.first_seen_time_dt",
+                                &date_str,
+                                &[
+                                    "ISO8601",
+                                    "UNIX_MS",
+                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                ],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.first_seen_time_dt", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_osint_vulnerabilities_first_seen_time_dt",
+                        )?;
+                        event.remove("_ingest._value.first_seen_time_dt");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -8810,516 +2419,50 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.vulnerabilities") {
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.vulnerabilities") {
+                foreach_array(event, "_ingest._value.vulnerabilities", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.first_seen_time")
                         {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.vulnerabilities").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) =
-                                        (|| -> Result<()> {
-                                            if let Some(date_str) = event.get_as_string(
-                                                "_ingest._value.exploit_last_seen_time",
-                                            ) {
-                                                match parse_date_out(
-                                                    &date_str,
-                                                    &["UNIX_MS"],
-                                                    None,
-                                                    None,
-                                                ) {
-                                                    Some(parsed) => event.set(
-                                                        "_ingest._value.exploit_last_seen_time",
-                                                        parsed,
-                                                    )?,
-                                                    None => {
-                                                        return Err(TransformError::ParseError {
-                path: "_ingest._value.exploit_last_seen_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                                    }
-                                                }
-                                            }
-                                            Ok(())
-                                        })()
-                                    {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_vulnerabilities_exploit_last_seen_time",
-                                        )?;
-                                        event.remove("_ingest._value.exploit_last_seen_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.vulnerabilities",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.first_seen_time",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.first_seen_time", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_osint_vulnerabilities_first_seen_time",
+                        )?;
+                        event.remove("_ingest._value.first_seen_time");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.osint")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.vulnerabilities") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.vulnerabilities").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.first_seen_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.first_seen_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.first_seen_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_vulnerabilities_first_seen_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.first_seen_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.vulnerabilities",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.osint")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.vulnerabilities") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.vulnerabilities").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.first_seen_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.first_seen_time",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.first_seen_time"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_vulnerabilities_first_seen_time",
-                                        )?;
-                                        event.remove("_ingest._value.first_seen_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.vulnerabilities",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("aws_securityhub.finding.osint")
@@ -9478,386 +2621,16 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.vulnerabilities") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.vulnerabilities").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.last_seen_time_dt")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &[
-                                                    "ISO8601",
-                                                    "UNIX_MS",
-                                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                                ],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event.set(
-                                                    "_ingest._value.last_seen_time_dt",
-                                                    parsed,
-                                                )?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.last_seen_time_dt"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_vulnerabilities_last_seen_time_dt",
-                                        )?;
-                                        event.remove("_ingest._value.last_seen_time_dt");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.vulnerabilities",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.osint")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    if event.has_value("_ingest._value.vulnerabilities") {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.vulnerabilities").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.last_seen_time")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.last_seen_time", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.last_seen_time"
-                                                            .into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set(
-                                            "_ingest.on_failure_processor_tag",
-                                            "date_osint_vulnerabilities_last_seen_time",
-                                        )?;
-                                        event.remove("_ingest._value.last_seen_time");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.vulnerabilities",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
-                                )?;
-                            }
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.osint")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.vulnerabilities") {
+                foreach_array(event, "_ingest._value.vulnerabilities", |event| {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) =
-                            event.get_as_string("_ingest._value.whois.created_time_dt")
+                            event.get_as_string("_ingest._value.last_seen_time_dt")
                         {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.last_seen_time_dt",
                                 &date_str,
                                 &[
                                     "ISO8601",
@@ -9866,17 +2639,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 ],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.whois.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.whois.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("_ingest._value.last_seen_time_dt", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -9884,9 +2648,9 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
                             "_ingest.on_failure_processor_tag",
-                            "date_osint_whois_created_time_dt",
+                            "date_osint_vulnerabilities_last_seen_time_dt",
                         )?;
-                        event.remove("_ingest._value.whois.created_time_dt");
+                        event.remove("_ingest._value.last_seen_time_dt");
                         event.remove("_ingest.on_failure_message");
                         event.remove("_ingest.on_failure_processor_type");
                         event.remove("_ingest.on_failure_processor_tag");
@@ -9894,39 +2658,11 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -9934,47 +2670,21 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            if event.has_value("_ingest._value.vulnerabilities") {
+                foreach_array(event, "_ingest._value.vulnerabilities", |event| {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.whois.created_time")
+                        if let Some(date_str) = event.get_as_string("_ingest._value.last_seen_time")
                         {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.whois.created_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.whois.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.last_seen_time",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.last_seen_time", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -9982,9 +2692,9 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
                             "_ingest.on_failure_processor_tag",
-                            "date_osint_whois_created_time",
+                            "date_osint_vulnerabilities_last_seen_time",
                         )?;
-                        event.remove("_ingest._value.whois.created_time");
+                        event.remove("_ingest._value.last_seen_time");
                         event.remove("_ingest.on_failure_message");
                         event.remove("_ingest.on_failure_processor_type");
                         event.remove("_ingest.on_failure_processor_tag");
@@ -9992,39 +2702,92 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                             event.remove("_ingest");
                         }
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
+                    Ok(())
+                })?;
             }
-        }
+            Ok(())
+        })?;
+    }
+    let _cond = {
+        event
+            .get("aws_securityhub.finding.osint")
+            .is_some_and(|v| v.is_array())
+    };
+    if _cond {
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.whois.created_time_dt")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.whois.created_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.whois.created_time_dt", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_whois_created_time_dt",
+                )?;
+                event.remove("_ingest._value.whois.created_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+            Ok(())
+        })?;
+    }
+    let _cond = {
+        event
+            .get("aws_securityhub.finding.osint")
+            .is_some_and(|v| v.is_array())
+    };
+    if _cond {
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.whois.created_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.whois.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.whois.created_time", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_whois_created_time",
+                )?;
+                event.remove("_ingest._value.whois.created_time");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -10053,106 +2816,43 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) =
+                    event.get_as_string("_ingest._value.whois.last_seen_time_dt")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.whois.last_seen_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.whois.last_seen_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.whois.last_seen_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.whois.last_seen_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.whois.last_seen_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_whois_last_seen_time_dt",
-                        )?;
-                        event.remove("_ingest._value.whois.last_seen_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_osint_whois_last_seen_time_dt",
                 )?;
+                event.remove("_ingest._value.whois.last_seen_time_dt");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = {
         event
@@ -10160,2343 +2860,28 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.osint").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.whois.last_seen_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.whois.last_seen_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.whois.last_seen_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_osint_whois_last_seen_time",
-                        )?;
-                        event.remove("_ingest._value.whois.last_seen_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.osint",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.advisory.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.advisory.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.advisory.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_advisory_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.advisory.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.advisory.created_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.advisory.created_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.advisory.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_advisory_created_time",
-                        )?;
-                        event.remove("_ingest._value.advisory.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.advisory.install_state_id") {
-                if let Some(val) = event.get("_ingest._value.advisory.install_state_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.advisory.install_state_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.advisory.install_state_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            // on_failure: 2 handler(s)
+        foreach_array(event, "aws_securityhub.finding.osint", |event| {
+            // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.advisory.is_superseded") {
-                    if let Some(val) = event.get("_ingest._value.advisory.is_superseded") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.advisory.is_superseded".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.advisory.is_superseded", converted)?;
-                    }
+                if let Some(date_str) = event.get_as_string("_ingest._value.whois.last_seen_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.whois.last_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.whois.last_seen_time", parsed)?;
                 }
                 Ok(())
             })() {
                 event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
                     "_ingest.on_failure_processor_tag",
-                    "convert_vulnerabilities_advisory_is_superseded_to_boolean",
+                    "date_osint_whois_last_seen_time",
                 )?;
-                event.remove("_ingest._value.advisory.is_superseded");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.advisory.modified_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.advisory.modified_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.advisory.modified_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_advisory_modified_time_dt",
-                        )?;
-                        event.remove("_ingest._value.advisory.modified_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.advisory.modified_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.advisory.modified_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.advisory.modified_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_advisory_modified_time",
-                        )?;
-                        event.remove("_ingest._value.advisory.modified_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.advisory.size") {
-                    if let Some(val) = event.get("_ingest._value.advisory.size") {
-                        let converted = convert_value(val, "long").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.advisory.size".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.advisory.size", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_vulnerabilities_advisory_size_to_long",
-                )?;
-                event.remove("_ingest._value.advisory.size");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.affected_code") {
-                foreach_array(event, "_ingest._value.affected_code", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.end_column") {
-                            if let Some(val) = event.get("_ingest._value.end_column") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.end_column".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.end_column", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_vulnerabilities_affected_code_end_column_to_long",
-                        )?;
-                        event.remove("_ingest._value.end_column");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.affected_code") {
-                foreach_array(event, "_ingest._value.affected_code", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.end_line") {
-                            if let Some(val) = event.get("_ingest._value.end_line") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.end_line".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.end_line", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_vulnerabilities_affected_code_end_line_to_long",
-                        )?;
-                        event.remove("_ingest._value.end_line");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.affected_code") {
-                foreach_array(event, "_ingest._value.affected_code", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.start_column") {
-                            if let Some(val) = event.get("_ingest._value.start_column") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.start_column".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.start_column", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_vulnerabilities_affected_code_start_column_to_long",
-                        )?;
-                        event.remove("_ingest._value.start_column");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.affected_code") {
-                foreach_array(event, "_ingest._value.affected_code", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.start_line") {
-                            if let Some(val) = event.get("_ingest._value.start_line") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.start_line".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.start_line", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_vulnerabilities_affected_code_start_line_to_long",
-                        )?;
-                        event.remove("_ingest._value.start_line");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.affected_packages") {
-                foreach_array(event, "_ingest._value.affected_packages", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.epoch") {
-                            if let Some(val) = event.get("_ingest._value.epoch") {
-                                let converted = convert_value(val, "long").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.epoch".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.epoch", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_vulnerabilities_affected_packages_epoch_to_long",
-                        )?;
-                        event.remove("_ingest._value.epoch");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.affected_packages") {
-                foreach_array(event, "_ingest._value.affected_packages", |event| {
-                    if event.has_value("_ingest._value.type_id") {
-                        if let Some(val) = event.get("_ingest._value.type_id") {
-                            let converted = convert_value(val, "string").map_err(|message| {
-                                TransformError::ParseError {
-                                    path: "_ingest._value.type_id".into(),
-                                    message,
-                                }
-                            })?;
-                            event.set("_ingest._value.type_id", converted)?;
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.cve.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.cve.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.cve.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_cve_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.cve.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.cve.created_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.cve.created_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.cve.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_cve_created_time",
-                        )?;
-                        event.remove("_ingest._value.cve.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.cve.cvss") {
-                foreach_array(event, "_ingest._value.cve.cvss", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.base_score") {
-                            if let Some(val) = event.get("_ingest._value.base_score") {
-                                let converted = convert_value(val, "float").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.base_score".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.base_score", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_vulnerabilities_cve_cvss_base_score_to_float",
-                        )?;
-                        event.remove("_ingest._value.base_score");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.cve.cvss") {
-                foreach_array(event, "_ingest._value.cve.cvss", |event| {
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if event.has_value("_ingest._value.overall_score") {
-                            if let Some(val) = event.get("_ingest._value.overall_score") {
-                                let converted = convert_value(val, "float").map_err(|message| {
-                                    TransformError::ParseError {
-                                        path: "_ingest._value.overall_score".into(),
-                                        message,
-                                    }
-                                })?;
-                                event.set("_ingest._value.overall_score", converted)?;
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "convert")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_vulnerabilities_cve_cvss_overall_score_to_float",
-                        )?;
-                        event.remove("_ingest._value.overall_score");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
-                        )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    Ok(())
-                })?;
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.cve.epss.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.cve.epss.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.cve.epss.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_cve_epss_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.cve.epss.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.cve.epss.created_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.cve.epss.created_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.cve.epss.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_cve_epss_created_time",
-                        )?;
-                        event.remove("_ingest._value.cve.epss.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.cve.epss.percentile") {
-                    if let Some(val) = event.get("_ingest._value.cve.epss.percentile") {
-                        let converted = convert_value(val, "float").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.cve.epss.percentile".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.cve.epss.percentile", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_vulnerabilities_cve_epss_percentile_to_float",
-                )?;
-                event.remove("_ingest._value.cve.epss.percentile");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.cve.modified_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.cve.modified_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.cve.modified_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_cve_modified_time_dt",
-                        )?;
-                        event.remove("_ingest._value.cve.modified_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.cve.modified_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.cve.modified_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.cve.modified_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_cve_modified_time",
-                        )?;
-                        event.remove("_ingest._value.cve.modified_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.exploit_last_seen_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.exploit_last_seen_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.exploit_last_seen_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_exploit_last_seen_time_dt",
-                        )?;
-                        event.remove("_ingest._value.exploit_last_seen_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.exploit_last_seen_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.exploit_last_seen_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.exploit_last_seen_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_exploit_last_seen_time",
-                        )?;
-                        event.remove("_ingest._value.exploit_last_seen_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.first_seen_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.first_seen_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.first_seen_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_first_seen_time_dt",
-                        )?;
-                        event.remove("_ingest._value.first_seen_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.first_seen_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.first_seen_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.first_seen_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_first_seen_time",
-                        )?;
-                        event.remove("_ingest._value.first_seen_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            if event.has_value("_ingest._value.fix_coverage_id") {
-                if let Some(val) = event.get("_ingest._value.fix_coverage_id") {
-                    let converted = convert_value(val, "string").map_err(|message| {
-                        TransformError::ParseError {
-                            path: "_ingest._value.fix_coverage_id".into(),
-                            message,
-                        }
-                    })?;
-                    event.set("_ingest._value.fix_coverage_id", converted)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.is_exploit_available") {
-                    if let Some(val) = event.get("_ingest._value.is_exploit_available") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.is_exploit_available".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.is_exploit_available", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_vulnerabilities_is_exploit_available_to_boolean",
-                )?;
-                event.remove("_ingest._value.is_exploit_available");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.is_fix_available") {
-                    if let Some(val) = event.get("_ingest._value.is_fix_available") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.is_fix_available".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.is_fix_available", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_vulnerabilities_is_fix_available_to_boolean",
-                )?;
-                event.remove("_ingest._value.is_fix_available");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
+                event.remove("_ingest._value.whois.last_seen_time");
                 event.remove("_ingest.on_failure_message");
                 event.remove("_ingest.on_failure_processor_type");
                 event.remove("_ingest.on_failure_processor_tag");
@@ -12511,220 +2896,7 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.last_seen_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last_seen_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_seen_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_last_seen_time_dt",
-                        )?;
-                        event.remove("_ingest._value.last_seen_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("aws_securityhub.finding.vulnerabilities")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.vulnerabilities")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_seen_time")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last_seen_time", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_seen_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_vulnerabilities_last_seen_time",
-                        )?;
-                        event.remove("_ingest._value.last_seen_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.vulnerabilities",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ecs.version", json!("9.2.0"))?;
 
     let _cond = {
@@ -13140,7 +3312,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13149,19 +3322,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.created_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13210,19 +3375,17 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.created_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13271,7 +3434,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.deleted_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.deleted_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13280,19 +3444,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.deleted_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.deleted_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.deleted_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13341,19 +3497,17 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.deleted_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.deleted_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.deleted_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.deleted_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.deleted_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13402,7 +3556,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.hire_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.hire_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13411,19 +3566,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.hire_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.hire_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.hire_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13471,18 +3618,17 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.hire_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.hire_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.hire_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.hire_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.hire_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13531,7 +3677,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) = event
                 .get_as_string("aws_securityhub.finding.assignee.ldap_person.last_login_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.last_login_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13540,19 +3687,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.last_login_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.last_login_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.last_login_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13601,19 +3740,17 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.last_login_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.last_login_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.last_login_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.last_login_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.last_login_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13662,7 +3799,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.leave_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.leave_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13671,19 +3809,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.leave_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.leave_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.leave_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13731,18 +3861,17 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.leave_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.leave_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.leave_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.leave_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.leave_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13791,7 +3920,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.modified_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13800,19 +3930,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.modified_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.modified_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.modified_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13861,19 +3983,17 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.assignee.ldap_person.modified_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.assignee.ldap_person.modified_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.assignee.ldap_person.modified_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.assignee.ldap_person.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "aws_securityhub.finding.assignee.ldap_person.modified_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -14371,7 +4491,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("aws_securityhub.finding.end_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.end_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -14380,15 +4501,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("aws_securityhub.finding.end_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.end_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("aws_securityhub.finding.end_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -14431,15 +4545,14 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("aws_securityhub.finding.end_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("aws_securityhub.finding.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.end_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("aws_securityhub.finding.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -14560,106 +4673,41 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.enrichments").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.enrichments", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created_time_dt") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created_time_dt",
+                        &date_str,
+                        &[
+                            "ISO8601",
+                            "UNIX_MS",
+                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created_time_dt", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_enrichments_created_time_dt",
-                        )?;
-                        event.remove("_ingest._value.reputation.base_score");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.enrichments",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_enrichments_created_time_dt",
                 )?;
+                event.remove("_ingest._value.reputation.base_score");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -14668,93 +4716,37 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("aws_securityhub.finding.enrichments").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "aws_securityhub.finding.enrichments", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created_time", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created_time", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_enrichments_created_time",
-                        )?;
-                        event.remove("_ingest._value.reputation.base_score");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "aws_securityhub.finding.enrichments",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_enrichments_created_time",
                 )?;
+                event.remove("_ingest._value.reputation.base_score");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     // on_failure: 2 handler(s)
@@ -15018,7 +5010,8 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.malware_scan_info.end_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.malware_scan_info.end_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -15027,18 +5020,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.malware_scan_info.end_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.malware_scan_info.end_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.malware_scan_info.end_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -15086,17 +5072,14 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.malware_scan_info.end_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("aws_securityhub.finding.malware_scan_info.end_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.malware_scan_info.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.malware_scan_info.end_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("aws_securityhub.finding.malware_scan_info.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -15284,11 +5267,6 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("aws_securityhub.finding.malware_scan_info.size") {
@@ -15346,7 +5324,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.malware_scan_info.start_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.malware_scan_info.start_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -15355,18 +5334,11 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.malware_scan_info.start_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.malware_scan_info.start_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "aws_securityhub.finding.malware_scan_info.start_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -15414,18 +5386,17 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("aws_securityhub.finding.malware_scan_info.start_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "aws_securityhub.finding.malware_scan_info.start_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.malware_scan_info.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.malware_scan_info.start_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "aws_securityhub.finding.malware_scan_info.start_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -15691,6 +5662,11 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("aws_securityhub.finding.raw_data")
@@ -15777,108 +5753,45 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.remediation.kb_article_list")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.created_time_dt")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "ISO8601",
-                                    "UNIX_MS",
-                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.created_time_dt", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created_time_dt".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_remediation_kb_article_list_created_time_dt",
+        foreach_array(
+            event,
+            "aws_securityhub.finding.remediation.kb_article_list",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.created_time_dt") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.created_time_dt");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.created_time_dt", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_remediation_kb_article_list_created_time_dt",
+                    )?;
+                    event.remove("_ingest._value.created_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.remediation.kb_article_list",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -15887,95 +5800,41 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("aws_securityhub.finding.remediation.kb_article_list")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
-                            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created_time", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created_time".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_remediation_kb_article_list_created_time",
+        foreach_array(
+            event,
+            "aws_securityhub.finding.remediation.kb_article_list",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.created_time");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.created_time", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_remediation_kb_article_list_created_time",
+                    )?;
+                    event.remove("_ingest._value.created_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "aws_securityhub.finding.remediation.kb_article_list",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -16205,7 +6064,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("aws_securityhub.finding.start_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.start_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -16214,15 +6074,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("aws_securityhub.finding.start_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.start_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("aws_securityhub.finding.start_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -16268,15 +6121,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("aws_securityhub.finding.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("aws_securityhub.finding.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.start_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("aws_securityhub.finding.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -16374,7 +6226,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("aws_securityhub.finding.time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -16383,15 +6236,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("aws_securityhub.finding.time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("aws_securityhub.finding.time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -16434,15 +6280,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("aws_securityhub.finding.time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("aws_securityhub.finding.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "aws_securityhub.finding.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "aws_securityhub.finding.time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("aws_securityhub.finding.time", parsed)?;
             }
             Ok(())
         })() {
@@ -16712,7 +6557,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.process.created_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.process.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -16721,19 +6567,11 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.actor.process.created_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.process.created_time_dt"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.actor.process.created_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -16780,16 +6618,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.process.created_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event
-                            .set("aws_securityhub.finding.actor.process.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.process.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.process.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.actor.process.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16948,7 +6784,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.process.terminated_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.process.terminated_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -16957,19 +6794,11 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.actor.process.terminated_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.process.terminated_time_dt"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.actor.process.terminated_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -17017,19 +6846,17 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.process.terminated_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.actor.process.terminated_time",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.process.terminated_time"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.process.terminated_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.actor.process.terminated_time",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -17134,7 +6961,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.session.created_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.session.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -17143,19 +6971,11 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.actor.session.created_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.session.created_time_dt"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.actor.session.created_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -17202,16 +7022,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.session.created_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event
-                            .set("aws_securityhub.finding.actor.session.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.session.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.session.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.actor.session.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -17259,7 +7077,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.session.expiration_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.session.expiration_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -17268,19 +7087,11 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.actor.session.expiration_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.session.expiration_time_dt"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.actor.session.expiration_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -17328,19 +7139,17 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.actor.session.expiration_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.actor.session.expiration_time",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.actor.session.expiration_time"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.actor.session.expiration_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.actor.session.expiration_time",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -17820,7 +7629,7 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("aws_securityhub.finding.class_uid")
             && ["2002", "2003", "2004", "2006"].contains(
@@ -17867,7 +7676,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.boot_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.boot_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -17876,17 +7686,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.boot_time_dt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.boot_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("aws_securityhub.finding.device.boot_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -17933,17 +7734,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.boot_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.boot_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.boot_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.boot_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.device.boot_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18034,7 +7832,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.created_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -18043,17 +7842,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.created_time_dt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("aws_securityhub.finding.device.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18100,17 +7890,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.created_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.created_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.device.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18157,7 +7944,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.first_seen_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.first_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -18166,16 +7954,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("aws_securityhub.finding.device.first_seen_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.first_seen_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("aws_securityhub.finding.device.first_seen_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18222,17 +8002,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.first_seen_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.first_seen_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.first_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.first_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.device.first_seen_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18972,7 +8749,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.last_seen_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.last_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -18981,17 +8759,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.last_seen_time_dt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.last_seen_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("aws_securityhub.finding.device.last_seen_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19038,17 +8807,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.last_seen_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.last_seen_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.last_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.last_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.device.last_seen_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19341,7 +9107,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.modified_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.modified_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -19350,17 +9117,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.modified_time_dt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.modified_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("aws_securityhub.finding.device.modified_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19407,17 +9165,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.device.modified_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws_securityhub.finding.device.modified_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.device.modified_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.device.modified_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.device.modified_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20009,6 +9764,11 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_object_device"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("aws_securityhub.finding.class_uid")
             && ["2003", "2004"].contains(
@@ -20022,23 +9782,2219 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     };
     if _cond {
         // Begin nested pipeline: "pipeline_object_evidence"
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_1(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.idp.has_mfa") {
+                        if let Some(val) = event.get("_ingest._value.actor.idp.has_mfa") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.idp.has_mfa".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.idp.has_mfa", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_idp_has_mfa_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.actor.idp.has_mfa");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
         }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_2(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.idp.state_id") {
+                    if let Some(val) = event.get("_ingest._value.actor.idp.state_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.idp.state_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.idp.state_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.process.auid") {
+                    if let Some(val) = event.get("_ingest._value.actor.process.auid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.process.auid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.process.auid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.process.egid") {
+                    if let Some(val) = event.get("_ingest._value.actor.process.egid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.process.egid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.process.egid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.process.euid") {
+                    if let Some(val) = event.get("_ingest._value.actor.process.euid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.process.euid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.process.euid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.process.created_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.process.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.process.created_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_process_created_time_dt",
+                    )?;
+                    event.remove("_ingest._value.actor.process.created_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.process.created_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.process.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.process.created_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_process_created_time",
+                    )?;
+                    event.remove("_ingest._value.actor.process.created_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.process.integrity_id") {
+                    if let Some(val) = event.get("_ingest._value.actor.process.integrity_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.process.integrity_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.process.integrity_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.process.namespace_pid") {
+                        if let Some(val) = event.get("_ingest._value.actor.process.namespace_pid") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.process.namespace_pid".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.process.namespace_pid", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_process_namespace_pid_to_long",
+                    )?;
+                    event.remove("_ingest._value.actor.process.namespace_pid");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.process.pid") {
+                        if let Some(val) = event.get("_ingest._value.actor.process.pid") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.process.pid".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.process.pid", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_process_pid_to_long",
+                    )?;
+                    event.remove("_ingest._value.actor.process.pid");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.process.terminated_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.process.terminated_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.process.terminated_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_process_terminated_time_dt",
+                    )?;
+                    event.remove("_ingest._value.actor.process.terminated_time_dt");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.process.terminated_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.process.terminated_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.process.terminated_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_process_terminated_time",
+                    )?;
+                    event.remove("_ingest._value.actor.process.terminated_time");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.process.tid") {
+                    if let Some(val) = event.get("_ingest._value.actor.process.tid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.process.tid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.process.tid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.session.count") {
+                        if let Some(val) = event.get("_ingest._value.actor.session.count") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.session.count".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.session.count", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_session_count_to_long",
+                    )?;
+                    event.remove("_ingest._value.actor.session.count");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.session.created_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.session.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.session.created_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_session_created_time_dt",
+                    )?;
+                    event.remove("_ingest._value.actor.session.created_time_dt");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.session.created_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.session.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.session.created_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_session_created_time",
+                    )?;
+                    event.remove("_ingest._value.actor.session.created_time");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.session.expiration_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.session.expiration_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.session.expiration_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_session_expiration_time_dt",
+                    )?;
+                    event.remove("_ingest._value.actor.session.expiration_time_dt");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.actor.session.expiration_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.actor.session.expiration_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.actor.session.expiration_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_actor_session_expiration_time",
+                    )?;
+                    event.remove("_ingest._value.actor.session.expiration_time");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.session.is_mfa") {
+                        if let Some(val) = event.get("_ingest._value.actor.session.is_mfa") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.session.is_mfa".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.session.is_mfa", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_session_is_mfa_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.actor.session.is_mfa");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.session.is_remote") {
+                        if let Some(val) = event.get("_ingest._value.actor.session.is_remote") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.session.is_remote".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.session.is_remote", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_session_is_remote_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.actor.session.is_remote");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.session.is_vpn") {
+                        if let Some(val) = event.get("_ingest._value.actor.session.is_vpn") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.session.is_vpn".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.session.is_vpn", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_session_is_vpn_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.actor.session.is_vpn");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.user.has_mfa") {
+                        if let Some(val) = event.get("_ingest._value.actor.user.has_mfa") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.user.has_mfa".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.user.has_mfa", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_user_has_mfa_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.actor.user.has_mfa");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.user.risk_level_id") {
+                    if let Some(val) = event.get("_ingest._value.actor.user.risk_level_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.user.risk_level_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.user.risk_level_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.actor.user.risk_score") {
+                        if let Some(val) = event.get("_ingest._value.actor.user.risk_score") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.actor.user.risk_score".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.actor.user.risk_score", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_actor_user_risk_score_to_long",
+                    )?;
+                    event.remove("_ingest._value.actor.user.risk_score");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.actor.user.type_id") {
+                    if let Some(val) = event.get("_ingest._value.actor.user.type_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.actor.user.type_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.actor.user.type_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.api.response.code") {
+                        if let Some(val) = event.get("_ingest._value.api.response.code") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.api.response.code".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.api.response.code", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_api_response_code_to_long",
+                    )?;
+                    event.remove("_ingest._value.api.response.code");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.connection_info.boundary_id") {
+                    if let Some(val) = event.get("_ingest._value.connection_info.boundary_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.connection_info.boundary_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.connection_info.boundary_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.connection_info.direction_id") {
+                    if let Some(val) = event.get("_ingest._value.connection_info.direction_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.connection_info.direction_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.connection_info.direction_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.connection_info.protocol_num") {
+                        if let Some(val) = event.get("_ingest._value.connection_info.protocol_num")
+                        {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.connection_info.protocol_num".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.connection_info.protocol_num", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_connection_info_protocol_num_to_long",
+                    )?;
+                    event.remove("_ingest._value.connection_info.protocol_num");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.connection_info.protocol_ver_id") {
+                    if let Some(val) = event.get("_ingest._value.connection_info.protocol_ver_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.connection_info.protocol_ver_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.connection_info.protocol_ver_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.connection_info.tcp_flags") {
+                        if let Some(val) = event.get("_ingest._value.connection_info.tcp_flags") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.connection_info.tcp_flags".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.connection_info.tcp_flags", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_connection_info_tcp_flags_to_long",
+                    )?;
+                    event.remove("_ingest._value.connection_info.tcp_flags");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.src_endpoint.intermediate_ips") {
+                        if let Some(val) = event.get("_ingest._value.src_endpoint.intermediate_ips")
+                        {
+                            let converted = convert_value(val, "ip").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.src_endpoint.intermediate_ips".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.src_endpoint.intermediate_ips", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_src_endpoint_intermediate_ips_size_to_ip",
+                    )?;
+                    event.remove("_ingest._value.src_endpoint.intermediate_ips");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.src_endpoint.ip") {
+                        if let Some(val) = event.get("_ingest._value.src_endpoint.ip") {
+                            let converted = convert_value(val, "ip").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.src_endpoint.ip".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.src_endpoint.ip", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_src_endpoint_ip_size_to_ip",
+                    )?;
+                    event.remove("_ingest._value.src_endpoint.ip");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.src_endpoint.mac") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.src_endpoint.mac",
+                            "_ingest._value.src_endpoint.mac",
+                            cached_regex!("[:.]"),
+                            "-",
+                        )?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "gsub")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "gsub_evidences_src_endpoint_mac",
+                    )?;
+                    event.remove("_ingest._value.src_endpoint.mac");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.src_endpoint.mac") {
+                        map_strings(
+                            event,
+                            "_ingest._value.src_endpoint.mac",
+                            "_ingest._value.src_endpoint.mac",
+                            str::to_uppercase,
+                        )?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "uppercase")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "uppercase_evidences_src_endpoint_mac",
+                    )?;
+                    event.remove("_ingest._value.src_endpoint.mac");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.src_endpoint.namespace_pid") {
+                        if let Some(val) = event.get("_ingest._value.src_endpoint.namespace_pid") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.src_endpoint.namespace_pid".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.src_endpoint.namespace_pid", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_src_endpoint_namespace_pid_to_long",
+                    )?;
+                    event.remove("_ingest._value.src_endpoint.namespace_pid");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.src_endpoint.port") {
+                        if let Some(val) = event.get("_ingest._value.src_endpoint.port") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.src_endpoint.port".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.src_endpoint.port", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_src_endpoint_port_to_long",
+                    )?;
+                    event.remove("_ingest._value.src_endpoint.port");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.src_endpoint.type_id") {
+                    if let Some(val) = event.get("_ingest._value.src_endpoint.type_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.src_endpoint.type_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.src_endpoint.type_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.process.auid") {
+                    if let Some(val) = event.get("_ingest._value.process.auid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.process.auid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.process.auid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.process.egid") {
+                    if let Some(val) = event.get("_ingest._value.process.egid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.process.egid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.process.egid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.process.euid") {
+                    if let Some(val) = event.get("_ingest._value.process.euid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.process.euid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.process.euid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.process.created_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.process.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.process.created_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_process_created_time_dt",
+                    )?;
+                    event.remove("_ingest._value.process.created_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.process.created_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.process.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.process.created_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_process_created_time",
+                    )?;
+                    event.remove("_ingest._value.process.created_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.process.integrity_id") {
+                    if let Some(val) = event.get("_ingest._value.process.integrity_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.process.integrity_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.process.integrity_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.process.namespace_pid") {
+                        if let Some(val) = event.get("_ingest._value.process.namespace_pid") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.process.namespace_pid".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.process.namespace_pid", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_process_namespace_pid_to_long",
+                    )?;
+                    event.remove("_ingest._value.process.namespace_pid");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.process.pid") {
+                        if let Some(val) = event.get("_ingest._value.process.pid") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.process.pid".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.process.pid", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_evidences_process_pid_to_long",
+                    )?;
+                    event.remove("_ingest._value.process.pid");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.process.terminated_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.process.terminated_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.process.terminated_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_process_terminated_time_dt",
+                    )?;
+                    event.remove("_ingest._value.process.terminated_time_dt");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.process.terminated_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.process.terminated_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.process.terminated_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_evidences_process_terminated_time",
+                    )?;
+                    event.remove("_ingest._value.process.terminated_time");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.process.tid") {
+                    if let Some(val) = event.get("_ingest._value.process.tid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.process.tid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.process.tid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.query.opcode_id") {
+                    if let Some(val) = event.get("_ingest._value.query.opcode_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.query.opcode_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.query.opcode_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.query.packet_uid") {
+                    if let Some(val) = event.get("_ingest._value.query.packet_uid") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.query.packet_uid".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.query.packet_uid", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.evidences")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.evidences", |event| {
+                if event.has_value("_ingest._value.verdict_id") {
+                    if let Some(val) = event.get("_ingest._value.verdict_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.verdict_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.verdict_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
         }
         // End nested pipeline: "pipeline_object_evidence"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("aws_securityhub.finding.class_uid")
             && ["2002", "2003", "2004", "2006"].contains(
@@ -20073,7 +12029,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.created_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -20082,18 +12039,11 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.finding_info.created_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.finding_info.created_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -20140,16 +12090,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.created_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event
-                            .set("aws_securityhub.finding.finding_info.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.finding_info.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20197,7 +12145,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.first_seen_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.first_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -20206,19 +12155,11 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.finding_info.first_seen_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.first_seen_time_dt"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.finding_info.first_seen_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -20265,18 +12206,17 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.first_seen_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.finding_info.first_seen_time",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.first_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.first_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.finding_info.first_seen_time",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -20338,7 +12278,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.last_seen_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.last_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -20347,19 +12288,11 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.finding_info.last_seen_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.last_seen_time_dt"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.finding_info.last_seen_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -20406,18 +12339,17 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.last_seen_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.finding_info.last_seen_time",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.last_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.last_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.finding_info.last_seen_time",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -20465,7 +12397,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.modified_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.modified_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -20474,19 +12407,11 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "aws_securityhub.finding.finding_info.modified_time_dt",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.modified_time_dt"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "aws_securityhub.finding.finding_info.modified_time_dt",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -20533,16 +12458,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("aws_securityhub.finding.finding_info.modified_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event
-                            .set("aws_securityhub.finding.finding_info.modified_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws_securityhub.finding.finding_info.modified_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws_securityhub.finding.finding_info.modified_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws_securityhub.finding.finding_info.modified_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20660,11 +12583,6 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_object_finding"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("aws_securityhub.finding.class_uid")
             && ["2002", "2003", "2004", "2006"].contains(
@@ -20678,19 +12596,988 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     };
     if _cond {
         // Begin nested pipeline: "pipeline_object_malware"
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_3(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.classification_ids") {
+                    if let Some(val) = event.get("_ingest._value.classification_ids") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.classification_ids".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.classification_ids", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
         }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_4(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.cves") {
+                    foreach_array(event, "_ingest._value.cves", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.created_time_dt")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.created_time_dt",
+                                    &date_str,
+                                    &[
+                                        "ISO8601",
+                                        "UNIX_MS",
+                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                    ],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.created_time_dt", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_cves_created_time_dt",
+                            )?;
+                            event.remove("_ingest._value.created_time_dt");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.cves") {
+                    foreach_array(event, "_ingest._value.cves", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.created_time")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.created_time",
+                                    &date_str,
+                                    &["UNIX_MS"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.created_time", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_cves_created_time",
+                            )?;
+                            event.remove("_ingest._value.created_time");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.cves") {
+                    foreach_array(event, "_ingest._value.cves", |event| {
+                        if event.has_value("_ingest._value.cvss") {
+                            foreach_array(event, "_ingest._value.cvss", |event| {
+                                // on_failure: 2 handler(s)
+                                if let Err(err) = (|| -> Result<()> {
+                                    if event.has_value("_ingest._value.base_score") {
+                                        if let Some(val) = event.get("_ingest._value.base_score") {
+                                            let converted =
+                                                convert_value(val, "float").map_err(|message| {
+                                                    TransformError::ParseError {
+                                                        path: "_ingest._value.base_score".into(),
+                                                        message,
+                                                    }
+                                                })?;
+                                            event.set("_ingest._value.base_score", converted)?;
+                                        }
+                                    }
+                                    Ok(())
+                                })() {
+                                    event.set("_ingest.on_failure_message", err.to_string())?;
+                                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                                    event.set(
+                                        "_ingest.on_failure_processor_tag",
+                                        "convert_malware_cves_cvss_base_score_to_float",
+                                    )?;
+                                    event.remove("_ingest._value.base_score");
+                                    event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                                    event.remove("_ingest.on_failure_message");
+                                    event.remove("_ingest.on_failure_processor_type");
+                                    event.remove("_ingest.on_failure_processor_tag");
+                                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                        event.remove("_ingest");
+                                    }
+                                }
+                                Ok(())
+                            })?;
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.cves") {
+                    foreach_array(event, "_ingest._value.cves", |event| {
+                        if event.has_value("_ingest._value.cvss") {
+                            foreach_array(event, "_ingest._value.cvss", |event| {
+                                // on_failure: 2 handler(s)
+                                if let Err(err) = (|| -> Result<()> {
+                                    if event.has_value("_ingest._value.overall_score") {
+                                        if let Some(val) = event.get("_ingest._value.overall_score")
+                                        {
+                                            let converted =
+                                                convert_value(val, "float").map_err(|message| {
+                                                    TransformError::ParseError {
+                                                        path: "_ingest._value.overall_score".into(),
+                                                        message,
+                                                    }
+                                                })?;
+                                            event.set("_ingest._value.overall_score", converted)?;
+                                        }
+                                    }
+                                    Ok(())
+                                })() {
+                                    event.set("_ingest.on_failure_message", err.to_string())?;
+                                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                                    event.set(
+                                        "_ingest.on_failure_processor_tag",
+                                        "convert_malware_cves_cvss_overall_score_to_float",
+                                    )?;
+                                    event.remove("_ingest._value.overall_score");
+                                    event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                                    event.remove("_ingest.on_failure_message");
+                                    event.remove("_ingest.on_failure_processor_type");
+                                    event.remove("_ingest.on_failure_processor_tag");
+                                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                        event.remove("_ingest");
+                                    }
+                                }
+                                Ok(())
+                            })?;
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.cves") {
+                    foreach_array(event, "_ingest._value.cves", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.modified_time_dt")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.modified_time_dt",
+                                    &date_str,
+                                    &[
+                                        "ISO8601",
+                                        "UNIX_MS",
+                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                    ],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.modified_time_dt", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_cves_modified_time_dt",
+                            )?;
+                            event.remove("_ingest._value.modified_time_dt");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.cves") {
+                    foreach_array(event, "_ingest._value.cves", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.modified_time")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.modified_time",
+                                    &date_str,
+                                    &["UNIX_MS"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.modified_time", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_cves_modified_time",
+                            )?;
+                            event.remove("_ingest._value.modified_time");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.accessed_time_dt")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.accessed_time_dt",
+                                    &date_str,
+                                    &[
+                                        "ISO8601",
+                                        "UNIX_MS",
+                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                    ],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.accessed_time_dt", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_files_accessed_time_dt",
+                            )?;
+                            event.remove("_ingest._value.accessed_time_dt");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.accessed_time")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.accessed_time",
+                                    &date_str,
+                                    &["UNIX_MS"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.accessed_time", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_files_accessed_time",
+                            )?;
+                            event.remove("_ingest._value.accessed_time");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.attributes") {
+                                if let Some(val) = event.get("_ingest._value.attributes") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.attributes".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.attributes", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_malware_files_attributes_to_long",
+                            )?;
+                            event.remove("_ingest._value.attributes");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        if event.has_value("_ingest._value.confidentiality_id") {
+                            if let Some(val) = event.get("_ingest._value.confidentiality_id") {
+                                let converted =
+                                    convert_value(val, "string").map_err(|message| {
+                                        TransformError::ParseError {
+                                            path: "_ingest._value.confidentiality_id".into(),
+                                            message,
+                                        }
+                                    })?;
+                                event.set("_ingest._value.confidentiality_id", converted)?;
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.created_time_dt")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.created_time_dt",
+                                    &date_str,
+                                    &[
+                                        "ISO8601",
+                                        "UNIX_MS",
+                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                    ],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.created_time_dt", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_files_created_time_dt",
+                            )?;
+                            event.remove("_ingest._value.created_time_dt");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.created_time")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.created_time",
+                                    &date_str,
+                                    &["UNIX_MS"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.created_time", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_files_created_time",
+                            )?;
+                            event.remove("_ingest._value.created_time");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        if event.has_value("_ingest._value.drive_type_id") {
+                            if let Some(val) = event.get("_ingest._value.drive_type_id") {
+                                let converted =
+                                    convert_value(val, "string").map_err(|message| {
+                                        TransformError::ParseError {
+                                            path: "_ingest._value.drive_type_id".into(),
+                                            message,
+                                        }
+                                    })?;
+                                event.set("_ingest._value.drive_type_id", converted)?;
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.is_deleted") {
+                                if let Some(val) = event.get("_ingest._value.is_deleted") {
+                                    let converted =
+                                        convert_value(val, "boolean").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.is_deleted".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.is_deleted", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_malware_files_is_deleted_to_boolean",
+                            )?;
+                            event.remove("_ingest._value.is_deleted");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.is_encrypted") {
+                                if let Some(val) = event.get("_ingest._value.is_encrypted") {
+                                    let converted =
+                                        convert_value(val, "boolean").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.is_encrypted".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.is_encrypted", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_malware_files_is_encrypted_to_boolean",
+                            )?;
+                            event.remove("_ingest._value.is_encrypted");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.is_system") {
+                                if let Some(val) = event.get("_ingest._value.is_system") {
+                                    let converted =
+                                        convert_value(val, "boolean").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.is_system".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.is_system", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_malware_files_is_system_to_boolean",
+                            )?;
+                            event.remove("_ingest._value.is_system");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.modified_time_dt")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.modified_time_dt",
+                                    &date_str,
+                                    &[
+                                        "ISO8601",
+                                        "UNIX_MS",
+                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                    ],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.modified_time_dt", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_files_modified_time_dt",
+                            )?;
+                            event.remove("_ingest._value.modified_time_dt");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.modified_time")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.modified_time",
+                                    &date_str,
+                                    &["UNIX_MS"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.modified_time", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "date_malware_files_modified_time",
+                            )?;
+                            event.remove("_ingest._value.modified_time");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.size") {
+                                if let Some(val) = event.get("_ingest._value.size") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.size".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.size", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_malware_files_size_to_long",
+                            )?;
+                            event.remove("_ingest._value.size");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.files") {
+                    foreach_array(event, "_ingest._value.files", |event| {
+                        if event.has_value("_ingest._value.type_id") {
+                            if let Some(val) = event.get("_ingest._value.type_id") {
+                                let converted =
+                                    convert_value(val, "string").map_err(|message| {
+                                        TransformError::ParseError {
+                                            path: "_ingest._value.type_id".into(),
+                                            message,
+                                        }
+                                    })?;
+                                event.set("_ingest._value.type_id", converted)?;
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.num_infected") {
+                        if let Some(val) = event.get("_ingest._value.num_infected") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.num_infected".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.num_infected", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_malware_num_infected_to_long",
+                    )?;
+                    event.remove("_ingest._value.num_infected");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.malware")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.malware", |event| {
+                if event.has_value("_ingest._value.severity_id") {
+                    if let Some(val) = event.get("_ingest._value.severity_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.severity_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.severity_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
         }
         // End nested pipeline: "pipeline_object_malware"
     }
@@ -20710,21 +13597,14 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_osint"
         {
             let mut ran_to_end = false;
-            let outcome = steps_5(event, &mut ran_to_end)?;
+            let outcome = steps_1(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_6(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
-        }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_7(event, &mut ran_to_end)?;
+            let outcome = steps_2(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -20732,6 +13612,11 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_object_osint"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("aws_securityhub.finding.class_uid")
             && ["2002", "2003", "2004", "2006"].contains(
@@ -20778,106 +13663,41 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("aws_securityhub.finding.resources").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "aws_securityhub.finding.resources", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.created_time_dt") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.created_time_dt", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.created_time_dt")
-                            {
-                                match parse_date_out(
-                                    &date_str,
-                                    &[
-                                        "ISO8601",
-                                        "UNIX_MS",
-                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                    ],
-                                    None,
-                                    None,
-                                ) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.created_time_dt", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.created_time_dt".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_resources_created_time_dt",
-                            )?;
-                            event.remove("_ingest._value.created_time_dt");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "aws_securityhub.finding.resources",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_resources_created_time_dt",
                     )?;
+                    event.remove("_ingest._value.created_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -20885,97 +13705,37 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("aws_securityhub.finding.resources").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "aws_securityhub.finding.resources", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.created_time") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.created_time", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.created_time")
-                            {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.created_time", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.created_time".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_resources_created_time",
-                            )?;
-                            event.remove("_ingest._value.created_time");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "aws_securityhub.finding.resources",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_resources_created_time",
                     )?;
+                    event.remove("_ingest._value.created_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -21282,107 +14042,46 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("aws_securityhub.finding.resources").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "aws_securityhub.finding.resources", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.data.awsEc2InstanceDetails.launchedAt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.data.awsEc2InstanceDetails.launchedAt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "_ingest._value.data.awsEc2InstanceDetails.launchedAt",
+                            parsed,
+                        )?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) = event.get_as_string(
-                                "_ingest._value.data.awsEc2InstanceDetails.launchedAt",
-                            ) {
-                                match parse_date_out(
-                                    &date_str,
-                                    &[
-                                        "ISO8601",
-                                        "UNIX_MS",
-                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                    ],
-                                    None,
-                                    None,
-                                ) {
-                                    Some(parsed) => event.set(
-                                        "_ingest._value.data.awsEc2InstanceDetails.launchedAt",
-                                        parsed,
-                                    )?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                path: "_ingest._value.data.awsEc2InstanceDetails.launchedAt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_resources_data_awsEc2InstanceDetails_launchedAt",
-                            )?;
-                            event.remove("_ingest._value.data.awsEc2InstanceDetails.launchedAt");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "aws_securityhub.finding.resources",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_resources_data_awsEc2InstanceDetails_launchedAt",
                     )?;
+                    event.remove("_ingest._value.data.awsEc2InstanceDetails.launchedAt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -21390,97 +14089,46 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("aws_securityhub.finding.resources").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "aws_securityhub.finding.resources", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string(
+                        "_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt",
+                    ) {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt",
+                            parsed,
+                        )?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) = event.get_as_string(
-                                "_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt",
-                            ) {
-                                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS", "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X"], None, None) {
-                Some(parsed) => event.set("_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_resources_data_awsLambdaFunctionDetails_lastModifiedAt",
-                            )?;
-                            event.remove(
-                                "_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt",
-                            );
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "aws_securityhub.finding.resources",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_resources_data_awsLambdaFunctionDetails_lastModifiedAt",
                     )?;
+                    event.remove("_ingest._value.data.awsLambdaFunctionDetails.lastModifiedAt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -21602,106 +14250,41 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("aws_securityhub.finding.resources").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "aws_securityhub.finding.resources", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.modified_time_dt") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.modified_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.modified_time_dt", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.modified_time_dt")
-                            {
-                                match parse_date_out(
-                                    &date_str,
-                                    &[
-                                        "ISO8601",
-                                        "UNIX_MS",
-                                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                    ],
-                                    None,
-                                    None,
-                                ) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.modified_time_dt", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.modified_time_dt".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_resources_modified_time_dt",
-                            )?;
-                            event.remove("_ingest._value.modified_time_dt");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "aws_securityhub.finding.resources",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_resources_modified_time_dt",
                     )?;
+                    event.remove("_ingest._value.modified_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -21709,97 +14292,37 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("aws_securityhub.finding.resources").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "aws_securityhub.finding.resources", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.modified_time") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.modified_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.modified_time", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.modified_time")
-                            {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.modified_time", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.modified_time".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.set(
-                                "_ingest.on_failure_processor_tag",
-                                "date_resources_modified_time",
-                            )?;
-                            event.remove("_ingest._value.modified_time");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
                     event.set(
-                        "aws_securityhub.finding.resources",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
+                        "_ingest.on_failure_processor_tag",
+                        "date_resources_modified_time",
                     )?;
+                    event.remove("_ingest._value.modified_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
                 }
-            }
+                Ok(())
+            })?;
         }
         let _cond = {
             event
@@ -22062,19 +14585,1344 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     };
     if _cond {
         // Begin nested pipeline: "pipeline_object_vulnerabilities"
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_8(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.advisory.created_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.advisory.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.advisory.created_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_advisory_created_time_dt",
+                    )?;
+                    event.remove("_ingest._value.advisory.created_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
         }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_9(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.advisory.created_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.advisory.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.advisory.created_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_advisory_created_time",
+                    )?;
+                    event.remove("_ingest._value.advisory.created_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.advisory.install_state_id") {
+                    if let Some(val) = event.get("_ingest._value.advisory.install_state_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.advisory.install_state_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.advisory.install_state_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.advisory.is_superseded") {
+                        if let Some(val) = event.get("_ingest._value.advisory.is_superseded") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.advisory.is_superseded".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.advisory.is_superseded", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_vulnerabilities_advisory_is_superseded_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.advisory.is_superseded");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.advisory.modified_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.advisory.modified_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.advisory.modified_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_advisory_modified_time_dt",
+                    )?;
+                    event.remove("_ingest._value.advisory.modified_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.advisory.modified_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.advisory.modified_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.advisory.modified_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_advisory_modified_time",
+                    )?;
+                    event.remove("_ingest._value.advisory.modified_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.advisory.size") {
+                        if let Some(val) = event.get("_ingest._value.advisory.size") {
+                            let converted = convert_value(val, "long").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.advisory.size".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.advisory.size", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_vulnerabilities_advisory_size_to_long",
+                    )?;
+                    event.remove("_ingest._value.advisory.size");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.affected_code") {
+                    foreach_array(event, "_ingest._value.affected_code", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.end_column") {
+                                if let Some(val) = event.get("_ingest._value.end_column") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.end_column".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.end_column", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_vulnerabilities_affected_code_end_column_to_long",
+                            )?;
+                            event.remove("_ingest._value.end_column");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.affected_code") {
+                    foreach_array(event, "_ingest._value.affected_code", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.end_line") {
+                                if let Some(val) = event.get("_ingest._value.end_line") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.end_line".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.end_line", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_vulnerabilities_affected_code_end_line_to_long",
+                            )?;
+                            event.remove("_ingest._value.end_line");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.affected_code") {
+                    foreach_array(event, "_ingest._value.affected_code", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.start_column") {
+                                if let Some(val) = event.get("_ingest._value.start_column") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.start_column".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.start_column", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_vulnerabilities_affected_code_start_column_to_long",
+                            )?;
+                            event.remove("_ingest._value.start_column");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.affected_code") {
+                    foreach_array(event, "_ingest._value.affected_code", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.start_line") {
+                                if let Some(val) = event.get("_ingest._value.start_line") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.start_line".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.start_line", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_vulnerabilities_affected_code_start_line_to_long",
+                            )?;
+                            event.remove("_ingest._value.start_line");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.affected_packages") {
+                    foreach_array(event, "_ingest._value.affected_packages", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.epoch") {
+                                if let Some(val) = event.get("_ingest._value.epoch") {
+                                    let converted =
+                                        convert_value(val, "long").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.epoch".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.epoch", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_vulnerabilities_affected_packages_epoch_to_long",
+                            )?;
+                            event.remove("_ingest._value.epoch");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.affected_packages") {
+                    foreach_array(event, "_ingest._value.affected_packages", |event| {
+                        if event.has_value("_ingest._value.type_id") {
+                            if let Some(val) = event.get("_ingest._value.type_id") {
+                                let converted =
+                                    convert_value(val, "string").map_err(|message| {
+                                        TransformError::ParseError {
+                                            path: "_ingest._value.type_id".into(),
+                                            message,
+                                        }
+                                    })?;
+                                event.set("_ingest._value.type_id", converted)?;
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.cve.created_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.cve.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.cve.created_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_cve_created_time_dt",
+                    )?;
+                    event.remove("_ingest._value.cve.created_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.cve.created_time") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.cve.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.cve.created_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_cve_created_time",
+                    )?;
+                    event.remove("_ingest._value.cve.created_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.cve.cvss") {
+                    foreach_array(event, "_ingest._value.cve.cvss", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.base_score") {
+                                if let Some(val) = event.get("_ingest._value.base_score") {
+                                    let converted =
+                                        convert_value(val, "float").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.base_score".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.base_score", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_vulnerabilities_cve_cvss_base_score_to_float",
+                            )?;
+                            event.remove("_ingest._value.base_score");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.cve.cvss") {
+                    foreach_array(event, "_ingest._value.cve.cvss", |event| {
+                        // on_failure: 2 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if event.has_value("_ingest._value.overall_score") {
+                                if let Some(val) = event.get("_ingest._value.overall_score") {
+                                    let converted =
+                                        convert_value(val, "float").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.overall_score".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.overall_score", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "convert")?;
+                            event.set(
+                                "_ingest.on_failure_processor_tag",
+                                "convert_vulnerabilities_cve_cvss_overall_score_to_float",
+                            )?;
+                            event.remove("_ingest._value.overall_score");
+                            event.append("error.message", json!(format!("Processor {} with tag {} in pipeline {} failed with message: {}", event.get("_ingest.on_failure_processor_type").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_processor_tag").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_pipeline").map_or_else(String::new, template_to_string), event.get("_ingest.on_failure_message").map_or_else(String::new, template_to_string))))?;
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.cve.epss.created_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.cve.epss.created_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.cve.epss.created_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_cve_epss_created_time_dt",
+                    )?;
+                    event.remove("_ingest._value.cve.epss.created_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.cve.epss.created_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.cve.epss.created_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.cve.epss.created_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_cve_epss_created_time",
+                    )?;
+                    event.remove("_ingest._value.cve.epss.created_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.cve.epss.percentile") {
+                        if let Some(val) = event.get("_ingest._value.cve.epss.percentile") {
+                            let converted = convert_value(val, "float").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.epss.percentile".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cve.epss.percentile", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_vulnerabilities_cve_epss_percentile_to_float",
+                    )?;
+                    event.remove("_ingest._value.cve.epss.percentile");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.cve.modified_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.cve.modified_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.cve.modified_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_cve_modified_time_dt",
+                    )?;
+                    event.remove("_ingest._value.cve.modified_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.cve.modified_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.cve.modified_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.cve.modified_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_cve_modified_time",
+                    )?;
+                    event.remove("_ingest._value.cve.modified_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.exploit_last_seen_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.exploit_last_seen_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.exploit_last_seen_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_exploit_last_seen_time_dt",
+                    )?;
+                    event.remove("_ingest._value.exploit_last_seen_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.exploit_last_seen_time")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.exploit_last_seen_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.exploit_last_seen_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_exploit_last_seen_time",
+                    )?;
+                    event.remove("_ingest._value.exploit_last_seen_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.first_seen_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.first_seen_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.first_seen_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_first_seen_time_dt",
+                    )?;
+                    event.remove("_ingest._value.first_seen_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.first_seen_time") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.first_seen_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.first_seen_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_first_seen_time",
+                    )?;
+                    event.remove("_ingest._value.first_seen_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                if event.has_value("_ingest._value.fix_coverage_id") {
+                    if let Some(val) = event.get("_ingest._value.fix_coverage_id") {
+                        let converted = convert_value(val, "string").map_err(|message| {
+                            TransformError::ParseError {
+                                path: "_ingest._value.fix_coverage_id".into(),
+                                message,
+                            }
+                        })?;
+                        event.set("_ingest._value.fix_coverage_id", converted)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_exploit_available") {
+                        if let Some(val) = event.get("_ingest._value.is_exploit_available") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_exploit_available".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_exploit_available", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_vulnerabilities_is_exploit_available_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.is_exploit_available");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_fix_available") {
+                        if let Some(val) = event.get("_ingest._value.is_fix_available") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_fix_available".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_fix_available", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_vulnerabilities_is_fix_available_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.is_fix_available");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_seen_time_dt")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_seen_time_dt",
+                            &date_str,
+                            &[
+                                "ISO8601",
+                                "UNIX_MS",
+                                "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last_seen_time_dt", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_last_seen_time_dt",
+                    )?;
+                    event.remove("_ingest._value.last_seen_time_dt");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("aws_securityhub.finding.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "aws_securityhub.finding.vulnerabilities", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_seen_time") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_seen_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last_seen_time", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_vulnerabilities_last_seen_time",
+                    )?;
+                    event.remove("_ingest._value.last_seen_time");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
         }
         // End nested pipeline: "pipeline_object_vulnerabilities"
     }
@@ -22152,6 +16000,11 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         event.set("event.end", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("event.end") };
     if _cond {
         if let Some(v) = event
@@ -23338,11 +17191,6 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("aws_securityhub.finding.resources")

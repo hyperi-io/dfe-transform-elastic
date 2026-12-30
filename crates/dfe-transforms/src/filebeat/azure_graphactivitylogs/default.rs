@@ -52,7 +52,8 @@ impl Transform for Default {
             let _cond = { event.has_value("azure.graphactivitylogs.time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("azure.graphactivitylogs.time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.graphactivitylogs.time",
                         &date_str,
                         &[
                             "ISO8601",
@@ -63,15 +64,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.graphactivitylogs.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -84,7 +78,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("azure.graphactivitylogs.properties.token_issued_at")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "azure.graphactivitylogs.properties.token_issued_at",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -95,19 +90,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "azure.graphactivitylogs.properties.token_issued_at",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "azure.graphactivitylogs.properties.token_issued_at"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("azure.graphactivitylogs.properties.token_issued_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -922,7 +906,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("azure.graphactivitylogs.properties.time_generated")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "azure.graphactivitylogs.properties.time_generated",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -933,17 +918,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("azure.graphactivitylogs.properties.time_generated", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "azure.graphactivitylogs.properties.time_generated"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("azure.graphactivitylogs.properties.time_generated", parsed)?;
                     }
                     Ok(())
                 })() {

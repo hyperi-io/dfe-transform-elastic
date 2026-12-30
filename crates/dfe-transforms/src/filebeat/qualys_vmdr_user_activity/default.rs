@@ -84,15 +84,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("qualys_vmdr.user_activity.Date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_vmdr.user_activity.Date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.user_activity.Date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             if let Some(v) = event

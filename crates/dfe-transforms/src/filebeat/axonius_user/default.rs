@@ -62,20 +62,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.user.last_updated") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.user.last_updated",
                             &date_str,
                             &["EEE, dd MMM yyyy HH:mm:ss 'GMT'", "yyyy-MM-dd"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.user.last_updated", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.user.last_updated".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.user.last_updated", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -121,20 +115,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.user.last_login") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.user.last_login",
                             &date_str,
                             &["EEE, dd MMM yyyy HH:mm:ss 'GMT'", "yyyy-MM-dd"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.user.last_login", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.user.last_login".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.user.last_login", parsed)?;
                     }
                     Ok(())
                 })() {

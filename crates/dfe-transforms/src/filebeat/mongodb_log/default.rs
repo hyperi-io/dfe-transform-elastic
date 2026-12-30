@@ -48,15 +48,14 @@ impl Transform for Default {
                     }
                 }
                 if let Some(date_str) = event.get_as_string("mongodb.log.timestamp") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss.SSSZZ"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "mongodb.log.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "mongodb.log.timestamp",
+                        &date_str,
+                        &["yyyy-MM-dd'T'HH:mm:ss.SSSZZ"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 event.remove("mongodb.log.timestamp");
                 let _cond = { event.get_str("mongodb.log.component") == Some("ACCESS") };
@@ -89,16 +88,14 @@ impl Transform for Default {
                 // Begin nested pipeline: "pipeline-json"
                 parse_json_field(event, "message", "mongodb.log")?;
                 if let Some(date_str) = event.get_as_string("mongodb.log.t.$date") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss.SSSZZZZZ"], None, None)
-                    {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "mongodb.log.t.$date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "mongodb.log.t.$date",
+                        &date_str,
+                        &["yyyy-MM-dd'T'HH:mm:ss.SSSZZZZZ"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 event.rename("mongodb.log.s", "log.level")?;
                 event.rename("mongodb.log.c", "mongodb.log.component")?;

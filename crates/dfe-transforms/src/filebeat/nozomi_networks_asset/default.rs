@@ -247,15 +247,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.created_at") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("nozomi_networks.asset.created_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.created_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.created_at", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("nozomi_networks.asset.created_at", parsed)?;
             }
             Ok(())
         })() {
@@ -321,15 +315,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.end_of_sale_date") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("nozomi_networks.asset.end_of_sale_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.end_of_sale_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.end_of_sale_date",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("nozomi_networks.asset.end_of_sale_date", parsed)?;
             }
             Ok(())
         })() {
@@ -378,17 +371,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.end_of_support_date") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("nozomi_networks.asset.end_of_support_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.end_of_support_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.end_of_support_date",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("nozomi_networks.asset.end_of_support_date", parsed)?;
             }
             Ok(())
         })() {
@@ -786,17 +776,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.last_activity_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("nozomi_networks.asset.last_activity_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.last_activity_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.last_activity_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("nozomi_networks.asset.last_activity_time", parsed)?;
             }
             Ok(())
         })() {
@@ -1258,15 +1245,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.record_created_at") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("nozomi_networks.asset.record_created_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.record_created_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.record_created_at",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("nozomi_networks.asset.record_created_at", parsed)?;
             }
             Ok(())
         })() {
@@ -2755,11 +2741,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("json.risk_configuration.vulnerabilities_risk_weight") {
@@ -2824,6 +2805,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("json.tags").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "json.tags", |event| {
@@ -2855,15 +2841,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("nozomi_networks.asset.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error("json.time", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("nozomi_networks.asset.time", parsed)?;
             }
             Ok(())
         })() {

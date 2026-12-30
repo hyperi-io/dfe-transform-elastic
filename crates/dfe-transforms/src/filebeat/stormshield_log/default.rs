@@ -74,20 +74,14 @@ impl Transform for Default {
             let _cond = { event.has_value("stormshield.time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("stormshield.time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "stormshield.time",
                         &date_str,
                         &["yyyy-MM-dd HH:mm:ss"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "stormshield.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -96,20 +90,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("stormshield.startime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "stormshield.startime",
                             &date_str,
                             &["yyyy-MM-dd HH:mm:ss"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "stormshield.startime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("event.start", parsed)?;
                     }
                     Ok(())
                 })() {

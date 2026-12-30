@@ -35,7 +35,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.LogTimestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.LogTimestamp",
                             &date_str,
                             &[
                                 "E MMM dd HH:mm:ss yyyy",
@@ -44,15 +45,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.LogTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -707,18 +701,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampConnectionStart") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.connection.start",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampConnectionStart".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampConnectionStart",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.connection.start",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -750,18 +743,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampConnectionEnd") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.connection.end",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampConnectionEnd".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampConnectionEnd",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("zscaler_zpa.user_activity.timestamp.connection.end", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -793,17 +782,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampCATx") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("zscaler_zpa.user_activity.timestamp.ca.tx", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampCATx".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampCATx",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("zscaler_zpa.user_activity.timestamp.ca.tx", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -835,17 +821,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampCARx") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("zscaler_zpa.user_activity.timestamp.ca.rx", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampCARx".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampCARx",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("zscaler_zpa.user_activity.timestamp.ca.rx", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -877,18 +860,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampAppLearnStart") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.app_learn_start",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampAppLearnStart".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampAppLearnStart",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.app_learn_start",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -920,18 +902,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENFirstRxClient") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.client.rx.first",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENFirstRxClient".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENFirstRxClient",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.client.rx.first",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -963,18 +944,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENFirstTxClient") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.client.tx.first",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENFirstTxClient".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENFirstTxClient",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.client.tx.first",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1006,18 +986,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENLastRxClient") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.client.rx.last",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENLastRxClient".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENLastRxClient",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.client.rx.last",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1049,18 +1028,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENLastTxClient") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.client.tx.last",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENLastTxClient".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENLastTxClient",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.client.tx.last",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1094,18 +1072,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampConnectorZENSetupComplete")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.connector_zen.setup_complete",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampConnectorZENSetupComplete".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampConnectorZENSetupComplete",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.connector_zen.setup_complete",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1138,18 +1115,17 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENFirstRxConnector")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.connector.rx.first",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENFirstRxConnector".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENFirstRxConnector",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.connector.rx.first",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1182,18 +1158,17 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENFirstTxConnector")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.connector.tx.first",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENFirstTxConnector".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENFirstTxConnector",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.connector.tx.first",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1226,18 +1201,17 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENLastRxConnector")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.connector.rx.last",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENLastRxConnector".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENLastRxConnector",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.connector.rx.last",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1270,18 +1244,17 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampZENLastTxConnector")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.user_activity.timestamp.zen.connector.tx.last",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampZENLastTxConnector".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampZENLastTxConnector",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.user_activity.timestamp.zen.connector.tx.last",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

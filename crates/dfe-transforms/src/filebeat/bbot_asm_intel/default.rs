@@ -58,15 +58,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("bbot.timestamp") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "bbot.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "bbot.timestamp",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             let _cond = { event.get("bbot.data.SCAN").is_some_and(|v| v.is_object()) };

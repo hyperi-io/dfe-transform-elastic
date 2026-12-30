@@ -93,17 +93,14 @@ impl Transform for Device {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("okta.created") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("entityanalytics_okta.device.created", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "okta.created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "okta.created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("entityanalytics_okta.device.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -153,17 +150,14 @@ impl Transform for Device {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("okta.activated") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("entityanalytics_okta.device.activated", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "okta.activated".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "okta.activated",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("entityanalytics_okta.device.activated", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -206,17 +200,14 @@ impl Transform for Device {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("okta.statusChanged") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("entityanalytics_okta.device.status_changed", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "okta.statusChanged".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "okta.statusChanged",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("entityanalytics_okta.device.status_changed", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -269,17 +260,14 @@ impl Transform for Device {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("okta.lastUpdated") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("entityanalytics_okta.device.last_updated", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "okta.lastUpdated".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "okta.lastUpdated",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("entityanalytics_okta.device.last_updated", parsed)?;
                     }
                     Ok(())
                 })() {

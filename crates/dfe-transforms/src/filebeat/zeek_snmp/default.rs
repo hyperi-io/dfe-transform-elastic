@@ -132,15 +132,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.snmp.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.snmp.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.snmp.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.snmp.ts");
@@ -148,15 +147,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.snmp.up_since") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.snmp.up_since") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.snmp.up_since", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.snmp.up_since".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.snmp.up_since",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.snmp.up_since", parsed)?;
                 }
             }
 

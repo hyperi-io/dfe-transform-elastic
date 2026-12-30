@@ -193,17 +193,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("recordedfuture.triggered_alert.log.note_date")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("recordedfuture.triggered_alert.log.note_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "recordedfuture.triggered_alert.log.note_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "recordedfuture.triggered_alert.log.note_date",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("recordedfuture.triggered_alert.log.note_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -280,16 +277,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("recordedfuture.triggered_alert.log.status_date")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("recordedfuture.triggered_alert.log.status_date", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "recordedfuture.triggered_alert.log.status_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "recordedfuture.triggered_alert.log.status_date",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("recordedfuture.triggered_alert.log.status_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -334,17 +329,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("recordedfuture.triggered_alert.log.triggered")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("recordedfuture.triggered_alert.log.triggered", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "recordedfuture.triggered_alert.log.triggered".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "recordedfuture.triggered_alert.log.triggered",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("recordedfuture.triggered_alert.log.triggered", parsed)?;
                     }
                     Ok(())
                 })() {

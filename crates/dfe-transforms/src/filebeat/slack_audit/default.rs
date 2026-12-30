@@ -33,15 +33,9 @@ impl Transform for Default {
             parse_json_field(event, "event.original", "slack")?;
 
             if let Some(date_str) = event.get_as_string("slack.date_create") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "slack.date_create".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("slack.date_create", &date_str, &["UNIX"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("slack.date_create");
@@ -334,15 +328,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("slack.audit.details.action_timestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "slack.audit.details.action_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "slack.audit.details.action_timestamp",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -162,15 +162,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.ssl.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.ssl.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.ssl.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.ssl.ts");
@@ -186,30 +185,28 @@ impl Transform for Default {
             let _cond = { event.has_value("tls.server.not_before") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("tls.server.not_before") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("tls.server.not_before", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tls.server.not_before".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "tls.server.not_before",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("tls.server.not_before", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("tls.server.not_after") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("tls.server.not_after") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("tls.server.not_after", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tls.server.not_after".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "tls.server.not_after",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("tls.server.not_after", parsed)?;
                 }
             }
 

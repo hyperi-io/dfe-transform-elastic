@@ -67,7 +67,8 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "timestamp",
                         &date_str,
                         &[
                             "ISO8601",
@@ -78,15 +79,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -241,7 +235,8 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("azure.platformlogs.time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.platformlogs.time",
                         &date_str,
                         &[
                             "ISO8601",
@@ -252,15 +247,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.platformlogs.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -268,7 +256,8 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("azure.platformlogs.EventTimeString") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "azure.platformlogs.EventTimeString",
                         &date_str,
                         &[
                             "ISO8601",
@@ -279,15 +268,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "azure.platformlogs.EventTimeString".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();

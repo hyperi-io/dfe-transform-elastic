@@ -77,15 +77,14 @@ impl Transform for Default {
             let _cond = { event.has_value("abusech.sslblacklist.ts") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.sslblacklist.ts") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.sslblacklist.ts".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "abusech.sslblacklist.ts",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("threat.indicator.first_seen", parsed)?;
                 }
             }
 
@@ -130,15 +129,14 @@ impl Transform for Default {
             let _cond = { event.has_value("abusech.sslblacklist.deleted_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.sslblacklist.deleted_at") {
-                    match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                        Some(parsed) => event.set("abusech.sslblacklist.deleted_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.sslblacklist.deleted_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "abusech.sslblacklist.deleted_at",
+                        &date_str,
+                        &["ISO8601", "UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("abusech.sslblacklist.deleted_at", parsed)?;
                 }
             }
 

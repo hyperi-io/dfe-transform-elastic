@@ -48,20 +48,14 @@ impl Transform for Default {
             event.set("event.kind", Value::Array(vec![json!("alert")]))?;
 
             if let Some(date_str) = event.get_as_string("snyk.issues.attributes.updated_at") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "snyk.issues.attributes.updated_at",
                     &date_str,
                     &["yyyy-MM-dd'T'HH:mm:ss[.SSS][.SS][.S]'Z'"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "snyk.issues.attributes.updated_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             {

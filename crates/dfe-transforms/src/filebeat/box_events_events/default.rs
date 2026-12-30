@@ -57,15 +57,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("box.recorded_at") {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd'T'hh:mm:ssXXX"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "box.recorded_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "box.recorded_at",
+                            &date_str,
+                            &["yyyy-MM-dd'T'hh:mm:ssXXX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })();
@@ -364,15 +363,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("box.source.created_at") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'hh:mm:ssXXX"], None, None) {
-                        Some(parsed) => event.set("file.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "box.source.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "box.source.created_at",
+                        &date_str,
+                        &["yyyy-MM-dd'T'hh:mm:ssXXX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("file.created", parsed)?;
                 }
                 Ok(())
             })();
@@ -382,15 +380,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("box.source.content_created_at") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'hh:mm:ssXXX"], None, None) {
-                        Some(parsed) => event.set("file.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "box.source.content_created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "box.source.content_created_at",
+                        &date_str,
+                        &["yyyy-MM-dd'T'hh:mm:ssXXX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("file.created", parsed)?;
                 }
                 Ok(())
             })();
@@ -400,15 +397,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("box.source.content_modified_at") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'hh:mm:ssXXX"], None, None) {
-                        Some(parsed) => event.set("file.mtime", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "box.source.content_modified_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "box.source.content_modified_at",
+                        &date_str,
+                        &["yyyy-MM-dd'T'hh:mm:ssXXX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("file.mtime", parsed)?;
                 }
                 Ok(())
             })();
@@ -418,15 +414,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("box.source.modified_at") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'hh:mm:ssXXX"], None, None) {
-                        Some(parsed) => event.set("file.ctime", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "box.source.modified_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "box.source.modified_at",
+                        &date_str,
+                        &["yyyy-MM-dd'T'hh:mm:ssXXX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("file.ctime", parsed)?;
                 }
                 Ok(())
             })();
@@ -630,15 +625,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("threat.indicator.first_seen") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "threat.indicator.first_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "threat.indicator.first_seen",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("threat.indicator.first_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -684,15 +678,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("threat.indicator.last_seen") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("threat.indicator.last_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "threat.indicator.last_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "threat.indicator.last_seen",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("threat.indicator.last_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -864,15 +857,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("shield_date") {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd'T'hh:mm:ssXXX"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "shield_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "shield_date",
+                            &date_str,
+                            &["yyyy-MM-dd'T'hh:mm:ssXXX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })();

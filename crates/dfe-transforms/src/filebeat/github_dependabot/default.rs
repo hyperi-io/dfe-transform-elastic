@@ -65,15 +65,14 @@ impl Transform for Default {
             let _cond = { event.has_value("github.dependabot.created_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.dependabot.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.dependabot.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.dependabot.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
             }
 
@@ -119,45 +118,42 @@ impl Transform for Default {
             let _cond = { event.has_value("github.dependabot.created_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.dependabot.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.dependabot.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.dependabot.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("github.dependabot.dismissed_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.dependabot.dismissed_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.dependabot.dismissed_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.dependabot.dismissed_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("github.dependabot.fixed_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.dependabot.fixed_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.dependabot.fixed_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.dependabot.fixed_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

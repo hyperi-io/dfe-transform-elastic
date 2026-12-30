@@ -87,15 +87,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("sqlserver.audit.event_time") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss.SSSSSSS"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "sqlserver.audit.event_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "sqlserver.audit.event_time",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss.SSSSSSS"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             if event.has_value("host.mac") {

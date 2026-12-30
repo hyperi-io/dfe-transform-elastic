@@ -91,7 +91,8 @@ impl Transform for Default {
                     event.set("cloud.provider", json!("lyvecloud"))?;
                 }
                 if let Some(date_str) = event.get_as_string("lyve_cloud.audit.auditEntry.time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "lyve_cloud.audit.auditEntry.time",
                         &date_str,
                         &[
                             "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS'Z'",
@@ -107,15 +108,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "lyve_cloud.audit.auditEntry.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 if let Some(ua_str) = event.get_string("lyve_cloud.audit.auditEntry.userAgent") {
                     let ua_str = ua_str.to_string();
@@ -270,15 +264,28 @@ impl Transform for Default {
                     if let Some(date_str) = event.get_as_string(
                         "lyve_cloud.audit.auditEntry.responseHeader.ObjectLockRetainUntilDate",
                     ) {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSS'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSSSSSS'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSSSS'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSSS'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd'T'HH:mm:ss.SS'Z'", "yyyy-MM-dd'T'HH:mm:ss.S'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'"], None, None) {
-                Some(parsed) => event.set("lyve_cloud.audit.auditEntry.responseHeader.ObjectLockRetainUntilDate", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "lyve_cloud.audit.auditEntry.responseHeader.ObjectLockRetainUntilDate".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                        let parsed = parse_date_or_error(
+                            "lyve_cloud.audit.auditEntry.responseHeader.ObjectLockRetainUntilDate",
+                            &date_str,
+                            &[
+                                "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.SSSSSSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.SSSSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.SSSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.SS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss.S'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "lyve_cloud.audit.auditEntry.responseHeader.ObjectLockRetainUntilDate",
+                            parsed,
+                        )?;
                     }
                 }
                 let _cond = {

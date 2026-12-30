@@ -82,15 +82,14 @@ impl Transform for Default {
             event.rename("json.author", "miniflux.author")?;
 
             if let Some(date_str) = event.get_as_string("json.changed_at") {
-                match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                    Some(parsed) => event.set("miniflux.changed_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.changed_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.changed_at",
+                    &date_str,
+                    &["strict_date_optional_time_nanos"],
+                    None,
+                    None,
+                )?;
+                event.set("miniflux.changed_at", parsed)?;
             }
 
             event.rename("json.comments_url", "miniflux.comments_url")?;
@@ -98,15 +97,14 @@ impl Transform for Default {
             event.rename("json.content", "miniflux.content")?;
 
             if let Some(date_str) = event.get_as_string("json.created_at") {
-                match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                    Some(parsed) => event.set("miniflux.created_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.created_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.created_at",
+                    &date_str,
+                    &["strict_date_optional_time_nanos"],
+                    None,
+                    None,
+                )?;
+                event.set("miniflux.created_at", parsed)?;
             }
 
             event.rename("json.enclosures", "miniflux.enclosures")?;
@@ -138,15 +136,14 @@ impl Transform for Default {
             )?;
 
             if let Some(date_str) = event.get_as_string("json.feed.checked_at") {
-                match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                    Some(parsed) => event.set("miniflux.feed.checked_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.feed.checked_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.feed.checked_at",
+                    &date_str,
+                    &["strict_date_optional_time_nanos"],
+                    None,
+                    None,
+                )?;
+                event.set("miniflux.feed.checked_at", parsed)?;
             }
 
             event.rename("json.feed.cookie", "miniflux.feed.cookie")?;
@@ -191,15 +188,14 @@ impl Transform for Default {
             )?;
 
             if let Some(date_str) = event.get_as_string("json.feed.next_check_at") {
-                match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                    Some(parsed) => event.set("miniflux.feed.next_check_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.feed.next_check_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.feed.next_check_at",
+                    &date_str,
+                    &["strict_date_optional_time_nanos"],
+                    None,
+                    None,
+                )?;
+                event.set("miniflux.feed.next_check_at", parsed)?;
             }
 
             event.rename("json.feed.no_media_player", "miniflux.feed.no_media_player")?;
@@ -271,15 +267,14 @@ impl Transform for Default {
             event.rename("json.id", "miniflux.id")?;
 
             if let Some(date_str) = event.get_as_string("json.published_at") {
-                match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                    Some(parsed) => event.set("miniflux.published_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.published_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.published_at",
+                    &date_str,
+                    &["strict_date_optional_time_nanos"],
+                    None,
+                    None,
+                )?;
+                event.set("miniflux.published_at", parsed)?;
             }
 
             event.rename("json.reading_time", "miniflux.reading_time")?;

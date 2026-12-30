@@ -257,7 +257,8 @@ impl Transform for Default {
             let _cond = { event.has_value("_temp_.cisco_timestamp") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_temp_.cisco_timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_temp_.cisco_timestamp",
                         &date_str,
                         &[
                             "ISO8601",
@@ -276,15 +277,8 @@ impl Transform for Default {
                         ],
                         event.get_str("_temp_.date_timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_temp_.cisco_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

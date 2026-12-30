@@ -36,15 +36,14 @@ impl Transform for Default {
             })();
 
             if let Some(date_str) = event.get_as_string("hashicorp_vault.audit.time") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "hashicorp_vault.audit.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "hashicorp_vault.audit.time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("hashicorp_vault.audit.time");

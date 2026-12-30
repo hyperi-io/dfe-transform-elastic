@@ -144,21 +144,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.SessionStartTime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.SessionStartTime",
                             &date_str,
                             &["UNIX_MS", "ISO8601", "yyyy-MM-dd'T'HH:mm:ssZ"],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("cloudflare_logpush.network_session.session.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.SessionStartTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("cloudflare_logpush.network_session.session.start", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -227,21 +220,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.SessionEndTime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.SessionEndTime",
                             &date_str,
                             &["UNIX_MS", "ISO8601", "yyyy-MM-dd'T'HH:mm:ssZ"],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("cloudflare_logpush.network_session.session.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.SessionEndTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("cloudflare_logpush.network_session.session.end", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -73,15 +73,14 @@ impl Transform for Default {
                 }
                 event.remove("traefik.access.message");
                 if let Some(date_str) = event.get_as_string("traefik.access.time") {
-                    match parse_date_out(&date_str, &["dd/MMM/yyyy:H:m:s Z"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "traefik.access.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "traefik.access.time",
+                        &date_str,
+                        &["dd/MMM/yyyy:H:m:s Z"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 event.remove("traefik.access.time");
                 if let Some(input) = event.get_string("source.address") {

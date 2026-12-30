@@ -46,15 +46,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("winlog.time_created") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("event.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "winlog.time_created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "winlog.time_created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.created", parsed)?;
                     }
                     Ok(())
                 })();
@@ -65,20 +64,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("winlog.event_data.UtcTime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "winlog.event_data.UtcTime",
                             &date_str,
                             &["yyyy-MM-dd HH:mm:ss.SSS"],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("winlog.event_data.UtcTime", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "winlog.event_data.UtcTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("winlog.event_data.UtcTime", parsed)?;
                     }
                     Ok(())
                 })();
@@ -1139,13 +1132,22 @@ impl Transform for Default {
                 })();
             }
 
-            // A Linux user has no domain, so it splits into one part. The pipeline drops it.
-            if !event.has_value("user.name")
-                && let Some([user]) = event.get_array("_temp.user_parts").map(Vec::as_slice)
-                && !painless_is_empty_value(user)
-            {
-                let user = user.clone();
-                event.set("user.name", user)?;
+            let _cond = {
+                !event.has_value("user.name") && event.has_value("_temp.user_parts") && event.get("_temp.user_parts").is_some_and(|v| match v { serde_json::Value::Array(a) => a.len(), serde_json::Value::Object(o) => o.len(), serde_json::Value::String(s) => s.chars().count(), _ => 0 } == 1)
+            };
+            if _cond {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    let v = json!(
+                        event
+                            .get("_temp.user_parts.0")
+                            .map_or_else(String::new, template_to_string)
+                    );
+                    if !painless_is_empty_value(&v) {
+                        event.set("user.name", v)?;
+                    }
+                    Ok(())
+                })();
             }
 
             // ignore_failure: true

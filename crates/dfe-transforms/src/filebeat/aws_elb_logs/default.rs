@@ -190,15 +190,9 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_tmp.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("_tmp.timestamp", &date_str, &["ISO8601"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.set(
@@ -328,17 +322,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("aws.elb.tls_connection_creation_time_str")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("aws.elb.tls_connection_creation_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws.elb.tls_connection_creation_time_str".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws.elb.tls_connection_creation_time_str",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws.elb.tls_connection_creation_time", parsed)?;
                 }
             }
 
@@ -353,15 +344,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("aws.elb.leaf_client_cert_not_after_str")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("aws.elb.leaf_client_cert_not_after", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws.elb.leaf_client_cert_not_after_str".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws.elb.leaf_client_cert_not_after_str",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws.elb.leaf_client_cert_not_after", parsed)?;
                 }
             }
 
@@ -374,15 +364,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("aws.elb.leaf_client_cert_not_before_str")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("aws.elb.leaf_client_cert_not_before", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws.elb.leaf_client_cert_not_before_str".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws.elb.leaf_client_cert_not_before_str",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("aws.elb.leaf_client_cert_not_before", parsed)?;
                 }
             }
 

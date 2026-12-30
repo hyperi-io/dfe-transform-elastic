@@ -2181,18 +2181,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("cef.extensions.InfobloxEventOccurredTime")
                 {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set(
-                            "infoblox_threat_defense.event.infoblox.event.occurred_time",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "cef.extensions.InfobloxEventOccurredTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "cef.extensions.InfobloxEventOccurredTime",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "infoblox_threat_defense.event.infoblox.event.occurred_time",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -2259,18 +2258,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("cef.extensions.InfobloxEventOccurredTime")
                 {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set(
-                            "infoblox_threat_defense.event.infoblox.event.occurred_time",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "cef.extensions.InfobloxEventOccurredTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "cef.extensions.InfobloxEventOccurredTime",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "infoblox_threat_defense.event.infoblox.event.occurred_time",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {

@@ -217,15 +217,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("sysdig.cspm.control.last_update") {
-                        match parse_date_out(&date_str, &["epoch_second"], None, None) {
-                            Some(parsed) => event.set("sysdig.cspm.control.last_update", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "sysdig.cspm.control.last_update".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "sysdig.cspm.control.last_update",
+                            &date_str,
+                            &["epoch_second"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sysdig.cspm.control.last_update", parsed)?;
                     }
                     Ok(())
                 })() {

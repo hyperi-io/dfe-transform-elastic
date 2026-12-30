@@ -72,15 +72,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("mimecast.eventTime") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ssZ"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "mimecast.eventTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "mimecast.eventTime",
+                    &date_str,
+                    &["yyyy-MM-dd'T'HH:mm:ssZ"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.set("event.category", Value::Array(vec![json!("email")]))?;

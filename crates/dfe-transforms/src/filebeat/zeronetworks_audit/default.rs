@@ -31,15 +31,14 @@ impl Transform for Default {
             parse_json_field(event, "event.original", "json")?;
 
             if let Some(date_str) = event.get_as_string("json.isoTimestamp") {
-                match parse_date_out(&date_str, &["date_optional_time"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.isoTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.isoTimestamp",
+                    &date_str,
+                    &["date_optional_time"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             if event.has_value("json.auditType") {

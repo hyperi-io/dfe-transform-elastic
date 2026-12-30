@@ -103,30 +103,28 @@ impl Transform for Default {
             let _cond = { event.has_value("github.issues.updated_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.issues.updated_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("github.issues.updated_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.issues.updated_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.issues.updated_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("github.issues.updated_at", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("github.issues.created_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.issues.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("github.issues.created_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.issues.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.issues.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("github.issues.created_at", parsed)?;
                 }
             }
 

@@ -99,15 +99,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("interval_start") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.interval_start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "interval_start".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("interval_start", &date_str, &["ISO8601"], None, None)?;
+                event.set("qualys_gav.asset.interval_start", parsed)?;
             }
             Ok(())
         })() {
@@ -425,15 +419,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.agent.last_activity") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.agent.last_activity", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.agent.last_activity".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.agent.last_activity",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.agent.last_activity", parsed)?;
             }
             Ok(())
         })() {
@@ -479,15 +472,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.agent.last_checked_in") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.agent.last_checked_in", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.agent.last_checked_in".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.agent.last_checked_in",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.agent.last_checked_in", parsed)?;
             }
             Ok(())
         })() {
@@ -533,15 +525,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.agent.last_inventory") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.agent.last_inventory", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.agent.last_inventory".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.agent.last_inventory",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.agent.last_inventory", parsed)?;
             }
             Ok(())
         })() {
@@ -705,15 +696,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.sensor.last_vmscan") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.sensor.last_vmscan", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_vmscan".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_vmscan",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_vmscan", parsed)?;
             }
             Ok(())
         })() {
@@ -761,17 +751,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.sensor.last_compliance_scan")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor.last_compliance_scan", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_compliance_scan".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_compliance_scan",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_compliance_scan", parsed)?;
             }
             Ok(())
         })() {
@@ -817,15 +804,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.sensor.last_full_scan") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.sensor.last_full_scan", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_full_scan".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_full_scan",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_full_scan", parsed)?;
             }
             Ok(())
         })() {
@@ -873,17 +859,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.sensor.last_vm_scan_date_scanner")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor.last_vm_scan_date_scanner", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_vm_scan_date_scanner".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_vm_scan_date_scanner",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_vm_scan_date_scanner", parsed)?;
             }
             Ok(())
         })() {
@@ -931,17 +914,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.sensor.first_easm_scan_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor.first_easm_scan_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.first_easm_scan_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.first_easm_scan_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.first_easm_scan_date", parsed)?;
             }
             Ok(())
         })() {
@@ -989,17 +969,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.sensor.last_vm_scan_date_agent")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor.last_vm_scan_date_agent", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_vm_scan_date_agent".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_vm_scan_date_agent",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_vm_scan_date_agent", parsed)?;
             }
             Ok(())
         })() {
@@ -1047,17 +1024,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.sensor.last_pc_scan_date_scanner")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor.last_pc_scan_date_scanner", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_pc_scan_date_scanner".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_pc_scan_date_scanner",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_pc_scan_date_scanner", parsed)?;
             }
             Ok(())
         })() {
@@ -1105,17 +1079,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.sensor.last_pc_scan_date_agent")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor.last_pc_scan_date_agent", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_pc_scan_date_agent".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_pc_scan_date_agent",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_pc_scan_date_agent", parsed)?;
             }
             Ok(())
         })() {
@@ -1163,17 +1134,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.sensor.last_easm_scan_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor.last_easm_scan_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor.last_easm_scan_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor.last_easm_scan_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor.last_easm_scan_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1458,15 +1426,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1572,17 +1539,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.criticality.last_updated")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.criticality.last_updated", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.criticality.last_updated".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.criticality.last_updated",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.criticality.last_updated", parsed)?;
             }
             Ok(())
         })() {
@@ -1758,17 +1722,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.hardware.lifecycle.eos_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.hardware.lifecycle.eos_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.hardware.lifecycle.eos_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.hardware.lifecycle.eos_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.hardware.lifecycle.eos_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1816,17 +1777,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.hardware.lifecycle.ga_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.hardware.lifecycle.ga_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.hardware.lifecycle.ga_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.hardware.lifecycle.ga_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.hardware.lifecycle.ga_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1874,17 +1832,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.hardware.lifecycle.intro_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.hardware.lifecycle.intro_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.hardware.lifecycle.intro_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.hardware.lifecycle.intro_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.hardware.lifecycle.intro_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1932,17 +1887,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.hardware.lifecycle.obsolete_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.hardware.lifecycle.obsolete_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.hardware.lifecycle.obsolete_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.hardware.lifecycle.obsolete_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.hardware.lifecycle.obsolete_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2038,15 +1990,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.inventory.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.inventory.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.inventory.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.inventory.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.inventory.created", parsed)?;
             }
             Ok(())
         })() {
@@ -2092,15 +2043,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.inventory.last_updated") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.inventory.last_updated", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.inventory.last_updated".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.inventory.last_updated",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.inventory.last_updated", parsed)?;
             }
             Ok(())
         })() {
@@ -2144,95 +2094,41 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.inventory_list_data.inventory")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_asset_inventory_list_data_inventory_created_370aff7f",
+        foreach_array(
+            event,
+            "qualys_gav.asset.inventory_list_data.inventory",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.created",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.created", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_asset_inventory_list_data_inventory_created_370aff7f",
+                    )?;
+                    event.remove("_ingest._value.created");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.inventory_list_data.inventory",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -2241,95 +2137,41 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.inventory_list_data.inventory")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.last_updated", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_updated".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_asset_inventory_list_data_inventory_last_updated_eca5b6c9",
+        foreach_array(
+            event,
+            "qualys_gav.asset.inventory_list_data.inventory",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_updated",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.last_updated");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.last_updated", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_asset_inventory_list_data_inventory_last_updated_eca5b6c9",
+                    )?;
+                    event.remove("_ingest._value.last_updated");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.inventory_list_data.inventory",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -2342,17 +2184,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.activity.last_scanned_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.activity.last_scanned_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.activity.last_scanned_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.activity.last_scanned_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.activity.last_scanned_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2449,15 +2288,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.last_boot") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.last_boot", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.last_boot".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.last_boot",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.last_boot", parsed)?;
             }
             Ok(())
         })() {
@@ -2691,11 +2529,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_gav.asset.network_interface_list_data.network_interface")
@@ -2972,96 +2805,40 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.network_interface_list_data.network_interface")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_gav.asset.network_interface_list_data.network_interface",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.mac_vendor_intro_date")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.mac_vendor_intro_date",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.mac_vendor_intro_date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.mac_vendor_intro_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.mac_vendor_intro_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.mac_vendor_intro_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_asset_network_interface_list_data_network_interface_mac_vendor_intro_date_a4ed9d95")?;
-                        event.remove("_ingest._value.mac_vendor_intro_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_asset_network_interface_list_data_network_interface_mac_vendor_intro_date_a4ed9d95")?;
+                    event.remove("_ingest._value.mac_vendor_intro_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.network_interface_list_data.network_interface",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -3191,192 +2968,89 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.open_port_list_data.open_port")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.first_found") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.first_found", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.first_found".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_open_port_list_data_open_port_first_found_6d14a17f",
+        foreach_array(
+            event,
+            "qualys_gav.asset.open_port_list_data.open_port",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.first_found") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.first_found",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.first_found");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.first_found", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_open_port_list_data_open_port_first_found_6d14a17f",
+                    )?;
+                    event.remove("_ingest._value.first_found");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.open_port_list_data.open_port",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_gav.asset.open_port_list_data.open_port")
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.open_port_list_data.open_port")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.last_updated", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_updated".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_open_port_list_data_open_port_last_updated_b7c289b7",
+        foreach_array(
+            event,
+            "qualys_gav.asset.open_port_list_data.open_port",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_updated",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.last_updated");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.last_updated", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_open_port_list_data_open_port_last_updated_b7c289b7",
+                    )?;
+                    event.remove("_ingest._value.last_updated");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.open_port_list_data.open_port",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     if let Some(v) = event
@@ -3431,17 +3105,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.operating_system.install_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.operating_system.install_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.operating_system.install_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.operating_system.install_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.operating_system.install_date", parsed)?;
             }
             Ok(())
         })() {
@@ -3489,18 +3160,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.operating_system.lifecycle.eol_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_gav.asset.operating_system.lifecycle.eol_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.operating_system.lifecycle.eol_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.operating_system.lifecycle.eol_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_gav.asset.operating_system.lifecycle.eol_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3548,18 +3218,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.operating_system.lifecycle.eos_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_gav.asset.operating_system.lifecycle.eos_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.operating_system.lifecycle.eos_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.operating_system.lifecycle.eos_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_gav.asset.operating_system.lifecycle.eos_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3607,18 +3276,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.operating_system.lifecycle.ga_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_gav.asset.operating_system.lifecycle.ga_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.operating_system.lifecycle.ga_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.operating_system.lifecycle.ga_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_gav.asset.operating_system.lifecycle.ga_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3825,17 +3493,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("qualys_gav.asset.cloud_provider.aws.ec2.launchdate")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.cloud_provider.aws.ec2.launchdate", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.cloud_provider.aws.ec2.launchdate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.cloud_provider.aws.ec2.launchdate",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.cloud_provider.aws.ec2.launchdate", parsed)?;
             }
             Ok(())
         })() {
@@ -4416,17 +4081,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.sensor_last_updated_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_gav.asset.sensor_last_updated_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.sensor_last_updated_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.sensor_last_updated_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.sensor_last_updated_date", parsed)?;
             }
             Ok(())
         })() {
@@ -4650,95 +4312,41 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.install_date") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.install_date", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.install_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_software_list_data_software_installDate_29df0a76",
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.install_date") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.install_date",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.install_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.install_date", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_software_list_data_software_installDate_29df0a76",
+                    )?;
+                    event.remove("_ingest._value.install_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -4793,95 +4401,41 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.last_updated", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_updated".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_software_list_data_software_last_updated_ab5e077a",
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_updated",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.last_updated");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.last_updated", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_software_list_data_software_last_updated_ab5e077a",
+                    )?;
+                    event.remove("_ingest._value.last_updated");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -4890,98 +4444,41 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_use_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last_use_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_use_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_software_list_data_software_last_use_date_a4128bab",
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_use_date") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_use_date",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.last_use_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.last_use_date", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_software_list_data_software_last_use_date_a4128bab",
+                    )?;
+                    event.remove("_ingest._value.last_use_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5131,110 +4628,48 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_gav.asset.software_list_data.software")
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.lifecycle.ga_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.lifecycle.ga_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.lifecycle.ga_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_software_list_data_software_ga_date_bfd56579",
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.lifecycle.ga_date")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.lifecycle.ga_date",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.lifecycle.ga_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.lifecycle.ga_date", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_software_list_data_software_ga_date_bfd56579",
+                    )?;
+                    event.remove("_ingest._value.lifecycle.ga_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5243,99 +4678,42 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.lifecycle.eol_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.lifecycle.eol_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.lifecycle.eol_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_software_list_data_software_lifecycle_eol_date_6f5bc07c",
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.lifecycle.eol_date")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.lifecycle.eol_date",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.lifecycle.eol_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.lifecycle.eol_date", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_software_list_data_software_lifecycle_eol_date_6f5bc07c",
+                    )?;
+                    event.remove("_ingest._value.lifecycle.eol_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5344,99 +4722,42 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.lifecycle.eos_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.lifecycle.eos_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.lifecycle.eos_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_software_list_data_software_lifecycle_eos_date_d9032321",
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.lifecycle.eos_date")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.lifecycle.eos_date",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.lifecycle.eos_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.lifecycle.eos_date", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_software_list_data_software_lifecycle_eos_date_d9032321",
+                    )?;
+                    event.remove("_ingest._value.lifecycle.eos_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5613,168 +4934,46 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.software_instances").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.first_seen")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS", "ISO8601"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => event
-                                                    .set("_ingest._value.first_seen", parsed)?,
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.first_seen".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set("_ingest.on_failure_processor_tag", "date_software_list_data_software_software_instances_firstSeen_7ba0d98b")?;
-                                        event.remove("_ingest._value.first_seen");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.software_instances",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    foreach_array(event, "_ingest._value.software_instances", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) = event.get_as_string("_ingest._value.first_seen")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.first_seen",
+                                    &date_str,
+                                    &["UNIX_MS", "ISO8601"],
+                                    None,
+                                    None,
                                 )?;
+                                event.set("_ingest._value.first_seen", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set("_ingest.on_failure_processor_tag", "date_software_list_data_software_software_instances_firstSeen_7ba0d98b")?;
+                            event.remove("_ingest._value.first_seen");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
                             }
                         }
                         Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    })?;
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5783,169 +4982,46 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_gav.asset.software_list_data.software")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        {
-                            // A foreach walks a LIST or an OBJECT: over an object Elastic
-                            // binds `_ingest._key` per entry, which is what a target of
-                            // `<field>.{{{_ingest._key}}}` reads.
-                            let subject = event.get("_ingest._value.software_instances").cloned();
-                            let keyed = matches!(subject, Some(Value::Object(_)));
-                            let entries: Vec<(Option<String>, Value)> = match subject {
-                                Some(Value::Array(items)) => {
-                                    items.into_iter().map(|v| (None, v)).collect()
-                                }
-                                Some(Value::Object(fields)) => {
-                                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                }
-                                _ => Vec::new(),
-                            };
-                            if !entries.is_empty() {
-                                // A NESTED loop borrows the same slots, so the enclosing
-                                // entry is saved and put back afterwards.
-                                let enclosing = event.get("_ingest._value").cloned();
-                                let enclosing_key = event.get("_ingest._key").cloned();
-                                let mut list = Vec::with_capacity(entries.len());
-                                let mut fields = Map::new();
-                                for (key, item) in entries {
-                                    if let Some(key) = key.as_deref() {
-                                        event
-                                            .set("_ingest._key", Value::String(key.to_string()))?;
-                                    }
-                                    event.set("_ingest._value", item)?;
-                                    // on_failure: 1 handler(s)
-                                    if let Err(err) = (|| -> Result<()> {
-                                        if let Some(date_str) =
-                                            event.get_as_string("_ingest._value.last_seen")
-                                        {
-                                            match parse_date_out(
-                                                &date_str,
-                                                &["UNIX_MS", "ISO8601"],
-                                                None,
-                                                None,
-                                            ) {
-                                                Some(parsed) => {
-                                                    event.set("_ingest._value.last_seen", parsed)?
-                                                }
-                                                None => {
-                                                    return Err(TransformError::ParseError {
-                                                        path: "_ingest._value.last_seen".into(),
-                                                        message: format!(
-                                                            "unable to parse date [{date_str}]"
-                                                        ),
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        Ok(())
-                                    })() {
-                                        event.set("_ingest.on_failure_message", err.to_string())?;
-                                        event.set("_ingest.on_failure_processor_type", "date")?;
-                                        event.set("_ingest.on_failure_processor_tag", "date_software_list_data_software_software_instances_last_seen_bb92ebe5")?;
-                                        event.remove("_ingest._value.last_seen");
-                                        event.remove("_ingest.on_failure_message");
-                                        event.remove("_ingest.on_failure_processor_type");
-                                        event.remove("_ingest.on_failure_processor_tag");
-                                        if event.get_object("_ingest").is_some_and(|m| m.is_empty())
-                                        {
-                                            event.remove("_ingest");
-                                        }
-                                    }
-                                    let left = event.remove("_ingest._value");
-                                    match key {
-                                        // An entry the body renamed AWAY is gone from the
-                                        // object, which is how a foreach lifts fields up.
-                                        Some(key) => {
-                                            if let Some(value) = left {
-                                                fields.insert(key, value);
-                                            }
-                                        }
-                                        None => list.push(left.unwrap_or(Value::Null)),
-                                    }
-                                }
-                                match enclosing {
-                                    Some(previous) => {
-                                        event.set("_ingest._value", previous)?;
-                                    }
-                                    None => {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                if let Some(previous) = enclosing_key {
-                                    event.set("_ingest._key", previous)?;
-                                }
-                                event.set(
-                                    "_ingest._value.software_instances",
-                                    if keyed {
-                                        Value::Object(fields)
-                                    } else {
-                                        Value::Array(list)
-                                    },
+        foreach_array(
+            event,
+            "qualys_gav.asset.software_list_data.software",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    foreach_array(event, "_ingest._value.software_instances", |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) = event.get_as_string("_ingest._value.last_seen")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.last_seen",
+                                    &date_str,
+                                    &["UNIX_MS", "ISO8601"],
+                                    None,
+                                    None,
                                 )?;
+                                event.set("_ingest._value.last_seen", parsed)?;
+                            }
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set("_ingest.on_failure_processor_tag", "date_software_list_data_software_software_instances_last_seen_bb92ebe5")?;
+                            event.remove("_ingest._value.last_seen");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                event.remove("_ingest");
                             }
                         }
                         Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_gav.asset.software_list_data.software",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    })?;
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -6304,93 +5380,37 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("qualys_gav.asset.whois").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "qualys_gav.asset.whois", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created_date") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created_date", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_whois_created_date_a6037c5d",
-                        )?;
-                        event.remove("_ingest._value.created_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "qualys_gav.asset.whois",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_whois_created_date_a6037c5d",
                 )?;
+                event.remove("_ingest._value.created_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -6399,97 +5419,37 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("qualys_gav.asset.whois").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "qualys_gav.asset.whois", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.expiration_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.expiration_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.expiration_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.expiration_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.expiration_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.expiration_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_whois_expiration_date_3e1ac050",
-                        )?;
-                        event.remove("_ingest._value.expiration_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "qualys_gav.asset.whois",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_whois_expiration_date_3e1ac050",
                 )?;
+                event.remove("_ingest._value.expiration_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -6498,93 +5458,37 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("qualys_gav.asset.whois").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "qualys_gav.asset.whois", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.updated_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.updated_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.updated_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.updated_date") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.updated_date", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.updated_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_whois_updated_date_37a941e7",
-                        )?;
-                        event.remove("_ingest._value.updated_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "qualys_gav.asset.whois",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_whois_updated_date_37a941e7",
                 )?;
+                event.remove("_ingest._value.updated_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -6614,15 +5518,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("qualys_gav.asset.last_modified_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("qualys_gav.asset.last_modified_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "qualys_gav.asset.last_modified_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_gav.asset.last_modified_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_gav.asset.last_modified_date", parsed)?;
             }
             Ok(())
         })() {
@@ -6813,6 +5716,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("qualys_gav.asset.processor.threads_per_core") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)

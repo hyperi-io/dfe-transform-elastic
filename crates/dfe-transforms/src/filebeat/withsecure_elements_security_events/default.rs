@@ -142,16 +142,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("withsecure_elements.security_events.serverTimestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "withsecure_elements.security_events.serverTimestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "withsecure_elements.security_events.serverTimestamp",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -193,20 +191,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("withsecure_elements.security_events.persistenceTimestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "withsecure_elements.security_events.persistence_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path:
-                                        "withsecure_elements.security_events.persistenceTimestamp"
-                                            .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "withsecure_elements.security_events.persistenceTimestamp",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "withsecure_elements.security_events.persistence_timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -250,19 +245,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("withsecure_elements.security_events.clientTimestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "withsecure_elements.security_events.client_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "withsecure_elements.security_events.clientTimestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "withsecure_elements.security_events.clientTimestamp",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "withsecure_elements.security_events.client_timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

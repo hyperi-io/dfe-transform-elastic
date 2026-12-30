@@ -82,7 +82,8 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("last_activity_timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "last_activity_timestamp",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS",
@@ -91,15 +92,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "last_activity_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })();
@@ -110,7 +104,8 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("last_activity_timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "last_activity_timestamp",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS",
@@ -119,15 +114,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("doppel.alert_updated_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "last_activity_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("doppel.alert_updated_at", parsed)?;
                     }
                     Ok(())
                 })();
@@ -138,7 +126,8 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("created_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "created_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS",
@@ -147,15 +136,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("event.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("event.created", parsed)?;
                     }
                     Ok(())
                 })();

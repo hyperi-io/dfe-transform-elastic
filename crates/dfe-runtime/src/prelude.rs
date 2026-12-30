@@ -115,8 +115,8 @@ pub use crate::codegen_api::{
     csv_close_quote_gap, dot_expand, fingerprint_default, fingerprint_with, foreach_array,
     geoip_lookup, gsub_field, html_strip, ip_in_networks, join_values, kv_put, map_strings,
     parse_json_field, parse_json_field_to_root, parse_json_str, parse_user_agent,
-    registered_domain_lookup, remove_read_texts, remove_templated, resolve_path, set_templated,
-    sort_values, split_field, split_unquoted, uri_parts, url_decode,
+    registered_domain_lookup, remove_templated, resolve_path, set_templated, sort_values,
+    split_field, split_unquoted, uri_parts, url_decode,
 };
 pub use dfe_core::bounds::bounded_list;
 

@@ -95,22 +95,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("watchguard_firebox.log.syslog_timestamp")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "watchguard_firebox.log.syslog_timestamp",
                             &date_str,
                             &["MMM d HH:mm:ss", "MMM dd HH:mm:ss", "MMM  d HH:mm:ss"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("watchguard_firebox.log.syslog_timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "watchguard_firebox.log.syslog_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("watchguard_firebox.log.syslog_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -161,17 +153,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("watchguard_firebox.log.timestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("watchguard_firebox.log.timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "watchguard_firebox.log.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "watchguard_firebox.log.timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("watchguard_firebox.log.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -3867,17 +3856,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("watchguard_firebox.log.package_release_time")
             {
-                match parse_date_out(&date_str, &["EEE MMM dd HH:mm:ss yyyy"], None, None) {
-                    Some(parsed) => {
-                        event.set("watchguard_firebox.log.package_release_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "watchguard_firebox.log.package_release_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "watchguard_firebox.log.package_release_time",
+                    &date_str,
+                    &["EEE MMM dd HH:mm:ss yyyy"],
+                    None,
+                    None,
+                )?;
+                event.set("watchguard_firebox.log.package_release_time", parsed)?;
             }
             Ok(())
         })() {
@@ -3924,22 +3910,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("watchguard_firebox.log.feature_expiration_date")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "watchguard_firebox.log.feature_expiration_date",
                     &date_str,
                     &["EEE MMM dd HH:mm:ss yyyy", "EEE., MMM d, HH:mm:ss z yyyy"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("watchguard_firebox.log.feature_expiration_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "watchguard_firebox.log.feature_expiration_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("watchguard_firebox.log.feature_expiration_date", parsed)?;
             }
             Ok(())
         })() {
@@ -3985,22 +3963,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("watchguard_firebox.log.user_response_time")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "watchguard_firebox.log.user_response_time",
                     &date_str,
                     &["yyyy-MM-dd HH:mm:ss Z", "yyyy-MM-dd HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("watchguard_firebox.log.user_response_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "watchguard_firebox.log.user_response_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("watchguard_firebox.log.user_response_time", parsed)?;
             }
             Ok(())
         })() {
@@ -4045,20 +4015,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("watchguard_firebox.log.bootup_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "watchguard_firebox.log.bootup_time",
                     &date_str,
                     &["yyyy-MM-dd HH:mm:ss Z", "yyyy-MM-dd HH:mm:ss"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("watchguard_firebox.log.bootup_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "watchguard_firebox.log.bootup_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("watchguard_firebox.log.bootup_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7713,15 +7677,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("watchguard_firebox.log.next_update_time") {
-                match parse_date_out(&date_str, &["EEE, dd MMM yyyy HH:mm:ss"], None, None) {
-                    Some(parsed) => event.set("watchguard_firebox.log.next_update_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "watchguard_firebox.log.next_update_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "watchguard_firebox.log.next_update_time",
+                    &date_str,
+                    &["EEE, dd MMM yyyy HH:mm:ss"],
+                    None,
+                    None,
+                )?;
+                event.set("watchguard_firebox.log.next_update_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7766,15 +7729,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("watchguard_firebox.log.reply_time") {
-                match parse_date_out(&date_str, &["EEE, dd MMM yyyy HH:mm:ss zzz"], None, None) {
-                    Some(parsed) => event.set("watchguard_firebox.log.reply_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "watchguard_firebox.log.reply_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "watchguard_firebox.log.reply_time",
+                    &date_str,
+                    &["EEE, dd MMM yyyy HH:mm:ss zzz"],
+                    None,
+                    None,
+                )?;
+                event.set("watchguard_firebox.log.reply_time", parsed)?;
             }
             Ok(())
         })() {

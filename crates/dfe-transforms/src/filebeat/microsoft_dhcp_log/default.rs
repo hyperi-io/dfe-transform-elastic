@@ -178,20 +178,14 @@ impl Transform for Default {
                     )),
                 )?;
                 if let Some(date_str) = event.get_as_string("_tmp_.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp_.timestamp",
                         &date_str,
                         &["MM/dd/yy HH:mm:ss"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp_.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 // The pipeline's script, run by the runtime's equivalent
                 painless_exec_plan_params(
@@ -357,20 +351,14 @@ impl Transform for Default {
                     )),
                 )?;
                 if let Some(date_str) = event.get_as_string("_tmp_.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp_.timestamp",
                         &date_str,
                         &["MM/dd/yy HH:mm:ss"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp_.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 // The pipeline's script, run by the runtime's equivalent
                 painless_exec_plan_params(

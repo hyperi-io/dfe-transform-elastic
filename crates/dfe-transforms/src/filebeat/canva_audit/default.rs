@@ -443,17 +443,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.action.end_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("canva.audit.action.end_timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.action.end_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.action.end_timestamp",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("canva.audit.action.end_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -753,17 +750,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.action.start_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("canva.audit.action.start_timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.action.start_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.action.start_timestamp",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("canva.audit.action.start_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1664,15 +1658,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("canva.audit.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.timestamp",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("canva.audit.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

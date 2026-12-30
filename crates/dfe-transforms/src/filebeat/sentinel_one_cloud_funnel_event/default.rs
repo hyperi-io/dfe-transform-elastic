@@ -326,15 +326,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.event.time") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set("sentinel_one_cloud_funnel.event.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.event.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.event.time",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set("sentinel_one_cloud_funnel.event.time", parsed)?;
             }
             Ok(())
         })() {
@@ -374,15 +373,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.event.time") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.event.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.event.time",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1025,18 +1023,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.src.process.parent.startTime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set(
-                        "sentinel_one_cloud_funnel.event.src.process.parent.start_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.src.process.parent.startTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.src.process.parent.startTime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "sentinel_one_cloud_funnel.event.src.process.parent.start_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1427,18 +1424,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.src.process.startTime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set(
-                        "sentinel_one_cloud_funnel.event.src.process.start_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.src.process.startTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.src.process.startTime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "sentinel_one_cloud_funnel.event.src.process.start_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2832,11 +2828,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.osSrc.process.indicatorReconnaissanceCount") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2894,6 +2885,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.osSrc.process.isNative64Bit") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -3666,18 +3662,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.osSrc.process.parent.startTime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set(
-                        "sentinel_one_cloud_funnel.event.os_src_process.parent.start_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.osSrc.process.parent.startTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.osSrc.process.parent.startTime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "sentinel_one_cloud_funnel.event.os_src_process.parent.start_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3936,18 +3931,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.osSrc.process.startTime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set(
-                        "sentinel_one_cloud_funnel.event.os_src_process.start_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.osSrc.process.startTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.osSrc.process.startTime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "sentinel_one_cloud_funnel.event.os_src_process.start_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4196,18 +4190,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.sca:atlantisIngestTime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set(
-                        "sentinel_one_cloud_funnel.event.sca.atlantis_ingest_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.sca:atlantisIngestTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.sca:atlantisIngestTime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "sentinel_one_cloud_funnel.event.sca.atlantis_ingest_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -5546,11 +5539,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.tgt.process.rUserUid") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -5674,28 +5662,25 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("process.thread.id", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("json.timestamp") && event.get_str("json.timestamp") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.timestamp",
                     &date_str,
                     &["ISO8601", "epoch_millis", "HH:mm:ss.SSS"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("sentinel_one_cloud_funnel.event.timestamp", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("sentinel_one_cloud_funnel.event.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -5763,17 +5748,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.sca:ingestTime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => {
-                        event.set("sentinel_one_cloud_funnel.event.sca.ingest_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.sca:ingestTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.sca:ingestTime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set("sentinel_one_cloud_funnel.event.sca.ingest_time", parsed)?;
             }
             Ok(())
         })() {
@@ -8264,11 +8246,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.src.process.parent.image.binaryIsExecutable") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -8383,6 +8360,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.src.process.parent.image.size") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -8917,18 +8899,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.tiIndicator.creationTime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set(
-                        "sentinel_one_cloud_funnel.event.ti_indicator.creation_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.tiIndicator.creationTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.tiIndicator.creationTime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "sentinel_one_cloud_funnel.event.ti_indicator.creation_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -9885,18 +9866,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tgt.process.startTime") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.tgt.process.start_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tgt.process.startTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tgt.process.startTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.tgt.process.start_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -10395,18 +10375,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tgt.file.creationTime") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.tgt.file.creation_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tgt.file.creationTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tgt.file.creationTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.tgt.file.creation_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -10542,18 +10521,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tgt.file.modificationTime") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.tgt.file.modification_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tgt.file.modificationTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tgt.file.modificationTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.tgt.file.modification_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -11042,11 +11020,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("sentinel_one_cloud_funnel.event.category")
             && event
@@ -11295,6 +11268,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("sentinel_one_cloud_funnel.event.category")
             && event
@@ -13165,18 +13143,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tgt.process.startTime") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.tgt.process.start_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tgt.process.startTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tgt.process.startTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.tgt.process.start_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -13797,11 +13774,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("sentinel_one_cloud_funnel.event.category")
             && event
@@ -13820,18 +13792,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tgt.file.creationTime") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.tgt.file.creation_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tgt.file.creationTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tgt.file.creationTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.tgt.file.creation_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -13967,18 +13938,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tgt.file.modificationTime") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.tgt.file.modification_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tgt.file.modificationTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tgt.file.modificationTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.tgt.file.modification_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -14228,6 +14198,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("sentinel_one_cloud_funnel.event.category")
             && event
@@ -14261,18 +14236,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tiIndicator.modificationTime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.ti_indicator.modification_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tiIndicator.modificationTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tiIndicator.modificationTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.ti_indicator.modification_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -14382,18 +14356,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     if let Some(date_str) =
                         event.get_as_string("json.tiindicator.originalEvent.time")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.ti_indicator.original_event.time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tiindicator.originalEvent.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tiindicator.originalEvent.time",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.ti_indicator.original_event.time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -14461,18 +14434,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tiIndicator.uploadTime") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.ti_indicator.upload_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tiIndicator.uploadTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tiIndicator.uploadTime",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.ti_indicator.upload_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -14516,18 +14488,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.tiIndicator.validUntil") {
-                        match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                            Some(parsed) => event.set(
-                                "sentinel_one_cloud_funnel.event.ti_indicator.valid_until",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.tiIndicator.validUntil".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.tiIndicator.validUntil",
+                            &date_str,
+                            &["ISO8601", "epoch_millis"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "sentinel_one_cloud_funnel.event.ti_indicator.valid_until",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

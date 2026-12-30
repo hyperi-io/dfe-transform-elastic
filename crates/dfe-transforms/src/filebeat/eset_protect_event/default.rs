@@ -491,20 +491,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.occurred") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.occurred",
                             &date_str,
                             &["dd-MMM-yyyy HH:mm:ss", "M/d/yy, h:m:s a z"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("eset_protect.event.occurred", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.occurred".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("eset_protect.event.occurred", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -990,20 +984,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.firstseen") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.firstseen",
                             &date_str,
                             &["yyyyMMdd'T'HHmmss", "dd-MMM-yyyy HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("eset_protect.event.firstseen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.firstseen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("eset_protect.event.firstseen", parsed)?;
                     }
                     Ok(())
                 })() {

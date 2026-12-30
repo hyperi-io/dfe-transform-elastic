@@ -308,20 +308,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.syslog_timestamp8601") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.syslog_timestamp8601",
                             &date_str,
                             &["ISO8601"],
                             event.get_str("_tmp.date_tz"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.syslog_timestamp8601".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -383,7 +377,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.syslog_timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.syslog_timestamp",
                             &date_str,
                             &[
                                 "MMM d HH:mm:ss",
@@ -401,15 +396,8 @@ impl Transform for Default {
                             ],
                             event.get_str("_tmp.date_tz"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.syslog_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -478,7 +466,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.timestamp_native") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.timestamp_native",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -489,15 +478,8 @@ impl Transform for Default {
                             ],
                             event.get_str("_tmp.date_tz"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("citrix_adc.log.timestamp_native", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.timestamp_native".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("citrix_adc.log.timestamp_native", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -538,7 +520,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.timestamp",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -549,15 +532,8 @@ impl Transform for Default {
                             ],
                             event.get_str("_tmp.date_tz"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("citrix_adc.log.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("citrix_adc.log.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -598,7 +574,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.start_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.start_time",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -609,15 +586,8 @@ impl Transform for Default {
                             ],
                             event.get_str("_tmp.date_tz"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("citrix_adc.log.start_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.start_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("citrix_adc.log.start_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -657,7 +627,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.end_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.end_time",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -670,15 +641,8 @@ impl Transform for Default {
                             ],
                             event.get_str("_tmp.date_tz"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("citrix_adc.log.end_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.end_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("citrix_adc.log.end_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -720,7 +684,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.delink_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.delink_time",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -731,15 +696,8 @@ impl Transform for Default {
                             ],
                             event.get_str("_tmp.date_tz"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("citrix_adc.log.delink_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.delink_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("citrix_adc.log.delink_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1441,7 +1399,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("citrix_adc.log.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "citrix_adc.log.timestamp",
                         &date_str,
                         &[
                             "UNIX_MS",
@@ -1462,15 +1421,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("citrix_adc.log.timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "citrix_adc.log.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("citrix_adc.log.timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -5517,20 +5469,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("citrix_adc.log.valid_from") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "citrix_adc.log.valid_from",
                         &date_str,
                         &["MMM dd HH:mm:ss yyyy z", "MMM  d HH:mm:ss yyyy z"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("citrix_adc.log.valid_from", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "citrix_adc.log.valid_from".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("citrix_adc.log.valid_from", parsed)?;
                 }
                 Ok(())
             })() {
@@ -5571,20 +5517,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("citrix_adc.log.valid_to") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "citrix_adc.log.valid_to",
                         &date_str,
                         &["MMM dd HH:mm:ss yyyy z", "MMM  d HH:mm:ss yyyy z"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("citrix_adc.log.valid_to", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "citrix_adc.log.valid_to".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("citrix_adc.log.valid_to", parsed)?;
                 }
                 Ok(())
             })() {
@@ -8083,15 +8023,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("citrix_adc.log.l7_latency.waittime") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("citrix_adc.log.l7_latency.waittime", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "citrix_adc.log.l7_latency.waittime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "citrix_adc.log.l7_latency.waittime",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("citrix_adc.log.l7_latency.waittime", parsed)?;
                 }
                 Ok(())
             })() {

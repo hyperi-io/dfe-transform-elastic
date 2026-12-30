@@ -75,15 +75,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("iis.error.time") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "iis.error.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "iis.error.time",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("iis.error.time");

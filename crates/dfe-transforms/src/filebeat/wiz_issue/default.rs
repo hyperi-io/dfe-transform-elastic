@@ -80,15 +80,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.updatedAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("wiz.issue.updated_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.updatedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.updatedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("wiz.issue.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -163,15 +162,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.createdAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("wiz.issue.created_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.createdAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.createdAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("wiz.issue.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -245,15 +243,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.dueAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("wiz.issue.due_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.dueAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed =
+                            parse_date_or_error("json.dueAt", &date_str, &["ISO8601"], None, None)?;
+                        event.set("wiz.issue.due_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -423,87 +415,24 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    {
-                        // A foreach walks a LIST or an OBJECT: over an object Elastic
-                        // binds `_ingest._key` per entry, which is what a target of
-                        // `<field>.{{{_ingest._key}}}` reads.
-                        let subject = event.get("wiz.issue.notes").cloned();
-                        let keyed = matches!(subject, Some(Value::Object(_)));
-                        let entries: Vec<(Option<String>, Value)> = match subject {
-                            Some(Value::Array(items)) => {
-                                items.into_iter().map(|v| (None, v)).collect()
+                    foreach_array(event, "wiz.issue.notes", |event| {
+                        // ignore_failure: true
+                        let _ = (|| -> Result<()> {
+                            if let Some(date_str) = event.get_as_string("_ingest._value.createdAt")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.createdAt",
+                                    &date_str,
+                                    &["ISO8601"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.created_at", parsed)?;
                             }
-                            Some(Value::Object(fields)) => {
-                                fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                            }
-                            _ => Vec::new(),
-                        };
-                        if !entries.is_empty() {
-                            // A NESTED loop borrows the same slots, so the enclosing
-                            // entry is saved and put back afterwards.
-                            let enclosing = event.get("_ingest._value").cloned();
-                            let enclosing_key = event.get("_ingest._key").cloned();
-                            let mut list = Vec::with_capacity(entries.len());
-                            let mut fields = Map::new();
-                            for (key, item) in entries {
-                                if let Some(key) = key.as_deref() {
-                                    event.set("_ingest._key", Value::String(key.to_string()))?;
-                                }
-                                event.set("_ingest._value", item)?;
-                                // ignore_failure: true
-                                let _ = (|| -> Result<()> {
-                                    if let Some(date_str) =
-                                        event.get_as_string("_ingest._value.createdAt")
-                                    {
-                                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                            Some(parsed) => {
-                                                event.set("_ingest._value.created_at", parsed)?
-                                            }
-                                            None => {
-                                                return Err(TransformError::ParseError {
-                                                    path: "_ingest._value.createdAt".into(),
-                                                    message: format!(
-                                                        "unable to parse date [{date_str}]"
-                                                    ),
-                                                });
-                                            }
-                                        }
-                                    }
-                                    Ok(())
-                                })();
-                                let left = event.remove("_ingest._value");
-                                match key {
-                                    // An entry the body renamed AWAY is gone from the
-                                    // object, which is how a foreach lifts fields up.
-                                    Some(key) => {
-                                        if let Some(value) = left {
-                                            fields.insert(key, value);
-                                        }
-                                    }
-                                    None => list.push(left.unwrap_or(Value::Null)),
-                                }
-                            }
-                            match enclosing {
-                                Some(previous) => {
-                                    event.set("_ingest._value", previous)?;
-                                }
-                                None => {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            if let Some(previous) = enclosing_key {
-                                event.set("_ingest._key", previous)?;
-                            }
-                            event.set(
-                                "wiz.issue.notes",
-                                if keyed {
-                                    Value::Object(fields)
-                                } else {
-                                    Value::Array(list)
-                                },
-                            )?;
-                        }
-                    }
+                            Ok(())
+                        })();
+                        Ok(())
+                    })?;
                     Ok(())
                 })();
             }
@@ -512,87 +441,24 @@ impl Transform for Default {
             if _cond {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
-                    {
-                        // A foreach walks a LIST or an OBJECT: over an object Elastic
-                        // binds `_ingest._key` per entry, which is what a target of
-                        // `<field>.{{{_ingest._key}}}` reads.
-                        let subject = event.get("wiz.issue.notes").cloned();
-                        let keyed = matches!(subject, Some(Value::Object(_)));
-                        let entries: Vec<(Option<String>, Value)> = match subject {
-                            Some(Value::Array(items)) => {
-                                items.into_iter().map(|v| (None, v)).collect()
+                    foreach_array(event, "wiz.issue.notes", |event| {
+                        // ignore_failure: true
+                        let _ = (|| -> Result<()> {
+                            if let Some(date_str) = event.get_as_string("_ingest._value.updatedAt")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.updatedAt",
+                                    &date_str,
+                                    &["ISO8601"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.updated_at", parsed)?;
                             }
-                            Some(Value::Object(fields)) => {
-                                fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                            }
-                            _ => Vec::new(),
-                        };
-                        if !entries.is_empty() {
-                            // A NESTED loop borrows the same slots, so the enclosing
-                            // entry is saved and put back afterwards.
-                            let enclosing = event.get("_ingest._value").cloned();
-                            let enclosing_key = event.get("_ingest._key").cloned();
-                            let mut list = Vec::with_capacity(entries.len());
-                            let mut fields = Map::new();
-                            for (key, item) in entries {
-                                if let Some(key) = key.as_deref() {
-                                    event.set("_ingest._key", Value::String(key.to_string()))?;
-                                }
-                                event.set("_ingest._value", item)?;
-                                // ignore_failure: true
-                                let _ = (|| -> Result<()> {
-                                    if let Some(date_str) =
-                                        event.get_as_string("_ingest._value.updatedAt")
-                                    {
-                                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                            Some(parsed) => {
-                                                event.set("_ingest._value.updated_at", parsed)?
-                                            }
-                                            None => {
-                                                return Err(TransformError::ParseError {
-                                                    path: "_ingest._value.updatedAt".into(),
-                                                    message: format!(
-                                                        "unable to parse date [{date_str}]"
-                                                    ),
-                                                });
-                                            }
-                                        }
-                                    }
-                                    Ok(())
-                                })();
-                                let left = event.remove("_ingest._value");
-                                match key {
-                                    // An entry the body renamed AWAY is gone from the
-                                    // object, which is how a foreach lifts fields up.
-                                    Some(key) => {
-                                        if let Some(value) = left {
-                                            fields.insert(key, value);
-                                        }
-                                    }
-                                    None => list.push(left.unwrap_or(Value::Null)),
-                                }
-                            }
-                            match enclosing {
-                                Some(previous) => {
-                                    event.set("_ingest._value", previous)?;
-                                }
-                                None => {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            if let Some(previous) = enclosing_key {
-                                event.set("_ingest._key", previous)?;
-                            }
-                            event.set(
-                                "wiz.issue.notes",
-                                if keyed {
-                                    Value::Object(fields)
-                                } else {
-                                    Value::Array(list)
-                                },
-                            )?;
-                        }
-                    }
+                            Ok(())
+                        })();
+                        Ok(())
+                    })?;
                     Ok(())
                 })();
             }
@@ -718,15 +584,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.resolvedAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("wiz.issue.resolved_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.resolvedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.resolvedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("wiz.issue.resolved_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -843,15 +708,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.statusChangedAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.statusChangedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.statusChangedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

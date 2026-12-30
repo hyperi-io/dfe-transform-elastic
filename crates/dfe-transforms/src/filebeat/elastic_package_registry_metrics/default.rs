@@ -122,15 +122,14 @@ impl Transform for Default {
             let _cond = { event.has_value("package_registry.start_time_seconds") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("package_registry.start_time_seconds") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("package_registry.start_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "package_registry.start_time_seconds".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "package_registry.start_time_seconds",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("package_registry.start_time", parsed)?;
                 }
             }
 

@@ -56,7 +56,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.id.time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.id.time",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -67,15 +68,8 @@ impl Transform for Default {
                             ],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.id.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -517,15 +511,14 @@ impl Transform for Default {
             let _cond = { event.has_value("_temp_.start") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_temp_.start") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_temp_.start".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "_temp_.start",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 

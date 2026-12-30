@@ -173,15 +173,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.cancellationDateTimeUtc") {
-                        match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                        Some(parsed) => event.set("microsoft_defender_endpoint.machine_action.cancellation_date_time_utc", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.cancellationDateTimeUtc".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "json.cancellationDateTimeUtc",
+                            &date_str,
+                            &["strict_date_optional_time_nanos"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "microsoft_defender_endpoint.machine_action.cancellation_date_time_utc",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -292,23 +294,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.creationDateTimeUtc") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.creationDateTimeUtc",
                             &date_str,
                             &["strict_date_optional_time_nanos"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "microsoft_defender_endpoint.machine_action.creation_date_time_utc",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.creationDateTimeUtc".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "microsoft_defender_endpoint.machine_action.creation_date_time_utc",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -450,15 +446,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.lastUpdateDateTimeUtc") {
-                        match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                        Some(parsed) => event.set("microsoft_defender_endpoint.machine_action.last_update_date_time_utc", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.lastUpdateDateTimeUtc".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "json.lastUpdateDateTimeUtc",
+                            &date_str,
+                            &["strict_date_optional_time_nanos"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "microsoft_defender_endpoint.machine_action.last_update_date_time_utc",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

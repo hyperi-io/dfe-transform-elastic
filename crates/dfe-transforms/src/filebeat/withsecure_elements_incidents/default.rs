@@ -140,15 +140,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("withsecure_elements.incidents.createdTimestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "withsecure_elements.incidents.createdTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "withsecure_elements.incidents.createdTimestamp",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -211,15 +210,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("withsecure_elements.incidents.updatedTimestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("event.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "withsecure_elements.incidents.updatedTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "withsecure_elements.incidents.updatedTimestamp",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.end", parsed)?;
                     }
                     Ok(())
                 })() {

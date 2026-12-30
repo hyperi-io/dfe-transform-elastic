@@ -139,15 +139,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.smb_files.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.smb_files.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.smb_files.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.smb_files.ts");
@@ -163,15 +162,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.smb_files.times.accessed") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.smb_files.times.accessed") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.smb_files.times.accessed", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.smb_files.times.accessed".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.smb_files.times.accessed",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.smb_files.times.accessed", parsed)?;
                 }
             }
 
@@ -190,15 +188,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.smb_files.times.accessed") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.smb_files.times.changed") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.smb_files.times.changed", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.smb_files.times.changed".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.smb_files.times.changed",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.smb_files.times.changed", parsed)?;
                 }
             }
 
@@ -217,15 +214,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.smb_files.times.accessed") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.smb_files.times.created") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.smb_files.times.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.smb_files.times.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.smb_files.times.created",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.smb_files.times.created", parsed)?;
                 }
             }
 
@@ -244,15 +240,14 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.smb_files.times.accessed") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.smb_files.times.modified") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.smb_files.times.modified", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.smb_files.times.modified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.smb_files.times.modified",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.smb_files.times.modified", parsed)?;
                 }
             }
 

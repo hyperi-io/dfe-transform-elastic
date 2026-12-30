@@ -135,7 +135,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.properties.CreatedDate") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.properties.CreatedDate",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ss.SSSSSSS",
@@ -143,18 +144,11 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "microsoft_intune.managed_device.properties.created_date",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.CreatedDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "microsoft_intune.managed_device.properties.created_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -337,7 +331,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.properties.InGracePeriodUntil")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.properties.InGracePeriodUntil",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ss.SSSSSSS",
@@ -345,18 +340,11 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "microsoft_intune.managed_device.properties.in_grace_period_until",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.InGracePeriodUntil".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "microsoft_intune.managed_device.properties.in_grace_period_until",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -422,7 +410,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.properties.LastContact") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.properties.LastContact",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ss.SSSSSSS",
@@ -430,18 +419,11 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "microsoft_intune.managed_device.properties.last_contact",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.LastContact".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "microsoft_intune.managed_device.properties.last_contact",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1066,17 +1048,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.time") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("microsoft_intune.managed_device.time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed =
+                            parse_date_or_error("json.time", &date_str, &["ISO8601"], None, None)?;
+                        event.set("microsoft_intune.managed_device.time", parsed)?;
                     }
                     Ok(())
                 })() {

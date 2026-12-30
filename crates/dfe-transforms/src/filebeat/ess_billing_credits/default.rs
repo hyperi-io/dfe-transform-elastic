@@ -37,20 +37,14 @@ impl Transform for Default {
             )?;
 
             if let Some(date_str) = event.get_as_string("@timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "@timestamp",
                     &date_str,
                     &["ISO8601", "UNIX", "UNIX_MS"],
                     None,
                     Some("yyyy-MM-dd"),
-                ) {
-                    Some(parsed) => event.set("_ingest.day", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "@timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("_ingest.day", parsed)?;
             }
 
             {

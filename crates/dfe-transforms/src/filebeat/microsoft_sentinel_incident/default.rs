@@ -341,18 +341,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.properties.createdTimeUtc") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "microsoft_sentinel.incident.properties.created_time_utc",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.createdTimeUtc".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.properties.createdTimeUtc",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "microsoft_sentinel.incident.properties.created_time_utc",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -422,18 +421,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.properties.firstActivityTimeUtc")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "microsoft_sentinel.incident.properties.first_activity_time_utc",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.firstActivityTimeUtc".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.properties.firstActivityTimeUtc",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "microsoft_sentinel.incident.properties.first_activity_time_utc",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -562,18 +560,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.properties.lastActivityTimeUtc")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "microsoft_sentinel.incident.properties.last_activity_time_utc",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.lastActivityTimeUtc".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.properties.lastActivityTimeUtc",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "microsoft_sentinel.incident.properties.last_activity_time_utc",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -620,18 +617,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.properties.lastModifiedTimeUtc")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "microsoft_sentinel.incident.properties.last_modified_time_utc",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.lastModifiedTimeUtc".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.properties.lastModifiedTimeUtc",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "microsoft_sentinel.incident.properties.last_modified_time_utc",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -923,18 +919,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.systemData.createdAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "microsoft_sentinel.incident.system_data.created_at",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.systemData.createdAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.systemData.createdAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("microsoft_sentinel.incident.system_data.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1010,18 +1002,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.systemData.lastModifiedAt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "microsoft_sentinel.incident.system_data.last_modified_at",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.systemData.lastModifiedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.systemData.lastModifiedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "microsoft_sentinel.incident.system_data.last_modified_at",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

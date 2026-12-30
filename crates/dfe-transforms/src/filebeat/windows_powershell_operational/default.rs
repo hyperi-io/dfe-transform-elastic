@@ -97,15 +97,14 @@ impl Transform for Default {
                 // on_failure: 3 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("winlog.time_created") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "winlog.time_created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "winlog.time_created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -828,17 +827,45 @@ impl Transform for Default {
                 }
             }
 
+            let _cond = {
+                event.has_value("winlog.event_data.ContextInfo")
+                    && !event.has_value("winlog.event_data.Severity")
+                    && event
+                        .get("winlog.event_data.Payload")
+                        .is_some_and(|v| v.is_array())
+            };
+            if _cond {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    let joined = event
+                        .get("winlog.event_data.Payload")
+                        .and_then(|v| join_values(v, "\n"));
+                    if let Some(joined) = joined {
+                        event.set("winlog.event_data.Payload", json!(joined))?;
+                    }
+                    Ok(())
+                })();
+            }
+
+            let _cond = {
+                !event.has_value("winlog.event_data.ContextInfo")
+                    || event.has_value("winlog.event_data.Severity")
+            };
+            if _cond {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    event.remove("winlog.event_data.ContextInfo");
+                    event.remove("winlog.event_data.Payload");
+                    Ok(())
+                })();
+            }
+
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 event.remove("_temp");
                 event.remove("winlog.event_data.SequenceNumber");
                 event.remove("winlog.event_data.User");
                 event.remove("winlog.event_data.ConnectedUser");
-                remove_read_texts(
-                    event,
-                    "winlog.event_data.Severity",
-                    &["winlog.event_data.ContextInfo", "winlog.event_data.Payload"],
-                )?;
                 event.remove("winlog.event_data.Severity");
                 event.remove("winlog.event_data.MessageTotal");
                 event.remove("winlog.event_data.MessageNumber");

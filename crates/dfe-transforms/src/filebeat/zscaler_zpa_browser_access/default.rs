@@ -35,7 +35,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.LogTimestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.LogTimestamp",
                             &date_str,
                             &[
                                 "E MMM dd HH:mm:ss yyyy",
@@ -44,15 +45,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.LogTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -542,18 +536,17 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampRequestReceiveStart")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.request.receive.start",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampRequestReceiveStart".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampRequestReceiveStart",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.request.receive.start",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -587,15 +580,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampRequestReceiveHeaderFinish")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("zscaler_zpa.browser_access.timestamp.request.receive.header_finish", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.TimestampRequestReceiveHeaderFinish".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampRequestReceiveHeaderFinish",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.request.receive.header_finish",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -629,18 +624,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampRequestReceiveFinish")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.request.receive.finish",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampRequestReceiveFinish".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampRequestReceiveFinish",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.request.receive.finish",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -674,18 +668,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampRequestTransmitStart")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.request.transmit.start",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampRequestTransmitStart".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampRequestTransmitStart",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.request.transmit.start",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -719,18 +712,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampRequestTransmitFinish")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.request.transmit.finish",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampRequestTransmitFinish".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampRequestTransmitFinish",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.request.transmit.finish",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -764,18 +756,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampResponseReceiveStart")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.response.receive.start",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampResponseReceiveStart".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampResponseReceiveStart",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.response.receive.start",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -809,18 +800,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampResponseReceiveFinish")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.response.receive.finish",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampResponseReceiveFinish".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampResponseReceiveFinish",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.response.receive.finish",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -854,18 +844,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampResponseTransmitStart")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.response.transmit.start",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampResponseTransmitStart".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampResponseTransmitStart",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.response.transmit.start",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -899,18 +888,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.TimestampResponseTransmitFinish")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.browser_access.timestamp.response.transmit.finish",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampResponseTransmitFinish".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampResponseTransmitFinish",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.browser_access.timestamp.response.transmit.finish",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

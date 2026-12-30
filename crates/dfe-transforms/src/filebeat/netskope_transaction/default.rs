@@ -2087,15 +2087,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.transaction.date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("netskope.transaction.date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.transaction.date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.transaction.date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.transaction.date", parsed)?;
             }
             Ok(())
         })() {
@@ -2141,15 +2140,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.transaction.x_c_local_time") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                    Some(parsed) => event.set("netskope.transaction.x_c_local_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.transaction.x_c_local_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.transaction.x_c_local_time",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.transaction.x_c_local_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2195,15 +2193,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.transaction.x_cs_timestamp") {
-                match parse_date_out(&date_str, &["epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.transaction.x_cs_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.transaction.x_cs_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.transaction.x_cs_timestamp",
+                    &date_str,
+                    &["epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.transaction.x_cs_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -2257,15 +2254,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.transaction.x_r_cert_enddate") {
-                match parse_date_out(&date_str, &["MMM dd HH:mm:ss yyyy z"], None, None) {
-                    Some(parsed) => event.set("netskope.transaction.x_r_cert_enddate", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.transaction.x_r_cert_enddate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.transaction.x_r_cert_enddate",
+                    &date_str,
+                    &["MMM dd HH:mm:ss yyyy z"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.transaction.x_r_cert_enddate", parsed)?;
             }
             Ok(())
         })() {
@@ -2319,15 +2315,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.transaction.x_r_cert_startdate") {
-                match parse_date_out(&date_str, &["MMM dd HH:mm:ss yyyy z"], None, None) {
-                    Some(parsed) => event.set("netskope.transaction.x_r_cert_startdate", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.transaction.x_r_cert_startdate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.transaction.x_r_cert_startdate",
+                    &date_str,
+                    &["MMM dd HH:mm:ss yyyy z"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.transaction.x_r_cert_startdate", parsed)?;
             }
             Ok(())
         })() {
@@ -2803,11 +2798,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("netskope.transaction.cs_user_agent")
             && event.get_str("netskope.transaction.cs_user_agent") != Some("")
@@ -2848,6 +2838,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.remove("log.offset");
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         !event.has_value("tags")
             || !(event.get("tags").is_some_and(|v| match v {

@@ -670,15 +670,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.id.time") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("google_workspace.chrome.id.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.id.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.id.time",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("google_workspace.chrome.id.time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -860,17 +859,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("google_workspace.chrome.timestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("google_workspace.chrome.timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "google_workspace.chrome.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "google_workspace.chrome.timestamp",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("google_workspace.chrome.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

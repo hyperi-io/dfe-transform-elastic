@@ -116,22 +116,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.first_seen_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.first_seen_date",
                         &date_str,
                         &["ISO8601", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd HH:mm:ss"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("ti_socradar_feeds.feed.first_seen_date", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.first_seen_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ti_socradar_feeds.feed.first_seen_date", parsed)?;
                 }
                 Ok(())
             })();
@@ -139,22 +131,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.latest_seen_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.latest_seen_date",
                         &date_str,
                         &["ISO8601", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd HH:mm:ss"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("ti_socradar_feeds.feed.latest_seen_date", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.latest_seen_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ti_socradar_feeds.feed.latest_seen_date", parsed)?;
                 }
                 Ok(())
             })();
@@ -186,20 +170,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.latest_seen_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.latest_seen_date",
                         &date_str,
                         &["ISO8601", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd HH:mm:ss"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.latest_seen_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -207,20 +185,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.first_seen_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.first_seen_date",
                         &date_str,
                         &["ISO8601", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd HH:mm:ss"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.first_seen_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("threat.indicator.first_seen", parsed)?;
                 }
                 Ok(())
             })();

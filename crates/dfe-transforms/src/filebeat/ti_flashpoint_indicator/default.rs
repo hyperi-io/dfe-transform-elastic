@@ -98,17 +98,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ti_flashpoint.indicator.created_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.indicator.created_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.indicator.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.indicator.created_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_flashpoint.indicator.created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -153,17 +150,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ti_flashpoint.indicator.last_seen_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.indicator.last_seen_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.indicator.last_seen_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.indicator.last_seen_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_flashpoint.indicator.last_seen_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -208,17 +202,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ti_flashpoint.indicator.modified_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.indicator.modified_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.indicator.modified_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.indicator.modified_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_flashpoint.indicator.modified_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -263,17 +254,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ti_flashpoint.indicator.score.last_scored_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.indicator.score.last_scored_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.indicator.score.last_scored_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.indicator.score.last_scored_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_flashpoint.indicator.score.last_scored_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -317,17 +305,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ti_flashpoint.indicator.sort_date")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("ti_flashpoint.indicator.sort_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.indicator.sort_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.indicator.sort_date",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_flashpoint.indicator.sort_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -373,19 +358,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ti_flashpoint.indicator.latest_sighting.sighted_at")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "ti_flashpoint.indicator.latest_sighting.sighted_at",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ti_flashpoint.indicator.latest_sighting.sighted_at"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ti_flashpoint.indicator.latest_sighting.sighted_at",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ti_flashpoint.indicator.latest_sighting.sighted_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -426,96 +406,34 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ti_flashpoint.indicator.sightings").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+                foreach_array(event, "ti_flashpoint.indicator.sightings", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.sighted_at") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.sighted_at",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.sighted_at", parsed)?;
                         }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.sighted_at")
-                                {
-                                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                        Some(parsed) => {
-                                            event.set("_ingest._value.sighted_at", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.sighted_at".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set("_ingest.on_failure_processor_tag", "date__ingest__value_sighted_at_into__ingest__value_sighted_at_2c9dd7b3")?;
-                                event.remove("_ingest._value.sighted_at");
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set("_ingest.on_failure_processor_tag", "date__ingest__value_sighted_at_into__ingest__value_sighted_at_2c9dd7b3")?;
+                        event.remove("_ingest._value.sighted_at");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.indicator.sightings",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = {
@@ -524,97 +442,40 @@ impl Transform for Default {
                     .is_some_and(|v| v.is_array())
             };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event
-                        .get("ti_flashpoint.indicator.latest_sighting.related_iocs")
-                        .cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
+                foreach_array(
+                    event,
+                    "ti_flashpoint.indicator.latest_sighting.related_iocs",
+                    |event| {
+                        // on_failure: 1 handler(s)
+                        if let Err(err) = (|| -> Result<()> {
+                            if let Some(date_str) =
+                                event.get_as_string("_ingest._value.score.last_scored_at")
+                            {
+                                let parsed = parse_date_or_error(
+                                    "_ingest._value.score.last_scored_at",
+                                    &date_str,
+                                    &["ISO8601"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("_ingest._value.score.last_scored_at", parsed)?;
                             }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.score.last_scored_at")
-                                {
-                                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                        Some(parsed) => event
-                                            .set("_ingest._value.score.last_scored_at", parsed)?,
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.score.last_scored_at".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set("_ingest.on_failure_processor_tag", "date__ingest__value_score_last_scored_at_into__ingest__value_score_last_scored_at_5db754c4")?;
-                                event.remove("_ingest._value.score.last_scored_at");
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
+                            Ok(())
+                        })() {
+                            event.set("_ingest.on_failure_message", err.to_string())?;
+                            event.set("_ingest.on_failure_processor_type", "date")?;
+                            event.set("_ingest.on_failure_processor_tag", "date__ingest__value_score_last_scored_at_into__ingest__value_score_last_scored_at_5db754c4")?;
+                            event.remove("_ingest._value.score.last_scored_at");
+                            event.remove("_ingest.on_failure_message");
+                            event.remove("_ingest.on_failure_processor_type");
+                            event.remove("_ingest.on_failure_processor_tag");
+                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                                 event.remove("_ingest");
                             }
                         }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ti_flashpoint.indicator.latest_sighting.related_iocs",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                        Ok(())
+                    },
+                )?;
             }
 
             // on_failure: 2 handler(s)

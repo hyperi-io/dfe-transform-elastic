@@ -310,20 +310,14 @@ impl Transform for Default {
                     }
                 }
                 if let Some(date_str) = event.get_as_string("tempcsv.session_start_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "tempcsv.session_start_time",
                         &date_str,
                         &["yyyy-MM-dd HH:mm:ss.SSS zz", "yyyy-MM-dd HH:mm:ss zz"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("postgresql.log.session_start_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tempcsv.session_start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("postgresql.log.session_start_time", parsed)?;
                 }
                 if event.has_value("postgresql.log.transaction_id") {
                     if let Some(val) = event.get("postgresql.log.transaction_id") {
@@ -394,7 +388,8 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("_temp_.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_temp_.timestamp",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss.SSS zz",
@@ -404,15 +399,8 @@ impl Transform for Default {
                         ],
                         event.get_str("_temp_.date_timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_temp_.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {

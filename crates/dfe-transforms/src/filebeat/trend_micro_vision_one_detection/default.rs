@@ -899,17 +899,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("trend_micro_vision_one.detection.event_time")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("trend_micro_vision_one.detection.event_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "trend_micro_vision_one.detection.event_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "trend_micro_vision_one.detection.event_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("trend_micro_vision_one.detection.event_time", parsed)?;
             }
             Ok(())
         })() {
@@ -954,17 +951,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("trend_micro_vision_one.detection.event_time_dt")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("trend_micro_vision_one.detection.event_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "trend_micro_vision_one.detection.event_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "trend_micro_vision_one.detection.event_time_dt",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("trend_micro_vision_one.detection.event_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -1008,17 +1002,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("trend_micro_vision_one.detection.end_time")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("trend_micro_vision_one.detection.end_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "trend_micro_vision_one.detection.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "trend_micro_vision_one.detection.end_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("trend_micro_vision_one.detection.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -1061,15 +1052,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("trend_micro_vision_one.detection.rt") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("trend_micro_vision_one.detection.rt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "trend_micro_vision_one.detection.rt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "trend_micro_vision_one.detection.rt",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("trend_micro_vision_one.detection.rt", parsed)?;
             }
             Ok(())
         })() {
@@ -1112,15 +1102,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("trend_micro_vision_one.detection.rt_utc") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("trend_micro_vision_one.detection.rt_utc", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "trend_micro_vision_one.detection.rt_utc".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "trend_micro_vision_one.detection.rt_utc",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("trend_micro_vision_one.detection.rt_utc", parsed)?;
             }
             Ok(())
         })() {
@@ -1164,17 +1153,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("trend_micro_vision_one.detection.rt_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("trend_micro_vision_one.detection.rt_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "trend_micro_vision_one.detection.rt_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "trend_micro_vision_one.detection.rt_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("trend_micro_vision_one.detection.rt_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1219,17 +1205,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("trend_micro_vision_one.detection.log_received_time")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("trend_micro_vision_one.detection.log_received_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "trend_micro_vision_one.detection.log_received_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "trend_micro_vision_one.detection.log_received_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("trend_micro_vision_one.detection.log_received_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2609,11 +2592,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("trend_micro_vision_one.detection.dvc") {
@@ -2722,6 +2700,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
 
     event.set("event.kind", json!("event"))?;
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.append("event.category", json!("intrusion_detection"))?;
 
     event.append("event.type", json!("info"))?;

@@ -663,15 +663,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cisco.umbrella.first_packet_timestamp") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("cisco.umbrella.first_packet_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cisco.umbrella.first_packet_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cisco.umbrella.first_packet_timestamp",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("cisco.umbrella.first_packet_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -717,15 +716,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cisco.umbrella.last_packet_timestamp") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("cisco.umbrella.last_packet_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cisco.umbrella.last_packet_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cisco.umbrella.last_packet_timestamp",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("cisco.umbrella.last_packet_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1615,15 +1613,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("cisco.umbrella._tmp.time") };
     if _cond {
         if let Some(date_str) = event.get_as_string("cisco.umbrella._tmp.time") {
-            match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss", "ISO8601"], None, None) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "cisco.umbrella._tmp.time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "cisco.umbrella._tmp.time",
+                &date_str,
+                &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
+                None,
+                None,
+            )?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
@@ -2032,11 +2029,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("cisco.umbrella.action")
             && event.has_value("log.file.path")
@@ -2150,6 +2142,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("log.file.path")
             && !(event.get("log.file.path").is_some_and(|v| match v {

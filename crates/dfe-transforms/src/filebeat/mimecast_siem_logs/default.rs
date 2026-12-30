@@ -62,20 +62,14 @@ impl Transform for Default {
                 let _cond = { event.has_value("mimecast.datetime") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("mimecast.datetime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "mimecast.datetime",
                             &date_str,
                             &["yyyy-MM-dd'T'HH:mm:ssZ"],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "mimecast.datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                 }
                 let _cond = { event.get("mimecast").is_some_and(|v| v.is_object()) };
@@ -474,15 +468,14 @@ impl Transform for Default {
                 let _cond = { event.has_value("mimecast.timestamp") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("mimecast.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "mimecast.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "mimecast.timestamp",
+                            &date_str,
+                            &["UNIX_MS"],
+                            Some("UTC"),
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                 }
                 let _cond = { event.has_value("@timestamp") };

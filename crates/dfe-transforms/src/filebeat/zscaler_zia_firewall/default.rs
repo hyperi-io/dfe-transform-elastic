@@ -1202,15 +1202,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.epochtime") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("zscaler_zia.firewall.epochtime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.epochtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.epochtime", &date_str, &["UNIX"], None, None)?;
+                event.set("zscaler_zia.firewall.epochtime", parsed)?;
             }
             Ok(())
         })() {
@@ -2363,7 +2357,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.datetime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.datetime",
                     &date_str,
                     &[
                         "E MMM dd HH:mm:ss yyyy",
@@ -2373,15 +2368,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("zscaler_zia.firewall.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.datetime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("zscaler_zia.firewall.time", parsed)?;
             }
             Ok(())
         })() {
@@ -2429,7 +2417,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.bypass_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.bypass_time",
                     &date_str,
                     &[
                         "E MMM dd HH:mm:ss yyyy",
@@ -2439,15 +2428,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("zscaler_zia.firewall.bypassed.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.bypass_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("zscaler_zia.firewall.bypassed.time", parsed)?;
             }
             Ok(())
         })() {
@@ -2481,11 +2463,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("json.tsip") && event.get_str("json.tsip") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2540,6 +2517,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("source.nat.ip", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("source.geo") };
     if _cond {
         if event.has_value("source.nat.ip") {

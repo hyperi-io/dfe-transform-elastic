@@ -71,22 +71,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("elasticsearch.audit.@timestamp")
                         {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "elasticsearch.audit.@timestamp",
                                 &date_str,
                                 &["yyyy-MM-dd'T'HH:mm:ss,SSS", "yyyy-MM-dd'T'HH:mm:ss,SSSZ"],
                                 event.get_str("event.timezone"),
                                 None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("elasticsearch.audit.@timestamp", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "elasticsearch.audit.@timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("elasticsearch.audit.@timestamp", parsed)?;
                         }
                         Ok(())
                     })();
@@ -288,15 +280,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("elasticsearch.audit.@timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "elasticsearch.audit.@timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "elasticsearch.audit.@timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })();
