@@ -593,6 +593,16 @@ corrected:
       Elasticsearch as `[]`. The pipeline means to drop empty collections and
       we do; JSON carries no Set to tell apart from a List, so this can never
       be matched.
+  - path: ocsf.vulnerabilities
+    sources: [amazon_security_lake]
+    elastic_wrote: '[{"cve":{"created_time":'
+    ours: '"created_time":"\+?\d{4,}-\d\d-\d\dT'
+    why: >-
+      Elasticsearch puts each converted CVE date in ingest metadata and drops
+      it, so the vulnerability keeps the raw value. We write the date to the
+      vulnerability. A list is compared whole, so this rule covers every field
+      in it. `created_time` is read as milliseconds, so a value sent in
+      microseconds gives a year past 80000.
 
 unordered:
   - event.category

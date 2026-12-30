@@ -33417,7 +33417,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                                 None,
                                 None,
                             )?;
-                            event.set("_ingest.cve.created_time_dt", parsed)?;
+                            event.set("_ingest._value.cve.created_time_dt", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -33461,7 +33461,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                                 None,
                                 None,
                             )?;
-                            event.set("_ingest.cve.created_time", parsed)?;
+                            event.set("_ingest._value.cve.created_time", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -33509,7 +33509,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                                 None,
                                 None,
                             )?;
-                            event.set("_ingest.cve.modified_time_dt", parsed)?;
+                            event.set("_ingest._value.cve.modified_time_dt", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -33553,7 +33553,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                                 None,
                                 None,
                             )?;
-                            event.set("_ingest.cve.modified_time", parsed)?;
+                            event.set("_ingest._value.cve.modified_time", parsed)?;
                         }
                         Ok(())
                     })() {
