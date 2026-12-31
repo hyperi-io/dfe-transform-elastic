@@ -3,5 +3,6 @@ Copyright 2026 HYPERI PTY LIMITED
 
 Third-party components
 
-uap-core, Apache-2.0
+uap-core v0.18.0 (https://github.com/ua-parser/uap-core), Apache-2.0, modified
+  Files: crates/dfe-runtime/data/uap-core/regexes.yaml
   Licence: LICENSES/uap-core-Apache-2.0.txt
