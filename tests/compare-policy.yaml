@@ -596,13 +596,13 @@ corrected:
   - path: ocsf.vulnerabilities
     sources: [amazon_security_lake]
     elastic_wrote: '[{"cve":{"created_time":'
-    ours: '"created_time":"\+?\d{4,}-\d\d-\d\dT'
+    ours: '"created_time":"\d{4}-\d\d-\d\dT'
     why: >-
       Elasticsearch puts each converted CVE date in ingest metadata and drops
       it, so the vulnerability keeps the raw value. We write the date to the
       vulnerability. A list is compared whole, so this rule covers every field
-      in it. `created_time` is read as milliseconds, so a value sent in
-      microseconds gives a year past 80000.
+      in it. A CVE time of 15 to 17 digits is read as microseconds, because as
+      milliseconds it falls after the year 5138.
 
 unordered:
   - event.category

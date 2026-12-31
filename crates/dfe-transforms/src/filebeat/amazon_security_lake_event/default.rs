@@ -26738,6 +26738,116 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     // ignore_failure: true
                     let _ = (|| -> Result<()> {
                         foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.created_time") {
+                                if let Some(val) = event.get("_ingest._value.created_time") {
+                                    let converted =
+                                        convert_value(val, "string").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.created_time".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.created_time", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.created_time") {
+                                gsub_field(
+                                    event,
+                                    "_ingest._value.created_time",
+                                    "_ingest._value.created_time",
+                                    cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                                    "$1",
+                                )?;
+                            }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.modified_time") {
+                                if let Some(val) = event.get("_ingest._value.modified_time") {
+                                    let converted =
+                                        convert_value(val, "string").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.modified_time".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.modified_time", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.modified_time") {
+                                gsub_field(
+                                    event,
+                                    "_ingest._value.modified_time",
+                                    "_ingest._value.modified_time",
+                                    cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                                    "$1",
+                                )?;
+                            }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
                             // on_failure: 1 handler(s)
                             if let Err(err) = (|| -> Result<()> {
                                 if let Some(date_str) =
@@ -33386,6 +33496,198 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                             event.remove("_ingest");
                         }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time_dt") {
+                        if let Some(val) = event.get("_ingest._value.cve.created_time_dt") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.created_time_dt".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cve.created_time_dt", converted)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time_dt") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.created_time_dt",
+                            "_ingest._value.cve.created_time_dt",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time") {
+                        if let Some(val) = event.get("_ingest._value.cve.created_time") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.created_time".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cve.created_time", converted)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.created_time",
+                            "_ingest._value.cve.created_time",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time_dt") {
+                        if let Some(val) = event.get("_ingest._value.cve.modified_time_dt") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.modified_time_dt".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cve.modified_time_dt", converted)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time_dt") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.modified_time_dt",
+                            "_ingest._value.cve.modified_time_dt",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time") {
+                        if let Some(val) = event.get("_ingest._value.cve.modified_time") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.modified_time".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cve.modified_time", converted)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.modified_time",
+                            "_ingest._value.cve.modified_time",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
+                        )?;
                     }
                     Ok(())
                 })?;
